@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Transformers;
+namespace Rockapps\RkLaravel\Transformers;
 
-use App\Models\Parameter;
+use Rockapps\RkLaravel\Models\Parameter;
 use League\Fractal\TransformerAbstract;
 
 class ParameterTransformer extends TransformerAbstract

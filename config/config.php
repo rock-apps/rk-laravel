@@ -1,6 +1,9 @@
 <?php
 
+use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 use Rockapps\RkLaravel\Events\ChatMessageSent;
+use Rockapps\RkLaravel\Events\PaymentPaid;
+use Rockapps\RkLaravel\Events\PaymentRefused;
 use Rockapps\RkLaravel\Transformers\ChatMessageTransformer;
 
 return [
@@ -15,5 +18,12 @@ return [
     'chat' => [
         'event_chat_message_sent' => ChatMessageSent::class,
         'chat_message_transformer' => ChatMessageTransformer::class,
+    ],
+    'payment' => [
+        'trigger_events' => false,
+        'event_payment_paid' => PaymentPaid::class,
+        'event_payment_paid_transformer' => PaymentTransformer::class,
+        'event_payment_refused' => PaymentRefused::class,
+        'event_payment_refused_transformer' => PaymentTransformer::class,
     ]
 ];

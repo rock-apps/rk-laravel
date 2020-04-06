@@ -2,6 +2,8 @@
 
 namespace Rockapps\RkLaravel\Tests;
 
+use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\RkLaravelServiceProvider;
 
 class TestCase extends \Orchestra\Testbench\TestCase
@@ -15,7 +17,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_parameters_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_credit_cards_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_bank_accounts_table.php.stub';
-//        include_once __DIR__ . '/../database/migrations/create_payments_table.php';
+        include_once __DIR__ . '/../database/migrations/create_payments_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_addresses_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_companies_table.php.stub';
 
@@ -30,13 +32,13 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreateCreditCardsTable)->up();
         (new \CreateBankAccountsTable)->up();
         (new \CreateAddressesTable)->up();
-//        (new \CreatePaymentsTable)->up();
+        (new \CreatePaymentsTable)->up();
         (new \CreateUserDevicesTable)->up();
 
-$a = 1;
         // Modelos auxiliares para teste -Não fazem parte do pacote
         (new \CreateCompaniesTable)->up();
-        (new \AddPagarMePayableToUsers)->up();
+        (new \AddPagarMePayerToUsers)->up();
+
     }
 
     protected function getPackageProviders($app)

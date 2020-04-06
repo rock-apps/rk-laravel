@@ -28,24 +28,24 @@ class PagarMe
                 throw new IntegrationException($msg);
             }
 
-            $pgm_payment_id = $_POST['id'];
+            $pgm_transaction_id = $_POST['id'];
             $current_status = Str::upper($_POST['current_status']);
         } else {
-            $pgm_payment_id = $request['pgm_payment_id'];
+            $pgm_transaction_id = $request['pgm_transaction_id'];
             $current_status = Str::upper($request['current_status']);
         }
         Sentry::capture('Webhook', $request);
 
         /** @var Payment $payment */
         $payment = Payment::query()
-            ->where('pgm_payment_id', $pgm_payment_id)
+            ->where('pgm_transaction_id', $pgm_transaction_id)
             ->whereIn('gateway', [Payment::GATEWAY_PAGARME_CC, Payment::GATEWAY_PAGARME_BOLETO])
             ->get()->first();
 
         if (!$payment) return;
 
         $transactions = self::initApi()->transactions()->get([
-            'id' => $payment->pgm_payment_id
+            'id' => $payment->pgm_transaction_id
         ]);
 
         if ($transactions->authorized_amount) {

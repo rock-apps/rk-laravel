@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Rockapps\RkLaravel\Models\Parameter;
 
-class AddPagarMePayableToUsers extends Migration
+class AddPagarMePayerToUsers extends Migration
 {
     /**
      * Run the migrations.

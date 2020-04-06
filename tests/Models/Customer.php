@@ -2,13 +2,14 @@
 
 namespace Rockapps\RkLaravel\Tests\Models;
 
-use Rockapps\RkLaravel\Interfaces\PayableInterface;
+use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\User;
-use Rockapps\RkLaravel\Traits\Payable;
+use Rockapps\RkLaravel\Traits\HasAddress;
+use Rockapps\RkLaravel\Traits\Payer;
 
-class Customer extends User implements PayableInterface
+class Customer extends User implements PayerInterface
 {
-    use Payable;
+    use Payer, HasAddress;
     protected $table = 'users';
     // Disable Laravel's mass assignment protection
     protected $guarded = [];

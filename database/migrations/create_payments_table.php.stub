@@ -24,7 +24,7 @@ class CreatePaymentsTable extends Migration
             $table->dateTime('paid_at')->nullable();
 
             $table->string('gateway');
-            $table->string('pgm_payment_id')->nullable();
+            $table->string('pgm_transaction_id')->nullable();
             $table->string('comments_operator')->nullable();
             $table->text('boleto_url')->nullable();
             $table->date('boleto_expiration_date')->nullable();
@@ -34,9 +34,12 @@ class CreatePaymentsTable extends Migration
             $table->integer('credit_card_id')->unsigned()->index()->nullable();
             $table->foreign('credit_card_id')->references('id')->on('credit_cards');
 
-            $table->morphs('payable');
+            $table->integer('address_id')->unsigned()->index()->nullable();
+            $table->foreign('address_id')->references('id')->on('addresses');
 
-            $table->nullableMorphs('relateable');
+            $table->morphs('payer');
+
+            $table->nullableMorphs('purchaseable');
 
             $table->softDeletes();
             $table->timestamps();

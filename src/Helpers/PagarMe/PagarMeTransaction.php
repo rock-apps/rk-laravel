@@ -1,19 +1,23 @@
 <?php
 namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
-use App\Constants\Constant;
-use App\Constants\ParameterKeys;
+use Exception;
+use Rockapps\RkLaravel\Constants\Constant;
+use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Constants\ParameterKeys;
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
-use App\Models\Company;
-use App\Models\CreditCard;
-use App\Models\Parameter;
-use App\Models\PayableInterface;
-use App\Models\Payment;
-use App\Models\Order;
-use App\Models\ReceivableInterface;
-use App\Models\User;
-use App\Traits\Payable;
-use App\Traits\Receivable;
+use Rockapps\RkLaravel\Helpers\Sentry;
+use Rockapps\RkLaravel\Models\Address;
+use Rockapps\RkLaravel\Models\Company;
+use Rockapps\RkLaravel\Models\CreditCard;
+use Rockapps\RkLaravel\Models\Parameter;
+use Rockapps\RkLaravel\Interfaces\PayerInterface;
+use Rockapps\RkLaravel\Models\Payment;
+use Rockapps\RkLaravel\Models\Order;
+use Rockapps\RkLaravel\Models\ReceivableInterface;
+use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Traits\Payer;
+use Rockapps\RkLaravel\Traits\Receivable;
 use Carbon\Carbon;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Illuminate\Support\Str;
@@ -25,9 +29,14 @@ class PagarMeTransaction
     public $gateway = null;
     /** @var Payment */
     public $payment;
-    /** @var Payable|PayableInterface */
-    public $payable;
+    /** @var Payer|PayerInterface */
+    public $payer;
 
+    /**
+     * PagarMeTransaction constructor.
+     * @param Payment $payment
+     * @throws Exception
+     */
     public function __construct(Payment $payment)
     {
         $this->setPayment($payment);
@@ -39,19 +48,19 @@ class PagarMeTransaction
             if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO) {
                 $this->data['payment_method'] = 'boleto';
             }
-        $this->data['soft_descriptor'] = Parameter::getByKey(ParameterKeys::PGM_SOFT_DESCRIPTOR)->value;
+        $this->data['soft_descriptor'] = Parameter::getByKey(Constants::PGM_SOFT_DESCRIPTOR)->value;
     }
 
     public function chargeBoleto($boleto_expiration_date = null, $boleto_instructions = null)
     {
         $payment = $this->payment;
-        $payable = $this->payable;
+        $payer = $this->payer;
 
         if ($this->gateway !== Payment::GATEWAY_PAGARME_BOLETO) {
             throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
         }
-        if (!$payable->can_pay_with_bb) {
-            throw new \App\Exceptions\ResourceException('O cliente não pode realizar pagamentos por boleto.');
+        if (!$payer->can_pay_with_boleto) {
+            throw new ResourceException('O cliente não pode realizar pagamentos por boleto.');
         }
 
         if ($boleto_expiration_date) $this->data['boleto_expiration_date'] = $boleto_expiration_date;
@@ -62,7 +71,7 @@ class PagarMeTransaction
         try {
             $pme_transaction = PagarMe::initApi()->transactions()->create($this->data);
             Sentry::capture('boleto novo', $pme_transaction);
-            $payment->pgm_payment_id = $pme_transaction->id;
+            $payment->pgm_transaction_id = $pme_transaction->id;
             $payment->status = $pme_transaction->status;
             $payment->boleto_barcode = $pme_transaction->boleto_barcode;
             $payment->boleto_url = $pme_transaction->boleto_url;
@@ -78,23 +87,16 @@ class PagarMeTransaction
     public function chargeCC(CreditCard $credit_card = null)
     {
         $payment = $this->payment;
-        $payable = $this->payable;
+        $payer = $this->payer;
 
         if ($this->gateway !== Payment::GATEWAY_PAGARME_CC) {
             throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
         }
-        if (!$payable->can_pay_with_cc) {
+        if (!$payer->can_pay_with_cc) {
             throw new \App\Exceptions\ResourceException('O cliente não pode realizar pagamentos por cartão de crédito.');
         }
 
-        if (!$credit_card) {
-            $credit_card = PagarMe::getCreditCardBd($payment, $payable);
-        }
-        if (!$credit_card->pgm_card_id) {
-            throw new ResourceException('Castão de crédito não definido');
-        }
-
-        $this->data['card_id'] = $credit_card->pgm_card_id;
+        $this->data['card_id'] = $payment->creditCard->pgm_card_id;
         $data['async'] = $payment->async;
 
         if ($payment->async) {
@@ -102,10 +104,10 @@ class PagarMeTransaction
         }
 
         try {
-            $pme_transaction = PagarMe::initApi()->transactions()->create($this->data);
+            $pgm_transaction = PagarMe::initApi()->transactions()->create($this->data);
             $payment = $this->payment;
-            $payment->pgm_payment_id = $pme_transaction->id;
-            $payment->status = $pme_transaction->status;
+            $payment->pgm_transaction_id = $pgm_transaction->id;
+            $payment->status = $pgm_transaction->status;
             $payment->saveOrException();
             if (!$payment->async) {
                 if ($payment->isPaid()) {
@@ -122,37 +124,34 @@ class PagarMeTransaction
 
     private function setPayment(Payment $payment)
     {
-        if (!$payment->payable_id || !$payment->payable_type) {
-            throw new \App\Exceptions\ResourceException('Payable inválido!' . $payment->payable_id . '=' . $payment->payable_type);
-        }
-
         $this->payment = $payment;
         $this->data['metadata'] = [
             'payment_id' => $payment->id,
-            'relateable_id' => $payment->relateable_id,
-            'relateable_type' => $payment->relateable_type,
-            'payable_id' => $payment->payable_id,
-            'payable_type' => $payment->payable_type
+            'purchaseable_id' => $payment->purchaseable_id,
+            'purchaseable_type' => $payment->purchaseable_type,
+            'payer_id' => $payment->payer_id,
+            'payer_type' => $payment->payer_type
         ];
         $this->data['amount'] = $payment->getValueAsInt();
 
-        $payable = $payment->payable;
-        $this->payable = $payable;
-        self::addressValid($payable);
+        $payer = $payment->payer;
+        $this->payer = $payer;
+        $address = $payment->address;
+        self::addressValid($address);
 
         $this->data['billing'] = [
-            'name' => $payable->name,
+            'name' => $payer->name,
             'address' => [
                 'country' => 'br',
-                'street' => $payable->address_street,
-                'street_number' => join(', ', [$payable->address_number, $payable->address_complement]),
-                'state' => $payable->address_state,
-                'city' => $payable->address_city,
-                'neighborhood' => $payable->address_district,
-                'zipcode' => $payable->address_zipcode,
+                'street' => $address->street,
+                'street_number' => join(', ', [$payer->number, $payer->complement]),
+                'state' => $address->state,
+                'city' => $address->city,
+                'neighborhood' => $address->district,
+                'zipcode' => $address->zipcode,
             ]
         ];
-        $this->data['customer'] = ['id' => PagarMe::createCustomer($payable)];
+        $this->data['customer'] = ['id' => PagarMeCustomer::save($payer)];
     }
 
     public function addItem(string $id, $title, $quantity = 1, $unit_price = null, $tangible = false)
@@ -214,10 +213,10 @@ class PagarMeTransaction
      * @param Payment $payment
      * @return \ArrayObject|bool|ArrayObject
      */
-    public static function cancelTransaction(Payment $payment)
+    public static function cancelTransaction(\Rockapps\RkLaravel\Models\Payment $payment)
     {
         $data = [
-            'id' => $payment->pgm_payment_id,
+            'id' => $payment->pgm_transaction_id,
         ];
 
         try {
@@ -231,17 +230,17 @@ class PagarMeTransaction
 
 
     /**
-     * @param PayableInterface|User $payable
+     * @param PayerInterface|User $address
      * @return bool
      */
-    public static function addressValid(PayableInterface $payable)
+    public static function addressValid(Address $address)
     {
-        if (!$payable->address_street) throw new \Dingo\Api\Exception\ResourceException('O endereço é obrigatório');
-        if (!$payable->address_number) throw new ResourceException('O número do endereço é obrigatório');
-        if (!$payable->address_state) throw new ResourceException('O estado do endereço é obrigatório');
-        if (!$payable->address_city) throw new ResourceException('A cidade do endereço é obrigatória');
-        if (!$payable->address_district) throw new ResourceException('O bairro do endereço é obrigatório');
-        if (!$payable->address_zipcode) throw new ResourceException('O CEP do endereço é obrigatório');
+        if (!$address->street) throw new ResourceException('O endereço é obrigatório');
+        if (!$address->number) throw new ResourceException('O número do endereço é obrigatório');
+        if (!$address->state) throw new ResourceException('O estado do endereço é obrigatório');
+        if (!$address->city) throw new ResourceException('A cidade do endereço é obrigatória');
+        if (!$address->district) throw new ResourceException('O bairro do endereço é obrigatório');
+        if (!$address->zipcode) throw new ResourceException('O CEP do endereço é obrigatório');
 
         return true;
     }

@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
 
 use PagarMe\Exceptions\PagarMeException;
-use Rockapps\RkLaravel\Interfaces\PayableInterface;
+use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Tests\Models\Customer;
 

@@ -8,13 +8,13 @@ use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\Payment;
 
 /**
- * Trait Payable
+ * Trait Payer
  * @package Rockapps\RkLaravel\Traits
  *
  * @property Collection|CreditCard[] $creditCards
  * @property Collection|Payment[] $payments
  */
-trait Payable
+trait Payer
 {
     public function creditCards()
     {
@@ -22,7 +22,7 @@ trait Payable
     }
     public function payments()
     {
-        return $this->morphMany(Payment::class,'payable');
+        return $this->morphMany(Payment::class,'payer');
     }
 
 }

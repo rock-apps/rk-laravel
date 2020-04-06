@@ -2,7 +2,7 @@
 
 namespace Rockapps\RkLaravel\Interfaces;
 
-interface PayableInterface
+interface PayerInterface
 {
 
 }

@@ -1,10 +1,11 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+/** @var Factory $factory */
 
 use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factory;
 use Rockapps\RkLaravel\Models\CreditCard;
-use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Tests\Models\Customer;
 
 $factory->define(CreditCard::class, function (Faker $faker) {
     return [
@@ -15,7 +16,7 @@ $factory->define(CreditCard::class, function (Faker $faker) {
         'holder_name' => 'Usuário Teste',
         'expiration_date' => '1225',
         'default' => $faker->randomElement([0, 1]),
-        'owner_id' => factory(User::class)->create()->id,
-        'owner_type' => User::class,
+        'owner_id' => factory(Customer::class)->create()->id,
+        'owner_type' => Customer::class,
     ];
 });
