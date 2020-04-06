@@ -5,6 +5,10 @@ use Rockapps\RkLaravel\Transformers\ChatMessageTransformer;
 
 return [
 
+    'sentry' => [
+        'log_validation_messages' => true,
+    ],
+
     'cache' => [
         'parameters' => ['ttl' => 60]
     ],

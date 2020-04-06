@@ -1,0 +1,45 @@
+<?php
+
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\Schema;
+
+class CreateBankAccountsTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('bank_accounts', function (Blueprint $table) {
+            $table->increments('id');
+
+            $table->string('pgm_bank_id');
+            $table->string('bank_code');
+            $table->string('agencia');
+            $table->string('agencia_dv')->nullable();
+            $table->string('conta');
+            $table->string('conta_dv')->nullable();
+            $table->string('document_number');
+            $table->string('legal_name');
+            $table->string('type');
+
+            $table->morphs('owner');
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('bank_accounts');
+    }
+}

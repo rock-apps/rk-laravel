@@ -30,6 +30,11 @@
         <log type="coverage-clover" target="build/logs/clover.xml"/>
     </logging>
     <php>
+        <env name="PAGARME_API_KEY_DEV" value="ak_test_WESiANQmfyLnqC0zRHur1hDwXjoNB0"/>
+        <env name="PAGARME_CRYPT_KEY_DEV" value="ek_test_KdlvzKbho7kQS3jvVvsuNbPxk8svEY"/>
+        <env name="PAGARME_SANDBOX" value="true"/>
+        <env name="PAGARME_WEBHOOK" value="https://api-test.arena-br.com/v1/webhooks-pagarme"/>
+
         <env name="DB_CONNECTION" value="testing"/>
         <server name="APP_ENV" value="testing"/>
         <server name="BCRYPT_ROUNDS" value="4"/>

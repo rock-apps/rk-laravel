@@ -1,0 +1,72 @@
+<?php
+
+namespace Rockapps\RkLaravel\Helpers\PagarMe;
+
+
+use Dingo\Api\Exception\ResourceException;
+use PagarMe\Exceptions\PagarMeException;
+use Rockapps\RkLaravel\Interfaces\HasBankAccountInterface;
+use Rockapps\RkLaravel\Models\BankAccount;
+
+class PagarMeBankAccount
+{
+
+    /**
+     * @param HasBankAccountInterface $has_bankable
+     * @param $bank_code
+     * @param $agencia
+     * @param $agencia_dv
+     * @param $conta
+     * @param $conta_dv
+     * @param $document_number
+     * @param $legal_name
+     * @param $type
+     * @return BankAccount
+     */
+    public static function create(HasBankAccountInterface $has_bankable, $bank_code, $agencia, $agencia_dv, $conta, $conta_dv, $document_number, $legal_name, $type)
+    {
+        if (!$bank_code) throw new ResourceException('Preencha o código do banco');
+        if (!$agencia) throw new ResourceException('Preencha a agência');
+        if (!$conta) throw new ResourceException('Preencha a conta');
+        if (!$document_number) throw new ResourceException('Preencha o número do documento CPF/CNPJ');
+        if (!$legal_name) throw new ResourceException('Preencha o nome ou razão social');
+        if (!$type) throw new ResourceException('Preencha o tipo de conta bancária');
+
+        $data = [
+            'bank_code' => $bank_code,
+            'agencia' => $agencia,
+            'conta' => $conta,
+            'document_number' => $document_number,
+            'legal_name' => $legal_name,
+            'type' => $type,
+        ];
+
+        $agencia_dv ? $data['agencia_dv'] = $agencia_dv : null;
+        $conta_dv ? $data['conta_dv'] = $conta_dv : null;
+
+        $bank = false;
+        try {
+            $pgm_bank = PagarMe::initApi()->bankAccounts()->create($data);
+            $bank = new BankAccount([
+                'pgm_bank_id' => $pgm_bank->id,
+                'bank_code' => $pgm_bank->bank_code,
+                'agencia' => $pgm_bank->agencia,
+                'agencia_dv' => $pgm_bank->agencia_dv,
+                'conta' => $pgm_bank->conta,
+                'conta_dv' => $pgm_bank->conta_dv,
+                'document_number' => $pgm_bank->document_number,
+                'legal_name' => $pgm_bank->legal_name,
+                'type' => $pgm_bank->type,
+                'owner_id' => $has_bankable->id,
+                'owner_type' => get_class($has_bankable),
+            ]);
+            $bank->saveOrException();
+            return $bank;
+
+        } catch (PagarMeException $e) {
+            PagarMe::processException($e, $data);
+        }
+        return $bank;
+    }
+
+}

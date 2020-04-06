@@ -1,9 +1,9 @@
-<?php /** @noinspection PhpRedundantCatchClauseInspection */
+<?php
 
-namespace Rockapps\RkLaravel\Helpers;
+namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
-use App\Exceptions\IntegrationException;
-use App\Models\CreditCard;
+use Rockapps\RkLaravel\Exceptions\IntegrationException;
+use Rockapps\RkLaravel\Models\CreditCard;
 use App\Models\PayableInterface;
 use App\Models\Payment;
 use App\Models\ReceivableInterface;
@@ -35,134 +35,7 @@ class PagarMe
         return $pagarme;
     }
 
-    /**
-     * @param $holder_name string Yoda
-     * @param $number string 4242424242424242
-     * @param $expiration_date string 1225
-     * @param $cvv string 123
-     * @param $user_id
-     * @return ArrayObject
-     */
-    public static function createCreditCard($holder_name, $number, $expiration_date, $cvv, $user_id)
-    {
-        $card = null;
-        $data = [
-            'holder_name' => $holder_name,
-            'number' => filter_var($number, FILTER_SANITIZE_NUMBER_INT),
-            'expiration_date' => filter_var($expiration_date, FILTER_SANITIZE_NUMBER_INT),
-            'cvv' => $cvv,
-            'customer_id' => $user_id
-        ];
-        try {
-            $card = self::initApi()->cards()->create($data);
 
-        } catch (PagarMeException $e) {
-            self::processException($e, $data);
-        }
-
-        return $card;
-    }
-
-    /**
-     * @param PayableInterface|User $payable
-     * @return string
-     */
-    public static function createCustomer(PayableInterface $payable)
-    {
-        if ($payable->pgm_customer_id) {
-            return $payable->pgm_customer_id;
-        }
-        if (!$payable->document) throw new ResourceException('Favor preencher corretamente o documento (CPF ou CNPJ).');
-        if (!$payable->birth_date) throw new ResourceException('Favor preencher corretamente a data de nascimento.');
-
-        $phone_numbers = [];
-        if ($payable->mobile) {
-            $phone_numbers[] = '+55' . $payable->mobile;
-        }
-        if ($payable->telephone) {
-            $phone_numbers[] = '+55' . $payable->telephone;
-        }
-        if (!count($phone_numbers)) {
-            $phone_numbers[] = '+5521000000000';
-        }
-
-        $data = [
-            'external_id' => $payable->id . '',
-            'name' => $payable->name,
-            'type' => 'individual',
-            'country' => 'br',
-            'email' => $payable->email,
-            'documents' => [
-                [
-                    'type' => strlen($payable->document) === 11 ? 'cpf' : 'cnpj',
-                    'number' => (string)$payable->document
-                ]
-            ],
-            'phone_numbers' => $phone_numbers,
-            'birthday' => Carbon::parse($payable->birth_date)->format('Y-m-d')
-        ];
-
-
-        try {
-            $customer = self::initApi()->customers()->create($data);
-
-            $payable->pgm_customer_id = $customer->id;
-            $payable->saveOrException();
-
-        } catch (PagarMeException $e) {
-            self::processException($e, $data);
-        }
-
-        return $payable->pgm_customer_id;
-    }
-
-    /**
-     * @param ReceivableInterface $receivable
-     * @param $bank_code
-     * @param $agencia
-     * @param $agencia_dv
-     * @param $conta
-     * @param $conta_dv
-     * @param $document_number
-     * @param $legal_name
-     * @param $type
-     * @return ArrayObject|bool
-     */
-    public static function createBankAccount(ReceivableInterface $receivable, $bank_code, $agencia, $agencia_dv, $conta, $conta_dv, $document_number, $legal_name, $type)
-    {
-        if (!$bank_code) throw new ResourceException('Preencha o código do banco');
-        if (!$agencia) throw new ResourceException('Preencha a agência');
-//        if (!$agencia_dv) throw new ResourceException('Preencha o dígito verificador da agência');
-        if (!$conta) throw new ResourceException('Preencha a conta');
-//        if (!$conta_dv) throw new ResourceException('Preencha o dígito verificador da conta');
-        if (!$document_number) throw new ResourceException('Preencha o número do documento CPF/CNPJ');
-        if (!$legal_name) throw new ResourceException('Preencha o nome ou razão social');
-        if (!$type) throw new ResourceException('Preencha o tipo de conta bancária');
-
-        $data = [
-            'bank_code' => $bank_code,
-            'agencia' => $agencia,
-            'conta' => $conta,
-            'document_number' => $document_number,
-            'legal_name' => $legal_name,
-            'type' => $type,
-        ];
-
-        $agencia_dv ? $data['agencia_dv'] = $agencia_dv : null;
-        $conta_dv ? $data['conta_dv'] = $conta_dv : null;
-
-        try {
-            $bankAccount = self::initApi()->bankAccounts()->create($data);
-
-            self::createUpdateRecebedor($receivable, $bankAccount->id);
-
-            return $bankAccount->id;
-
-        } catch (PagarMeException $e) {
-            self::processException($e, $data);
-        }
-        return false;
-    }
 
     /**
      * @param ReceivableInterface|User $receivable

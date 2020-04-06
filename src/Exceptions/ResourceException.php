@@ -2,18 +2,16 @@
 
 namespace Rockapps\RkLaravel\Exceptions;
 
-use App\Helpers\Sentry;
 use Exception;
 use Illuminate\Support\MessageBag;
-use Dingo\Api\Contract\Debug\MessageBagErrors;
-use Symfony\Component\HttpKernel\Exception\HttpException;
+use Rockapps\RkLaravel\Helpers\Sentry;
 
 class ResourceException extends \Dingo\Api\Exception\ResourceException
 {
     /**
      * MessageBag errors.
      *
-     * @var \Illuminate\Support\MessageBag
+     * @var MessageBag
      */
     protected $errors;
 
@@ -21,8 +19,8 @@ class ResourceException extends \Dingo\Api\Exception\ResourceException
      * Create a new resource exception instance.
      *
      * @param string $message
-     * @param \Illuminate\Support\MessageBag|array $errors
-     * @param \Exception $previous
+     * @param MessageBag|array $errors
+     * @param Exception $previous
      * @param array $headers
      * @param int $code
      *

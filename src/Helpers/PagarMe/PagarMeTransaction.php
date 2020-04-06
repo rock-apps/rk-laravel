@@ -1,9 +1,9 @@
 <?php
-namespace Rockapps\RkLaravel\Helpers;
+namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
 use App\Constants\Constant;
 use App\Constants\ParameterKeys;
-use App\Exceptions\IntegrationException;
+use Rockapps\RkLaravel\Exceptions\IntegrationException;
 use App\Models\Company;
 use App\Models\CreditCard;
 use App\Models\Parameter;
@@ -15,7 +15,7 @@ use App\Models\User;
 use App\Traits\Payable;
 use App\Traits\Receivable;
 use Carbon\Carbon;
-use Dingo\Api\Exception\ResourceException;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Illuminate\Support\Str;
 use PagarMe\Exceptions\PagarMeException;
 
@@ -90,11 +90,11 @@ class PagarMeTransaction
         if (!$credit_card) {
             $credit_card = PagarMe::getCreditCardBd($payment, $payable);
         }
-        if (!$credit_card->gateway_id) {
+        if (!$credit_card->pgm_card_id) {
             throw new ResourceException('Castão de crédito não definido');
         }
 
-        $this->data['card_id'] = $credit_card->gateway_id;
+        $this->data['card_id'] = $credit_card->pgm_card_id;
         $data['async'] = $payment->async;
 
         if ($payment->async) {
