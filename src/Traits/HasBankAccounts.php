@@ -7,7 +7,7 @@ use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\BankAccount;
 
 /**
- * Trait HasAddresses
+ * Trait HasBankAccounts
  * @package Rockapps\RkLaravel\Traits
  *
  * @property Collection|Address[] $address

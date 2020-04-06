@@ -5,6 +5,7 @@
       <sourceFolder url="file://$MODULE_DIR$/src" isTestSource="false" packagePrefix="Rockapps\RkLaravel\" />
       <sourceFolder url="file://$MODULE_DIR$/tests" isTestSource="true" packagePrefix="Rockapps\RkLaravel\Tests\" />
       <sourceFolder url="file://$MODULE_DIR$/spec" isTestSource="true" />
+      <excludeFolder url="file://$MODULE_DIR$/build" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/alymosul/exponent-server-sdk-php" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/alymosul/laravel-exponent-push-notifications" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/asm89/stack-cors" />

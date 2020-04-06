@@ -9,13 +9,13 @@ class TestCase extends \Orchestra\Testbench\TestCase
 
     public function getEnvironmentSetUp($app)
     {
-
         // import the CreatePostsTable class from the migration
         include_once __DIR__ . '/../database/migrations/create_users_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_user_devices_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_parameters_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_credit_cards_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_bank_accounts_table.php.stub';
+//        include_once __DIR__ . '/../database/migrations/create_payments_table.php';
         include_once __DIR__ . '/../database/migrations/create_addresses_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_companies_table.php.stub';
 
@@ -30,9 +30,10 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreateCreditCardsTable)->up();
         (new \CreateBankAccountsTable)->up();
         (new \CreateAddressesTable)->up();
+//        (new \CreatePaymentsTable)->up();
         (new \CreateUserDevicesTable)->up();
 
-
+$a = 1;
         // Modelos auxiliares para teste -Não fazem parte do pacote
         (new \CreateCompaniesTable)->up();
         (new \AddPagarMePayableToUsers)->up();
@@ -41,18 +42,5 @@ class TestCase extends \Orchestra\Testbench\TestCase
     protected function getPackageProviders($app)
     {
         return [RkLaravelServiceProvider::class];
-    }
-    public function setEnvironmentValue($envKey, $envValue)
-    {
-        $envFile = app()->environmentFilePath();
-        $str = file_get_contents($envFile);
-
-        $oldValue = strtok($str, "{$envKey}=");
-
-        $str = str_replace("{$envKey}={$oldValue}", "{$envKey}={$envValue}\n", $str);
-
-        $fp = fopen($envFile, 'w');
-        fwrite($fp, $str);
-        fclose($fp);
     }
 }

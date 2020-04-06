@@ -62,7 +62,7 @@ class PagarMeTransaction
         try {
             $pme_transaction = PagarMe::initApi()->transactions()->create($this->data);
             Sentry::capture('boleto novo', $pme_transaction);
-            $payment->gateway_token = $pme_transaction->id;
+            $payment->pgm_payment_id = $pme_transaction->id;
             $payment->status = $pme_transaction->status;
             $payment->boleto_barcode = $pme_transaction->boleto_barcode;
             $payment->boleto_url = $pme_transaction->boleto_url;
@@ -104,7 +104,7 @@ class PagarMeTransaction
         try {
             $pme_transaction = PagarMe::initApi()->transactions()->create($this->data);
             $payment = $this->payment;
-            $payment->gateway_token = $pme_transaction->id;
+            $payment->pgm_payment_id = $pme_transaction->id;
             $payment->status = $pme_transaction->status;
             $payment->saveOrException();
             if (!$payment->async) {
@@ -138,7 +138,7 @@ class PagarMeTransaction
 
         $payable = $payment->payable;
         $this->payable = $payable;
-        PagarMe::addressValid($payable);
+        self::addressValid($payable);
 
         $this->data['billing'] = [
             'name' => $payable->name,
@@ -209,4 +209,42 @@ class PagarMeTransaction
         }
         $this->data['postback_url'] = env('PAGARME_WEBHOOK');
     }
+
+    /**
+     * @param Payment $payment
+     * @return \ArrayObject|bool|ArrayObject
+     */
+    public static function cancelTransaction(Payment $payment)
+    {
+        $data = [
+            'id' => $payment->pgm_payment_id,
+        ];
+
+        try {
+            return PagarMe::initApi()->transactions()->refund($data);
+
+        } catch (PagarMeException $e) {
+            PagarMe::processException($e, $data);
+        }
+        return false;
+    }
+
+
+    /**
+     * @param PayableInterface|User $payable
+     * @return bool
+     */
+    public static function addressValid(PayableInterface $payable)
+    {
+        if (!$payable->address_street) throw new \Dingo\Api\Exception\ResourceException('O endereço é obrigatório');
+        if (!$payable->address_number) throw new ResourceException('O número do endereço é obrigatório');
+        if (!$payable->address_state) throw new ResourceException('O estado do endereço é obrigatório');
+        if (!$payable->address_city) throw new ResourceException('A cidade do endereço é obrigatória');
+        if (!$payable->address_district) throw new ResourceException('O bairro do endereço é obrigatório');
+        if (!$payable->address_zipcode) throw new ResourceException('O CEP do endereço é obrigatório');
+
+        return true;
+    }
+
+
 }

@@ -35,8 +35,7 @@ class PaymentTransformer extends TransformerAbstract
         $user = Auth::getUser();
 
         if (!$user || $user->hasRole('admin')) {
-            $return['gateway_token'] = (string)$payment->gateway_token;
-            $return['payment_token'] = (string)$payment->payment_token;
+            $return['pgm_payment_id'] = (string)$payment->pgm_payment_id;
             $return['extra_info'] = $payment->extra_info;
             $return['payable'] = $payment->payable ? $payment->payable->transform(UserSingleTransformer::class) : null;
             $return['relateable'] = $payment->relateable ? $payment->relateable->transform(OrderTransformer::class) : null;
