@@ -31,6 +31,7 @@ class RkLaravelServiceProvider extends ServiceProvider
 
             if (! class_exists('CreatePostsTable')) {
                 $this->publishes([
+                    __DIR__ . '/../database/migrations/create_parameters_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_create_parameters_table.php'),
                     __DIR__ . '/../database/migrations/create_users_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_create_users_table.php'),
                     __DIR__ . '/../database/migrations/create_user_devices_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . 'create_user_devices_table.php'),
                     __DIR__ . '/../database/migrations/create_addresses_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_create_addresses_table.php'),

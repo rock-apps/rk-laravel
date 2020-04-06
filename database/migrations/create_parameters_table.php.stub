@@ -1,0 +1,49 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Rockapps\RkLaravel\Models\Parameter;
+
+class CreateParametersTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('parameters', function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('key');
+            $table->string('group')->nullable();
+            $table->string('value')->nullable();
+            $table->string('type')->default(Parameter::TYPE_STRING);
+            $table->string('name')->nullable();
+            $table->string('description')->nullable();
+            $table->decimal('value_currency', 8, 2)->nullable();
+            $table->integer('value_int')->nullable();
+            $table->float('value_float', 14, 4)->nullable();
+            $table->boolean('value_bool')->nullable();
+            $table->boolean('readonly')->default(false);
+            $table->boolean('hidden')->default(false);
+            $table->boolean('archived')->default(false);
+
+            $table->unique(['key', 'value']);
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('parameters');
+    }
+}
