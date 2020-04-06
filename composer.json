@@ -1,0 +1,76 @@
+{
+    "name": "rockapps/rk-laravel",
+    "description": "lorem ipsum",
+    "keywords": [
+        "rockapps",
+        "rk-laravel"
+    ],
+    "homepage": "https://github.com/rockapps/rk-laravel",
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Erick Engelhardt",
+            "email": "erick.engelhardt@rockapps.com.br",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^7.2",
+        "ext-json": "*",
+        "tymon/jwt-auth": "dev-develop",
+        "dingo/api": "^2.1",
+        "barryvdh/laravel-cors": "0.11.*",
+        "spatie/laravel-fractal": "^5.3",
+        "barryvdh/laravel-ide-helper": "^2.6",
+        "iben12/laravel-statable": "1.0",
+        "illuminate/support": "5.8.*",
+        "intervention/image": "^2.5",
+        "laravelbook/ardent": "^3.6",
+        "nesbot/carbon": "^2.32",
+        "owen-it/laravel-auditing": "^10.0",
+        "league/flysystem-aws-s3-v3": "~1.0",
+        "laravel/slack-notification-channel": "^2.0",
+        "plank/laravel-mediable": "^2.9",
+        "pagarme/pagarme-php": "^4.0",
+        "google/apiclient": "^2.0",
+        "sentry/sentry-laravel": "^1.0",
+        "tucker-eric/eloquentfilter": "^2.2",
+        "alymosul/laravel-exponent-push-notifications": "^2.0",
+        "zizaco/entrust": "^1.9"
+    },
+    "require-dev": {
+        "orchestra/testbench": "3.8.*",
+        "mpociot/laravel-apidoc-generator": "^4.0",
+        "reliese/laravel": "^0.0.13",
+        "phpunit/phpunit": "^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Rockapps\\RkLaravel\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Rockapps\\RkLaravel\\Tests\\": "tests"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit",
+        "test-coverage": "vendor/bin/phpunit --coverage-html coverage"
+
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Rockapps\\RkLaravel\\RkLaravelServiceProvider"
+            ],
+            "aliases": {
+                "RkLaravel": "Rockapps\\RkLaravel\\RkLaravelFacade"
+            }
+        }
+    }
+}
