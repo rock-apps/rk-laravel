@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCreditCard;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
@@ -30,14 +31,16 @@ class PaymentTest extends TestCase
     }
 
     /** @test */
-    function payment_create_success()
+    function payment_create_approved()
     {
-        $customer = factory(Customer::class)->create();
+        $customer = factory(Customer::class)->create([
+            'can_pay_with_cash' => true,
+        ]);
         $address = factory(Address::class)->create([
             'related_type' => Customer::class,
             'related_id' => $customer->id
         ]);
-        $payment = factory(Payment::class)->create([
+        $payment = factory(Payment::class)->states('cash')->create([
             'value' => mt_rand(1, 100) + mt_rand(1, 99) / 100,
             'gateway' => Payment::GATEWAY_CASH,
             'status' => Payment::STATUS_PAID,
@@ -55,20 +58,43 @@ class PaymentTest extends TestCase
         $this->assertGreaterThan(0, $payment->value);
         $this->assertEquals($customer->payments()->first()->id, $payment->id);
         $this->assertNotNull($payment->paid_at);
+        $this->assertEquals($payment->status, Payment::STATUS_PAID);
     }
 
     /** @test */
     function payment_create_new_then_approve()
     {
-        $payment = factory(Payment::class)->create([
-            'gateway' => Payment::GATEWAY_CASH,
-            'status' => Payment::STATUS_NOT_STARTED,
-        ]);
+        /** @var Payment $payment */
+
+        $payment = factory(Payment::class)->state('cash')->create();
         $this->assertNull($payment->paid_at);
-        $payment->status = Payment::STATUS_PAID;
-        $payment->save();
+        $payment->charge('TEST_CASH');
+        $this->assertNull($payment->paid_at);
+        $this->assertEquals($payment->status, Payment::STATUS_NOT_STARTED);
+        $payment->changeStatusToPaid();
         $this->assertNotNull($payment->paid_at);
         $this->assertEquals($payment->status, Payment::STATUS_PAID);
+        $payment->cancel();
+        $this->assertNull($payment->paid_at);
+        $this->assertEquals($payment->status, Payment::STATUS_CANCELED);
+    }
+
+
+    /** @test */
+    function payment_not_allowed_bank()
+    {
+        $customer = factory(Customer::class)->create([
+            'can_pay_with_bank' => false,
+        ]);
+
+        try {
+            factory(Payment::class)->state('bank')->create([
+                'payer_id' => $customer->id,
+                'payer_type' => Customer::class,
+            ]);
+        } catch (ResourceException $exception) {
+            $this->assertEquals($exception->getMessage(), 'O cliente não pode realizar pagamentos com transferência.');
+        }
     }
 
     /** @test */
@@ -178,7 +204,7 @@ class PaymentTest extends TestCase
             'current_status' => 'paid',
         ], true);
 
-        $new_p = Payment::where('pgm_transaction_id',$payment->pgm_transaction_id)->first();
+        $new_p = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
         $this->assertEquals($new_p->status, Payment::STATUS_PAID);
     }
 }

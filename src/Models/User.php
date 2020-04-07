@@ -31,6 +31,9 @@ class User extends ModelBase
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
 
+    const GENDER_MALE='MALE';
+    const GENDER_FEMALE='FEMALE';
+
     public function devices()
     {
         return $this->hasMany(UserDevice::class);

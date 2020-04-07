@@ -22,6 +22,7 @@ class BankAccountTest extends TestCase
         ]);
         $this->assertDatabaseHas('bank_accounts', $bank->toArray());
         $this->assertEquals($company->bankAccounts()->first()->id, $bank->id);
+        $this->assertEquals($bank->owner->id, $company->id);
     }
 
     /** @test */

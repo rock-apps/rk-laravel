@@ -11,7 +11,6 @@ use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeTransaction;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
-use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
 
 /**
  * Rockapps\RkLaravel\Models\Payment
@@ -169,16 +168,10 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'error.save' => 'Erro ao salvar o pagamento.',
         'error.not_found' => 'Pagamento não encontrado.',
         'address_id.required' => 'Endereço inválido.',
+        'payer_type.required' => 'O pagador é obrigatório.',
+        'payer_id.required' => 'O pagador é obrigatório.',
     ];
 
-    public function validate($rules = [])
-    {
-        if($this->creditCard && $this->creditCard->owner->id !== $this->payer->id) {
-            $this->validationErrors->add('not_owner','Não possui permissão para realizar essa tarefa');
-        }
-
-        return parent::validate($rules);
-    }
     public static function boot()
     {
         parent::boot();
@@ -236,6 +229,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return true;
     }
 
+
     public function isPaid()
     {
         return $this->status === self::STATUS_PAID;
@@ -258,6 +252,37 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return true;
     }
 
+    public function validate($rules = [])
+    {
+        if ($this->creditCard && $this->creditCard->owner->id !== $this->payer->id) {
+            $this->validationErrors->add('not_owner', 'Não possui permissão para realizar essa tarefa');
+        }
+
+        /** @var PayerInterface $payer */
+        $payer = $this->payer;
+        if (!$payer) {
+            throw new ResourceException('Payer não definido.');
+        }
+        if ($this->gateway === Payment::GATEWAY_FATURA && !$payer->can_pay_with_boleto) {
+            throw new ResourceException('O cliente não pode realizar pagamentos faturados.');
+        }
+        if ($this->gateway === Payment::GATEWAY_BANK_TRANSFER && !$payer->can_pay_with_bank) {
+            throw new ResourceException('O cliente não pode realizar pagamentos com transferência.');
+        }
+        if ($this->gateway === Payment::GATEWAY_CASH && !$payer->can_pay_with_cash) {
+            throw new ResourceException('O cliente não pode realizar pagamentos com dinheiro.');
+        }
+        if ($this->gateway === Payment::GATEWAY_PAGARME_CC && !$payer->can_pay_with_cc) {
+            throw new ResourceException('O cliente não pode realizar pagamentos com cartão de crédito.');
+        }
+        if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO && !$payer->can_pay_with_boleto) {
+            throw new ResourceException('O cliente não pode realizar pagamentos com boleto.');
+        }
+        if (!\in_array($this->gateway, self::GATEWAYS)) {
+            throw new ResourceException('Tipo de pagamento inválido.');
+        }
+        return parent::validate($rules);
+    }
 
     public function purchaseable()
     {
@@ -300,44 +325,25 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
      */
     public function charge($item_title)
     {
-        if (!$this->payer) throw new ResourceException('Payer não definido.');
-        /** @var PayerInterface $payer */
-        $payer = $this->payer;
-
-
         switch ($this->gateway) {
+
+            case Payment::GATEWAY_BANK_TRANSFER:
+            case Payment::GATEWAY_CASH:
+                $this->save();
+                $this->changePurchaseableStatus();
+                return $this;
+
             case Payment::GATEWAY_FATURA:
-                if (!$payer->can_pay_with_boleto) {
-                    throw new ResourceException('O cliente não pode realizar pagamentos faturados.');
-                }
                 // No modo fatura, não é criado um pagamento
                 $this->changePurchaseableStatus();
                 return $this;
 
-            case Payment::GATEWAY_BANK_TRANSFER:
-                if (!$payer->can_pay_with_bank) {
-                    throw new ResourceException('O cliente não pode realizar pagamentos com transferência.');
-                }
-                $this->save();
-                $this->changePurchaseableStatus();
-                return $this;
-
-            case Payment::GATEWAY_CASH:
-                if (!$payer->can_pay_with_cash) {
-                    throw new ResourceException('O cliente não pode realizar pagamentos com dinheiro.');
-                }
-                $this->save();
-                $this->changePurchaseableStatus();
-                return $this;
-
             case Payment::GATEWAY_PAGARME_CC:
-
                 $transaction = new PagarMeTransaction($this);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeCC();
 
             case Payment::GATEWAY_PAGARME_BOLETO:
-
                 $transaction = new PagarMeTransaction($this);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeBoleto($this->boleto_expiration_date, $this->boleto_instructions);
@@ -365,7 +371,10 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             self::STATUS_NOT_STARTED,
         ])) {
             $this->status = self::STATUS_CANCELED;
-            return $this->save();
+            $this->paid_at = null;
+            $this->save();
+            $this->changePurchaseableStatus();
+            return true;
         }
         return false;
     }

@@ -13,6 +13,8 @@ $factory->define(User::class, function (Faker $faker) {
         'password' => '12345678',
         'document' => '10684584700',
         'birth_date' => '1990-01-01',
-        'mobile' => '21999998888'
+        'telephone' => '21999998888',
+        'mobile' => '21999998888',
+        'gender' => $faker->randomElement([User::GENDER_MALE,User::GENDER_MALE]),
     ];
 });
