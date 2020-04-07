@@ -55,7 +55,7 @@ class PagarMeCustomer
             $customer = PagarMe::initApi()->customers()->create($data);
 
             $payer->pgm_customer_id = $customer->id;
-            $payer->saveOrException();
+            $payer->save();
 
         } catch (PagarMeException $e) {
             PagarMe::processException($e, $data);

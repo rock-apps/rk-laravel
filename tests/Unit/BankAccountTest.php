@@ -20,7 +20,7 @@ class BankAccountTest extends TestCase
             'owner_id' => $company->id,
             'owner_type' => Company::class,
         ]);
-        $this->assertGreaterThan(0, $bank->id);
+        $this->assertDatabaseHas('bank_accounts', $bank->toArray());
         $this->assertEquals($company->bankAccounts()->first()->id, $bank->id);
     }
 

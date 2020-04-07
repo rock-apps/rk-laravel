@@ -2,32 +2,93 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\MessageBag;
+use LaravelArdent\Ardent\InvalidModelException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
-use Illuminate\Database\Eloquent\Model;
 use Sentry\Severity;
+use Watson\Validating\ValidatingTrait;
 
-class ModelBase extends \LaravelArdent\Ardent\Ardent
+/**
+ * Rockapps\RkLaravel\Models\ModelBase
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase query()
+ * @mixin \Eloquent
+ */
+class ModelBase extends \Illuminate\Database\Eloquent\Model
 {
-    public static $rules = [];
+    use ValidatingTrait;
+
+    protected $rules = [];
     protected $rulesRequest = [];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar.',
         'error.not_found' => 'Registro não encontrado.',
     ];
 
-    public function saveOrException()
+    public function save(array $options = [])
     {
-        if ($this->errors()->isNotEmpty() || !$this->save()) {
-            if (DB::transactionLevel()) {
-                DB::rollBack();
+        $parent_save = parent::save($options);
+        $validated = $this->validate();
+        $errors = $this->getErrors();
+
+        if (!$validated || $errors->isNotEmpty() || $this->isInvalid() || !$parent_save) {
+            if (\DB::transactionLevel()) {
+                \DB::rollBack();
             }
-            if(config('rk-laravel.sentry.log_validation_messages')) {
-                Sentry::capture($this->validationMessages['error.save'], $this->errors(), Severity::DEBUG());
+            if (config('rk-laravel.sentry.log_validation_messages')) {
+                Sentry::capture($this->validationMessages['error.save'], $errors, Severity::DEBUG());
             }
-            throw new ResourceException($this->validationMessages['error.save'], $this->errors());
+            if (\App::environment('testing')) {
+                \var_dump($errors);
+            }
+            throw new ResourceException($this->validationMessages['error.save'], $errors);
         }
         return true;
     }
+
+    /**
+     * Validate the model instance
+     *
+     * @param array $rules Validation rules
+     * @param array $customMessages Custom error messages
+     * @param array $customAttributes Custom attributes
+     * @return bool
+     * @throws InvalidModelException
+     */
+    public function validate(array $rules = array())
+    {
+        // check for overrides, then remove any empty rules
+        $rules = (empty($rules)) ? $this->rules : $rules;
+
+        foreach ($rules as $field => $rls) {
+            if ($rls == '') {
+                unset($rules[$field]);
+            }
+        }
+
+        if (empty($rules)) {
+            return true;
+        } else {
+
+            // perform validation
+            $validator = \Validator::make($this->getAttributes(), $rules, $this->validationMessages);
+
+            if ($validator->passes()) {
+                // if the model is valid, unset old errors
+//                if ($this->validationErrors === null || $this->validationErrors->count() > 0) {
+//                    $this->validationErrors = new MessageBag;
+//                }
+                return true;
+            } else {
+                // otherwise set the new ones
+                $this->validationErrors = $validator->messages();
+            }
+        }
+
+        return true;
+    }
+
 }

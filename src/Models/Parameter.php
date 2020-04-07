@@ -8,6 +8,53 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 
+/**
+ * Rockapps\RkLaravel\Models\Parameter
+ *
+ * @property int $id
+ * @property string $key
+ * @property string|null $group
+ * @property string|null $value
+ * @property string $type
+ * @property string|null $name
+ * @property string|null $description
+ * @property mixed|null $value_currency
+ * @property int|null $value_int
+ * @property float|null $value_float
+ * @property bool|null $value_bool
+ * @property bool $readonly
+ * @property bool $hidden
+ * @property bool $archived
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static bool|null forceDelete()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter newQuery()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Parameter onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter query()
+ * @method static bool|null restore()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereArchived($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereGroup($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereHidden($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereKey($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereReadonly($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereValueBool($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereValueCurrency($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereValueFloat($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Parameter whereValueInt($value)
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Parameter withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Parameter withoutTrashed()
+ * @mixin \Eloquent
+ */
 class Parameter extends ModelBase
 {
     use SoftDeletes;

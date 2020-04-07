@@ -33,7 +33,7 @@ class ActivateEmailController extends Controller
 
         if ($user) {
             $user->verified = 1;
-            $user->saveOrException();
+            $user->save();
         }
         return view('user.activateEmail', ['user' => $user]);
     }

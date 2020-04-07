@@ -2,70 +2,38 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use Carbon\Carbon;
-use Illuminate\Support\Str;
+use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 
+/**
+ * Rockapps\RkLaravel\Models\User
+ *
+ * @property-read Address $address
+ * @property-read \Illuminate\Database\Eloquent\Collection|Address[] $addresses
+ * @property-read int|null $addresses_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|UserDevice[] $devices
+ * @property-read int|null $devices_count
+ * @property-write mixed $birth_date
+ * @property-write mixed $document
+ * @property-write mixed $gender
+ * @property-write mixed $mobile
+ * @property-write mixed $photo
+ * @property-write mixed $telephone
+ * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|User newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|User query()
+ * @mixin \Eloquent
+ */
 class User extends ModelBase
 {
-    use HasAddress, HasAddresses;
+    use HasAddress, HasAddresses, UserAttributesTrait;
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
-
-    /*
-     *
-     * RELATIONS
-     *
-     */
 
     public function devices()
     {
         return $this->hasMany(UserDevice::class);
     }
 
-
-    /*
-     *
-     * MUTATIONS
-     *
-     */
-
-
-    public function setBirthDateAttribute($value)
-    {
-        $this->attributes['birth_date'] = Carbon::parse($value);
-    }
-
-    public function setDocumentAttribute($value)
-    {
-        $this->attributes['document'] = preg_replace('/[^0-9]/', '', $value);
-    }
-
-    public function setMobileAttribute($value)
-    {
-        $this->attributes['mobile'] = preg_replace('/[^0-9]/', '', $value);
-    }
-
-    public function setTelephoneAttribute($value)
-    {
-        $this->attributes['telephone'] = preg_replace('/[^0-9]/', '', $value);
-    }
-
-    public function setAddressZipcodeAttribute($value)
-    {
-        $this->attributes['address_zipcode'] = preg_replace('/[^0-9]/', '', $value);
-    }
-
-    public function setGenderAttribute($value)
-    {
-        $this->attributes['gender'] = Str::upper($value);
-    }
-
-    public function getFirstName()
-    {
-        if ($this->name)
-            return explode(' ', $this->name)[0];
-        return '';
-    }
 }

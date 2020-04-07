@@ -60,7 +60,7 @@ class PagarMeBankAccount
                 'owner_id' => $has_bankable->id,
                 'owner_type' => get_class($has_bankable),
             ]);
-            $bank->saveOrException();
+            $bank->save();
             return $bank;
 
         } catch (PagarMeException $e) {

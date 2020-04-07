@@ -37,7 +37,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
 
         // Modelos auxiliares para teste -Não fazem parte do pacote
         (new \CreateCompaniesTable)->up();
-        (new \AddPagarMePayerToUsers)->up();
+        (new \AlterTableUsersAddPagarme)->up();
 
     }
 

@@ -42,7 +42,7 @@ class PagarMeReceivable
             }
             $receivable->pgm_bank_account_id = $bank_account_id;
             $receivable->pgm_recipient_id = $pgm_receivable->id;
-            $receivable->saveOrException();
+            $receivable->save();
             return $receivable->pgm_recipient_id;
 
         } catch (PagarMeException $e) {

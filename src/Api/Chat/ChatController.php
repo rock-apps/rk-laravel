@@ -16,11 +16,12 @@ use Illuminate\Http\JsonResponse;
  */
 class ChatController extends ControllerBase
 {
-
     /**
      * Send new Chat Message
      *
-     *
+     * @bodyParam message string required
+     * @bodyParam chat_id int required
+     * @bodyParam type string
      * @transformer \App\Transformers\ChatMessageTransformer
      * @param ChatPostRequest $request
      * @return JsonResponse

@@ -26,13 +26,17 @@ class PaymentTest extends TestCase
             'key' => Constants::PGM_SOFT_DESCRIPTOR,
             'value' => 'RK',
             'type' => Parameter::TYPE_STRING,
-        ]))->saveOrException();
+        ]))->save();
     }
 
     /** @test */
     function payment_create_success()
     {
         $customer = factory(Customer::class)->create();
+        $address = factory(Address::class)->create([
+            'related_type' => Customer::class,
+            'related_id' => $customer->id
+        ]);
         $payment = factory(Payment::class)->create([
             'value' => mt_rand(1, 100) + mt_rand(1, 99) / 100,
             'gateway' => Payment::GATEWAY_CASH,
@@ -44,8 +48,10 @@ class PaymentTest extends TestCase
             'boleto_expiration_date' => null,
             'boleto_barcode' => null,
             'pgm_transaction_id' => null,
+            'address_id' => $address->id,
         ]);
-        $this->assertGreaterThan(0, $payment->id);
+//        $payment->saveOrException();
+        $this->assertDatabaseHas('payments', $payment->getAttributes());
         $this->assertGreaterThan(0, $payment->value);
         $this->assertEquals($customer->payments()->first()->id, $payment->id);
         $this->assertNotNull($payment->paid_at);
@@ -60,7 +66,7 @@ class PaymentTest extends TestCase
         ]);
         $this->assertNull($payment->paid_at);
         $payment->status = Payment::STATUS_PAID;
-        $payment->saveOrException();
+        $payment->save();
         $this->assertNotNull($payment->paid_at);
         $this->assertEquals($payment->status, Payment::STATUS_PAID);
     }
@@ -88,7 +94,7 @@ class PaymentTest extends TestCase
             'async' => true,
         ]);
         $payment->charge("PEDIDO-TESTE");
-        $payment->saveOrException();
+        $payment->save();
 
         $this->assertNotNull($payment->id);
         $this->assertNotNull($payment->paid_at);

@@ -50,7 +50,7 @@ class PagarMe
 
         if ($transactions->authorized_amount) {
             $payment->value = $transactions->authorized_amount / 100;
-            $payment->saveOrException();
+            $payment->save();
         }
         if ($payment->status != $current_status) {
             $payment->changeStatusAndNotify($current_status);

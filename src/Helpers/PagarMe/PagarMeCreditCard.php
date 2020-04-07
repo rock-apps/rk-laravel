@@ -40,7 +40,7 @@ class PagarMeCreditCard
                 'owner_id' => $payer->id,
                 'owner_type' => get_class($payer),
             ]);
-            $card->saveOrException();
+            $card->save();
 
         } catch (PagarMeException $e) {
             PagarMe::processException($e, $data);

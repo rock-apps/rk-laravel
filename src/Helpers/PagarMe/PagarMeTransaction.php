@@ -1,27 +1,27 @@
 <?php
+
 namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
+use Carbon\Carbon;
 use Exception;
+use PagarMe\Exceptions\PagarMeException;
 use Rockapps\RkLaravel\Constants\Constant;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Constants\ParameterKeys;
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
+use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\CreditCard;
-use Rockapps\RkLaravel\Models\Parameter;
-use Rockapps\RkLaravel\Interfaces\PayerInterface;
-use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\Order;
+use Rockapps\RkLaravel\Models\Parameter;
+use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\ReceivableInterface;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Traits\Payer;
 use Rockapps\RkLaravel\Traits\Receivable;
-use Carbon\Carbon;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Illuminate\Support\Str;
-use PagarMe\Exceptions\PagarMeException;
 
 class PagarMeTransaction
 {
@@ -49,77 +49,6 @@ class PagarMeTransaction
                 $this->data['payment_method'] = 'boleto';
             }
         $this->data['soft_descriptor'] = Parameter::getByKey(Constants::PGM_SOFT_DESCRIPTOR)->value;
-    }
-
-    public function chargeBoleto($boleto_expiration_date = null, $boleto_instructions = null)
-    {
-        $payment = $this->payment;
-        $payer = $this->payer;
-
-        if ($this->gateway !== Payment::GATEWAY_PAGARME_BOLETO) {
-            throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
-        }
-        if (!$payer->can_pay_with_boleto) {
-            throw new ResourceException('O cliente não pode realizar pagamentos por boleto.');
-        }
-
-        if ($boleto_expiration_date) $this->data['boleto_expiration_date'] = $boleto_expiration_date;
-        if ($boleto_instructions) $this->data['boleto_instructions'] = $boleto_instructions;
-
-        $this->setWebhook();
-
-        try {
-            $pme_transaction = PagarMe::initApi()->transactions()->create($this->data);
-            Sentry::capture('boleto novo', $pme_transaction);
-            $payment->pgm_transaction_id = $pme_transaction->id;
-            $payment->status = $pme_transaction->status;
-            $payment->boleto_barcode = $pme_transaction->boleto_barcode;
-            $payment->boleto_url = $pme_transaction->boleto_url;
-            $payment->boleto_expiration_date = Carbon::parse($pme_transaction->boleto_expiration_date)->format('Y-m-d H:i:s');
-            $payment->saveOrException();
-
-        } catch (PagarMeException $e) {
-            PagarMe::processException($e, $this->data);
-        }
-        return $payment;
-    }
-
-    public function chargeCC(CreditCard $credit_card = null)
-    {
-        $payment = $this->payment;
-        $payer = $this->payer;
-
-        if ($this->gateway !== Payment::GATEWAY_PAGARME_CC) {
-            throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
-        }
-        if (!$payer->can_pay_with_cc) {
-            throw new \App\Exceptions\ResourceException('O cliente não pode realizar pagamentos por cartão de crédito.');
-        }
-
-        $this->data['card_id'] = $payment->creditCard->pgm_card_id;
-        $data['async'] = $payment->async;
-
-        if ($payment->async) {
-            $this->setWebhook();
-        }
-
-        try {
-            $pgm_transaction = PagarMe::initApi()->transactions()->create($this->data);
-            $payment = $this->payment;
-            $payment->pgm_transaction_id = $pgm_transaction->id;
-            $payment->status = $pgm_transaction->status;
-            $payment->saveOrException();
-            if (!$payment->async) {
-                if ($payment->isPaid()) {
-                    $payment->changeStatusToPaid();
-                } else {
-                    throw new ResourceException('Seu pagamento não foi aceito.');
-                }
-            }
-        } catch (PagarMeException $e) {
-            PagarMe::processException($e, $this->data);
-        }
-        return $payment;
     }
 
     private function setPayment(Payment $payment)
@@ -152,6 +81,120 @@ class PagarMeTransaction
             ]
         ];
         $this->data['customer'] = ['id' => PagarMeCustomer::save($payer)];
+    }
+
+    /**
+     * @param PayerInterface|User $address
+     * @return bool
+     */
+    public static function addressValid(Address $address)
+    {
+        if (!$address->street) throw new ResourceException('O endereço é obrigatório');
+        if (!$address->number) throw new ResourceException('O número do endereço é obrigatório');
+        if (!$address->state) throw new ResourceException('O estado do endereço é obrigatório');
+        if (!$address->city) throw new ResourceException('A cidade do endereço é obrigatória');
+        if (!$address->district) throw new ResourceException('O bairro do endereço é obrigatório');
+        if (!$address->zipcode) throw new ResourceException('O CEP do endereço é obrigatório');
+
+        return true;
+    }
+
+    /**
+     * @param Payment $payment
+     * @return \ArrayObject|bool|ArrayObject
+     */
+    public static function cancelTransaction(Payment $payment)
+    {
+        $data = [
+            'id' => $payment->pgm_transaction_id,
+        ];
+
+        try {
+            return PagarMe::initApi()->transactions()->refund($data);
+
+        } catch (PagarMeException $e) {
+            PagarMe::processException($e, $data);
+        }
+        return false;
+    }
+
+    public function chargeBoleto($boleto_expiration_date = null, $boleto_instructions = null)
+    {
+        $payment = $this->payment;
+        $payer = $this->payer;
+
+        if ($this->gateway !== Payment::GATEWAY_PAGARME_BOLETO) {
+            throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
+        }
+        if (!$payer->can_pay_with_boleto) {
+            throw new ResourceException('O cliente não pode realizar pagamentos por boleto.');
+        }
+
+        if ($boleto_expiration_date) $this->data['boleto_expiration_date'] = $boleto_expiration_date;
+        if ($boleto_instructions) $this->data['boleto_instructions'] = $boleto_instructions;
+
+        $this->setWebhook();
+
+        try {
+            $pme_transaction = PagarMe::initApi()->transactions()->create($this->data);
+            Sentry::capture('boleto novo', $pme_transaction);
+            $payment->pgm_transaction_id = $pme_transaction->id;
+            $payment->status = $pme_transaction->status;
+            $payment->boleto_barcode = $pme_transaction->boleto_barcode;
+            $payment->boleto_url = $pme_transaction->boleto_url;
+            $payment->boleto_expiration_date = Carbon::parse($pme_transaction->boleto_expiration_date)->format('Y-m-d H:i:s');
+            $payment->save();
+
+        } catch (PagarMeException $e) {
+            PagarMe::processException($e, $this->data);
+        }
+        return $payment;
+    }
+
+    private function setWebhook()
+    {
+        if (!env('PAGARME_WEBHOOK', false)) {
+            throw new IntegrationException('É necessário definir um webhook para transações assíncronas ou boleto.', []);
+        }
+        $this->data['postback_url'] = env('PAGARME_WEBHOOK');
+    }
+
+    public function chargeCC(CreditCard $credit_card = null)
+    {
+        $payment = $this->payment;
+        $payer = $this->payer;
+
+        if ($this->gateway !== Payment::GATEWAY_PAGARME_CC) {
+            throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
+        }
+        if (!$payer->can_pay_with_cc) {
+            throw new \App\Exceptions\ResourceException('O cliente não pode realizar pagamentos por cartão de crédito.');
+        }
+
+        $this->data['card_id'] = $payment->creditCard->pgm_card_id;
+        $data['async'] = $payment->async;
+
+        if ($payment->async) {
+            $this->setWebhook();
+        }
+
+        try {
+            $pgm_transaction = PagarMe::initApi()->transactions()->create($this->data);
+            $payment = $this->payment;
+            $payment->pgm_transaction_id = $pgm_transaction->id;
+            $payment->status = $pgm_transaction->status;
+            $payment->save();
+            if (!$payment->async) {
+                if ($payment->isPaid()) {
+                    $payment->changeStatusToPaid();
+                } else {
+                    throw new ResourceException('Seu pagamento não foi aceito.');
+                }
+            }
+        } catch (PagarMeException $e) {
+            PagarMe::processException($e, $this->data);
+        }
+        return $payment;
     }
 
     public function addItem(string $id, $title, $quantity = 1, $unit_price = null, $tangible = false)
@@ -199,50 +242,6 @@ class PagarMeTransaction
             ]
         ];
         return $data;
-    }
-
-    private function setWebhook()
-    {
-        if (!env('PAGARME_WEBHOOK', false)) {
-            throw new IntegrationException('É necessário definir um webhook para transações assíncronas ou boleto.', []);
-        }
-        $this->data['postback_url'] = env('PAGARME_WEBHOOK');
-    }
-
-    /**
-     * @param Payment $payment
-     * @return \ArrayObject|bool|ArrayObject
-     */
-    public static function cancelTransaction(\Rockapps\RkLaravel\Models\Payment $payment)
-    {
-        $data = [
-            'id' => $payment->pgm_transaction_id,
-        ];
-
-        try {
-            return PagarMe::initApi()->transactions()->refund($data);
-
-        } catch (PagarMeException $e) {
-            PagarMe::processException($e, $data);
-        }
-        return false;
-    }
-
-
-    /**
-     * @param PayerInterface|User $address
-     * @return bool
-     */
-    public static function addressValid(Address $address)
-    {
-        if (!$address->street) throw new ResourceException('O endereço é obrigatório');
-        if (!$address->number) throw new ResourceException('O número do endereço é obrigatório');
-        if (!$address->state) throw new ResourceException('O estado do endereço é obrigatório');
-        if (!$address->city) throw new ResourceException('A cidade do endereço é obrigatória');
-        if (!$address->district) throw new ResourceException('O bairro do endereço é obrigatório');
-        if (!$address->zipcode) throw new ResourceException('O CEP do endereço é obrigatório');
-
-        return true;
     }
 
 

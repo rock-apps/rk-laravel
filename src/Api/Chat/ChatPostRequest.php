@@ -4,12 +4,6 @@ namespace Rockapps\RkLaravel\Api\Requests\Chat;
 
 use Rockapps\RkLaravel\Api\RequestBase;
 
-/**
- * @bodyParam message string required
- * @bodyParam chat_id int required
- * @bodyParam type string required
- *
- */
 class ChatPostRequest extends RequestBase
 {
     /**

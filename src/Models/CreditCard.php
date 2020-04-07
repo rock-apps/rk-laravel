@@ -7,6 +7,28 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 
+/**
+ * Rockapps\RkLaravel\Models\CreditCard
+ *
+ * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $owner
+ * @method static \Illuminate\Database\Eloquent\Builder|CreditCard filter($input = [], $filter = null)
+ * @method static bool|null forceDelete()
+ * @method static \Illuminate\Database\Eloquent\Builder|CreditCard newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|CreditCard newQuery()
+ * @method static \Illuminate\Database\Query\Builder|CreditCard onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder|CreditCard paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|CreditCard query()
+ * @method static bool|null restore()
+ * @method static \Illuminate\Database\Eloquent\Builder|CreditCard simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|CreditCard whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|CreditCard whereEndsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|CreditCard whereLike($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Query\Builder|CreditCard withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|CreditCard withoutTrashed()
+ * @mixin \Eloquent
+ */
 class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
     use SoftDeletes, Auditable, Filterable;
@@ -29,7 +51,7 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
         'owner_id',
     ];
 
-    public static $rules = [
+    protected $rules = [
         'pgm_card_id' => 'required',
         'holder_name' => 'required',
         'expiration_date' => 'required',
@@ -47,7 +69,7 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
             $count = $card->owner->creditCards->count();
             if ($count === 0) {
                 $card->default = true;
-            }else if ($count === 4) {
+            } else if ($count === 4) {
                 throw new ResourceException('Não é permitido ter mais do que 4 cartões cadastrados.');
             }
         });
@@ -58,7 +80,7 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
         $this->owner->creditCards()->update(['default' => false]);
 
         $this->default = true;
-        return $this->saveOrException();
+        return $this->save();
     }
 
     public function getRules()
