@@ -4,6 +4,8 @@
 
 use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCreditCard;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
 use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\Payment;
@@ -51,18 +53,23 @@ $factory->state(Payment::class, 'bank', function ($faker) {
         'gateway' => Payment::GATEWAY_BANK_TRANSFER,
     ];
 });
-$factory->state(Payment::class, 'cc', function ($faker) {
+$factory->state(Payment::class, 'cc-paid', function ($faker) {
 
     $customer = factory(Customer::class)->create([
         'can_pay_with_cc' => true,
     ]);
+    PagarMeCustomer::save($customer);
+
+    $number = '4242424242424242';
+    $cvv = '123';
+    $exp = '1223';
+
+    $card = PagarMeCreditCard::create($customer->name, $number, $exp, $cvv, $customer);
+
     return [
         'payer_id' => $customer->id,
         'payer_type' => Customer::class,
-        'credit_card_id' => factory(CreditCard::class)->create([
-            'owner_id' => $customer->id,
-            'owner_type' => Customer::class,
-        ])->id,
+        'credit_card_id' => $card->id,
         'address_id' => factory(Address::class)->create([
             'related_type' => Customer::class,
             'related_id' => $customer->id

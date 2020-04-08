@@ -2,15 +2,17 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use Carbon\Carbon;
 use EloquentFilter\Filterable;
+use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Str;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeTransaction;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
+use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
+use Rockapps\RkLaravel\Traits\Attributes\PaymentAttributesTrait;
+use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
 
 /**
  * Rockapps\RkLaravel\Models\Payment
@@ -83,7 +85,9 @@ use Rockapps\RkLaravel\Interfaces\PayerInterface;
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes, Auditable, Notifiable, Filterable;
+    use SoftDeletes, Auditable, Notifiable, Filterable, Statable;
+    use PaymentStateTrait;
+    use PaymentAttributesTrait;
 
     const STATUS_NOT_STARTED = 'NOT_STARTED';
     const STATUS_PROCESSING = 'PROCESSING';
@@ -130,7 +134,8 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'boleto_expiration_date',
     ];
     protected $attributes = [
-        'status' => self::STATUS_NOT_STARTED
+        'status' => self::STATUS_NOT_STARTED,
+        'async' => false,
     ];
     protected $fillable = [
         'credit_card_id',
@@ -141,6 +146,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'boleto_barcode',
         'value',
         'status',
+        'async',
         'pgm_transaction_id',
         'payer_id',
         'address_id',
@@ -172,90 +178,20 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'payer_id.required' => 'O pagador é obrigatório.',
     ];
 
-    public static function boot()
+    protected function getGraph()
     {
-        parent::boot();
-        self::saving(function (Payment $payment) {
-
-            $original_status = $payment->getOriginal('status');
-
-            if (!$original_status || $original_status === $payment->status) return true;
-
-            switch ($payment->status) {
-                case Payment::STATUS_PAID:
-                    $payment->changeStatusToPaid();
-                    break;
-                case Payment::STATUS_REFUSED:
-                    $payment->changeStatusToRefused();
-                    break;
-            }
-            return true;
-        });
+        return 'payment'; // the SM config to use
     }
-
-    public function changeStatusToPaid($change_purchaseable = true)
-    {
-        $this->status = self::STATUS_PAID;
-        $this->paid_at = Carbon::now();
-
-        if (config('rk-laravel.payment.trigger_events')) {
-            $class = config('rk-laravel.payment.event_payment_paid');
-            event(new $class($this));
-        }
-
-        if ($change_purchaseable) {
-            return $this->changePurchaseableStatus();
-        }
-
-        return true;
-    }
-
-    /** @noinspection PhpUndefinedMethodInspection */
-    public function changePurchaseableStatus()
-    {
-        /*
-         * Não verificar com $this->purchaseable pois ele vai chamar o relacionamento e disparar um erro caso o relacionamento não exista
-         */
-        if ($this->purchaseable_type) {
-
-            if ($this->isPaid()) {
-                $this->purchaseable->confirmPaid();
-                return $this->purchaseable->save();
-            } else {
-                $this->purchaseable->confirmUnpaid();
-                return $this->purchaseable->save();
-            }
-        }
-        return true;
-    }
-
 
     public function isPaid()
     {
-        return $this->status === self::STATUS_PAID;
-    }
-
-    public function changeStatusToRefused($change_purchaseable = true)
-    {
-        $this->status = self::STATUS_REFUSED;
-        $this->paid_at = null;
-
-        if (config('rk-laravel.payment.trigger_events')) {
-            $class = config('rk-laravel.payment.event_payment_refused');
-            event(new $class($this));
-        }
-
-        if ($change_purchaseable) {
-            return $this->changePurchaseableStatus();
-        }
-
-        return true;
+        return $this->status === self::STATUS_PAID && $this->paid_at;
     }
 
     public function validate($rules = [])
     {
         if ($this->creditCard && $this->creditCard->owner->id !== $this->payer->id) {
-            $this->validationErrors->add('not_owner', 'Não possui permissão para realizar essa tarefa');
+            $this->validationErrors->add('not_owner', 'Este cartão não pertence a este pagador.');
         }
 
         /** @var PayerInterface $payer */
@@ -284,6 +220,11 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return parent::validate($rules);
     }
 
+    /*
+     *
+     * RELATION
+     *
+     */
     public function purchaseable()
     {
         return $this->morphTo('purchaseable');
@@ -304,20 +245,6 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return $this->hasOne(Address::class, 'id', 'address_id');
     }
 
-    public function changeStatusAndNotify($status)
-    {
-        $status = Str::upper($status);
-
-        if ($status === self::STATUS_PAID) {
-            $this->changeStatusToPaid();
-        } elseif ($status === self::STATUS_REFUSED) {
-            $this->changeStatusToRefused();
-        } else {
-            $this->status = $status;
-        }
-        return $this->save();
-    }
-
     /**
      * @param $item_title
      * @return $this|Payment
@@ -325,17 +252,19 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
      */
     public function charge($item_title)
     {
-        switch ($this->gateway) {
+        if($this->isPaid()) {
+            throw new ResourceException('Este pagamento já encontra-se pago');
+        }
 
+        switch ($this->gateway) {
             case Payment::GATEWAY_BANK_TRANSFER:
             case Payment::GATEWAY_CASH:
                 $this->save();
-                $this->changePurchaseableStatus();
                 return $this;
 
             case Payment::GATEWAY_FATURA:
                 // No modo fatura, não é criado um pagamento
-                $this->changePurchaseableStatus();
+                $this->changePurchaseableStatus(true);
                 return $this;
 
             case Payment::GATEWAY_PAGARME_CC:
@@ -348,50 +277,17 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeBoleto($this->boleto_expiration_date, $this->boleto_instructions);
         }
-        throw new ResourceException('Tipo de pagamento inválido.');
+        return $this;
     }
 
-    /*
-     *
-     * MUTATORS
-     *
-     */
-
-    public function cancel()
+    public function changePurchaseableStatus($approved = true)
     {
-        if ($this->pgm_transaction_id) {
-            if ($this->gateway === self::GATEWAY_PAGARME_CC && in_array($this->status, [self::STATUS_PROCESSING, self::STATUS_PAID])) {
-                return PagarMeTransaction::cancelTransaction($this);
-            }
+        /*
+         * Não verificar com $this->purchaseable pois ele vai chamar o relacionamento e disparar um erro caso o relacionamento não exista
+         */
+        if ($this->purchaseable_type && $this->purchaseable_id) {
+            $this->purchaseable->apply($approved ? PurchaseableInterface::STATUS_GRANTED : PurchaseableInterface::STATUS_BLOCKED);
         }
-
-        if (in_array($this->status, [
-            self::STATUS_PAID,
-            self::STATUS_PROCESSING,
-            self::STATUS_NOT_STARTED,
-        ])) {
-            $this->status = self::STATUS_CANCELED;
-            $this->paid_at = null;
-            $this->save();
-            $this->changePurchaseableStatus();
-            return true;
-        }
-        return false;
+        return true;
     }
-
-    public function getValueAsInt()
-    {
-        return number_format($this->value, 2, '', '');
-    }
-
-    public function setStatusAttribute($status)
-    {
-        $this->attributes['status'] = Str::upper($status);
-    }
-
-    public function setValueAttribute($value)
-    {
-        $this->attributes['value'] = round($value, 2);
-    }
-
 }

@@ -25,44 +25,12 @@ class RkLaravelServiceProvider extends ServiceProvider
         $this->registerEloquentFactoriesFrom(__DIR__ . '/../tests/factories');
 
 
-        $files = [
-            'create_parameters_table',
-            'create_users_table',
-            'alter_table_users_add_pagarme',
-            'create_user_devices_table',
-            'create_addresses_table',
-            'create_bank_accounts_table',
-            'create_credit_cards_table',
-            'create_payments_table',
-            'create_companies_table',
-        ];
-
-        $publish = [];
-        foreach ($files as $k => $file) {
-            $publish[__DIR__ . "/../database/migrations/$file.php.stub"] = database_path('migrations/' . date('Y_m_d_Hi', time()) . ($k < 10 ? "0$k" : $k) . '_' . $file . '.php');
-        }
-
-        $this->publishes($publish, 'rk-migration');
-
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__ . '/../config/config.php' => config_path('rk-laravel.php'),
             ], 'config');
 
-//            if (! class_exists('CreatePostsTable')) {
-            $this->publishes([
-                __DIR__ . '/../database/migrations/create_parameters_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_create_parameters_table.php'),
-                __DIR__ . '/../database/migrations/create_users_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_create_users_table.php'),
-                __DIR__ . '/../database/migrations/alter_table_users_add_pagarme.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_alter_table_users_add_pagarme.php'),
-                __DIR__ . '/../database/migrations/create_user_devices_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_create_user_devices_table.php'),
-                __DIR__ . '/../database/migrations/create_addresses_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_create_addresses_table.php'),
-                __DIR__ . '/../database/migrations/create_bank_accounts_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_create_bank_accounts_table.php'),
-                __DIR__ . '/../database/migrations/create_credit_cards_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_create_credit_cards_table.php'),
-                __DIR__ . '/../database/migrations/create_payments_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_create_payments_table.php'),
-                __DIR__ . '/../database/migrations/create_companies_table.php.stub' => database_path('migrations/' . date('Y_m_d_His', time()) . '_create_companies_table.php'),
-                // you can add any number of migrations here
-            ], 'migrations');
-//            }
+            $this->publishMigration();
 
             // Publishing the views.
             /*$this->publishes([
@@ -96,6 +64,31 @@ class RkLaravelServiceProvider extends ServiceProvider
         $this->app->make(Factory::class)->load($path);
     }
 
+    private function publishMigration()
+    {
+//            if (! class_exists('CreatePostsTable')) {
+        $files = [
+            'create_parameters_table',
+            'create_state_history_table',
+            'create_users_table',
+            'alter_table_users_add_pagarme',
+            'create_user_devices_table',
+            'create_addresses_table',
+            'create_bank_accounts_table',
+            'create_credit_cards_table',
+            'create_payments_table',
+            'create_companies_table',
+        ];
+
+        $publish = [];
+        foreach ($files as $k => $file) {
+            $publish[__DIR__ . "/../database/migrations/$file.php.stub"] = database_path('migrations/' . date('Y_m_d_Hi', time()) . ($k < 10 ? "0$k" : $k) . '_' . $file . '.php');
+        }
+
+        $this->publishes($publish, 'rk-migration');
+//            }
+    }
+
     /**
      * Register the application services.
      */
@@ -103,6 +96,7 @@ class RkLaravelServiceProvider extends ServiceProvider
     {
         // Automatically apply the package configuration
         $this->mergeConfigFrom(__DIR__ . '/../config/config.php', 'rk-laravel');
+        $this->mergeConfigFrom(__DIR__ . '/../config/state-machine.php', 'config');
 
         // Register the main class to use with the facade
         $this->app->singleton('rk-laravel', function () {

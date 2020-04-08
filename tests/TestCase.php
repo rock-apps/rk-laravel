@@ -2,8 +2,7 @@
 
 namespace Rockapps\RkLaravel\Tests;
 
-use Rockapps\RkLaravel\Constants\Constants;
-use Rockapps\RkLaravel\Models\Parameter;
+use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\RkLaravelServiceProvider;
 
 class TestCase extends \Orchestra\Testbench\TestCase
@@ -13,6 +12,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
     {
         // import the CreatePostsTable class from the migration
         include_once __DIR__ . '/../database/migrations/create_users_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_state_history_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_user_devices_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_parameters_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_credit_cards_table.php.stub';
@@ -28,6 +28,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
 
         // run the up() method of that migration class
         (new \CreateParametersTable)->up();
+        (new \CreateStateHistoryTable)->up();
         (new \CreateUsersTable)->up();
         (new \CreateCreditCardsTable)->up();
         (new \CreateBankAccountsTable)->up();
@@ -39,10 +40,23 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreateCompaniesTable)->up();
         (new \AlterTableUsersAddPagarme)->up();
 
+        // Setup default database to use sqlite :memory:
+        $app['config']->set('state-machine', ['payment' => Payment::$state_machine]);
     }
 
     protected function getPackageProviders($app)
     {
-        return [RkLaravelServiceProvider::class];
+        return [
+            RkLaravelServiceProvider::class,
+            \Sebdesign\SM\ServiceProvider::class,
+        ];
+    }
+
+    protected function getPackageAliases($app)
+    {
+        return [
+            'StateMachine' => \Sebdesign\SM\Facade::class,
+//            'Acme' => 'Acme\Facade'
+        ];
     }
 }

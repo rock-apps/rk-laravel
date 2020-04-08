@@ -52,8 +52,14 @@ class PagarMe
             $payment->value = $transactions->authorized_amount / 100;
             $payment->save();
         }
+
         if ($payment->status != $current_status) {
-            $payment->changeStatusAndNotify($current_status);
+            if ($payment->canApply($current_status)) {
+                $payment->apply($current_status);
+                $payment->save();
+            } else {
+                Sentry::capture("Tentativa Inválida de Trocar de State Atual($payment->status) Futuro($current_status)", $payment->getAttributes());
+            }
         }
     }
 

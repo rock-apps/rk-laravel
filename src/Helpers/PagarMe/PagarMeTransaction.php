@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Support\Str;
 use PagarMe\Exceptions\PagarMeException;
 use Rockapps\RkLaravel\Constants\Constant;
 use Rockapps\RkLaravel\Constants\Constants;
@@ -14,7 +15,6 @@ use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\Company;
-use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\Order;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
@@ -38,20 +38,6 @@ class PagarMeTransaction
      * @throws Exception
      */
     public function __construct(Payment $payment)
-    {
-        $this->setPayment($payment);
-        $this->gateway = $payment->gateway;
-
-        if ($this->gateway === Payment::GATEWAY_PAGARME_CC) {
-            $this->data['payment_method'] = 'credit_card';
-        } else
-            if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO) {
-                $this->data['payment_method'] = 'boleto';
-            }
-        $this->data['soft_descriptor'] = Parameter::getByKey(Constants::PGM_SOFT_DESCRIPTOR)->value;
-    }
-
-    private function setPayment(Payment $payment)
     {
         $this->payment = $payment;
         $this->data['metadata'] = [
@@ -81,7 +67,18 @@ class PagarMeTransaction
             ]
         ];
         $this->data['customer'] = ['id' => PagarMeCustomer::save($payer)];
+
+        $this->gateway = $payment->gateway;
+
+        if ($this->gateway === Payment::GATEWAY_PAGARME_CC) {
+            $this->data['payment_method'] = 'credit_card';
+        } else
+            if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO) {
+                $this->data['payment_method'] = 'boleto';
+            }
+        $this->data['soft_descriptor'] = Parameter::getByKey(Constants::PGM_SOFT_DESCRIPTOR)->value;
     }
+
 
     /**
      * @param PayerInterface|User $address
@@ -101,10 +98,17 @@ class PagarMeTransaction
 
     /**
      * @param Payment $payment
-     * @return \ArrayObject|bool|ArrayObject
+     * @return \ArrayObject|bool
      */
-    public static function cancelTransaction(Payment $payment)
+    public static function refundTransaction(Payment $payment)
     {
+        $transaction = PagarMe::initApi()->transactions()->get([
+            'id' => $payment->pgm_transaction_id,
+        ]);
+        if ($transaction->status === 'refunded') {
+            return $transaction;
+        }
+
         $data = [
             'id' => $payment->pgm_transaction_id,
         ];
@@ -159,7 +163,7 @@ class PagarMeTransaction
         $this->data['postback_url'] = env('PAGARME_WEBHOOK');
     }
 
-    public function chargeCC(CreditCard $credit_card = null)
+    public function chargeCC()
     {
         $payment = $this->payment;
         $payer = $this->payer;
@@ -168,11 +172,15 @@ class PagarMeTransaction
             throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
         }
         if (!$payer->can_pay_with_cc) {
-            throw new \App\Exceptions\ResourceException('O cliente não pode realizar pagamentos por cartão de crédito.');
+            throw new ResourceException('O cliente não pode realizar pagamentos por cartão de crédito.');
+        }
+        if (!$payment->creditCard->pgm_card_id) {
+            throw new ResourceException('Cartão não encontrado.');
         }
 
         $this->data['card_id'] = $payment->creditCard->pgm_card_id;
-        $data['async'] = $payment->async;
+
+        $this->data['async'] = $payment->async;
 
         if ($payment->async) {
             $this->setWebhook();
@@ -182,12 +190,10 @@ class PagarMeTransaction
             $pgm_transaction = PagarMe::initApi()->transactions()->create($this->data);
             $payment = $this->payment;
             $payment->pgm_transaction_id = $pgm_transaction->id;
-            $payment->status = $pgm_transaction->status;
+            $payment->apply(Str::upper($pgm_transaction->status));
             $payment->save();
             if (!$payment->async) {
-                if ($payment->isPaid()) {
-                    $payment->changeStatusToPaid();
-                } else {
+                if (!$payment->isPaid()) {
                     throw new ResourceException('Seu pagamento não foi aceito.');
                 }
             }

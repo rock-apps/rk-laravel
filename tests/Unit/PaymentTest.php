@@ -31,57 +31,38 @@ class PaymentTest extends TestCase
     }
 
     /** @test */
-    function payment_create_approved()
+    function payment_create()
     {
-        $customer = factory(Customer::class)->create([
-            'can_pay_with_cash' => true,
-        ]);
-        $address = factory(Address::class)->create([
-            'related_type' => Customer::class,
-            'related_id' => $customer->id
-        ]);
-        $payment = factory(Payment::class)->states('cash')->create([
-            'value' => mt_rand(1, 100) + mt_rand(1, 99) / 100,
-            'gateway' => Payment::GATEWAY_CASH,
-            'status' => Payment::STATUS_PAID,
-            'payer_id' => $customer->id,
-            'payer_type' => Customer::class,
-            'credit_card_id' => null,
-            'boleto_instructions' => null,
-            'boleto_expiration_date' => null,
-            'boleto_barcode' => null,
-            'pgm_transaction_id' => null,
-            'address_id' => $address->id,
-        ]);
-//        $payment->saveOrException();
+        /** @var Payment $payment */
+        $payment = factory(Payment::class)->states('cash')->create();
         $this->assertDatabaseHas('payments', $payment->getAttributes());
         $this->assertGreaterThan(0, $payment->value);
-        $this->assertEquals($customer->payments()->first()->id, $payment->id);
-        $this->assertNotNull($payment->paid_at);
-        $this->assertEquals($payment->status, Payment::STATUS_PAID);
+        $this->assertFalse($payment->isPaid());
+
     }
 
     /** @test */
-    function payment_create_new_then_approve()
+    function payment_create_new_then_charge_approve_then_cancel()
     {
         /** @var Payment $payment */
 
         $payment = factory(Payment::class)->state('cash')->create();
         $this->assertNull($payment->paid_at);
         $payment->charge('TEST_CASH');
-        $this->assertNull($payment->paid_at);
+        $this->assertFalse($payment->isPaid());
         $this->assertEquals($payment->status, Payment::STATUS_NOT_STARTED);
-        $payment->changeStatusToPaid();
-        $this->assertNotNull($payment->paid_at);
-        $this->assertEquals($payment->status, Payment::STATUS_PAID);
-        $payment->cancel();
-        $this->assertNull($payment->paid_at);
+
+        $payment->apply(Payment::STATUS_PAID);
+        $this->assertTrue($payment->isPaid());
+
+        $payment->apply(Payment::STATUS_CANCELED);
+        $this->assertFalse($payment->isPaid());
         $this->assertEquals($payment->status, Payment::STATUS_CANCELED);
     }
 
 
     /** @test */
-    function payment_not_allowed_bank()
+    function payment_methos_bank_not_allowed()
     {
         $customer = factory(Customer::class)->create([
             'can_pay_with_bank' => false,
@@ -98,7 +79,7 @@ class PaymentTest extends TestCase
     }
 
     /** @test */
-    function payment_create_credit_card_in_pagar_me_success()
+    function payment_create_credit_card_in_pagar_me_success_sync()
     {
         $customer = factory(Customer::class)->create();
         $address = factory(Address::class)->create([
@@ -110,24 +91,64 @@ class PaymentTest extends TestCase
         $card = PagarMeCreditCard::create($customer->name, '4242424242424242', '1223', '123', $customer);
 
         $payment = new Payment([
-            'value' => mt_rand(1, 100) + mt_rand(1, 99) / 100,
+            'value' => 150.50,
             'gateway' => Payment::GATEWAY_PAGARME_CC,
             'payer_id' => $customer->id,
             'payer_type' => Customer::class,
             'credit_card_id' => $card->id,
-            'pgm_transaction_id' => null,
+            'address_id' => $address->id,
+            'async' => false,
+        ]);
+        $payment->charge("PEDIDO-TESTE");
+
+        $this->assertEquals($customer->payments()->first()->id, $payment->id);
+        $this->assertNotNull($payment->id);
+        $this->assertNotNull($payment->pgm_transaction_id);
+        $this->assertTrue($payment->isPaid());
+
+    }
+
+    /** @test */
+    function payment_create_credit_card_in_pagar_me_success_async()
+    {
+        $customer = factory(Customer::class)->create();
+        $address = factory(Address::class)->create([
+            'related_type' => Customer::class,
+            'related_id' => $customer->id
+        ]);
+        PagarMeCustomer::save($customer);
+
+        $card = PagarMeCreditCard::create($customer->name, '4242424242424242', '1223', '123', $customer);
+
+        $payment = new Payment([
+            'value' => 150.50,
+            'gateway' => Payment::GATEWAY_PAGARME_CC,
+            'payer_id' => $customer->id,
+            'payer_type' => Customer::class,
+            'credit_card_id' => $card->id,
             'address_id' => $address->id,
             'async' => true,
         ]);
         $payment->charge("PEDIDO-TESTE");
-        $payment->save();
 
+
+        $this->assertEquals($customer->payments()->first()->id, $payment->id);
         $this->assertNotNull($payment->id);
-        $this->assertNotNull($payment->paid_at);
         $this->assertNotNull($payment->pgm_transaction_id);
-        $this->assertEquals($payment->status, Payment::STATUS_PAID);
+        $this->assertFalse($payment->isPaid());
+        $this->assertEquals($payment->status, Payment::STATUS_PROCESSING);
+
+        PagarMe::webhook([
+            'pgm_transaction_id' => $payment->pgm_transaction_id,
+            'current_status' => 'paid',
+        ], true);
+
+        $new_p = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
+        $this->assertEquals($new_p->status, Payment::STATUS_PAID);
+        $this->assertTrue($new_p->isPaid());
 
     }
+
 
     /** @test */
     function payment_create_credit_card_in_pagar_me_reject()
@@ -148,9 +169,8 @@ class PaymentTest extends TestCase
             'payer_type' => Customer::class,
             'credit_card_id' => $card->id,
             'address_id' => $address->id,
-            'async' => true,
+            'async' => false,
         ]);
-//        $this->expectExceptionMessage('Seu pagamento não foi aceito.');
         try {
             $payment->charge("PEDIDO-CARTAO");
         } catch (\Exception $e) {
@@ -184,7 +204,7 @@ class PaymentTest extends TestCase
             'async' => false,
 //            'relateable_id' => $request->get('relateable_id'),
 //            'relateable_type' => Order::class,
-//            'boleto_instructions' => 'Teste Teste',
+            'boleto_instructions' => 'Teste Teste',
 //            'boleto_expiration_date' => '',
         ]);
         $payment->charge('PEDIDO-BOLETO');
@@ -204,7 +224,48 @@ class PaymentTest extends TestCase
             'current_status' => 'paid',
         ], true);
 
-        $new_p = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
-        $this->assertEquals($new_p->status, Payment::STATUS_PAID);
+        $new_payment = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
+        $this->assertEquals($new_payment->status, Payment::STATUS_PAID);
+    }
+
+    /** @test */
+    function payment_refund_webhook()
+    {
+        /** @var Payment $payment */
+        $payment = factory(Payment::class)->state('cc-paid')->create();
+        $payment->charge('Teste Refund');
+        $this->assertTrue($payment->isPaid());
+
+        $transaction = PagarMe::initApi()->transactions()->refund([
+            'id' => $payment->pgm_transaction_id,
+        ]);
+        PagarMe::webhook([
+            'pgm_transaction_id' => $payment->pgm_transaction_id,
+            'current_status' => $transaction->status,
+        ], true);
+
+        $new_payment = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
+        $this->assertEquals($new_payment->status,Payment::STATUS_REFUNDED);
+        $this->assertFalse($new_payment->isPaid());
+    }
+
+    /** @test */
+    function payment_refund_manual()
+    {
+        /** @var Payment $payment */
+        $payment = factory(Payment::class)->state('cc-paid')->create();
+        $payment->charge('Teste Refund');
+        $this->assertTrue($payment->isPaid());
+
+        $payment->apply(Payment::STATUS_REFUNDED);
+
+        $transaction = PagarMe::initApi()->transactions()->get([
+            'id' => $payment->pgm_transaction_id,
+        ]);
+
+        $this->assertEquals($transaction->status,'refunded');
+
+        $this->assertEquals($payment->status,Payment::STATUS_REFUNDED);
+        $this->assertFalse($payment->isPaid());
     }
 }
