@@ -4,12 +4,18 @@ namespace Rockapps\RkLaravel\Interfaces;
 
 interface PurchaseableInterface
 {
-    const STATUS_GRANTED = 'GRANTED';
+    const STATUS_CONFIRMED = 'CONFIRMED';
     const STATUS_PENDING = 'PENDING';
     const STATUS_BLOCKED = 'BLOCKED';
 
-    public function confirmPaid();
+//    protected function getGraph();
 
-    public function confirmRefused();
+    public function isConfirmed();
+
+    public function CONFIRMED();
+
+    public function PENDING();
+
+    public function BLOCKED();
 }
 

@@ -28,6 +28,32 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
  * @method static \Illuminate\Database\Query\Builder|CreditCard withTrashed()
  * @method static \Illuminate\Database\Query\Builder|CreditCard withoutTrashed()
  * @mixin \Eloquent
+ * @property int $id
+ * @property string $pgm_card_id
+ * @property string $holder_name
+ * @property string $expiration_date
+ * @property string $brand
+ * @property string $last_digits
+ * @property bool $valid
+ * @property bool $default
+ * @property string $owner_type
+ * @property int $owner_id
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereBrand($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereDefault($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereExpirationDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereHolderName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereLastDigits($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereOwnerId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereOwnerType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard wherePgmCardId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\CreditCard whereValid($value)
  */
 class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

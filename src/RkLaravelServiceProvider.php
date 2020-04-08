@@ -78,6 +78,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_credit_cards_table',
             'create_payments_table',
             'create_companies_table',
+            'create_orders_table',
         ];
 
         $publish = [];

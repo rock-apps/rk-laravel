@@ -63,8 +63,9 @@ return array(
     */
 
     'model_locations' => array(
-//        'app/Models',
-        'src/Models'
+        'app/Models',
+        'src/Models',
+        'tests/Models',
     ),
 
 

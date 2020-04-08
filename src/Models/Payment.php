@@ -82,6 +82,8 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  * @mixin \Eloquent
  * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $payer
  * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $purchaseable
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
+ * @property-read int|null $state_history_count
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -286,7 +288,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
          * Não verificar com $this->purchaseable pois ele vai chamar o relacionamento e disparar um erro caso o relacionamento não exista
          */
         if ($this->purchaseable_type && $this->purchaseable_id) {
-            $this->purchaseable->apply($approved ? PurchaseableInterface::STATUS_GRANTED : PurchaseableInterface::STATUS_BLOCKED);
+            $this->purchaseable->apply($approved ? PurchaseableInterface::STATUS_CONFIRMED : PurchaseableInterface::STATUS_BLOCKED);
         }
         return true;
     }
