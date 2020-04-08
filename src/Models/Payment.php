@@ -292,6 +292,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
          */
         if ($this->purchaseable_type && $this->purchaseable_id) {
             $this->purchaseable->apply($approved ? PurchaseableInterface::STATUS_CONFIRMED : PurchaseableInterface::STATUS_BLOCKED);
+            $this->purchaseable->save();
         }
         return true;
     }

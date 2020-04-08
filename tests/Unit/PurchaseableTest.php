@@ -4,16 +4,11 @@ namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCreditCard;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
-use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Tests\Models\Customer;
+use Rockapps\RkLaravel\Tests\Models\Order;
 use Rockapps\RkLaravel\Tests\TestCase;
-use function mt_rand;
 
 class PurchaseableTest extends TestCase
 {
@@ -31,13 +26,53 @@ class PurchaseableTest extends TestCase
     }
 
     /** @test */
-    function payment_create()
+    function purchaseable_create()
     {
-        /** @var Payment $payment */
-        $payment = factory(Payment::class)->states('cash')->create();
+        /** @var Order $order */
+        $order = factory(Order::class)->create();
+        $this->assertDatabaseHas('orders', $order->getAttributes());
+        $this->assertGreaterThan(0, $order->value);
+        $this->assertFalse($order->isConfirmed());
+        $this->assertEquals($order->status, Order::STATUS_PENDING);
+        $order->apply(Order::STATUS_CONFIRMED);
+        $this->assertEquals($order->status, Order::STATUS_CONFIRMED);
+    }
+
+    /** @test */
+    function purchaseable_create_with_payment()
+    {
+        $customer = factory(Customer::class)->state('cash')->create();
+//        $order = factory(Order::class)->create();
+
+        /** @var Order $order */
+        $order = factory(Order::class)->create();
+        $payment = new Payment([
+            'value' => 150.50,
+            'gateway' => Payment::GATEWAY_CASH,
+            'payer_id' => $customer->id,
+            'payer_type' => Customer::class,
+            'purchaseable_type' => Order::class,
+            'purchaseable_id' => $order->id,
+        ]);
+        $payment->charge('TEST_CASH');
         $this->assertDatabaseHas('payments', $payment->getAttributes());
-        $this->assertGreaterThan(0, $payment->value);
         $this->assertFalse($payment->isPaid());
+        $this->assertDatabaseHas('orders', $order->getAttributes());
+        $this->assertFalse($order->isConfirmed());
+        $this->assertEquals($order->status, Order::STATUS_PENDING);
+
+        $payment->apply(Payment::STATUS_PAID);
+        $this->assertTrue($payment->isPaid());
+        $order = $order->refresh();
+        $this->assertTrue($order->isConfirmed());
+        $this->assertEquals($order->status, Order::STATUS_CONFIRMED);
+
+
+        $payment->apply(Payment::STATUS_CANCELED);
+        $this->assertFalse($payment->isPaid());
+        $order = $order->refresh();
+        $this->assertFalse($order->isConfirmed());
+        $this->assertEquals($order->status, Order::STATUS_BLOCKED);
 
     }
 

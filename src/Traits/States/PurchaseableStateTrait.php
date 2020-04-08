@@ -4,13 +4,15 @@
 namespace Rockapps\RkLaravel\Traits\States;
 
 use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
+use Rockapps\RkLaravel\Tests\Models\Order;
 
 trait PurchaseableStateTrait
 {
 
     public static $state_machine = [
         // class of your domain object
-        'class' => PurchaseableInterface::class,
+//        'class' => PurchaseableInterface::class,
+        'class' => Order::class,
 
         // name of the graph (default is "default")
         'graph' => 'purchaseable',

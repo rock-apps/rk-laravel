@@ -4,13 +4,23 @@
 
 use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
-use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\User;
-use Rockapps\RkLaravel\Tests\Models\Company;
 use Rockapps\RkLaravel\Tests\Models\Customer;
 
 $factory->define(Customer::class, function (Faker $faker) {
     return app(Illuminate\Database\Eloquent\Factory::class)
-        ->raw(User::class,[]);
-
+        ->raw(User::class, []);
 });
+
+$factory->state(Customer::class, 'bank', [
+    'can_pay_with_bank' => true,
+]);
+$factory->state(Customer::class, 'cash', [
+    'can_pay_with_cash' => true,
+]);
+$factory->state(Customer::class, 'boleto', [
+    'can_pay_with_boleto' => true,
+]);
+$factory->state(Customer::class, 'cc', [
+    'can_pay_with_cc' => true,
+]);

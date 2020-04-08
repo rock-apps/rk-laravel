@@ -7,12 +7,8 @@ use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use OwenIt\Auditing\Auditable;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
 use Rockapps\RkLaravel\Models\ModelBase;
-use Rockapps\RkLaravel\Models\Parameter;
-use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Traits\Attributes\PurchaseableAttributesTrait;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasPayment;
@@ -70,14 +66,14 @@ use Rockapps\RkLaravel\Traits\States\PurchaseableStateTrait;
  */
 class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, PurchaseableInterface
 {
-    use HasAddress, PurchaseableStateTrait, PurchaseableAttributesTrait, Statable, HasPayment, SoftDeletes, Auditable, Notifiable, Filterable;
+    use Statable, HasPayment, SoftDeletes, Auditable, Notifiable, Filterable;
+    use HasAddress, PurchaseableStateTrait, PurchaseableAttributesTrait;
 
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
 
     protected $casts = [
         'value' => 'float',
-        'payer_id' => 'int',
     ];
 
     protected $dates = [];
@@ -94,8 +90,9 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
         'owner_id',
         'owner_type',
     ];
+
     protected $rules = [
-        'address_id' => 'required|numeric|exists:addresses,address_id,id,{$address_id}',
+//        'address_id' => 'required|numeric|exists:addresses,address_id,id,{$address_id}',
         'owner_id' => 'required|numeric',
         'owner_type' => 'required|string',
         'value' => 'required|numeric|gt:0',
@@ -107,36 +104,36 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
 //        'address_id.required' => 'Endereço inválido.',
     ];
 
-    public function validate($rules = [])
-    {
-        if ($this->status === Payment::GATEWAY_FATURA && !$payer->can_pay_with_boleto) {
-            throw new ResourceException('O cliente não pode realizar pagamentos faturados.');
-        }
-        return parent::validate($rules);
-    }
-
     public static function boot()
     {
         parent::boot();
-        self::saving(function (Parameter $parameter) {
-            cache()->forget('parameters.key.' . $parameter->key);
-            cache()->forget('parameters.all');
-        });
+//        self::saving(function (Parameter $parameter) {
+//            cache()->forget('parameters.key.' . $parameter->key);
+//            cache()->forget('parameters.all');
+//        });
+    }
+
+    public function validate($rules = [])
+    {
+//        if ($this->status === Payment::GATEWAY_FATURA && !$payer->can_pay_with_boleto) {
+//            throw new ResourceException('O cliente não pode realizar pagamentos faturados.');
+//        }
+        return parent::validate($rules);
     }
 
     public function CONFIRMED()
     {
-
+        // Criar evento indicando a confirmação
     }
 
     public function PENDING()
     {
-
+        //
     }
 
     public function BLOCKED()
     {
-
+        // Criar evento indicando o bloqueio
     }
 
     public function isConfirmed()
