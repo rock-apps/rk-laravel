@@ -6,22 +6,16 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Str;
 use PagarMe\Exceptions\PagarMeException;
-use Rockapps\RkLaravel\Constants\Constant;
 use Rockapps\RkLaravel\Constants\Constants;
-use Rockapps\RkLaravel\Constants\ParameterKeys;
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\Address;
-use Rockapps\RkLaravel\Models\Company;
-use Rockapps\RkLaravel\Models\Order;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
-use Rockapps\RkLaravel\Models\ReceivableInterface;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Traits\Payer;
-use Rockapps\RkLaravel\Traits\Receivable;
 
 class PagarMeTransaction
 {
@@ -49,6 +43,7 @@ class PagarMeTransaction
         ];
         $this->data['amount'] = $payment->getValueAsInt();
 
+        /** @var PayerInterface $payer */
         $payer = $payment->payer;
         $this->payer = $payer;
         $address = $payment->address;
@@ -59,14 +54,14 @@ class PagarMeTransaction
             'address' => [
                 'country' => 'br',
                 'street' => $address->street,
-                'street_number' => join(', ', [$payer->number, $payer->complement]),
+                'street_number' => join(', ', [$address->number, $address->complement]),
                 'state' => $address->state,
                 'city' => $address->city,
                 'neighborhood' => $address->district,
                 'zipcode' => $address->zipcode,
             ]
         ];
-        $this->data['customer'] = ['id' => PagarMeCustomer::save($payer)];
+        $this->data['customer'] = ['id' => PagarMeCustomer::save($payer)->pgm_customer_id];
 
         $this->gateway = $payment->gateway;
 
@@ -214,41 +209,41 @@ class PagarMeTransaction
         ];
     }
 
-    /**
-     * @param ReceivableInterface $receivable
-     * @param array $data
-     * @return array
-     */
-    public function setReceivable(ReceivableInterface $receivable): array
-    {
-        # TODO: Adicionar paramentro "PGM_PRINCIPAL_RECEBEDOR_ID" para que volte a funcionar, utilizado somente para modo split
-        throw new ResourceException('Receivable não implementado/testado.');
-        if (!$receivable->pgm_recipient_id) throw new ResourceException('O recebedor não possui conta bancária associada.');
-
-        if ($receivable->pgm_receivable_tax) {
-            $tax = $receivable->pgm_receivable_tax;
-        } else {
-            $tax = Parameter::getByKey(ParameterKeys::PGM_RECEIVABLE_DEFAULT_TAX)->value_float;
-        }
-
-        $this->data['split_rules'] = [
-            [
-                'recipient_id' => $receivable->pgm_recipient_id,
-                'percentage' => $tax,
-                'amount' => 1,
-                'liable' => true,
-                'charge_processing_fee' => Parameter::getByKey(ParameterKeys::PGM_PRINCIPAL_RECEBEDOR_ID)->value_bool,
-            ],
-            [
-                'recipient_id' => Parameter::getByKey(ParameterKeys::PGM_MARKETPLACE_RECEBEDOR_ID)->value,
-                'percentage' => 1 - $tax,
-                'amount' => 1,
-                'liable' => true,
-                'charge_processing_fee' => Parameter::getByKey(ParameterKeys::PGM_MARKETPLACE_PAGA_TAXAS)->value_bool,
-            ]
-        ];
-        return $data;
-    }
+//    /**
+//     * @param ReceivableInterface $receivable
+//     * @param array $data
+//     * @return array
+//     */
+//    public function setReceivable(ReceivableInterface $receivable): array
+//    {
+//        # TODO: Adicionar paramentro "PGM_PRINCIPAL_RECEBEDOR_ID" para que volte a funcionar, utilizado somente para modo split
+//        throw new ResourceException('Receivable não implementado/testado.');
+//        if (!$receivable->pgm_recipient_id) throw new ResourceException('O recebedor não possui conta bancária associada.');
+//
+//        if ($receivable->pgm_receivable_tax) {
+//            $tax = $receivable->pgm_receivable_tax;
+//        } else {
+//            $tax = Parameter::getByKey(ParameterKeys::PGM_RECEIVABLE_DEFAULT_TAX)->value_float;
+//        }
+//
+//        $this->data['split_rules'] = [
+//            [
+//                'recipient_id' => $receivable->pgm_recipient_id,
+//                'percentage' => $tax,
+//                'amount' => 1,
+//                'liable' => true,
+//                'charge_processing_fee' => Parameter::getByKey(ParameterKeys::PGM_PRINCIPAL_RECEBEDOR_ID)->value_bool,
+//            ],
+//            [
+//                'recipient_id' => Parameter::getByKey(ParameterKeys::PGM_MARKETPLACE_RECEBEDOR_ID)->value,
+//                'percentage' => 1 - $tax,
+//                'amount' => 1,
+//                'liable' => true,
+//                'charge_processing_fee' => Parameter::getByKey(ParameterKeys::PGM_MARKETPLACE_PAGA_TAXAS)->value_bool,
+//            ]
+//        ];
+//        return $data;
+//    }
 
 
 }

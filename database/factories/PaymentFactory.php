@@ -55,7 +55,7 @@ $factory->state(Payment::class, 'bank', function ($faker) {
 });
 $factory->state(Payment::class, 'cc-paid', function ($faker) {
 
-    $customer = factory(Customer::class)->create([
+    $customer = factory(Customer::class)->states('pgm', 'cc')->create([
         'can_pay_with_cc' => true,
     ]);
     PagarMeCustomer::save($customer);
@@ -79,9 +79,8 @@ $factory->state(Payment::class, 'cc-paid', function ($faker) {
 });
 $factory->state(Payment::class, 'boleto', function (Faker $faker) {
 
-    $customer = factory(Customer::class)->create([
-        'can_pay_with_cash' => true,
-    ]);
+    $customer = factory(Customer::class)->states('pgm', 'boleto')->create();
+
     return [
         'payer_id' => $customer->id,
         'payer_type' => Customer::class,

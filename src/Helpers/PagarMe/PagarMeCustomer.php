@@ -13,7 +13,7 @@ class PagarMeCustomer
 {
     /**
      * @param PayerInterface|User $payer
-     * @return string
+     * @return PayerInterface
      */
     public static function save(PayerInterface $payer)
     {

@@ -81,7 +81,7 @@ class PaymentTest extends TestCase
     /** @test */
     function payment_create_credit_card_in_pagar_me_success_sync()
     {
-        $customer = factory(Customer::class)->create();
+        $customer = factory(Customer::class)->state('pgm')->create();
         $address = factory(Address::class)->create([
             'related_type' => Customer::class,
             'related_id' => $customer->id
@@ -111,7 +111,7 @@ class PaymentTest extends TestCase
     /** @test */
     function payment_create_credit_card_in_pagar_me_success_async()
     {
-        $customer = factory(Customer::class)->create();
+        $customer = factory(Customer::class)->state('pgm')->create();
         $address = factory(Address::class)->create([
             'related_type' => Customer::class,
             'related_id' => $customer->id
@@ -153,7 +153,7 @@ class PaymentTest extends TestCase
     /** @test */
     function payment_create_credit_card_in_pagar_me_reject()
     {
-        $customer = factory(Customer::class)->create();
+        $customer = factory(Customer::class)->state('pgm')->create();
         $address = factory(Address::class)->create([
             'related_type' => Customer::class,
             'related_id' => $customer->id
@@ -186,7 +186,7 @@ class PaymentTest extends TestCase
     /** @test */
     function payment_create_boleto_in_pagar_me_success()
     {
-        $customer = factory(Customer::class)->create([
+        $customer = factory(Customer::class)->state('pgm')->create([
             'can_pay_with_boleto' => true
         ]);
         $address = factory(Address::class)->create([
