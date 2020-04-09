@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Models\Subscription;
@@ -18,55 +19,47 @@ class SubscriptionTest extends TestCase
     function subscription_create_manual_expiration()
     {
         /** @var Subscription $subscription */
-        $subscription = factory(Subscription::class)->create();
+        $subscription = factory(Subscription::class)->states('free-lifetime-active')->create();
         $this->assertDatabaseHas('subscriptions', $subscription->getAttributes());
         $this->assertDatabaseHas('plans', $subscription->plan->getAttributes());
         $this->assertDatabaseHas('companies', $subscription->subscriber->getAttributes());
         $this->assertDatabaseHas('users', $subscription->payer->getAttributes());
-        $this->assertGreaterThan(Subscription::STATUS_INACTIVE, $subscription->status);
+        $this->assertEquals(Subscription::STATUS_NOT_STARTED, $subscription->status);
+        $this->assertFalse($subscription->isActive());
+
+        $subscription->apply(Subscription::STATUS_ACTIVE_MANUAL);
+        $this->assertEquals(Subscription::STATUS_ACTIVE_MANUAL, $subscription->status);
+        $this->assertTrue($subscription->isActive());
+
+        $subscription->apply(Subscription::STATUS_CANCELED);
+        $this->assertFalse($subscription->isActive());
+
     }
 
     /** @test */
-    function subscription_create_with_payment()
+    function subscription_create_with_pgm_cc()
     {
+        /** @var Subscription $subscription */
+        $subscription = factory(Subscription::class)->states('pgm-credit-card')->create();
+        $this->assertDatabaseHas('subscriptions', $subscription->getAttributes());
+        $this->assertDatabaseHas('plans', $subscription->plan->getAttributes());
+        $this->assertDatabaseHas('companies', $subscription->subscriber->getAttributes());
+        $this->assertDatabaseHas('users', $subscription->payer->getAttributes());
+        $this->assertEquals(Subscription::STATUS_PAID, $subscription->status);
+        $this->assertTrue($subscription->isActive());
+
+        $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id'=>$subscription->pgm_subscription_id]);
+        $this->assertEquals('paid', $pgm_subscription->status);
+
+
+        $subscription->apply(Subscription::STATUS_CANCELED);
+
+        $this->assertFalse($subscription->isActive());
+
+        $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id'=>$subscription->pgm_subscription_id]);
+        $this->assertEquals('canceled', $pgm_subscription->status);
 
     }
-    /** @test */
-    function purchaseable_create_with_payment()
-    {
-        $customer = factory(Customer::class)->state('cash')->create();
-//        $order = factory(Order::class)->create();
 
-        /** @var Order $order */
-        $order = factory(Order::class)->create();
-        $payment = new Payment([
-            'value' => 150.50,
-            'gateway' => Payment::GATEWAY_CASH,
-            'payer_id' => $customer->id,
-            'payer_type' => Customer::class,
-            'purchaseable_type' => Order::class,
-            'purchaseable_id' => $order->id,
-        ]);
-        $payment->charge('TEST_CASH');
-        $this->assertDatabaseHas('payments', $payment->getAttributes());
-        $this->assertFalse($payment->isPaid());
-        $this->assertDatabaseHas('orders', $order->getAttributes());
-        $this->assertFalse($order->isConfirmed());
-        $this->assertEquals($order->status, Order::STATUS_PENDING);
-
-        $payment->apply(Payment::STATUS_PAID);
-        $this->assertTrue($payment->isPaid());
-        $order = $order->refresh();
-        $this->assertTrue($order->isConfirmed());
-        $this->assertEquals($order->status, Order::STATUS_CONFIRMED);
-
-
-        $payment->apply(Payment::STATUS_CANCELED);
-        $this->assertFalse($payment->isPaid());
-        $order = $order->refresh();
-        $this->assertFalse($order->isConfirmed());
-        $this->assertEquals($order->status, Order::STATUS_BLOCKED);
-
-    }
 
 }

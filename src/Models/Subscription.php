@@ -2,7 +2,9 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Iben\Statable\Statable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\Traits\HasPayer;
 use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
 
@@ -44,14 +46,33 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereSubscriberType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereUpdatedAt($value)
  * @mixin \Eloquent
+ * @property string $mode
+ * @property string $gateway
+ * @property string|null $pgm_subscription_id
+ * @property \Illuminate\Support\Carbon|null $current_period_start
+ * @property \Illuminate\Support\Carbon|null $current_period_end
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereCurrentPeriodEnd($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereCurrentPeriodStart($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereGateway($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereMode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription wherePgmSubscriptionId($value)
+ * @property string $payment_method
+ * @property int|null $credit_card_id
+ * @property-read \Rockapps\RkLaravel\Models\CreditCard $creditCard
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereCreditCardId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription wherePaymentMethod($value)
  */
 class Subscription extends ModelBase
 {
-    use HasPayer;
+    use HasPayer, Statable;
     use SubscriptionStateTrait;
 
     const GATEWAY_PAGARME = 'PAGARME';
     const GATEWAY_MANUAL = 'MANUAL';
+
+    const PAYMENT_METHOD_CREDIT_CARD = 'CREDIT_CARD';
+    const PAYMENT_METHOD_BOLETO = 'BOLETO';
+    const PAYMENT_METHOD_FREE = 'FREE';
 
     const STATUS_NOT_STARTED = 'NOT_STARTED';
     const STATUS_ACTIVE_MANUAL = 'ACTIVE_MANUAL';
@@ -75,15 +96,17 @@ class Subscription extends ModelBase
     ];
     protected $attributes = [
         'status' => Subscription::STATUS_NOT_STARTED,
-        'plan_id',
-        'subscriber',
-        'subscribed_at',
-        'expired_at',
+//        'payment_method',
+//        'plan_id',
+//        'subscriber',
+//        'subscribed_at',
+//        'expired_at',
     ];
     protected $fillable = [
         'status',
         'gateway',
         'mode',
+        'payment_method',
         'comments_operator',
         'plan_id',
         'subscriber_type',
@@ -95,7 +118,8 @@ class Subscription extends ModelBase
     ];
     protected $rules = [
         'status' => 'required',
-        'mode' => 'required|in:RECURRENT,SINGLE,LIFETIME',
+        'payment_method' => 'required|in:CREDIT_CARD,BOLETO,FREE',
+        'mode' => 'required',
         'gateway' => 'required|in:PAGARME,MANUAL',
         'comments_operator' => 'nullable|string',
         'plan_id' => 'required|numeric',
@@ -103,7 +127,7 @@ class Subscription extends ModelBase
         'subscriber_id' => 'required|numeric',
         'subscribed_at' => 'nullable|date',
         'expired_at' => 'nullable|date',
-        'current_period_start' => 'nullable|date',
+        'current_period_start' => 'required|date',
         'current_period_end' => 'nullable|date',
     ];
 
@@ -112,24 +136,34 @@ class Subscription extends ModelBase
         'error.not_found' => 'Assinatura não encontrada.',
     ];
 
+    public function __construct(array $attributes = array())
+    {
+        $this->setRawAttributes(array_merge($this->attributes, array(
+            'current_period_start' => now()
+        )), true);
+        parent::__construct($attributes);
+    }
+
     public static function boot()
     {
         parent::boot();
-        self::saved(function (Plan $plan) {
-            \var_dump('integrar assinatura com o pagarme');
+        self::saved(function (Subscription $subscription) {
+            if (!$subscription->pgm_subscription_id && $subscription->gateway === self::GATEWAY_PAGARME) {
+                PagarMeSubscription::save($subscription);
+            }
         });
     }
 
+
     public function validate($rules = [])
     {
-        if ($this->gateway === self::GATEWAY_MANUAL && $this->mode === self::MODE_RECURRENT) {
-            throw new ResourceException('Não é possível ativar uma assinatura manual no modo recorrente.');
-        }
-        if ($this->gateway === self::GATEWAY_PAGARME && $this->status === self::STATUS_ACTIVE_MANUAL) {
-            throw new ResourceException('Não é possível ativar manualmente uma assinatura deste gateway.');
-        }
-        if ($this->gateway === self::GATEWAY_PAGARME && $this->mode !== self::MODE_RECURRENT) {
-            throw new ResourceException('Não é possível esse modo para este gateway.');
+        if ($this->gateway === self::GATEWAY_PAGARME) {
+            if (!\in_array($this->payment_method, [self::PAYMENT_METHOD_CREDIT_CARD, self::PAYMENT_METHOD_BOLETO])) {
+                throw new ResourceException('Este método de pagamento não é permitido para este gateway.');
+            }
+            if ($this->mode !== self::MODE_RECURRENT) {
+                throw new ResourceException('Este modo não é permitido para este gateway.');
+            }
         }
 
         return parent::validate($rules);
@@ -142,7 +176,13 @@ class Subscription extends ModelBase
 
     public function plan()
     {
-        return $this->hasOne(Plan::class);
+//        return $this->hasOne(Plan::class,'id','plan_id');
+        return $this->belongsTo(Plan::class);
+    }
+
+    public function creditCard()
+    {
+        return $this->belongsTo(CreditCard::class);
     }
 
     public function subscriber()
@@ -152,6 +192,18 @@ class Subscription extends ModelBase
 
     public function isActive()
     {
-        return \in_array($this->status, [self::STATUS_ACTIVE_MANUAL, self::STATUS_TRAILING, self::STATUS_PAID]);
+        if ($this->status === self::STATUS_ACTIVE_MANUAL) return true;
+
+        if (\in_array($this->status, [self::STATUS_TRAILING, self::STATUS_PAID])) {
+            if ($this->current_period_end >= now()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    protected function getGraph()
+    {
+        return 'subscription'; // the SM config to use
     }
 }

@@ -26,7 +26,7 @@ class PagarMePlan
             } else {
                 $data = $plan->getAttributes();
                 $data['payment_method'] = \explode(',', $plan->payment_method);
-                $data['amount'] = $plan->value;
+                $data['amount'] = number_format($plan->value, 2, '', '');
                 $pgm_bank = PagarMe::initApi()->plans()->create($data);
                 $plan->pgm_plan_id = $pgm_bank->id;
                 $plan->save();

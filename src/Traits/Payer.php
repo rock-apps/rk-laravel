@@ -16,6 +16,11 @@ use Rockapps\RkLaravel\Models\Payment;
  */
 trait Payer
 {
+    public function canPay()
+    {
+        return (bool)$this->pgm_customer_id;
+    }
+
     public function creditCards()
     {
         return $this->morphMany(CreditCard::class,'owner');

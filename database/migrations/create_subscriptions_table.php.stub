@@ -18,12 +18,16 @@ class CreateSubscriptionsTable extends Migration
             $table->string('status');
             $table->string('mode');
             $table->string('gateway');
+            $table->string('payment_method');
             $table->string('pgm_subscription_id')->nullable();
 
             $table->string('comments_operator')->nullable();
 
             $table->integer('plan_id')->unsigned()->index()->nullable();
             $table->foreign('plan_id')->references('id')->on('plans');
+
+            $table->integer('credit_card_id')->unsigned()->index()->nullable();
+            $table->foreign('credit_card_id')->references('id')->on('credit_cards');
 
             $table->morphs('subscriber');
             $table->morphs('payer');

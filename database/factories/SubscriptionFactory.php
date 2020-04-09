@@ -4,6 +4,9 @@
 
 use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
+use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Models\Subscription;
 use Rockapps\RkLaravel\Tests\Models\Company;
@@ -15,9 +18,10 @@ $factory->define(Subscription::class, function (Faker $faker) {
     $plan = factory(Plan::class)->create();
     return [
         'plan_id' => $plan->id,
-        'status' => Subscription::STATUS_ACTIVE_MANUAL,
-        'mode' => Subscription::MODE_LIFETIME,
-        'gateway' => Subscription::GATEWAY_MANUAL,
+        'status' => Subscription::STATUS_NOT_STARTED,
+//        'mode' => Subscription::MODE_LIFETIME,
+//        'gateway' => Subscription::GATEWAY_MANUAL,
+//        'payment_method' => Subscription::PAYMENT_METHOD_FREE,
         'comments_operator' => $faker->sentence,
         'payer_type' => Customer::class,
         'payer_id' => $customer->id,
@@ -26,13 +30,35 @@ $factory->define(Subscription::class, function (Faker $faker) {
     ];
 });
 
-
-$factory->state(Subscription::class, 'pgm', function (Faker $faker) {
+$factory->state(Subscription::class, 'free-lifetime-active', function (Faker $faker) {
     return [
-        'status' => Subscription::STATUS_,
+        'mode' => Subscription::MODE_LIFETIME,
+        'gateway' => Subscription::GATEWAY_MANUAL,
+        'payment_method' => Subscription::PAYMENT_METHOD_FREE,
+    ];
+});
+
+
+$factory->state(Subscription::class, 'pgm-credit-card', function (Faker $faker) {
+
+    $customer = factory(Customer::class)->states('pgm', 'cc', 'boleto')->create();
+
+    $card = factory(CreditCard::class)->create([
+        'owner_id' => $customer->id,
+        'owner_type' => Customer::class,
+    ]);
+
+    $plan = factory(Plan::class)->state('pgm')->create();
+    return [
+        'plan_id' => $plan->id,
+        'status' => Subscription::STATUS_NOT_STARTED,
         'mode' => Subscription::MODE_RECURRENT,
+        'payment_method' => Subscription::PAYMENT_METHOD_CREDIT_CARD,
         'gateway' => Subscription::GATEWAY_PAGARME,
         'comments_operator' => $faker->sentence,
+        'payer_type' => Customer::class,
+        'payer_id' => $customer->id,
+        'credit_card_id' => $card->id,
     ];
 });
 

@@ -11,7 +11,6 @@ use Rockapps\RkLaravel\Models\User;
 
 class PagarMeCustomer
 {
-
     /**
      * @param PayerInterface|User $payer
      * @return string
@@ -19,10 +18,33 @@ class PagarMeCustomer
     public static function save(PayerInterface $payer)
     {
         if ($payer->pgm_customer_id) {
-            return $payer->pgm_customer_id;
+            return $payer;
         }
-        if (!$payer->document) throw new ResourceException('Favor preencher corretamente o documento (CPF ou CNPJ).');
-        if (!$payer->birth_date) throw new ResourceException('Favor preencher corretamente a data de nascimento.');
+
+        $data = self::buildCreateData($payer);
+        try {
+            $pgm_customer = PagarMe::initApi()->customers()->create($data);
+            $payer->pgm_customer_id = $pgm_customer->id;
+            $payer->save();
+            return $payer;
+
+        } catch (PagarMeException $e) {
+            PagarMe::processException($e, $data);
+        }
+
+        return false;
+    }
+
+    public static function buildCreateData(PayerInterface $payer)
+    {
+        $error = [];
+        if (!$payer->document) $error[] = 'documento (CPF ou CNPJ)';
+        if (!$payer->birth_date) $error[] = 'data de nascimento';
+        if (count($error)) {
+            $plural = count($error) > 1 ? '(s)' : '';
+            $msg = "Favor preencher o$plural campo$plural " . \implode(" e ", $error);
+            throw new ResourceException($msg);
+        }
 
         $phone_numbers = [];
         if ($payer->mobile) {
@@ -35,7 +57,8 @@ class PagarMeCustomer
             $phone_numbers[] = '+5521000000000';
         }
 
-        $data = [
+
+        return [
             'external_id' => $payer->id . '',
             'name' => $payer->name,
             'type' => 'individual',
@@ -51,16 +74,7 @@ class PagarMeCustomer
             'birthday' => Carbon::parse($payer->birth_date)->format('Y-m-d')
         ];
 
-        try {
-            $customer = PagarMe::initApi()->customers()->create($data);
-
-            $payer->pgm_customer_id = $customer->id;
-            $payer->save();
-
-        } catch (PagarMeException $e) {
-            PagarMe::processException($e, $data);
-        }
-
-        return $payer->pgm_customer_id;
     }
+
+
 }

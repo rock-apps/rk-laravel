@@ -99,12 +99,24 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
                 throw new ResourceException('Não é permitido ter mais do que 4 cartões cadastrados.');
             }
         });
+
+        /*
+         * Não dá para utilizar a função abaixo pois não possuímos o número do cartão cadastrado
+         */
+//        self::created(function (CreditCard $card) {
+//            if (!$card->pgm_card_id) {
+//                PagarMeCreditCard::save($card);
+//            }
+//        });
     }
 
     public function setDefault()
     {
-        $this->owner->creditCards()->update(['default' => false]);
-
+        foreach ($this->owner->creditCards as $creditCard) {
+            /** @var CreditCard $creditCard */
+            $creditCard->default = false;
+            $creditCard->save();
+        }
         $this->default = true;
         return $this->save();
     }

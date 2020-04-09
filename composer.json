@@ -32,7 +32,7 @@
         "musonza/chat": "v3.7.0",
         "nesbot/carbon": "^2.32",
         "owen-it/laravel-auditing": "^10.0",
-        "pagarme/pagarme-php": "^4.0",
+        "pagarme/pagarme-php": "4.0.4",
         "plank/laravel-mediable": "^2.9",
         "sentry/sentry-laravel": "^1.0",
         "spatie/laravel-fractal": "^5.3",

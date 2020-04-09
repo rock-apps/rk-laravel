@@ -80,9 +80,7 @@ class Customer extends User implements PayerInterface
     {
         parent::boot();
         self::saved(function (Customer $customer) {
-            if ($customer->pgm_customer_id) {
-                // Somente integrar se o usuário já tiver sido integrado previamente
-                dd('validar a atualização do customer');
+            if (!$customer->pgm_customer_id && $customer->document && $customer->birth_date) {
                 PagarMeCustomer::save($customer);
             }
         });

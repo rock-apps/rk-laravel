@@ -88,6 +88,8 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
  * @method static \Illuminate\Database\Eloquent\Builder|Plan whereTrialDays($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Plan whereValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereActive($value)
+ * @property string $code
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereCode($value)
  */
 class Plan extends ModelBase
 {
