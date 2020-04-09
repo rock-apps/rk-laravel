@@ -60,6 +60,8 @@ use Rockapps\RkLaravel\Traits\HasAddresses;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereVerificationToken($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereVerified($value)
+ * @property int|null $company_id
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereCompanyId($value)
  */
 class User extends ModelBase
 {

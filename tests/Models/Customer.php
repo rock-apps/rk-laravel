@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Tests\Models;
 
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Traits\HasAddress;
@@ -25,9 +26,9 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property-write mixed $mobile
  * @property-write mixed $photo
  * @property-write mixed $telephone
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer query()
  * @mixin \Eloquent
  * @property int $id
  * @property string $name
@@ -44,27 +45,29 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property int $can_pay_with_bank
  * @property int $can_pay_with_cash
  * @property int $can_pay_with_cc
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereBirthDate($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereCanPayWithBank($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereCanPayWithBoleto($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereCanPayWithCash($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereCanPayWithCc($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereDocument($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereEmail($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereGender($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereMobile($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer wherePassword($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer wherePgmCustomerId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer wherePhoto($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereRememberToken($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereSuspended($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereTelephone($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereVerificationToken($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereVerified($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereBirthDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereCanPayWithBank($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereCanPayWithBoleto($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereCanPayWithCash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereCanPayWithCc($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereDocument($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereGender($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereMobile($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer wherePassword($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer wherePgmCustomerId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer wherePhoto($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereRememberToken($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereSuspended($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereTelephone($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereVerificationToken($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Customer whereVerified($value)
+ * @property int|null $company_id
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereCompanyId($value)
  */
 class Customer extends User implements PayerInterface
 {
@@ -77,9 +80,16 @@ class Customer extends User implements PayerInterface
     {
         parent::boot();
         self::saved(function (Customer $customer) {
-            // Não integrar aqui pois o usuário poderá ser criado sem as propriedades necessárias para criar no PagarMe
-//            PagarMeCustomer::save($customer);
+            if ($customer->pgm_customer_id) {
+                // Somente integrar se o usuário já tiver sido integrado previamente
+                dd('validar a atualização do customer');
+                PagarMeCustomer::save($customer);
+            }
         });
     }
 
+    public function company()
+    {
+        $this->hasOne(Company::class, 'id', 'company_id');
+    }
 }

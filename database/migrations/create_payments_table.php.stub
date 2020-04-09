@@ -36,6 +36,9 @@ class CreatePaymentsTable extends Migration
             $table->integer('address_id')->unsigned()->index()->nullable();
             $table->foreign('address_id')->references('id')->on('addresses');
 
+            $table->integer('subscription_id')->unsigned()->index()->nullable();
+            $table->foreign('subscription_id')->references('id')->on('subscriptions');
+
             $table->morphs('payer');
 
             $table->nullableMorphs('purchaseable');

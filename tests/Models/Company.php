@@ -7,6 +7,7 @@ use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasBankAccounts;
+use Rockapps\RkLaravel\Traits\Subscriber;
 
 /**
  * Rockapps\RkLaravel\Tests\Models\Company
@@ -28,10 +29,17 @@ use Rockapps\RkLaravel\Traits\HasBankAccounts;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Company whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Company whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Company whereUpdatedAt($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Subscription[] $subscriptions
+ * @property-read int|null $subscriptions_count
  */
 class Company extends ModelBase implements HasBankAccountInterface
 {
-    use HasAddress, HasAddresses, HasBankAccounts;
+    use HasAddress, HasAddresses, HasBankAccounts, Subscriber;
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
+
+    public function customers()
+    {
+        $this->hasMany(Customer::class, 'company_id', 'id');
+    }
 }

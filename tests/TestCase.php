@@ -14,6 +14,8 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_state_history_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_user_devices_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_parameters_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_plans_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_subscriptions_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_credit_cards_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_bank_accounts_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_payments_table.php.stub';
@@ -24,6 +26,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_orders_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_companies_table.php.stub';
         include_once __DIR__ . '/../database/migrations/alter_table_users_add_pagarme.php.stub';
+        include_once __DIR__ . '/../database/migrations/alter_table_customers_add_company.php.stub';
 
 
         // run the up() method of that migration class
@@ -35,9 +38,12 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreateAddressesTable)->up();
         (new \CreatePaymentsTable)->up();
         (new \CreateUserDevicesTable)->up();
+        (new \CreatePlansTable)->up();
+        (new \CreateSubscriptionsTable)->up();
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
         (new \CreateCompaniesTable)->up();
+        (new \AlterTableCustomersAddCompany)->up();
         (new \AlterTableUsersAddPagarme)->up();
         (new \CreateOrdersTable)->up();
 

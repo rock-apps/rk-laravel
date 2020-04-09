@@ -1,0 +1,186 @@
+<?php
+
+namespace Rockapps\RkLaravel\Models;
+
+use App\Models\Order;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
+
+/**
+ * Rockapps\RkLaravel\Models\Plan
+ *
+ * @property-read Address $address
+ * @property-read \Illuminate\Database\Eloquent\Collection|Address[] $addresses
+ * @property-read int|null $addresses_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|UserDevice[] $devices
+ * @property-read int|null $devices_count
+ * @property-write mixed $birth_date
+ * @property-write mixed $document
+ * @property-write mixed $gender
+ * @property-write mixed $mobile
+ * @property-write mixed $photo
+ * @property-write mixed $telephone
+ * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|User newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|User query()
+ * @mixin \Eloquent
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property string $password
+ * @property string|null $remember_token
+ * @property string $suspended
+ * @property string $verified
+ * @property string|null $verification_token
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $pgm_customer_id
+ * @property int $can_pay_with_boleto
+ * @property int $can_pay_with_bank
+ * @property int $can_pay_with_cash
+ * @property int $can_pay_with_cc
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereBirthDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithBank($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithBoleto($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithCash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithCc($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereDocument($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereGender($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereMobile($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User wherePassword($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User wherePgmCustomerId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User wherePhoto($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereRememberToken($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereSuspended($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereTelephone($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereVerificationToken($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereVerified($value)
+ * @property float $value
+ * @property string $gateway
+ * @property int $days
+ * @property int $trial_days
+ * @property string|null $payment_method
+ * @property string $color
+ * @property string|null $charges
+ * @property string $installments
+ * @property string|null $pgm_plan_id
+ * @property int $active
+ * @property int $invoice_reminder
+ * @property string|null $comments_operator
+ * @property string|null $deleted_at
+ * @property-read \Illuminate\Database\Eloquent\Collection|Subscription[] $subscriptions
+ * @property-read int|null $subscriptions_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereAtive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereCharges($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereColor($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereCommentsOperator($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereDays($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereGateway($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereInstallments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereInvoiceReminder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan wherePaymentMethod($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan wherePgmPlanId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereTrialDays($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereActive($value)
+ */
+class Plan extends ModelBase
+{
+    // Disable Laravel's mass assignment protection
+    const GATEWAY_MANUAL = 'MANUAL';
+    const GATEWAY_PAGARME = 'PAGARME';
+
+    protected $guarded = [];
+    protected $casts = [
+        'value' => 'float',
+        'active' => 'boolean'
+    ];
+    protected $dates = [
+        'paid_at',
+        'boleto_expiration_date',
+    ];
+    protected $attributes = [
+        'gateway' => self::GATEWAY_MANUAL,
+        'days' => 30,
+        'trial_days' => 0,
+        'payment_method' => 'boleto,credit_card',
+        'color' => '#000000',
+        'charges' => null,
+        'installments' => 1,
+        'active' => true,
+        'invoice_reminder' => 4,
+    ];
+    protected $fillable = [
+        'value',
+        'name',
+        'gateway',
+        'days',
+        'trial_days',
+        'payment_method',
+        'color',
+        'charges',
+        'installments',
+        'pgm_plan_id',
+        'active',
+        'invoice_reminder',
+        'comments_operator',
+    ];
+    protected $rules = [
+        'value' => 'required|numeric',
+        'name' => 'required',
+        'gateway' => 'required|string',
+        'days' => 'required|numeric',
+        'trial_days' => 'required|numeric',
+        'payment_method' => 'nullable|string',
+        'color' => 'nullable|string',
+        'charges' => 'nullable|numeric',
+        'installments' => 'required|numeric',
+//        'pgm_plan_id',
+        'active' => 'required|boolean',
+        'invoice_reminder' => 'required|numeric',
+        'comments_operator' => 'nullable|string',
+    ];
+
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar o plano.',
+        'error.not_found' => 'Plano não encontrado.',
+    ];
+
+    public static function boot()
+    {
+        parent::boot();
+        self::saved(function (Plan $plan) {
+            if ($plan->gateway === self::GATEWAY_PAGARME) {
+                return PagarMePlan::save($plan);
+            }
+            return true;
+        });
+        self::updating(function (Plan $plan) {
+
+            if ($plan->gateway === self::GATEWAY_PAGARME && $plan->pgm_plan_id) {
+                $immutable_values = [
+                    'gateway',
+                    'days',
+                    'payment_method',
+                    'charges',
+                    'installments',
+                ];
+
+                foreach ($immutable_values as $immutable_value) {
+                    $plan->$immutable_value = $plan->getOriginal($immutable_value);
+                }
+            }
+        });
+    }
+
+    public function subscriptions()
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+}

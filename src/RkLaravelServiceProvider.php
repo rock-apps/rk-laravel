@@ -76,8 +76,11 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_addresses_table',
             'create_bank_accounts_table',
             'create_credit_cards_table',
+            'create_plans_table',
+            'create_subscriptions_table',
             'create_payments_table',
             'create_companies_table',
+            'alter_table_customers_add_company',
             'create_orders_table',
         ];
 

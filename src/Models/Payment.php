@@ -84,6 +84,9 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $purchaseable
  * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
  * @property-read int|null $state_history_count
+ * @property int|null $subscription_id
+ * @property-read \Rockapps\RkLaravel\Models\Subscription $subscription
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Payment whereSubscriptionId($value)
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -248,6 +251,11 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public function address()
     {
         return $this->hasOne(Address::class, 'id', 'address_id');
+    }
+
+    public function subscription()
+    {
+        return $this->hasOne(Subscription::class, 'id', 'subscription_id');
     }
 
     /**
