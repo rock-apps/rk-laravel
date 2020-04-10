@@ -1,0 +1,37 @@
+<?php
+
+namespace Rockapps\RkLaravel\Tests\Unit;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Tests\TestCase;
+
+class ConfigurationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** @test */
+    function settings_create()
+    {
+        /** @var User $user */
+        $user = \factory(User::class)->create();
+
+        $data = ['teste' => 1];
+        $user->saveConfiguration($data);
+        $this->assertDatabaseHas('configurations', [
+            'configurable_type' => \get_class($user),
+            'configurable_id' => $user->id,
+        ]);
+
+        $data = ['teste2' => 1];
+        $user->saveConfiguration($data, false);
+        $this->assertDatabaseHas('configurations', [
+            'configurable_type' => \get_class($user),
+            'configurable_id' => $user->id,
+        ]);
+
+        $this->assertIsArray($user->configuration->data);
+        $this->assertEquals(2, count($user->configuration->data));
+
+    }
+}

@@ -80,6 +80,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_subscriptions_table',
             'create_payments_table',
             'create_favorites_table',
+            'create_configurations_table',
             'create_comments_table',
             'create_chat_tables',
             'create_companies_table',

@@ -1,0 +1,62 @@
+<?php
+
+namespace Rockapps\RkLaravel\Models;
+
+
+/**
+ * Rockapps\RkLaravel\Models\Configuration
+ *
+ * @property int $id
+ * @property string $commenter_type
+ * @property int $commenter_id
+ * @property string $commentable_type
+ * @property int $commentable_id
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $commentable
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $commenter
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment whereCommentableId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment whereCommentableType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment whereCommenterId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment whereCommenterType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment whereUpdatedAt($value)
+ * @mixin \Eloquent
+ * @property string $comment
+ * @property string|null $deleted_at
+ * @property-read \Illuminate\Database\Eloquent\Collection|Comment[] $comments
+ * @property-read int|null $comments_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Nagy\LaravelRating\Models\Rating[] $likes
+ * @property-read int|null $likes_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment whereComment($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Comment whereDeletedAt($value)
+ */
+class Configuration extends ModelBase
+{
+
+    // Disable Laravel's mass assignment protection
+    protected $guarded = [];
+
+    protected $casts = [
+        'data' => 'array'
+    ];
+    public function configurable()
+    {
+        return $this->morphTo('configurable');
+    }
+
+//    public function setData(array $value)
+//    {
+//        $this->attributes['data'] = \json_encode($value);
+//    }
+//
+//    public function getData()
+//    {
+//        return \json_decode($this->data);
+//    }
+
+}

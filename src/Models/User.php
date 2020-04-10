@@ -5,6 +5,8 @@ namespace Rockapps\RkLaravel\Models;
 use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
+use Rockapps\RkLaravel\Traits\HasConfiguration;
+use Rockapps\RkLaravel\Traits\HasSettings;
 
 /**
  * Rockapps\RkLaravel\Models\User
@@ -66,6 +68,7 @@ use Rockapps\RkLaravel\Traits\HasAddresses;
 class User extends ModelBase
 {
     use HasAddress, HasAddresses, UserAttributesTrait;
+    use HasConfiguration;
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
 
