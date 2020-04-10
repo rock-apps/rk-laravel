@@ -12,6 +12,7 @@ use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Traits\Commenter;
 use Rockapps\RkLaravel\Traits\Favoriter;
+use Rockapps\RkLaravel\Traits\Geographical;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\Payer;
 
@@ -84,6 +85,8 @@ class Customer extends User implements PayerInterface, FavoriterInterface, Comme
     use Favoriter;
     use CanRate, CanVote, CanLike;
     use Commenter;
+    use Geographical;
+
 
     protected $table = 'users';
     // Disable Laravel's mass assignment protection

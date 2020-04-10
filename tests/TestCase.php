@@ -51,6 +51,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_companies_table.php.stub';
         include_once __DIR__ . '/../database/migrations/alter_table_users_add_pagarme.php.stub';
         include_once __DIR__ . '/../database/migrations/alter_table_customers_add_company.php.stub';
+        include_once __DIR__ . '/../database/migrations/alter_table_users_add_geo.php.stub';
         include_once __DIR__ . '/../database/migrations/create_posts_table.php.stub';
 
 
@@ -74,6 +75,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreateCompaniesTable)->up();
         (new \AlterTableCustomersAddCompany)->up();
         (new \AlterTableUsersAddPagarme)->up();
+        (new \AlterTableUsersAddGeo)->up();
         (new \CreateOrdersTable)->up();
         (new \CreatePostsTable)->up();
 
