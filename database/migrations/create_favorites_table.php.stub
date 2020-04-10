@@ -19,7 +19,7 @@ class CreateFavoritesTable extends Migration
             $table->morphs('favoriter');
             $table->morphs('favoritable');
 
-            $table->index(['favoriter','favoritable']);
+            $table->index(['favoriter_type','favoriter_id','favoritable_type','favoritable_id'],'favoriter_favoritable');
 
             $table->timestamps();
         });

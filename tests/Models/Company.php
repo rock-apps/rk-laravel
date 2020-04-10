@@ -33,6 +33,8 @@ use Rockapps\RkLaravel\Traits\Subscriber;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Company whereUpdatedAt($value)
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Subscription[] $subscriptions
  * @property-read int|null $subscriptions_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Favorite[] $favorites
+ * @property-read int|null $favorites_count
  */
 class Company extends ModelBase implements HasBankAccountInterface, FavoritableInterface
 {

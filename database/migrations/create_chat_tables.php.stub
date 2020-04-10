@@ -13,9 +13,9 @@ class CreateChatTables extends Migration
 
     public function __construct()
     {
-        $config = config('musonza_chat');
-        $userModel = app($config['user_model']);
-
+//        $config = config('musonza_chat');
+        $userModel = app(config('rk-laravel.chat.user_model'));
+//dd($userModel);
         $this->userModelPrimaryKey = $userModel->getKeyName();
         $this->userModelTable = $userModel->getTable();
     }
@@ -42,15 +42,15 @@ class CreateChatTables extends Migration
             $table->string('type')->default('text');
             $table->timestamps();
 
-            $table->foreign('user_id')
-                    ->references($this->userModelPrimaryKey)
-                    ->on($this->userModelTable)
-                    ->onDelete('cascade');
+//            $table->foreign('user_id')
+//                    ->references($this->userModelPrimaryKey)
+//                    ->on($this->userModelTable)
+//                    ->onDelete('cascade');
 
             $table->foreign('conversation_id')
-                    ->references('id')
-                    ->on('mc_conversations')
-                    ->onDelete('cascade');
+                ->references('id')
+                ->on('mc_conversations')
+                ->onDelete('cascade');
         });
 
         Schema::create('mc_conversation_user', function (Blueprint $table) {
@@ -60,13 +60,13 @@ class CreateChatTables extends Migration
             $table->timestamps();
 
             $table->foreign('conversation_id')
-                    ->references('id')->on('mc_conversations')
-                    ->onDelete('cascade');
+                ->references('id')->on('mc_conversations')
+                ->onDelete('cascade');
 
-            $table->foreign('user_id')
-                    ->references($this->userModelPrimaryKey)
-                    ->on($this->userModelTable)
-                    ->onDelete('cascade');
+//            $table->foreign('user_id')
+//                    ->references($this->userModelPrimaryKey)
+//                    ->on($this->userModelTable)
+//                    ->onDelete('cascade');
         });
 
         Schema::create('mc_message_notification', function (Blueprint $table) {
@@ -83,17 +83,17 @@ class CreateChatTables extends Migration
             $table->index(['user_id', 'message_id']);
 
             $table->foreign('message_id')
-                    ->references('id')->on('mc_messages')
-                    ->onDelete('cascade');
+                ->references('id')->on('mc_messages')
+                ->onDelete('cascade');
 
             $table->foreign('conversation_id')
-                    ->references('id')->on('mc_conversations')
-                    ->onDelete('cascade');
+                ->references('id')->on('mc_conversations')
+                ->onDelete('cascade');
 
-            $table->foreign('user_id')
-                    ->references($this->userModelPrimaryKey)
-                    ->on($this->userModelTable)
-                    ->onDelete('cascade');
+//            $table->foreign('user_id')
+//                    ->references($this->userModelPrimaryKey)
+//                    ->on($this->userModelTable)
+//                    ->onDelete('cascade');
         });
     }
 

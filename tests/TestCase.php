@@ -14,23 +14,6 @@ class TestCase extends \Orchestra\Testbench\TestCase
 
     }
 
-    protected function getPackageProviders($app)
-    {
-        return [
-            RkLaravelServiceProvider::class,
-            \Sebdesign\SM\ServiceProvider::class,
-            \Musonza\Chat\ChatServiceProvider::class,
-        ];
-    }
-
-    protected function getPackageAliases($app)
-    {
-        return [
-            'StateMachine' => \Sebdesign\SM\Facade::class,
-            'Chat' => \Musonza\Chat\Facades\ChatFacade::class,
-        ];
-    }
-
     public function setupConfig($app)
     {
         $state_machine = [];
@@ -41,7 +24,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         }
 //        $state_machine['payment'] = Payment::$state_machine;
         $app['config']->set('state-machine', $state_machine);
-        $app['config']->set('musonza_chat', include(__DIR__.'/../config/musonza_chat.php'));
+        $app['config']->set('musonza_chat', include(__DIR__ . '/../config/musonza_chat.php'));
     }
 
     public function setupMigration()
@@ -59,6 +42,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_addresses_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_chat_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_favorites_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_ratings_table.php.stub';
 
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
@@ -66,6 +50,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_companies_table.php.stub';
         include_once __DIR__ . '/../database/migrations/alter_table_users_add_pagarme.php.stub';
         include_once __DIR__ . '/../database/migrations/alter_table_customers_add_company.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_posts_table.php.stub';
 
 
         // run the up() method of that migration class
@@ -81,12 +66,33 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreateSubscriptionsTable)->up();
         (new \CreateChatTables)->up();
         (new \CreateFavoritesTable)->up();
+        (new \CreateRatingsTable)->up();
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
         (new \CreateCompaniesTable)->up();
         (new \AlterTableCustomersAddCompany)->up();
         (new \AlterTableUsersAddPagarme)->up();
         (new \CreateOrdersTable)->up();
+        (new \CreatePostsTable)->up();
 
+    }
+
+    protected function getPackageProviders($app)
+    {
+        return [
+            RkLaravelServiceProvider::class,
+            \Sebdesign\SM\ServiceProvider::class,
+            \Musonza\Chat\ChatServiceProvider::class,
+            \Nagy\LaravelRating\LaravelRatingServiceProvider::class,
+        ];
+    }
+
+    protected function getPackageAliases($app)
+    {
+        return [
+            'StateMachine' => \Sebdesign\SM\Facade::class,
+            'Chat' => \Musonza\Chat\Facades\ChatFacade::class,
+            'LaravelRating' => \Nagy\LaravelRating\LaravelRatingFacade::class,
+        ];
     }
 }

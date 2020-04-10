@@ -61,6 +61,8 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  * @property-read \Rockapps\RkLaravel\Models\CreditCard $creditCard
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereCreditCardId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription wherePaymentMethod($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
+ * @property-read int|null $state_history_count
  */
 class Subscription extends ModelBase
 {

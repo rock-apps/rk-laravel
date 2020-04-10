@@ -192,7 +192,8 @@ return [
         App\Providers\BroadcastServiceProvider::class,
         Plank\Mediable\MediableServiceProvider::class,
         Sebdesign\SM\ServiceProvider::class,
-        Musonza\Chat\ChatServiceProvider::class
+        Musonza\Chat\ChatServiceProvider::class,
+        \Nagy\LaravelRating\LaravelRatingServiceProvider::class,
 
     ],
 
@@ -251,6 +252,7 @@ return [
         'Image' => Intervention\Image\Facades\Image::class,
         'StateMachine' => Sebdesign\SM\Facade::class,
         'Chat' => Musonza\Chat\Facades\ChatFacade::class,
+        'LaravelRating' => \Nagy\LaravelRating\LaravelRatingFacade::class,
     ],
 
 ];

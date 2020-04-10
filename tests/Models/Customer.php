@@ -2,6 +2,9 @@
 
 namespace Rockapps\RkLaravel\Tests\Models;
 
+use Nagy\LaravelRating\Traits\Like\CanLike;
+use Nagy\LaravelRating\Traits\Rate\CanRate;
+use Nagy\LaravelRating\Traits\Vote\CanVote;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
 use Rockapps\RkLaravel\Interfaces\FavoriterInterface;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
@@ -70,11 +73,14 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @method static \Illuminate\Database\Eloquent\Builder|Customer whereVerified($value)
  * @property int|null $company_id
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereCompanyId($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Favorite[] $favorites
+ * @property-read int|null $favorites_count
  */
 class Customer extends User implements PayerInterface, FavoriterInterface
 {
     use Payer, HasAddress;
     use Favoriter;
+    use CanRate, CanVote, CanLike;
 
     protected $table = 'users';
     // Disable Laravel's mass assignment protection

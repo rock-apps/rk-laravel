@@ -84,6 +84,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_companies_table',
             'alter_table_customers_add_company',
             'create_orders_table',
+            'create_posts_table',
         ];
 
         $publish = [];
