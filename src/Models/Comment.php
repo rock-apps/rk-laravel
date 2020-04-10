@@ -30,6 +30,14 @@ use Rockapps\RkLaravel\Traits\Commentable;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereUpdatedAt($value)
  * @mixin \Eloquent
+ * @property string $comment
+ * @property string|null $deleted_at
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Comment[] $comments
+ * @property-read int|null $comments_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Nagy\LaravelRating\Models\Rating[] $likes
+ * @property-read int|null $likes_count
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereComment($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereDeletedAt($value)
  */
 class Comment extends ModelBase implements CommentableInterface
 {

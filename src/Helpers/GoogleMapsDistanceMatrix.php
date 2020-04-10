@@ -9,23 +9,13 @@
 
 namespace Rockapps\RkLaravel\Helpers;
 
-use Rockapps\RkLaravel\Exceptions\IntegrationException;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Carbon\CarbonInterval;
 use Exception;
+use Rockapps\RkLaravel\Exceptions\IntegrationException;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 
-class GoogleMaps
+class GoogleMapsDistanceMatrix
 {
-
-    public $origins = [];
-    public $destinations = [];
-    public $result = null;
-    public $key = null;
-    public $uri = null;
-    public $options = [];
-    public $mode = self::MODE_DRIVING;
-    public $language = 'pt-BR';
-
 
     /**
      * https://developers.google.com/maps/documentation/javascript/directions
@@ -48,8 +38,6 @@ class GoogleMaps
     const ERROR_OVER_QUERY_LIMIT = 'O limite de solicitações de rota foi atingido.';
     const ERROR_REQUEST_DENIED = 'A requisição não foi autorizada pelo Google Maps.';
     const ERROR_UNKNOWN_ERROR = 'Ocorreu um erro de comunicação. Tente novamente.';
-
-
     const ERROR_INVALID_KEY = 'Chave de Integração do Google Maps Inválida.';
     const ERROR_EMPTY_ORIGIN = 'Favor insira ao menos uma origem.';
     const ERROR_EMPTY_DESTINATION = 'Favor insira ao menos um destino para traçar a rota.';
@@ -57,12 +45,20 @@ class GoogleMaps
     const ERROR_INVALID_LAT = 'Latitude inválida.';
     const ERROR_INVALID_LONG = 'Longitude inválida.';
     const ERROR_INVALID_ADDRESS = 'Endereço inválido.';
-
-    // https://developers.google.com/maps/documentation/distance-matrix/intro
     const MODE_BICYCLING = 'bicycling';
     const MODE_DRIVING = 'driving';
     const MODE_WALKING = 'walking';
     const MODE_TRANSIT = 'transit';
+    public $origins = [];
+    public $destinations = [];
+    public $result = null;
+    public $key = null;
+
+    // https://developers.google.com/maps/documentation/distance-matrix/intro
+    public $uri = null;
+    public $options = [];
+    public $mode = self::MODE_DRIVING;
+    public $language = 'pt-BR';
 
     public function __construct()
     {
@@ -72,20 +68,6 @@ class GoogleMaps
         }
         $this->key = $key;
         return $this;
-    }
-
-    public function toArray()
-    {
-        return [
-            'origins' => $this->origins,
-            'destinations' => $this->destinations,
-            'result' => $this->result,
-            'key' => $this->key,
-            'uri' => $this->uri,
-            'options' => $this->options,
-            'mode' => $this->mode,
-            'language' => $this->language,
-        ];
     }
 
     public function addOriginByLatLong($lat, $long)
@@ -170,11 +152,15 @@ class GoogleMaps
             throw new ResourceException(self::ERROR_GOOGLE_COMM_ERROR, $data_sentry, $exception->getPrevious());
         }
         $this->result = json_decode($return);
+        if (\property_exists($this->result,'error_message')) {
+            throw new ResourceException(self::ERROR_GOOGLE_COMM_ERROR . ' ' . $this->result->error_message, $return);
+        }
 
-        Sentry::capture('Chamada no Google Maps API', array_merge($this->toArray(), [
-            'result' => $this->result,
-        ]));
-
+        if(config('rk-laravel.geo.trigger_sentry_debug')) {
+            Sentry::capture('Chamada no Google Maps API', array_merge($this->toArray(), [
+                'result' => $this->result,
+            ]));
+        }
 
         foreach ($this->result->rows as $row) {
             foreach ($row->elements as $element) {
@@ -193,6 +179,20 @@ class GoogleMaps
         }
         return $this;
 
+    }
+
+    public function toArray()
+    {
+        return [
+            'origins' => $this->origins,
+            'destinations' => $this->destinations,
+            'result' => $this->result,
+            'key' => $this->key,
+            'uri' => $this->uri,
+            'options' => $this->options,
+            'mode' => $this->mode,
+            'language' => $this->language,
+        ];
     }
 
     private function throwException($message)

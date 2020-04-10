@@ -8,11 +8,6 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 class GoogleMapsGeoDecode
 {
-    public $result = null;
-    public $key = null;
-    public $uri = null;
-
-
     /**
      * https://developers.google.com/maps/documentation/javascript/directions
      *
@@ -34,8 +29,6 @@ class GoogleMapsGeoDecode
     const ERROR_OVER_QUERY_LIMIT = 'O limite de solicitações de rota foi atingido.';
     const ERROR_REQUEST_DENIED = 'A requisição não foi autorizada pelo Google Maps.';
     const ERROR_UNKNOWN_ERROR = 'Ocorreu um erro de comunicação. Tente novamente.';
-
-
     const ERROR_INVALID_KEY = 'Chave de Integração do Google Maps Inválida.';
     const ERROR_EMPTY_ORIGIN = 'Favor insira ao menos uma origem.';
     const ERROR_EMPTY_DESTINATION = 'Favor insira ao menos um destino para traçar a rota.';
@@ -43,12 +36,15 @@ class GoogleMapsGeoDecode
     const ERROR_INVALID_LAT = 'Latitude inválida.';
     const ERROR_INVALID_LONG = 'Longitude inválida.';
     const ERROR_INVALID_ADDRESS = 'Endereço inválido.';
-
-    // https://developers.google.com/maps/documentation/distance-matrix/intro
     const MODE_BICYCLING = 'bicycling';
     const MODE_DRIVING = 'driving';
     const MODE_WALKING = 'walking';
+
+    // https://developers.google.com/maps/documentation/distance-matrix/intro
     const MODE_TRANSIT = 'transit';
+    public $result = null;
+    public $key = null;
+    public $uri = null;
 
     public function __construct()
     {
@@ -58,15 +54,6 @@ class GoogleMapsGeoDecode
         }
         $this->key = $key;
         return $this;
-    }
-
-    public function toArray()
-    {
-        return [
-            'result' => $this->result,
-            'key' => $this->key,
-            'uri' => $this->uri,
-        ];
     }
 
     public function getLat()
@@ -79,7 +66,15 @@ class GoogleMapsGeoDecode
         return $this->result->results[0]->geometry->location->lng;
     }
 
-    public function geoDecode($address, $number, $city, $state, $country)
+    /**
+     * @param string $address Pode ser endereço ou ponto de interesse
+     * @param null $number
+     * @param null $city
+     * @param null $state
+     * @param null $country
+     * @return $this
+     */
+    public function geoDecode($address, $number = null, $city = null, $state = null, $country = null)
     {
 //        if (!($address && $number && $city && $state && $country)) {
 //            throw new ResourceException(self::ERROR_INVALID_ADDRESS);
@@ -111,6 +106,15 @@ class GoogleMapsGeoDecode
         }
 
         return $this;
+    }
+
+    public function toArray()
+    {
+        return [
+            'result' => $this->result,
+            'key' => $this->key,
+            'uri' => $this->uri,
+        ];
     }
 
 }

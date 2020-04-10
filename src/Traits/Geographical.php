@@ -12,6 +12,10 @@ use Illuminate\Database\Eloquent\Builder;
 
 trait Geographical
 {
+    /** @var float */
+    public $latitude;
+    /** @var float */
+    public $longitude;
 
     public function scopeGeofence($query, $latitude, $longitude, $inner_radius, $outer_radius)
     {
