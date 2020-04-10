@@ -2,8 +2,10 @@
 
 namespace Rockapps\RkLaravel\Tests\Models;
 
+use Rockapps\RkLaravel\Interfaces\FavoritableInterface;
 use Rockapps\RkLaravel\Interfaces\HasBankAccountInterface;
 use Rockapps\RkLaravel\Models\ModelBase;
+use Rockapps\RkLaravel\Traits\Favoritable;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasBankAccounts;
@@ -32,9 +34,11 @@ use Rockapps\RkLaravel\Traits\Subscriber;
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Subscription[] $subscriptions
  * @property-read int|null $subscriptions_count
  */
-class Company extends ModelBase implements HasBankAccountInterface
+class Company extends ModelBase implements HasBankAccountInterface, FavoritableInterface
 {
     use HasAddress, HasAddresses, HasBankAccounts, Subscriber;
+
+    use Favoritable;
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
 

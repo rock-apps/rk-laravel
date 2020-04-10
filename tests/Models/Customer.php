@@ -3,8 +3,10 @@
 namespace Rockapps\RkLaravel\Tests\Models;
 
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
+use Rockapps\RkLaravel\Interfaces\FavoriterInterface;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Traits\Favoriter;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\Payer;
 
@@ -69,9 +71,11 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property int|null $company_id
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereCompanyId($value)
  */
-class Customer extends User implements PayerInterface
+class Customer extends User implements PayerInterface, FavoriterInterface
 {
     use Payer, HasAddress;
+    use Favoriter;
+
     protected $table = 'users';
     // Disable Laravel's mass assignment protection
     protected $guarded = [];

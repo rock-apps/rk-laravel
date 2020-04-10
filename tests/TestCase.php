@@ -58,6 +58,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_payments_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_addresses_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_chat_tables.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_favorites_table.php.stub';
 
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
@@ -79,6 +80,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreatePlansTable)->up();
         (new \CreateSubscriptionsTable)->up();
         (new \CreateChatTables)->up();
+        (new \CreateFavoritesTable)->up();
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
         (new \CreateCompaniesTable)->up();
