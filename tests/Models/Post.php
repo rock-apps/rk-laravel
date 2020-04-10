@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Nagy\LaravelRating\Traits\Like\Likeable;
 use Nagy\LaravelRating\Traits\Rate\Rateable;
 use Nagy\LaravelRating\Traits\Vote\Votable;
+use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\Models\ModelBase;
+use Rockapps\RkLaravel\Traits\Commentable;
 
 /**
  * Rockapps\RkLaravel\Tests\Models\Post
@@ -42,17 +44,14 @@ use Rockapps\RkLaravel\Models\ModelBase;
  * @method static \Illuminate\Database\Query\Builder|Post withoutTrashed()
  * @mixin \Eloquent
  */
-class Post extends ModelBase
+class Post extends ModelBase implements CommentableInterface
 {
     use SoftDeletes, Filterable;
     use Rateable, Votable, Likeable;
+    use Commentable;
 
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
-
-    protected $casts = [
-        'value' => 'float',
-    ];
 
     protected $dates = [
         'posted_at'

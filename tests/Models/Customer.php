@@ -6,9 +6,11 @@ use Nagy\LaravelRating\Traits\Like\CanLike;
 use Nagy\LaravelRating\Traits\Rate\CanRate;
 use Nagy\LaravelRating\Traits\Vote\CanVote;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
+use Rockapps\RkLaravel\Interfaces\CommenterInterface;
 use Rockapps\RkLaravel\Interfaces\FavoriterInterface;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Traits\Commenter;
 use Rockapps\RkLaravel\Traits\Favoriter;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\Payer;
@@ -76,11 +78,12 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Favorite[] $favorites
  * @property-read int|null $favorites_count
  */
-class Customer extends User implements PayerInterface, FavoriterInterface
+class Customer extends User implements PayerInterface, FavoriterInterface, CommenterInterface
 {
     use Payer, HasAddress;
     use Favoriter;
     use CanRate, CanVote, CanLike;
+    use Commenter;
 
     protected $table = 'users';
     // Disable Laravel's mass assignment protection

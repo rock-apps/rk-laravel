@@ -1,0 +1,50 @@
+<?php
+
+namespace Rockapps\RkLaravel\Models;
+
+
+use Nagy\LaravelRating\Traits\Like\Likeable;
+use Rockapps\RkLaravel\Interfaces\CommentableInterface;
+use Rockapps\RkLaravel\Traits\Commentable;
+
+/**
+ * Rockapps\RkLaravel\Models\Comment
+ *
+ * @property int $id
+ * @property string $commenter_type
+ * @property int $commenter_id
+ * @property string $commentable_type
+ * @property int $commentable_id
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $commentable
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $commenter
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment query()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereCommentableId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereCommentableType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereCommenterId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereCommenterType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
+class Comment extends ModelBase implements CommentableInterface
+{
+    use Likeable, Commentable;
+    // Disable Laravel's mass assignment protection
+    protected $guarded = [];
+
+    public function commenter()
+    {
+        return $this->morphTo('commenter');
+    }
+
+    public function commentable()
+    {
+        return $this->morphTo('commentable');
+    }
+
+}
