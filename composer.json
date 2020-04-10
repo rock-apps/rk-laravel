@@ -30,6 +30,7 @@
         "laravelbook/ardent": "^3.6",
         "league/flysystem-aws-s3-v3": "~1.0",
         "musonza/chat": "v3.7.0",
+        "nagy/laravel-rating": "1.2",
         "nesbot/carbon": "^2.32",
         "owen-it/laravel-auditing": "^10.0",
         "pagarme/pagarme-php": "4.0.4",

@@ -91,4 +91,28 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         return true;
     }
 
+    public function transform($transformer = null, $keep_data_index = false, $extra_data = [])
+    {
+        if (!$transformer) {
+            if ($this->transformer) {
+                $transformer = $this->transformer;
+            } else {
+                $elements = explode('\\', get_class($this));
+                $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
+            }
+        }
+
+
+        if (!$transformer) {
+            $transformer = $this->transformer;
+        }
+
+        $transformation = fractal($this, new $transformer($extra_data));
+        $data = $transformation->toArray();
+        if ($keep_data_index) {
+            return $data;
+        } else {
+            return $data['data'];
+        }
+    }
 }

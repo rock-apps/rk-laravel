@@ -17,4 +17,10 @@ class ParameterTest extends TestCase
         $parameter = factory(Parameter::class)->create();
         $this->assertGreaterThan(0, $parameter->id);
     }
+    /** @test */
+    function parameter_create_get_key()
+    {
+        $parameter = factory(Parameter::class)->create(['key'=>'TESTE']);
+        $this->assertEquals(Parameter::getByKey('TESTE')->id, $parameter->id);
+    }
 }

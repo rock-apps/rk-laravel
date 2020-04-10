@@ -1,10 +1,8 @@
 <?php
 
-use App\Events\ChatMessageSent;
-use App\Models\User;
 
 return [
-    'user_model' => User::class,
+    'user_model' => config('rk-laravel.chat.user_model'),
 
     /*
      * If not set, the package will use getKeyName() on the user_model specified above
@@ -17,13 +15,13 @@ return [
      * Channel: mc-chat-conversation.2,
      * Event: Musonza\Chat\Eventing\MessageWasSent
      */
-    'broadcasts' => true,
+    'broadcasts' => config('rk-laravel.chat.trigger_events'),
 
     /*
      * The event to fire when a message is sent
      * See Musonza\Chat\Eventing\MessageWasSent if you want to customize.
      */
-    'sent_message_event' => ChatMessageSent::class,
+    'sent_message_event' => config('rk-laravel.chat.event_chat_message_sent'),
 
     /*
      * Automatically convert conversations with more than two users to public

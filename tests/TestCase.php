@@ -9,6 +9,43 @@ class TestCase extends \Orchestra\Testbench\TestCase
 
     public function getEnvironmentSetUp($app)
     {
+        $this->setupConfig($app);
+        $this->setupMigration();
+
+    }
+
+    protected function getPackageProviders($app)
+    {
+        return [
+            RkLaravelServiceProvider::class,
+            \Sebdesign\SM\ServiceProvider::class,
+            \Musonza\Chat\ChatServiceProvider::class,
+        ];
+    }
+
+    protected function getPackageAliases($app)
+    {
+        return [
+            'StateMachine' => \Sebdesign\SM\Facade::class,
+            'Chat' => \Musonza\Chat\Facades\ChatFacade::class,
+        ];
+    }
+
+    public function setupConfig($app)
+    {
+        $state_machine = [];
+        foreach (glob(__DIR__ . '/../src/Traits/States/*.php') as $file) {
+            $class = basename($file, '.php');
+            $file = '\\Rockapps\\RkLaravel\\Traits\\States\\' . $class;
+            $state_machine[strtolower(str_replace('StateTrait', '', $class))] = $file::$state_machine;
+        }
+//        $state_machine['payment'] = Payment::$state_machine;
+        $app['config']->set('state-machine', $state_machine);
+        $app['config']->set('musonza_chat', include(__DIR__.'/../config/musonza_chat.php'));
+    }
+
+    public function setupMigration()
+    {
         // import the CreatePostsTable class from the migration
         include_once __DIR__ . '/../database/migrations/create_users_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_state_history_table.php.stub';
@@ -20,6 +57,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_bank_accounts_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_payments_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_addresses_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_chat_tables.php.stub';
 
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
@@ -40,6 +78,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreateUserDevicesTable)->up();
         (new \CreatePlansTable)->up();
         (new \CreateSubscriptionsTable)->up();
+        (new \CreateChatTables)->up();
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
         (new \CreateCompaniesTable)->up();
@@ -47,30 +86,5 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \AlterTableUsersAddPagarme)->up();
         (new \CreateOrdersTable)->up();
 
-
-        $state_machine = [];
-        foreach (glob(__DIR__ . '/../src/Traits/States/*.php') as $file) {
-            $class = basename($file, '.php');
-            $file = '\\Rockapps\\RkLaravel\\Traits\\States\\' . $class;
-            $state_machine[strtolower(str_replace('StateTrait', '', $class))] = $file::$state_machine;
-        }
-//        $state_machine['payment'] = Payment::$state_machine;
-        $app['config']->set('state-machine', $state_machine);
-    }
-
-    protected function getPackageProviders($app)
-    {
-        return [
-            RkLaravelServiceProvider::class,
-            \Sebdesign\SM\ServiceProvider::class,
-        ];
-    }
-
-    protected function getPackageAliases($app)
-    {
-        return [
-            'StateMachine' => \Sebdesign\SM\Facade::class,
-//            'Acme' => 'Acme\Facade'
-        ];
     }
 }

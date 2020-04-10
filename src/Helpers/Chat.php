@@ -14,7 +14,7 @@ class Chat
         $data['channel'] = $channel;
         $conversation->update(['data' => $data]);
 
-        return $conversation->id;
+        return $conversation;
     }
 
     public static function updateConversation($chat_id, $data)

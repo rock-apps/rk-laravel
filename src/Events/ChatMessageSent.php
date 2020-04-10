@@ -34,11 +34,12 @@ class ChatMessageSent implements ShouldBroadcast
     /**
      * Get the data to broadcast.
      *
-     * @return array
+     * @return array|void
      */
     public function broadcastWith()
     {
-        return fractal($this->message, new (config('rk-laravel.chat.chat_message_transformer'))())->toArray()['data'];
+        $transformer = config('rk-laravel.chat.chat_message_transformer');
+        return fractal($this->message, new $transformer())->toArray()['data'];
     }
 
     public function broadcastAs()
