@@ -2,12 +2,12 @@
 
 namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
-use Illuminate\Support\Str;
 use PagarMe\Client;
 use PagarMe\Exceptions\PagarMeException;
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Models\Payment;
+use Rockapps\RkLaravel\Models\Subscription;
 
 class PagarMe
 {
@@ -19,7 +19,10 @@ class PagarMe
      */
     public static function webhook($request, $test = null)
     {
-        if (!$test) {
+        if ($test) {
+            $object = $request['object'];
+            $id = $request['id'];
+        } else {
             $postbackPayload = file_get_contents('php://input');
             $signature = $_SERVER['HTTP_X_HUB_SIGNATURE'];
             $postbackIsValid = self::initApi()->postbacks()->validate($postbackPayload, $signature);
@@ -27,40 +30,24 @@ class PagarMe
                 $msg = 'Erro de comunicação com o sistema de pagamento. O postback não é válido.';
                 throw new IntegrationException($msg);
             }
-
-            $pgm_transaction_id = $_POST['id'];
-            $current_status = Str::upper($_POST['current_status']);
-        } else {
-            $pgm_transaction_id = $request['pgm_transaction_id'];
-            $current_status = Str::upper($request['current_status']);
+            $object = $_POST['object']; // transaction || subscription
+            $id = $_POST['id'];
         }
         Sentry::capture('Webhook', $request);
 
-        /** @var Payment $payment */
-        $payment = Payment::query()
-            ->where('pgm_transaction_id', $pgm_transaction_id)
-            ->whereIn('gateway', [Payment::GATEWAY_PAGARME_CC, Payment::GATEWAY_PAGARME_BOLETO])
-            ->get()->first();
+        if ($object === 'transaction') {
 
-        if (!$payment) return;
+            /** @var Payment $payment */
+            $payment = Payment::wherePgmTransactionId($id)->get()->first();
+            $payment->syncWithGateway();
 
-        $transactions = self::initApi()->transactions()->get([
-            'id' => $payment->pgm_transaction_id
-        ]);
+        } else if ($object === 'subscription') {
 
-        if ($transactions->authorized_amount) {
-            $payment->value = $transactions->authorized_amount / 100;
-            $payment->save();
-        }
+            /** @var Subscription $subscription */
+            $subscription = Subscription::wherePgmSubscriptionId($id)->get()->first();
+            $subscription->syncWithGateway();
 
-        if ($payment->status != $current_status) {
-            if ($payment->canApply($current_status)) {
-                $payment->apply($current_status);
-                $payment->save();
-            } else {
-                Sentry::capture("Tentativa Inválida de Trocar de State Atual($payment->status) Futuro($current_status)", $payment->getAttributes());
-            }
-        }
+        };
     }
 
     /**

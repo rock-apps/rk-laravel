@@ -117,6 +117,28 @@ class PagarMeTransaction
         return false;
     }
 
+    public static function sync(Payment $payment)
+    {
+        $pgm_transaction = PagarMe::initApi()->transactions()->get(['id' => $payment->pgm_transaction_id]);
+        $status = Str::upper($pgm_transaction->status);
+
+        if ($pgm_transaction->authorized_amount) {
+            $payment->value = $pgm_transaction->authorized_amount / 100;
+            $payment->save();
+        }
+
+        if ($payment->status != $status) {
+            if ($payment->canApply($status)) {
+                $payment->apply($status);
+                $payment->save();
+            } else {
+                Sentry::capture("Tentativa Inválida de Trocar de State Atual($payment->status) Futuro($status)", $payment->getAttributes());
+            }
+        }
+
+        return $payment;
+    }
+
     public function chargeBoleto($boleto_expiration_date = null, $boleto_instructions = null)
     {
         $payment = $this->payment;
@@ -208,42 +230,5 @@ class PagarMeTransaction
             'tangible' => $tangible
         ];
     }
-
-//    /**
-//     * @param ReceivableInterface $receivable
-//     * @param array $data
-//     * @return array
-//     */
-//    public function setReceivable(ReceivableInterface $receivable): array
-//    {
-//        # TODO: Adicionar paramentro "PGM_PRINCIPAL_RECEBEDOR_ID" para que volte a funcionar, utilizado somente para modo split
-//        throw new ResourceException('Receivable não implementado/testado.');
-//        if (!$receivable->pgm_recipient_id) throw new ResourceException('O recebedor não possui conta bancária associada.');
-//
-//        if ($receivable->pgm_receivable_tax) {
-//            $tax = $receivable->pgm_receivable_tax;
-//        } else {
-//            $tax = Parameter::getByKey(ParameterKeys::PGM_RECEIVABLE_DEFAULT_TAX)->value_float;
-//        }
-//
-//        $this->data['split_rules'] = [
-//            [
-//                'recipient_id' => $receivable->pgm_recipient_id,
-//                'percentage' => $tax,
-//                'amount' => 1,
-//                'liable' => true,
-//                'charge_processing_fee' => Parameter::getByKey(ParameterKeys::PGM_PRINCIPAL_RECEBEDOR_ID)->value_bool,
-//            ],
-//            [
-//                'recipient_id' => Parameter::getByKey(ParameterKeys::PGM_MARKETPLACE_RECEBEDOR_ID)->value,
-//                'percentage' => 1 - $tax,
-//                'amount' => 1,
-//                'liable' => true,
-//                'charge_processing_fee' => Parameter::getByKey(ParameterKeys::PGM_MARKETPLACE_PAGA_TAXAS)->value_bool,
-//            ]
-//        ];
-//        return $data;
-//    }
-
 
 }

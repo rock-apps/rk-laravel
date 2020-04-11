@@ -304,4 +304,9 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         }
         return true;
     }
+
+    public function syncWithGateway()
+    {
+        return PagarMeTransaction::sync($this);
+    }
 }

@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 use Iben\Statable\Statable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeTransaction;
 use Rockapps\RkLaravel\Traits\HasPayer;
 use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
 
@@ -207,5 +208,10 @@ class Subscription extends ModelBase
     protected function getGraph()
     {
         return 'subscription'; // the SM config to use
+    }
+
+    public function syncWithGateway()
+    {
+        return PagarMeSubscription::sync($this);
     }
 }

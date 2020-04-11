@@ -62,7 +62,7 @@ class PaymentTest extends TestCase
 
 
     /** @test */
-    function payment_methos_bank_not_allowed()
+    function payment_method_bank_not_allowed()
     {
         $customer = factory(Customer::class)->create([
             'can_pay_with_bank' => false,
@@ -139,8 +139,8 @@ class PaymentTest extends TestCase
         $this->assertEquals($payment->status, Payment::STATUS_PROCESSING);
 
         PagarMe::webhook([
-            'pgm_transaction_id' => $payment->pgm_transaction_id,
-            'current_status' => 'paid',
+            'id' => $payment->pgm_transaction_id,
+            'object' => 'transaction'
         ], true);
 
         $new_p = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
@@ -220,8 +220,8 @@ class PaymentTest extends TestCase
         ]);
 
         PagarMe::webhook([
-            'pgm_transaction_id' => $payment->pgm_transaction_id,
-            'current_status' => 'paid',
+            'id' => $payment->pgm_transaction_id,
+            'object' => 'transaction'
         ], true);
 
         $new_payment = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
@@ -240,8 +240,8 @@ class PaymentTest extends TestCase
             'id' => $payment->pgm_transaction_id,
         ]);
         PagarMe::webhook([
-            'pgm_transaction_id' => $payment->pgm_transaction_id,
-            'current_status' => $transaction->status,
+            'id' => $payment->pgm_transaction_id,
+            'object' => 'transaction'
         ], true);
 
         $new_payment = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();

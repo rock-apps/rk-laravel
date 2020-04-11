@@ -7,7 +7,9 @@ use Illuminate\Support\Str;
 use PagarMe\Exceptions\PagarMeException;
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
+use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\Subscription;
 
 class PagarMeSubscription
@@ -30,7 +32,7 @@ class PagarMeSubscription
         try {
             $data = self::buildCreateData($subscription);
             $pgm_subscription = PagarMe::initApi()->subscriptions()->create($data);
-            return self::sync($pgm_subscription, $subscription);
+            return self::saveData($pgm_subscription, $subscription);
 
         } catch (PagarMeException $e) {
             PagarMe::processException($e, $data);
@@ -100,7 +102,7 @@ class PagarMeSubscription
      * @throws \Illuminate\Container\EntryNotFoundException
      * @throws \SM\SMException
      */
-    public static function sync($pgm_subscription, Subscription $subscription)
+    public static function saveData($pgm_subscription, Subscription $subscription)
     {
         $subscription->pgm_subscription_id = $pgm_subscription->id;
         $subscription->current_period_start = Carbon::parse($pgm_subscription->current_period_start)->subHours(3);
@@ -127,7 +129,7 @@ class PagarMeSubscription
             $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id' => $subscription->pgm_subscription_id]);
             if ($pgm_subscription->status !== 'canceled') {
                 $pgm_subscription = PagarMe::initApi()->subscriptions()->cancel(['id' => $subscription->pgm_subscription_id]);
-                return self::sync($pgm_subscription, $subscription);
+                return self::saveData($pgm_subscription, $subscription);
             }
             return $subscription;
 
@@ -137,4 +139,20 @@ class PagarMeSubscription
         return false;
     }
 
+    public static function sync(Subscription $subscription)
+    {
+        $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id' => $subscription->pgm_subscription_id]);
+        $current_status = Str::upper($pgm_subscription->current_status);
+
+        if ($subscription->status != $current_status) {
+            if ($subscription->canApply($current_status)) {
+                $subscription->apply($current_status);
+                $subscription->save();
+            } else {
+                Sentry::capture("Tentativa Inválida de Trocar de State Atual($subscription->status) Futuro($current_status)", $subscription->getAttributes());
+            }
+        }
+
+        return $subscription;
+    }
 }
