@@ -194,6 +194,8 @@ return [
         Sebdesign\SM\ServiceProvider::class,
         Musonza\Chat\ChatServiceProvider::class,
         \Nagy\LaravelRating\LaravelRatingServiceProvider::class,
+        QCod\Gamify\GamifyServiceProvider::class
+
 
     ],
 

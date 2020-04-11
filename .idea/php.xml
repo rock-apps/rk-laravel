@@ -166,6 +166,7 @@
       <path value="$PROJECT_DIR$/vendor/musonza/chat" />
       <path value="$PROJECT_DIR$/vendor/watson/validating" />
       <path value="$PROJECT_DIR$/vendor/nagy/laravel-rating" />
+      <path value="$PROJECT_DIR$/vendor/qcod/laravel-gamify" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="7.2" />

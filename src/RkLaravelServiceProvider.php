@@ -87,6 +87,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'alter_table_customers_add_company',
             'create_orders_table',
             'create_posts_table',
+            'add_reputation_field_on_user_table',
         ];
 
         $publish = [];
@@ -106,6 +107,7 @@ class RkLaravelServiceProvider extends ServiceProvider
         // Automatically apply the package configuration
         $this->mergeConfigFrom(__DIR__ . '/../config/config.php', 'rk-laravel');
         $this->mergeConfigFrom(__DIR__ . '/../config/state-machine.php', 'config');
+        $this->mergeConfigFrom(__DIR__ . '/../config/gamify.php', 'gamify');
 
         // Register the main class to use with the facade
         $this->app->singleton('rk-laravel', function () {

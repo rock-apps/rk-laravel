@@ -2,11 +2,12 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Illuminate\Notifications\Notifiable;
+use QCod\Gamify\Gamify;
 use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasConfiguration;
-use Rockapps\RkLaravel\Traits\HasSettings;
 
 /**
  * Rockapps\RkLaravel\Models\User
@@ -69,6 +70,8 @@ class User extends ModelBase
 {
     use HasAddress, HasAddresses, UserAttributesTrait;
     use HasConfiguration;
+
+    use Notifiable, Gamify;
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
 

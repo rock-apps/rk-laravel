@@ -45,6 +45,8 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_comments_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_configurations_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_ratings_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/add_reputation_field_on_user_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_gamify_tables.php.stub';
 
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
@@ -72,6 +74,8 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreateCommentsTable)->up();
         (new \CreateConfigurationsTable)->up();
         (new \CreateRatingsTable)->up();
+        (new \CreateGamifyTables)->up();
+        (new \AddReputationFieldOnUserTable)->up();
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
         (new \CreateCompaniesTable)->up();
@@ -90,6 +94,8 @@ class TestCase extends \Orchestra\Testbench\TestCase
             \Sebdesign\SM\ServiceProvider::class,
             \Musonza\Chat\ChatServiceProvider::class,
             \Nagy\LaravelRating\LaravelRatingServiceProvider::class,
+            \QCod\Gamify\GamifyServiceProvider::class,
+
         ];
     }
 
