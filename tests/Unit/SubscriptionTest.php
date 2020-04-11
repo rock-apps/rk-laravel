@@ -107,5 +107,16 @@ class SubscriptionTest extends TestCase
 
     }
 
+    /** @test */
+    function subscription_create_with_pgm_trial()
+    {
+        /** @var Subscription $subscription */
+        $subscription = factory(Subscription::class)->states('pgm-trial')->create();
+        $this->assertEquals(Subscription::STATUS_TRIALING, $subscription->status);
+        $this->assertTrue($subscription->isActive());
+
+
+    }
+
 
 }

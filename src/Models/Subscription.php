@@ -79,7 +79,7 @@ class Subscription extends ModelBase
 
     const STATUS_NOT_STARTED = 'NOT_STARTED';
     const STATUS_ACTIVE_MANUAL = 'ACTIVE_MANUAL';
-    const STATUS_TRAILING = 'TRAILING';
+    const STATUS_TRIALING = 'TRIALING';
     const STATUS_PAID = 'PAID';
     const STATUS_PENDING_PAYMENT = 'PENDING_PAYMENT';
     const STATUS_UNPAID = 'UNPAID';
@@ -197,7 +197,7 @@ class Subscription extends ModelBase
     {
         if ($this->status === self::STATUS_ACTIVE_MANUAL) return true;
 
-        if (\in_array($this->status, [self::STATUS_TRAILING, self::STATUS_PAID])) {
+        if (\in_array($this->status, [self::STATUS_TRIALING, self::STATUS_PAID])) {
             if ($this->current_period_end >= now()) {
                 return true;
             }
