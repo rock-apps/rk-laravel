@@ -39,6 +39,9 @@ $api->version('v1', function (Router $api) {
             $api->post('reset', 'App\\Api\\V1\\Controllers\\Auth\\ResetPasswordController@resetPassword');
             $api->post('logout', 'App\\Api\\V1\\Controllers\\Auth\\LogoutController@logout');
             $api->post('refresh', 'App\\Api\\V1\\Controllers\\Auth\\RefreshController@refresh');
+
+//            Route::get('/auth/{provider}', 'SocialAuthController@redirectToProvider');
+//            Route::get('/auth/{provider}/callback', 'SocialAuthController@handleProviderCallback');
         });
 
         $api->group(['middleware' => ['rk.auth']], function (Router $api) {

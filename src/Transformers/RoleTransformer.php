@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Transformers;
+namespace Rockapps\RkLaravel\Transformers;
 
-use App\Models\Role;
+use Rockapps\RkLaravel\Models\Role;
 use League\Fractal\TransformerAbstract;
 
 class RoleTransformer extends TransformerAbstract

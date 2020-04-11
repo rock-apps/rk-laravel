@@ -8,6 +8,7 @@ use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasConfiguration;
+use Zizaco\Entrust\Traits\EntrustUserTrait;
 
 /**
  * Rockapps\RkLaravel\Models\User
@@ -65,12 +66,21 @@ use Rockapps\RkLaravel\Traits\HasConfiguration;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereVerified($value)
  * @property int|null $company_id
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereCompanyId($value)
+ * @property int $reputation
+ * @property-read \Illuminate\Database\Eloquent\Collection|\QCod\Gamify\Badge[] $badges
+ * @property-read int|null $badges_count
+ * @property-read \Rockapps\RkLaravel\Models\Configuration $configuration
+ * @property-read \Illuminate\Notifications\DatabaseNotificationCollection|\Illuminate\Notifications\DatabaseNotification[] $notifications
+ * @property-read int|null $notifications_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\QCod\Gamify\Reputation[] $reputations
+ * @property-read int|null $reputations_count
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereReputation($value)
  */
 class User extends ModelBase
 {
     use HasAddress, HasAddresses, UserAttributesTrait;
     use HasConfiguration;
-
+    use EntrustUserTrait;
     use Notifiable, Gamify;
     // Disable Laravel's mass assignment protection
     protected $guarded = [];

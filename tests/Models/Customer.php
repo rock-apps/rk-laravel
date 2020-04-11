@@ -88,6 +88,15 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property-read int|null $votes_count
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer distance($latitude, $longitude)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer geofence($latitude, $longitude, $inner_radius, $outer_radius)
+ * @property int $reputation
+ * @property-read \Illuminate\Database\Eloquent\Collection|\QCod\Gamify\Badge[] $badges
+ * @property-read int|null $badges_count
+ * @property-read \Rockapps\RkLaravel\Models\Configuration $configuration
+ * @property-read \Illuminate\Notifications\DatabaseNotificationCollection|\Illuminate\Notifications\DatabaseNotification[] $notifications
+ * @property-read int|null $notifications_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\QCod\Gamify\Reputation[] $reputations
+ * @property-read int|null $reputations_count
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereReputation($value)
  */
 class Customer extends User implements PayerInterface, FavoriterInterface, CommenterInterface
 {

@@ -34,6 +34,13 @@ namespace Rockapps\RkLaravel\Models;
  * @property-read int|null $likes_count
  * @method static \Illuminate\Database\Eloquent\Builder|Comment whereComment($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Comment whereDeletedAt($value)
+ * @property array|null $data
+ * @property string $configurable_type
+ * @property int $configurable_id
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $configurable
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Configuration whereConfigurableId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Configuration whereConfigurableType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Configuration whereData($value)
  */
 class Configuration extends ModelBase
 {

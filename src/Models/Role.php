@@ -1,0 +1,125 @@
+<?php namespace Rockapps\RkLaravel\Models;
+
+use Rockapps\RkLaravel\Transformers\RoleTransformer;
+use Symfony\Component\Console\Exception\LogicException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Zizaco\Entrust\EntrustRole;
+
+/**
+ * Rockapps\RkLaravel\Models\Role
+ *
+ * @property int $id
+ * @property string $name
+ * @property string|null $display_name
+ * @property string|null $description
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection|Permission[] $perms
+ * @property-read int|null $perms_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|User[] $users
+ * @property-read int|null $users_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Role newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Role newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Role query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Role whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Role whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Role whereDisplayName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Role whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Role whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Role whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
+class Role extends EntrustRole
+{
+
+    public $transformer = RoleTransformer::class;
+
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar a função.',
+        'error.not_found' => 'Função não encontrada.',
+    ];
+
+    public static function throwNotFound($msg = null)
+    {
+        if (!$msg) {
+            $instance = new static;
+            if (array_has($instance->validationMessages, 'error.not_found')) {
+                $msg = $instance->validationMessages['error.not_found'];
+            }
+        }
+        throw new NotFoundHttpException($msg);
+    }
+
+    /**
+     * @param $name
+     * @return User[]|\Illuminate\Database\Eloquent\Collection|mixed
+     */
+    public static function getUsersWithRoleName($name)
+    {
+        return self::whereName($name)->first()->users;
+    }
+
+    public static function permissioners($names = [])
+    {
+        $data = [];
+
+        foreach ($names as $name) {
+
+            /** @var Role $role */
+            $role = Role::query()
+                ->where('name', '=', $name)
+                ->get()->first();
+
+            if (!$role) {
+                throw new LogicException('Permissão não encontrada: ' . $name);
+            }
+
+            foreach ($role->users as $user) {
+                $item = [
+                    'role_id' => $role->id,
+                    'role_name' => $role->name,
+                    'role_description' => $role->description,
+                    'user_id' => $user->id,
+                    'user_name' => $user->name,
+                ];
+                $data[] = $item;
+            }
+        }
+        $data_group = collect($data);
+        $data = $data_group->groupBy('user_id');
+
+        return $data->toArray();
+    }
+
+    /**
+     * @param $name
+     * @return Role
+     */
+    public static function findOrFailByName($name)
+    {
+
+        $role = Role::query()->where('name', '=', $name)->get()->first();
+        if (!$role) {
+
+            throw (new \Illuminate\Database\Eloquent\ModelNotFoundException)->setModel(
+                get_class(new Role()), $name
+            );
+        }
+        return $role;
+    }
+
+    public function transform($transformer = null, $keep_data_index = false)
+    {
+        if (!$transformer) {
+            $transformer = $this->transformer;
+        }
+
+        $transformation = fractal($this, new $transformer);
+        $data = $transformation->toArray();
+        if ($keep_data_index) {
+            return $data;
+        } else {
+            return $data['data'];
+        }
+    }
+}

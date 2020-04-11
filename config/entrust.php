@@ -8,6 +8,10 @@
  * @package Zizaco\Entrust
  */
 
+use Rockapps\RkLaravel\Models\Permission;
+use Rockapps\RkLaravel\Models\Role;
+use Rockapps\RkLaravel\Models\User;
+
 return [
 
     /*
@@ -19,7 +23,7 @@ return [
     | the role if it is in a different namespace.
     |
     */
-    'role' => 'App\Models\Role',
+    'role' => Role::class,
 
     /*
     |--------------------------------------------------------------------------
@@ -51,7 +55,7 @@ return [
     | Update the User if it is in a different namespace.
     |
     */
-    'user' => 'App\Models\User',
+    'user' => User::class,
 
     /*
     |--------------------------------------------------------------------------
@@ -95,7 +99,7 @@ return [
     | Update the permission if it is in a different namespace.
     |
     */
-    'permission' => 'App\Models\Permission',
+    'permission' => Permission::class,
 
     /*
     |--------------------------------------------------------------------------

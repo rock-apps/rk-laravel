@@ -71,6 +71,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_parameters_table',
             'create_state_history_table',
             'create_users_table',
+            'entrust_setup_tables',
             'alter_table_users_add_pagarme',
             'create_user_devices_table',
             'create_addresses_table',
@@ -87,6 +88,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'alter_table_customers_add_company',
             'create_orders_table',
             'create_posts_table',
+            'add_reputation_field_on_user_table',
             'add_reputation_field_on_user_table',
         ];
 
@@ -108,6 +110,7 @@ class RkLaravelServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__ . '/../config/config.php', 'rk-laravel');
         $this->mergeConfigFrom(__DIR__ . '/../config/state-machine.php', 'config');
         $this->mergeConfigFrom(__DIR__ . '/../config/gamify.php', 'gamify');
+        $this->mergeConfigFrom(__DIR__ . '/../config/entrust.php', 'entrust');
 
         // Register the main class to use with the facade
         $this->app->singleton('rk-laravel', function () {
