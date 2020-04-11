@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
 use Rockapps\RkLaravel\Interfaces\CommenterInterface;
 use Rockapps\RkLaravel\Interfaces\FavoriterInterface;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
+use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Traits\Commenter;
 use Rockapps\RkLaravel\Traits\Favoriter;
@@ -127,5 +128,22 @@ class Customer extends User implements PayerInterface, FavoriterInterface, Comme
     public function company()
     {
         $this->hasOne(Company::class, 'id', 'company_id');
+    }
+
+    public function getBalance()
+    {
+        $payments_sum = $this->payments()
+            ->where('status', Payment::STATUS_PAID)
+            ->sum('value');
+        $orders_sum = Order::whereStatus(Order::STATUS_CONFIRMED)
+            ->whereOwnerType(\get_class($this))
+            ->whereOwnerId($this->id)
+            ->sum('value');
+        return $payments_sum - $orders_sum;
+    }
+
+    public function orders()
+    {
+        $this->morphedByMany(Order::class, 'owner');
     }
 }

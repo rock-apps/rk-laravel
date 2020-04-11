@@ -35,17 +35,23 @@ class PurchaseableTest extends TestCase
         $this->assertFalse($order->isConfirmed());
         $this->assertEquals($order->status, Order::STATUS_PENDING);
         $order->apply(Order::STATUS_CONFIRMED);
+        $order->save();
         $this->assertEquals($order->status, Order::STATUS_CONFIRMED);
     }
 
     /** @test */
-    function purchaseable_create_with_payment()
+    function purchaseable_create_with_payment_and_balance()
     {
+        /** @var Customer $customer */
         $customer = factory(Customer::class)->state('cash')->create();
 //        $order = factory(Order::class)->create();
 
         /** @var Order $order */
-        $order = factory(Order::class)->create();
+        $order = factory(Order::class)->create([
+            'value' => 150.5,
+            'owner_id' => $customer->id,
+            'owner_type' => Customer::class,
+        ]);
         $payment = new Payment([
             'value' => 150.50,
             'gateway' => Payment::GATEWAY_CASH,
@@ -61,18 +67,38 @@ class PurchaseableTest extends TestCase
         $this->assertFalse($order->isConfirmed());
         $this->assertEquals($order->status, Order::STATUS_PENDING);
 
+        $this->assertEquals(0, $customer->getBalance());
+
         $payment->apply(Payment::STATUS_PAID);
+        $payment->save();
         $this->assertTrue($payment->isPaid());
         $order = $order->refresh();
         $this->assertTrue($order->isConfirmed());
         $this->assertEquals($order->status, Order::STATUS_CONFIRMED);
 
+        $this->assertEquals(0, $customer->getBalance());
 
         $payment->apply(Payment::STATUS_CANCELED);
+        $payment->save();
         $this->assertFalse($payment->isPaid());
         $order = $order->refresh();
         $this->assertFalse($order->isConfirmed());
         $this->assertEquals($order->status, Order::STATUS_BLOCKED);
+
+        $this->assertEquals(0, $customer->getBalance());
+
+
+        $payment = new Payment([
+            'value' => 250,
+            'gateway' => Payment::GATEWAY_CASH,
+            'payer_id' => $customer->id,
+            'payer_type' => Customer::class,
+        ]);
+        $payment->charge('TEST_CASH');
+        $payment->apply(Payment::STATUS_PAID);
+        $payment->save();
+
+        $this->assertEquals(250, $customer->getBalance());
 
     }
 

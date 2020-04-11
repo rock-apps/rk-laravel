@@ -19,5 +19,6 @@ use Carbon\Carbon;
  */
 interface PayerInterface
 {
+    public function getBalance();
 }
 
