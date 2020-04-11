@@ -26,7 +26,7 @@ class PagarMeSubscription
         if ($subscription->gateway !== Subscription::GATEWAY_PAGARME) {
             throw new ResourceException('O gateway seleciona não é o Pagar.Me');
         }
-        if (!\in_array($subscription->payment_method, [Subscription::PAYMENT_METHOD_CREDIT_CARD, Subscription::PAYMENT_METHOD_CREDIT_CARD])) {
+        if (!\in_array($subscription->payment_method, [Subscription::PAYMENT_METHOD_CREDIT_CARD, Subscription::PAYMENT_METHOD_BOLETO])) {
             throw new ResourceException('Método de pagamento inválido para o gateway Pagar.Me');
         }
         try {
@@ -61,8 +61,8 @@ class PagarMeSubscription
             'customer' => [
                 'document_type' => strlen($payer->document) === 11 ? 'cpf' : 'cnpj',
                 'document_number' => (string)$payer->document,
-//                'email' => 'time@unix.com',
-//                'name' => 'Unix Time',
+                'email' => $payer->email,
+                'name' => $payer->name,
 //                'address' => [
 //                    'street' => 'Rua de Teste',
 //                    'street_number' => '100',
@@ -108,6 +108,16 @@ class PagarMeSubscription
         $subscription->current_period_start = Carbon::parse($pgm_subscription->current_period_start)->subHours(3);
         $subscription->current_period_end = Carbon::parse($pgm_subscription->current_period_end)->subHours(3);
         $new_status = Str::upper($pgm_subscription->status);
+
+        if ($subscription->status != $new_status) {
+            if ($subscription->canApply($new_status)) {
+                $subscription->apply($new_status);
+                $subscription->save();
+            } else {
+                Sentry::capture("Tentativa Inválida de Trocar de State Atual($subscription->status) Futuro($new_status)", $subscription->getAttributes());
+            }
+        }
+
         if ($subscription->status !== $new_status) {
             $subscription->apply($new_status);
         }
@@ -142,16 +152,8 @@ class PagarMeSubscription
     public static function sync(Subscription $subscription)
     {
         $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id' => $subscription->pgm_subscription_id]);
-        $current_status = Str::upper($pgm_subscription->current_status);
 
-        if ($subscription->status != $current_status) {
-            if ($subscription->canApply($current_status)) {
-                $subscription->apply($current_status);
-                $subscription->save();
-            } else {
-                Sentry::capture("Tentativa Inválida de Trocar de State Atual($subscription->status) Futuro($current_status)", $subscription->getAttributes());
-            }
-        }
+        self::saveData($pgm_subscription,$subscription);
 
         return $subscription;
     }

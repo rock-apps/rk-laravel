@@ -62,4 +62,21 @@ $factory->state(Subscription::class, 'pgm-credit-card', function (Faker $faker) 
     ];
 });
 
+$factory->state(Subscription::class, 'pgm-boleto', function (Faker $faker) {
+
+    $customer = factory(Customer::class)->states('pgm', 'cc', 'boleto')->create();
+
+    $plan = factory(Plan::class)->state('pgm')->create();
+    return [
+        'plan_id' => $plan->id,
+        'status' => Subscription::STATUS_NOT_STARTED,
+        'mode' => Subscription::MODE_RECURRENT,
+        'payment_method' => Subscription::PAYMENT_METHOD_BOLETO,
+        'gateway' => Subscription::GATEWAY_PAGARME,
+        'comments_operator' => $faker->sentence,
+        'payer_type' => Customer::class,
+        'payer_id' => $customer->id,
+    ];
+});
+
 

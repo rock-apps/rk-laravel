@@ -40,12 +40,16 @@ trait SubscriptionStateTrait
 //                'from' => [Subscription::STATUS_NOT_STARTED, Subscription::STATUS_WAITING_SUBSCRIPTION],
 //                'to' => Subscription::STATUS_PROCESSING,
 //            ],
+            Subscription::STATUS_UNPAID => [
+                'from' => [Subscription::STATUS_NOT_STARTED],
+                'to' => Subscription::STATUS_UNPAID,
+            ],
             Subscription::STATUS_CANCELED => [
                 'from' => [Subscription::STATUS_PAID, Subscription::STATUS_ACTIVE_MANUAL],
                 'to' => Subscription::STATUS_CANCELED,
             ],
             Subscription::STATUS_PAID => [
-                'from' => [Subscription::STATUS_NOT_STARTED, Subscription::STATUS_TRAILING, Subscription::STATUS_PENDING_PAYMENT],
+                'from' => [Subscription::STATUS_NOT_STARTED, Subscription::STATUS_TRAILING, Subscription::STATUS_PENDING_PAYMENT, Subscription::STATUS_UNPAID],
                 'to' => Subscription::STATUS_PAID,
             ],
             Subscription::STATUS_ACTIVE_MANUAL => [
@@ -71,6 +75,11 @@ trait SubscriptionStateTrait
     ];
 
     public function ACTIVE_MANUAL()
+    {
+
+    }
+
+    public function UNPAID()
     {
 
     }

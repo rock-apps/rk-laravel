@@ -4,11 +4,7 @@ namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
-use Rockapps\RkLaravel\Models\Payment;
-use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Models\Subscription;
-use Rockapps\RkLaravel\Tests\Models\Customer;
-use Rockapps\RkLaravel\Tests\Models\Order;
 use Rockapps\RkLaravel\Tests\TestCase;
 
 class SubscriptionTest extends TestCase
@@ -48,7 +44,7 @@ class SubscriptionTest extends TestCase
         $this->assertEquals(Subscription::STATUS_PAID, $subscription->status);
         $this->assertTrue($subscription->isActive());
 
-        $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id'=>$subscription->pgm_subscription_id]);
+        $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id' => $subscription->pgm_subscription_id]);
         $this->assertEquals('paid', $pgm_subscription->status);
 
 
@@ -56,8 +52,58 @@ class SubscriptionTest extends TestCase
 
         $this->assertFalse($subscription->isActive());
 
-        $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id'=>$subscription->pgm_subscription_id]);
+        $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id' => $subscription->pgm_subscription_id]);
         $this->assertEquals('canceled', $pgm_subscription->status);
+
+        $subscription->syncWithGateway();
+        $this->assertEquals($subscription->status, Subscription::STATUS_CANCELED);
+
+        PagarMe::webhook([
+            'id' => $subscription->pgm_subscription_id,
+            'object' => 'subscription'
+        ], true);
+
+    }
+
+
+    /** @test */
+    function subscription_create_with_pgm_boleto()
+    {
+        /** @var Subscription $subscription */
+        $subscription = factory(Subscription::class)->states('pgm-boleto')->create();
+        $this->assertDatabaseHas('subscriptions', $subscription->getAttributes());
+        $this->assertDatabaseHas('plans', $subscription->plan->getAttributes());
+        $this->assertDatabaseHas('companies', $subscription->subscriber->getAttributes());
+        $this->assertDatabaseHas('users', $subscription->payer->getAttributes());
+        $this->assertEquals(Subscription::STATUS_UNPAID, $subscription->status);
+        $this->assertFalse($subscription->isActive());
+
+        $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id' => $subscription->pgm_subscription_id]);
+
+
+        PagarMe::initApi()->transactions()->simulateStatus([
+            'id' => $pgm_subscription->current_transaction->id,
+            'status' => 'paid'
+        ]);
+        \sleep(1);
+
+        PagarMe::webhook([
+            'id' => $subscription->pgm_subscription_id,
+            'object' => 'subscription'
+        ], true);
+
+        $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id' => $subscription->pgm_subscription_id]);
+        $this->assertEquals('paid', $pgm_subscription->status);
+
+        PagarMe::webhook([
+            'id' => $subscription->pgm_subscription_id,
+            'object' => 'subscription'
+        ], true);
+
+        $subscription = $subscription->refresh();
+        $this->assertEquals(Subscription::STATUS_PAID, $subscription->status);
+        $this->assertTrue($subscription->isActive());
+
 
     }
 
