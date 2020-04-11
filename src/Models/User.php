@@ -75,6 +75,9 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-read \Illuminate\Database\Eloquent\Collection|\QCod\Gamify\Reputation[] $reputations
  * @property-read int|null $reputations_count
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereReputation($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Role[] $roles
+ * @property-read int|null $roles_count
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User withRole($role)
  */
 class User extends ModelBase
 {

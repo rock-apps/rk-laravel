@@ -97,6 +97,9 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property-read \Illuminate\Database\Eloquent\Collection|\QCod\Gamify\Reputation[] $reputations
  * @property-read int|null $reputations_count
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereReputation($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Role[] $roles
+ * @property-read int|null $roles_count
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User withRole($role)
  */
 class Customer extends User implements PayerInterface, FavoriterInterface, CommenterInterface
 {

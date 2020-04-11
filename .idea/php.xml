@@ -167,6 +167,9 @@
       <path value="$PROJECT_DIR$/vendor/watson/validating" />
       <path value="$PROJECT_DIR$/vendor/nagy/laravel-rating" />
       <path value="$PROJECT_DIR$/vendor/qcod/laravel-gamify" />
+      <path value="$PROJECT_DIR$/vendor/spatie/temporary-directory" />
+      <path value="$PROJECT_DIR$/vendor/spatie/db-dumper" />
+      <path value="$PROJECT_DIR$/vendor/spatie/laravel-backup" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="7.2" />
