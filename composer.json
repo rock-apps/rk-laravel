@@ -37,6 +37,7 @@
         "plank/laravel-mediable": "^2.9",
         "qcod/laravel-gamify": "^1.0",
         "sentry/sentry-laravel": "^1.0",
+        "spatie/laravel-backup": "^6.8",
         "spatie/laravel-fractal": "^5.3",
         "tucker-eric/eloquentfilter": "^2.2",
         "tymon/jwt-auth": "dev-develop",
