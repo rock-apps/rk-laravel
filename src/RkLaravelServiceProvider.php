@@ -84,6 +84,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_configurations_table',
             'create_comments_table',
             'create_chat_tables',
+            'create_tags_tables',
             'create_companies_table',
             'alter_table_customers_add_company',
             'create_orders_table',

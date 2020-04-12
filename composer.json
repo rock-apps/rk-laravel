@@ -39,6 +39,7 @@
         "sentry/sentry-laravel": "^1.0",
         "spatie/laravel-backup": "^6.8",
         "spatie/laravel-fractal": "^5.3",
+        "spatie/laravel-tags": "^2.6",
         "tucker-eric/eloquentfilter": "^2.2",
         "tymon/jwt-auth": "dev-develop",
         "watson/validating": "3.3",

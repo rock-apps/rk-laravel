@@ -48,6 +48,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_ratings_table.php.stub';
         include_once __DIR__ . '/../database/migrations/add_reputation_field_on_user_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_gamify_tables.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_tag_tables.php.stub';
 
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
@@ -75,6 +76,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreateFavoritesTable)->up();
         (new \CreateCommentsTable)->up();
         (new \CreateConfigurationsTable)->up();
+        (new \CreateTagTables)->up();
         (new \CreateRatingsTable)->up();
         (new \CreateGamifyTables)->up();
         (new \AddReputationFieldOnUserTable)->up();
