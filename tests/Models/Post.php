@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Nagy\LaravelRating\Traits\Like\Likeable;
 use Nagy\LaravelRating\Traits\Rate\Rateable;
 use Nagy\LaravelRating\Traits\Vote\Votable;
+use Plank\Mediable\Mediable;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Traits\Commentable;
@@ -57,6 +58,8 @@ class Post extends ModelBase implements CommentableInterface
     use SoftDeletes, Filterable;
     use Rateable, Votable, Likeable;
     use Commentable;
+    use Mediable;
+
 
     // Disable Laravel's mass assignment protection
     protected $guarded = [];

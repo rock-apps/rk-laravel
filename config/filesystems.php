@@ -62,6 +62,15 @@ return [
             'bucket' => env('DO_SPACES_BUCKET'),
         ],
 
+        'cdn' => [
+            'driver' => 's3',
+            'key' => env('DO_CDN_KEY'),
+            'secret' => env('DO_CDN_SECRET'),
+            'endpoint' => 'https://'.env('DO_CDN_REGION'),
+            'region' => env('DO_CDN_REGION'),
+            'bucket' => env('DO_CDN_BUCKET'),
+            'visibility' => 'public',
+        ],
     ],
 
 ];

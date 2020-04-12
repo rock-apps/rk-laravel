@@ -85,6 +85,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_comments_table',
             'create_chat_tables',
             'create_tags_tables',
+            'create_mediable_tables',
             'create_companies_table',
             'alter_table_customers_add_company',
             'create_orders_table',
@@ -108,10 +109,12 @@ class RkLaravelServiceProvider extends ServiceProvider
     public function register()
     {
         // Automatically apply the package configuration
+        $this->mergeConfigFrom(__DIR__ . '/../config/filesystems.php', 'filesystems');
         $this->mergeConfigFrom(__DIR__ . '/../config/config.php', 'rk-laravel');
         $this->mergeConfigFrom(__DIR__ . '/../config/state-machine.php', 'config');
         $this->mergeConfigFrom(__DIR__ . '/../config/gamify.php', 'gamify');
         $this->mergeConfigFrom(__DIR__ . '/../config/entrust.php', 'entrust');
+        $this->mergeConfigFrom(__DIR__ . '/../config/mediable.php', 'mediable');
 
         // Register the main class to use with the facade
         $this->app->singleton('rk-laravel', function () {

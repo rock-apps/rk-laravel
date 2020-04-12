@@ -36,6 +36,12 @@
         <env name="PAGARME_WEBHOOK" value="https://hookb.in/03qbawLL01CR7zmw0Xbw"/>
         <env name="GOOGLE_MAPS_KEY" value="AIzaSyCoDFwBMP4Lkmf1EDmUyOOX6oDKyZEm3ws"/>
 
+        <env name="DO_CDN_KEY" value="IRUVJBL4FEZYLRD7KTRO"/>
+        <env name="DO_CDN_SECRET" value="z/3aKDIcJIvnqbd0ERl4aYn62vuesYoou8wDJ/Qt2Tk"/>
+        <env name="DO_CDN_REGION" value="nyc3.digitaloceanspaces.com"/>
+        <env name="DO_CDN_BUCKET" value="rk-cdn"/>
+
+
         <env name="DB_CONNECTION" value="testing"/>
         <server name="APP_ENV" value="testing"/>
         <server name="BCRYPT_ROUNDS" value="4"/>

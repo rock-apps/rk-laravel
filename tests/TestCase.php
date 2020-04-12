@@ -25,6 +25,8 @@ class TestCase extends \Orchestra\Testbench\TestCase
 //        $state_machine['payment'] = Payment::$state_machine;
         $app['config']->set('state-machine', $state_machine);
         $app['config']->set('musonza_chat', include(__DIR__ . '/../config/musonza_chat.php'));
+        $app['config']->set('filesystems', include(__DIR__ . '/../config/filesystems.php'));
+        $app['config']->set('mediable', include(__DIR__ . '/../config/mediable.php'));
     }
 
     public function setupMigration()
@@ -49,6 +51,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/add_reputation_field_on_user_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_gamify_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_tag_tables.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_mediable_tables.php.stub';
 
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
@@ -76,6 +79,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreateFavoritesTable)->up();
         (new \CreateCommentsTable)->up();
         (new \CreateConfigurationsTable)->up();
+        (new \CreateMediableTables)->up();
         (new \CreateTagTables)->up();
         (new \CreateRatingsTable)->up();
         (new \CreateGamifyTables)->up();
@@ -95,10 +99,13 @@ class TestCase extends \Orchestra\Testbench\TestCase
     {
         return [
             RkLaravelServiceProvider::class,
-            \Sebdesign\SM\ServiceProvider::class,
+            \Intervention\Image\ImageServiceProvider::class,
             \Musonza\Chat\ChatServiceProvider::class,
             \Nagy\LaravelRating\LaravelRatingServiceProvider::class,
+            \Plank\Mediable\MediableServiceProvider::class,
             \QCod\Gamify\GamifyServiceProvider::class,
+            \Sebdesign\SM\ServiceProvider::class,
+            \Spatie\Tags\TagsServiceProvider::class,
 
         ];
     }
@@ -106,9 +113,11 @@ class TestCase extends \Orchestra\Testbench\TestCase
     protected function getPackageAliases($app)
     {
         return [
-            'StateMachine' => \Sebdesign\SM\Facade::class,
             'Chat' => \Musonza\Chat\Facades\ChatFacade::class,
+            'Image' => \Intervention\Image\Facades\Image::class,
             'LaravelRating' => \Nagy\LaravelRating\LaravelRatingFacade::class,
+            'MediaUploader' => \Plank\Mediable\MediaUploaderFacade::class,
+            'StateMachine' => \Sebdesign\SM\Facade::class,
         ];
     }
 }
