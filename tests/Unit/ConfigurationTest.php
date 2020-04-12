@@ -17,11 +17,12 @@ class ConfigurationTest extends TestCase
         $user = \factory(User::class)->create();
 
         $data = ['teste' => 1];
-        $user->saveConfiguration($data);
+        $config = $user->saveConfiguration($data);
         $this->assertDatabaseHas('configurations', [
             'configurable_type' => \get_class($user),
             'configurable_id' => $user->id,
         ]);
+        $this->assertEquals($user->id,$config->configurable->id);
 
         $data = ['teste2' => 1];
         $user->saveConfiguration($data, false);

@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Models\Favorite;
 use Rockapps\RkLaravel\Tests\Models\Company;
 use Rockapps\RkLaravel\Tests\Models\Customer;
 use Rockapps\RkLaravel\Tests\TestCase;
@@ -30,6 +31,17 @@ class FavoriteTest extends TestCase
             'favoriter_type' => \get_class($customer1),
             'favoriter_id' => $customer1->id,
         ]);
+
+        $favorite = Favorite::query()
+            ->where('favoritable_type',\get_class($company1))
+            ->where('favoritable_id',$company1->id)
+            ->where('favoriter_type', \get_class($customer1))
+            ->where('favoriter_id', $customer1->id)
+            ->get()->first();
+
+        $this->assertEquals($favorite->favoritable->id, $company1->id);
+        $this->assertEquals($favorite->favoriter->id, $customer1->id);
+
 
         $this->assertTrue($customer1->favorite($company2, true));
         $this->assertTrue($customer1->favorite($company2, true)); // Validação para ver se não vai contar dobrado

@@ -21,7 +21,7 @@ class CommentTest extends TestCase
         $customer2 = \factory(Customer::class)->create();
         $post = \factory(Post::class)->create();
 
-        $customer->comment($post, 'Bom post');
+        $comment = $customer->comment($post, 'Bom post');
         $this->assertDatabaseHas('comments', [
             'commentable_type' => \get_class($post),
             'commentable_id' => $post->id,
@@ -30,6 +30,10 @@ class CommentTest extends TestCase
         ]);
         $customer->comment($post, 'Bom post 2');
         $this->assertEquals(2, $customer->comments()->count());
+
+
+        $this->assertEquals($comment->commentable->id, $post->id);
+        $this->assertEquals($comment->commenter->id, $customer->id);
 
         $this->assertTrue($post->isCommentedBy($customer));
         $this->assertFalse($post->isCommentedBy($customer2));
