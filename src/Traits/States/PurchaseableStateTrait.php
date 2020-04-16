@@ -11,8 +11,7 @@ trait PurchaseableStateTrait
 
     public static $state_machine = [
         // class of your domain object
-//        'class' => PurchaseableInterface::class,
-        'class' => Order::class,
+        'class' => PurchaseableInterface::class,
 
         // name of the graph (default is "default")
         'graph' => 'purchaseable',

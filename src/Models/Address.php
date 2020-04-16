@@ -46,4 +46,14 @@ class Address extends ModelBase
 {
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
+
+    protected $rules = [
+        'street' => 'required',
+        'zipcode' => 'required|string|max:8'
+    ];
+
+    public function setZipcodeAttribute($value)
+    {
+        $this->attributes['zipcode'] = preg_replace('/[^0-9]/', '', $value);
+    }
 }
