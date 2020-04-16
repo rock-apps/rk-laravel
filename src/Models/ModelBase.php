@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Sentry\Severity;
@@ -18,6 +19,7 @@ use Watson\Validating\ValidatingTrait;
 class ModelBase extends \Illuminate\Database\Eloquent\Model
 {
     use ValidatingTrait;
+    use Filterable;
 
     protected $rules = [];
     protected $rulesRequest = [];

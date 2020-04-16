@@ -1,0 +1,51 @@
+<?php
+
+namespace Rockapps\RkLaravel\ModelFilters;
+
+use EloquentFilter\ModelFilter;
+
+class CommentFilter extends ModelFilter
+{
+    /**
+     * Related Models that have ModelFilters as well as the method on the ModelFilter
+     * As [relationMethod => [input_key1, input_key2]].
+     *
+     * @var array
+     */
+    public $relations = [];
+
+    public function is_approved($value)
+    {
+        return $this->whereIn('is_approved', $value);
+    }
+
+    public function startAt($value)
+    {
+        return $this->whereDate('created_at', '>=', $value);
+    }
+
+    public function endAt($value)
+    {
+        return $this->whereDate('created_at', '<=', $value);
+    }
+
+    public function commenter($value)
+    {
+        return $this->where('commenter_id', $value);
+    }
+    public function commenter_type($value)
+    {
+        return $this->where('commenter_type',$value);
+    }
+
+    public function commentable($value)
+    {
+        return $this->where('commentable_id', $value);
+    }
+
+    public function commentable_type($value)
+    {
+        return $this->where('commentable_type', $value);
+    }
+
+}
