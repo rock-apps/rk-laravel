@@ -1,4 +1,4 @@
-# Very short description of the package
+# RockApps Package
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/rockapps/rk-laravel.svg?style=flat-square)](https://packagist.org/packages/rockapps/rk-laravel)
 [![Build Status](https://img.shields.io/travis/rockapps/rk-laravel/master.svg?style=flat-square)](https://travis-ci.org/rockapps/rk-laravel)
