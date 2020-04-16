@@ -13,6 +13,8 @@ use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasConfiguration;
 use Sentry\Severity;
+use Tymon\JWTAuth\Contracts\JWTSubject;
+use Watson\Validating\ValidatingTrait;
 use Zizaco\Entrust\Traits\EntrustUserTrait;
 
 
@@ -85,8 +87,9 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-read int|null $roles_count
  * @method static Builder|User withRole($role)
  */
-class User extends ModelBase
+class User extends \Illuminate\Foundation\Auth\User implements JWTSubject
 {
+    use ValidatingTrait;
     use HasConfiguration;
     use EntrustUserTrait;
     use HasAddress, HasAddresses, UserAttributesTrait;
@@ -97,6 +100,13 @@ class User extends ModelBase
     const GENDER_MALE = 'MALE';
     const GENDER_FEMALE = 'FEMALE';
     protected $guarded = [];
+
+    protected $rules = [];
+    protected $rulesRequest = [];
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar.',
+        'error.not_found' => 'Registro não encontrado.',
+    ];
 
     public function devices()
     {

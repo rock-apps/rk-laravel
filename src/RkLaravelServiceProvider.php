@@ -74,6 +74,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'entrust_setup_tables',
             'alter_table_users_add_pagarme',
             'create_user_devices_table',
+            'create_audits_table',
             'create_addresses_table',
             'create_bank_accounts_table',
             'create_credit_cards_table',

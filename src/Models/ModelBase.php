@@ -110,4 +110,10 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
             return $data['data'];
         }
     }
+
+    public static function getRulesRequest()
+    {
+        $self = new self();
+        return \property_exists($self,'rules') ? $self->rules : [];
+    }
 }

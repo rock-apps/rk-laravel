@@ -12,8 +12,9 @@ use Rockapps\RkLaravel\Models\Favorite;
  */
 trait Favoritable
 {
-    public function isFavoritedBy(FavoriterInterface $favoriter)
+    public function isFavoritedBy(FavoriterInterface $favoriter = null)
     {
+        if(!$favoriter) return false;
         return (bool) Favorite::query()
             ->where('favoritable_type', \get_class($this))
             ->where('favoritable_id', $this->id)

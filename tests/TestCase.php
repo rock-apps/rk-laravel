@@ -36,6 +36,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/entrust_setup_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_state_history_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_user_devices_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_audits_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_parameters_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_plans_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_subscriptions_table.php.stub';
@@ -75,6 +76,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
         (new \CreateAddressesTable)->up();
         (new \CreatePaymentsTable)->up();
         (new \CreateUserDevicesTable)->up();
+        (new \CreateAuditsTable)->up();
         (new \CreatePlansTable)->up();
         (new \CreateSubscriptionsTable)->up();
         (new \CreateChatTables)->up();
