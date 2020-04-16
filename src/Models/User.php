@@ -2,18 +2,19 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use App\Models\Role;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Str;
 use QCod\Gamify\Gamify;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Notifications\UserResetPassword;
 use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasConfiguration;
+use Sentry\Severity;
 use Zizaco\Entrust\Traits\EntrustUserTrait;
+
 
 /**
  * Rockapps\RkLaravel\Models\User
@@ -29,9 +30,9 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-write mixed $mobile
  * @property-write mixed $photo
  * @property-write mixed $telephone
- * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|User newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|User query()
+ * @method static Builder|User newModelQuery()
+ * @method static Builder|User newQuery()
+ * @method static Builder|User query()
  * @mixin \Eloquent
  * @property int $id
  * @property string $name
@@ -48,29 +49,29 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property int $can_pay_with_bank
  * @property int $can_pay_with_cash
  * @property int $can_pay_with_cc
- * @method static \Illuminate\Database\Eloquent\Builder|User whereBirthDate($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithBank($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithBoleto($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithCash($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithCc($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereDocument($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereEmail($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereGender($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereMobile($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User wherePassword($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User wherePgmCustomerId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User wherePhoto($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereRememberToken($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereSuspended($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereTelephone($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereVerificationToken($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereVerified($value)
+ * @method static Builder|User whereBirthDate($value)
+ * @method static Builder|User whereCanPayWithBank($value)
+ * @method static Builder|User whereCanPayWithBoleto($value)
+ * @method static Builder|User whereCanPayWithCash($value)
+ * @method static Builder|User whereCanPayWithCc($value)
+ * @method static Builder|User whereCreatedAt($value)
+ * @method static Builder|User whereDocument($value)
+ * @method static Builder|User whereEmail($value)
+ * @method static Builder|User whereGender($value)
+ * @method static Builder|User whereId($value)
+ * @method static Builder|User whereMobile($value)
+ * @method static Builder|User whereName($value)
+ * @method static Builder|User wherePassword($value)
+ * @method static Builder|User wherePgmCustomerId($value)
+ * @method static Builder|User wherePhoto($value)
+ * @method static Builder|User whereRememberToken($value)
+ * @method static Builder|User whereSuspended($value)
+ * @method static Builder|User whereTelephone($value)
+ * @method static Builder|User whereUpdatedAt($value)
+ * @method static Builder|User whereVerificationToken($value)
+ * @method static Builder|User whereVerified($value)
  * @property int|null $company_id
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCompanyId($value)
+ * @method static Builder|User whereCompanyId($value)
  * @property int $reputation
  * @property-read \Illuminate\Database\Eloquent\Collection|\QCod\Gamify\Badge[] $badges
  * @property-read int|null $badges_count
@@ -79,17 +80,19 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-read int|null $notifications_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\QCod\Gamify\Reputation[] $reputations
  * @property-read int|null $reputations_count
- * @method static \Illuminate\Database\Eloquent\Builder|User whereReputation($value)
+ * @method static Builder|User whereReputation($value)
  * @property-read \Illuminate\Database\Eloquent\Collection|Role[] $roles
  * @property-read int|null $roles_count
- * @method static \Illuminate\Database\Eloquent\Builder|User withRole($role)
+ * @method static Builder|User withRole($role)
  */
 class User extends ModelBase
 {
-    use HasAddress, HasAddresses, UserAttributesTrait;
     use HasConfiguration;
     use EntrustUserTrait;
+    use HasAddress, HasAddresses, UserAttributesTrait;
+    use HasConfiguration;
     use Notifiable, Gamify;
+
     // Disable Laravel's mass assignment protection
     const GENDER_MALE = 'MALE';
     const GENDER_FEMALE = 'FEMALE';
@@ -100,41 +103,138 @@ class User extends ModelBase
         return $this->hasMany(UserDevice::class);
     }
 
-    public function setBirthDateAttribute($value)
-    {
-        $this->attributes['birth_date'] = Carbon::parse($value);
-    }
-
-    public function setDocumentAttribute($value)
-    {
-        $this->attributes['document'] = preg_replace('/[^0-9]/', '', $value);
-    }
-
-    public function setMobileAttribute($value)
-    {
-        $this->attributes['mobile'] = preg_replace('/[^0-9]/', '', $value);
-    }
-
-    public function setTelephoneAttribute($value)
-    {
-        $this->attributes['telephone'] = preg_replace('/[^0-9]/', '', $value);
-    }
-
-    public function setGenderAttribute($value)
-    {
-        $this->attributes['gender'] = Str::upper($value);
-    }
-
-    public function getFirstName()
-    {
-        if ($this->name) return explode(' ', $this->name)[0];
-        return '';
-    }
-
     public function sendPasswordResetNotification($token)
     {
         $this->notify(new UserResetPassword($token));
     }
+
+    /**
+     * Automatically creates hash for the user password.
+     *
+     * @param string $value
+     * @return void
+     */
+    public function setPasswordAttribute($value)
+    {
+        $this->attributes['password'] = \Hash::make($value);
+    }
+
+    /**
+     * Get the identifier that will be stored in the subject claim of the JWT.
+     *
+     * @return mixed
+     */
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    /**
+     * /**
+     * Return a key value array, containing any custom claims to be added to the JWT.
+     *
+     * @return array
+     */
+    public function getJWTCustomClaims()
+    {
+        return [];
+    }
+
+    public function save(array $options = [])
+    {
+        $parent_save = parent::save($options);
+        $validated = $this->validate();
+        $errors = $this->getErrors();
+
+        if (!$validated || $errors->isNotEmpty() || $this->isInvalid() || !$parent_save) {
+            if (\DB::transactionLevel()) {
+                \DB::rollBack();
+            }
+            if (config('rk-laravel.sentry.log_validation_messages')) {
+                Sentry::capture($this->validationMessages['error.save'], $errors, Severity::DEBUG());
+            }
+            if (\App::environment('testing')) {
+                \var_dump($errors);
+            }
+            throw new ResourceException($this->validationMessages['error.save'], $errors);
+        }
+        return true;
+    }
+
+    /**
+     * Validate the model instance
+     *
+     * @param array $rules Validation rules
+     * @return bool
+     */
+    public function validate(array $rules = array())
+    {
+        // check for overrides, then remove any empty rules
+        $rules = (empty($rules)) ? $this->rules : $rules;
+
+        foreach ($rules as $field => $rls) {
+            if ($rls == '') {
+                unset($rules[$field]);
+            }
+        }
+
+        if (empty($rules)) {
+            return true;
+        } else {
+
+            // perform validation
+            $validator = \Validator::make($this->getAttributes(), $rules, $this->validationMessages);
+
+            if ($validator->passes()) {
+                // if the model is valid, unset old errors
+//                if ($this->validationErrors === null || $this->validationErrors->count() > 0) {
+//                    $this->validationErrors = new MessageBag;
+//                }
+                return true;
+            } else {
+                // otherwise set the new ones
+                $this->validationErrors = $validator->messages();
+            }
+        }
+
+        return true;
+    }
+
+    public function isVerified()
+    {
+        return $this->verified;
+    }
+
+    public function isSuspended()
+    {
+        return $this->suspended;
+    }
+
+    public function transform($transformer = null, $keep_data_index = false, $extra_data = [])
+    {
+        if (!$transformer) {
+            if ($this->transformer) {
+                $transformer = $this->transformer;
+            } else {
+                $elements = explode('\\', get_class($this));
+                $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
+            }
+        }
+
+
+        if (!$transformer) {
+            $transformer = $this->transformer;
+        }
+
+        $transformation = fractal($this, new $transformer($extra_data));
+        $data = $transformation->toArray();
+        if ($keep_data_index) {
+            return $data;
+        } else {
+            return $data['data'];
+        }
+    }
+
 
     /**
      * Scope a query to only include users of a given role.
@@ -145,7 +245,7 @@ class User extends ModelBase
      */
     public function scopeOfRole($query, $role_name)
     {
-        $role = \Rockapps\RkLaravel\Models\Role::findOrFailByName($role_name);
+        $role = Role::findOrFailByName($role_name);
         return $query->whereHas('roles', function (Builder $query) use ($role) {
             $query->where('name', '=', $role->name);
         });

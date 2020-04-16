@@ -21,6 +21,8 @@ trait Favoriter
     {
         $has_favorited = $this->hasFavorited($favoritable);
 
+        $value = filter_var($value, FILTER_VALIDATE_BOOLEAN);
+
         // Delete favorite
         if ($has_favorited && !$value) {
             return (bool) Favorite::query()
