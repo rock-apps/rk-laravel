@@ -28,6 +28,8 @@ class CreateUsersTable extends Migration
             $table->string('gender')->nullable();
             $table->string('mobile')->nullable();
             $table->string('telephone')->nullable();
+            $table->string('description')->nullable();
+            $table->string('description_internal')->nullable();
 
             $table->timestamps();
         });

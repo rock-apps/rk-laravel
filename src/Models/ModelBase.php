@@ -2,8 +2,6 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use Illuminate\Support\MessageBag;
-use LaravelArdent\Ardent\InvalidModelException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Sentry\Severity;
@@ -53,10 +51,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
      * Validate the model instance
      *
      * @param array $rules Validation rules
-     * @param array $customMessages Custom error messages
-     * @param array $customAttributes Custom attributes
      * @return bool
-     * @throws InvalidModelException
      */
     public function validate(array $rules = array())
     {

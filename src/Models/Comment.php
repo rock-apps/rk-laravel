@@ -45,6 +45,14 @@ class Comment extends ModelBase implements CommentableInterface
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
 
+    protected $casts = [
+        'is_approved' => 'bool'
+    ];
+
+    protected $attributes = [
+        'is_approved' => true
+    ];
+
     public function commenter()
     {
         return $this->morphTo('commenter');

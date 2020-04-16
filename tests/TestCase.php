@@ -52,6 +52,8 @@ class TestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_gamify_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_tag_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_mediable_tables.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_notifications_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_password_resets_table.php.stub';
 
 
         // Modelos auxiliares para teste - Não fazem parte do pacote

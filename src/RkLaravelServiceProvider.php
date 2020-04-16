@@ -87,11 +87,12 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_tags_tables',
             'create_mediable_tables',
             'create_companies_table',
-            'alter_table_customers_add_company',
-            'create_orders_table',
-            'create_posts_table',
+//            'alter_table_customers_add_company',
+//            'create_orders_table',
+//            'create_posts_table',
             'add_reputation_field_on_user_table',
-            'add_reputation_field_on_user_table',
+            'create_notifications_table',
+            'create_password_resets_table',
         ];
 
         $publish = [];

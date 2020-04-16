@@ -16,6 +16,7 @@ class CreateCommentsTable extends Migration
         \Schema::create('comments', function (Blueprint $table) {
             $table->increments('id');
             $table->text('comment');
+            $table->boolean('is_approved')->default(true);
 
             $table->morphs('commenter');
             $table->morphs('commentable');
