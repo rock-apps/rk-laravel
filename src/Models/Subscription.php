@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeTransaction;
 use Rockapps\RkLaravel\Traits\HasPayer;
 use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
 
@@ -52,22 +52,22 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  * @property string|null $pgm_subscription_id
  * @property \Illuminate\Support\Carbon|null $current_period_start
  * @property \Illuminate\Support\Carbon|null $current_period_end
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereCurrentPeriodEnd($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereCurrentPeriodStart($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereGateway($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereMode($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription wherePgmSubscriptionId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereCurrentPeriodEnd($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereCurrentPeriodStart($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereGateway($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereMode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Subscription wherePgmSubscriptionId($value)
  * @property string $payment_method
  * @property int|null $credit_card_id
- * @property-read \Rockapps\RkLaravel\Models\CreditCard $creditCard
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereCreditCardId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription wherePaymentMethod($value)
+ * @property-read CreditCard $creditCard
+ * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereCreditCardId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Subscription wherePaymentMethod($value)
  * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
  * @property-read int|null $state_history_count
  */
 class Subscription extends ModelBase
 {
-    use HasPayer, Statable;
+    use HasPayer, Statable, Filterable;
     use SubscriptionStateTrait;
 
     const GATEWAY_PAGARME = 'PAGARME';
@@ -205,13 +205,13 @@ class Subscription extends ModelBase
         return false;
     }
 
-    protected function getGraph()
-    {
-        return 'subscription'; // the SM config to use
-    }
-
     public function syncWithGateway()
     {
         return PagarMeSubscription::sync($this);
+    }
+
+    protected function getGraph()
+    {
+        return 'subscription'; // the SM config to use
     }
 }

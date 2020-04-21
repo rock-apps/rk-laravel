@@ -2,7 +2,7 @@
 
 namespace App\Api\V1\Controllers;
 
-use App\Api\V1\Requests\PaymentIndexRequest;
+use App\Api\V1\Requests\PlanIndexRequest;
 use App\Api\V1\Requests\PaymentSaveRequest;
 use App\Helpers\PagarMe;
 use App\Models\Order;
@@ -29,11 +29,11 @@ class PaymentController extends ApiController
      * Get All Payments
      *
      * @transformerCollection \App\Transformers\PaymentTransformer
-     * @param PaymentIndexRequest $request
+     * @param PlanIndexRequest $request
      * @return JsonResponse
      * @authenticated
      */
-    public function index(PaymentIndexRequest $request)
+    public function index(PlanIndexRequest $request)
     {
 //        var_dump($request->all());
         $query = Payment::filter($request->all());

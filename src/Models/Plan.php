@@ -2,7 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use App\Models\Order;
+use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
 
 /**
@@ -87,12 +87,14 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
  * @method static \Illuminate\Database\Eloquent\Builder|Plan wherePgmPlanId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Plan whereTrialDays($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Plan whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereActive($value)
  * @property string $code
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereCode($value)
  */
 class Plan extends ModelBase
 {
+    use Filterable;
+
     // Disable Laravel's mass assignment protection
     const GATEWAY_MANUAL = 'MANUAL';
     const GATEWAY_PAGARME = 'PAGARME';

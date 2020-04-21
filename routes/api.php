@@ -6,7 +6,7 @@ use App\Api\V1\Controllers\CoreController;
 use App\Api\V1\Controllers\CreditCardController;
 use App\Api\V1\Controllers\Notification\NotificationController;
 use App\Api\V1\Controllers\OrderController;
-use App\Api\V1\Controllers\PaymentController;
+use App\Api\V1\Controllers\PlanController;
 use App\Api\V1\Controllers\PlayerController;
 use App\Api\V1\Controllers\PostController;
 use App\Api\V1\Controllers\QuestionController;
@@ -66,12 +66,12 @@ $api->version('v1', function (Router $api) {
             $api->put('credit-cards/{id}/default', CreditCardController::class . '@setDefault');
             $api->resource('orders', OrderController::class, ['except' => ['destroy', 'update']]);
 
-//            $api->resource('payments', PaymentController::class, ['only' => ['store']]);
-            $api->get('payments/pending', PaymentController::class . '@pending');
-            $api->put('payments/{payment_id}/charge-with-credit-card/{credit_card_id}', PaymentController::class . '@chargeWithCreditCard');
+//            $api->resource('payments', PlanController::class, ['only' => ['store']]);
+            $api->get('payments/pending', PlanController::class . '@pending');
+            $api->put('payments/{payment_id}/charge-with-credit-card/{credit_card_id}', PlanController::class . '@chargeWithCreditCard');
 
             ///////    ARENA BACKEND     ///////
-            $api->resource('payments', PaymentController::class, ['except' => ['store', 'destroy']]);
+            $api->resource('payments', PlanController::class, ['except' => ['store', 'destroy']]);
 
             ///////    ARENA BACKEND     ///////
 
