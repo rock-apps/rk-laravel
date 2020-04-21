@@ -86,6 +86,12 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-read \Illuminate\Database\Eloquent\Collection|Role[] $roles
  * @property-read int|null $roles_count
  * @method static Builder|User withRole($role)
+ * @property string|null $admin_comments
+ * @property string|null $description
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User ofRole($role_name)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereAdminComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User withRoles($roles)
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject
 {

@@ -52,6 +52,12 @@ use Rockapps\RkLaravel\Traits\Commentable;
  * @property-read int|null $ratings_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Nagy\LaravelRating\Models\Rating[] $votes
  * @property-read int|null $votes_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Plank\Mediable\Media[] $media
+ * @property-read int|null $media_count
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Post whereHasMedia($tags, $match_all = false)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Post whereHasMediaMatchAll($tags)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Post withMedia($tags = [], $match_all = false)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Post withMediaMatchAll($tags = [])
  */
 class Post extends ModelBase implements CommentableInterface
 {

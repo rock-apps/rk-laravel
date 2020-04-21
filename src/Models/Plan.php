@@ -90,6 +90,12 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
  * @method static \Illuminate\Database\Eloquent\Builder|Plan whereActive($value)
  * @property string $code
  * @method static \Illuminate\Database\Eloquent\Builder|Plan whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan filter($input = [], $filter = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereEndsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereLike($column, $value, $boolean = 'and')
  */
 class Plan extends ModelBase
 {

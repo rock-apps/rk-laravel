@@ -101,6 +101,12 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Role[] $roles
  * @property-read int|null $roles_count
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User withRole($role)
+ * @property string|null $admin_comments
+ * @property string|null $description
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User ofRole($role_name)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereAdminComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User withRoles($roles)
  */
 class Customer extends User implements PayerInterface, FavoriterInterface, CommenterInterface
 {
