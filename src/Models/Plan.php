@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
+use Rockapps\RkLaravel\Transformers\PlanTransformer;
 
 /**
  * Rockapps\RkLaravel\Models\Plan
@@ -27,6 +28,7 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
  * @property string $name
  * @property string $email
  * @property string $password
+ * @property string $headline
  * @property string|null $remember_token
  * @property string $suspended
  * @property string $verified
@@ -100,6 +102,8 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
 class Plan extends ModelBase
 {
     use Filterable;
+
+    public $transformer = PlanTransformer::class;
 
     // Disable Laravel's mass assignment protection
     const GATEWAY_MANUAL = 'MANUAL';
