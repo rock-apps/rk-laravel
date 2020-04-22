@@ -14,6 +14,10 @@ class SubscriptionFilter extends ModelFilter
      */
     public $relations = [];
 
+    public function isActive($value)
+    {
+        return $this->scopes(['isActive']);
+    }
     public function status($value)
     {
         return $this->whereIn('status', explode(',', $value));

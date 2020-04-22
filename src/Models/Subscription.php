@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
+use Illuminate\Database\Eloquent\Builder;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\Traits\HasPayer;
@@ -30,46 +31,46 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  * @property-read int|null $payments_count
  * @property-read Plan $plan
  * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $subscriber
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription query()
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereCommentsOperator($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereExpiredAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription wherePayerId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription wherePayerType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription wherePlanId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereSubscribedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereSubscriberId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereSubscriberType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereUpdatedAt($value)
+ * @method static Builder|Subscription newModelQuery()
+ * @method static Builder|Subscription newQuery()
+ * @method static Builder|Subscription query()
+ * @method static Builder|Subscription whereCommentsOperator($value)
+ * @method static Builder|Subscription whereCreatedAt($value)
+ * @method static Builder|Subscription whereDeletedAt($value)
+ * @method static Builder|Subscription whereExpiredAt($value)
+ * @method static Builder|Subscription whereId($value)
+ * @method static Builder|Subscription wherePayerId($value)
+ * @method static Builder|Subscription wherePayerType($value)
+ * @method static Builder|Subscription wherePlanId($value)
+ * @method static Builder|Subscription whereStatus($value)
+ * @method static Builder|Subscription whereSubscribedAt($value)
+ * @method static Builder|Subscription whereSubscriberId($value)
+ * @method static Builder|Subscription whereSubscriberType($value)
+ * @method static Builder|Subscription whereUpdatedAt($value)
  * @mixin \Eloquent
  * @property string $mode
  * @property string $gateway
  * @property string|null $pgm_subscription_id
  * @property \Illuminate\Support\Carbon|null $current_period_start
  * @property \Illuminate\Support\Carbon|null $current_period_end
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereCurrentPeriodEnd($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereCurrentPeriodStart($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereGateway($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereMode($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription wherePgmSubscriptionId($value)
+ * @method static Builder|Subscription whereCurrentPeriodEnd($value)
+ * @method static Builder|Subscription whereCurrentPeriodStart($value)
+ * @method static Builder|Subscription whereGateway($value)
+ * @method static Builder|Subscription whereMode($value)
+ * @method static Builder|Subscription wherePgmSubscriptionId($value)
  * @property string $payment_method
  * @property int|null $credit_card_id
  * @property-read CreditCard $creditCard
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereCreditCardId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Subscription wherePaymentMethod($value)
+ * @method static Builder|Subscription whereCreditCardId($value)
+ * @method static Builder|Subscription wherePaymentMethod($value)
  * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
  * @property-read int|null $state_history_count
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription filter($input = [], $filter = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereBeginsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereEndsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereLike($column, $value, $boolean = 'and')
+ * @method static Builder|Subscription filter($input = [], $filter = null)
+ * @method static Builder|Subscription paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|Subscription simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|Subscription whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static Builder|Subscription whereEndsWith($column, $value, $boolean = 'and')
+ * @method static Builder|Subscription whereLike($column, $value, $boolean = 'and')
  */
 class Subscription extends ModelBase
 {
@@ -214,6 +215,23 @@ class Subscription extends ModelBase
     public function syncWithGateway()
     {
         return PagarMeSubscription::sync($this);
+    }
+
+    /**
+     * Scope a query to only include active subscriptions.
+     *
+     * @param Builder $query
+     * @return Builder
+     */
+    public function scopeIsActive(Builder $query)
+    {
+        return $query->where('status', self::STATUS_ACTIVE_MANUAL)
+            ->orWhere(function (Builder $query2) {
+
+                return $query2->whereIn('status', [self::STATUS_TRIALING, self::STATUS_PAID])
+                    ->whereDate('current_period_end', '>=', now());
+            });
+
     }
 
     protected function getGraph()
