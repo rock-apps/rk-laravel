@@ -71,6 +71,7 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  * @method static Builder|Subscription whereBeginsWith($column, $value, $boolean = 'and')
  * @method static Builder|Subscription whereEndsWith($column, $value, $boolean = 'and')
  * @method static Builder|Subscription whereLike($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription onlyActive()
  */
 class Subscription extends ModelBase
 {
@@ -223,7 +224,7 @@ class Subscription extends ModelBase
      * @param Builder $query
      * @return Builder
      */
-    public function scopeIsActive(Builder $query)
+    public function scopeOnlyActive(Builder $query)
     {
         return $query->where('status', self::STATUS_ACTIVE_MANUAL)
             ->orWhere(function (Builder $query2) {
