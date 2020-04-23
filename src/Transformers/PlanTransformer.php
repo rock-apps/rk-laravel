@@ -2,9 +2,8 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use Rockapps\RkLaravel\Models\Plan;
-use Auth;
 use League\Fractal\TransformerAbstract;
+use Rockapps\RkLaravel\Models\Plan;
 
 class PlanTransformer extends TransformerAbstract
 {
@@ -27,6 +26,7 @@ class PlanTransformer extends TransformerAbstract
             'trial_days' => (int)$plan->trial_days,
             'payment_method' => (string)$plan->payment_method,
             'color' => (string)$plan->color,
+            'value' => (float)$plan->value,
             'charges' => (int)$plan->charges,
             'installments' => (int)$plan->installments,
             'invoice_reminder' => (int)$plan->invoice_reminder,
