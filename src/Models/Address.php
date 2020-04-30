@@ -12,6 +12,7 @@ namespace Rockapps\RkLaravel\Models;
  * @property int $id
  * @property string|null $lat
  * @property string|null $lng
+ * @property string|null $name
  * @property string $street
  * @property string $number
  * @property string|null $complement
@@ -26,6 +27,7 @@ namespace Rockapps\RkLaravel\Models;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $deleted_at
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Address whereCity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Address whereCName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Address whereComplement($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Address whereCountry($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Address whereCreatedAt($value)

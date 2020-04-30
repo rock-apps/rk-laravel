@@ -17,6 +17,7 @@ class CreateAddressesTable extends Migration
             $table->increments('id');
             $table->string('lat')->nullable();
             $table->string('lng')->nullable();
+            $table->string('name')->nullable();
             $table->string('street');
             $table->string('number');
             $table->string('complement')->nullable();
