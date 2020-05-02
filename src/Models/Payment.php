@@ -299,7 +299,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
          * Não verificar com $this->purchaseable pois ele vai chamar o relacionamento e disparar um erro caso o relacionamento não exista
          */
         if ($this->purchaseable_type && $this->purchaseable_id) {
-            $this->purchaseable->apply($approved ? PurchaseableInterface::STATUS_CONFIRMED : PurchaseableInterface::STATUS_BLOCKED);
+            $this->purchaseable->apply($approved ? PurchaseableInterface::STATUS_CONFIRMED_PURCHASE : PurchaseableInterface::STATUS_BLOCKED_PURCHASE);
             $this->purchaseable->save();
         }
         return true;

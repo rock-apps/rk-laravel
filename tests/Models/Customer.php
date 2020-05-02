@@ -141,7 +141,7 @@ class Customer extends User implements PayerInterface, FavoriterInterface, Comme
         $payments_sum = $this->payments()
             ->where('status', Payment::STATUS_PAID)
             ->sum('value');
-        $orders_sum = Order::whereStatus(Order::STATUS_CONFIRMED)
+        $orders_sum = Order::whereStatus(Order::STATUS_CONFIRMED_PURCHASE)
             ->whereOwnerType(\get_class($this))
             ->whereOwnerId($this->id)
             ->sum('value');

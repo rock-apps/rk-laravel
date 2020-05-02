@@ -48,7 +48,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
                 Sentry::capture($this->validationMessages['error.save'], $errors, Severity::DEBUG());
             }
             if (\App::environment('testing')) {
-                \var_dump($errors);
+                \var_dump($errors,$options, $this->toArray());
             }
             throw new ResourceException($this->validationMessages['error.save'], $errors);
         }

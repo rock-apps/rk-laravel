@@ -79,7 +79,7 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
     protected $dates = [];
 
     protected $attributes = [
-        'status' => self::STATUS_PENDING
+        'status' => self::STATUS_PENDING_PURCHASE
     ];
 
     protected $fillable = [
@@ -96,7 +96,7 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
         'owner_id' => 'required|numeric',
         'owner_type' => 'required|string',
         'value' => 'required|numeric|gt:0',
-        'status' => 'required|string|in:CONFIRMED,PENDING,BLOCKED'
+//        'status' => 'required|string|in:CONFIRMED,PENDING,BLOCKED'
     ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar o pedido.',
@@ -118,27 +118,28 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
 //        if ($this->status === Payment::GATEWAY_FATURA && !$payer->can_pay_with_boleto) {
 //            throw new ResourceException('O cliente não pode realizar pagamentos faturados.');
 //        }
+        $this->rules['status'] = 'required|string|in:' . implode(',', [self::STATUS_CONFIRMED_PURCHASE, self::STATUS_PENDING_PURCHASE, self::STATUS_BLOCKED_PURCHASE]);
         return parent::validate($rules);
     }
 
-    public function CONFIRMED()
+    public function CONFIRMED_PURCHASE()
     {
         // Criar evento indicando a confirmação
     }
 
-    public function PENDING()
+    public function PENDING_PURCHASE()
     {
         //
     }
 
-    public function BLOCKED()
+    public function BLOCKED_PURCHASE()
     {
         // Criar evento indicando o bloqueio
     }
 
     public function isConfirmed()
     {
-        return $this->status === PurchaseableInterface::STATUS_CONFIRMED;
+        return $this->status === PurchaseableInterface::STATUS_CONFIRMED_PURCHASE;
     }
 
     protected function getGraph()

@@ -4,7 +4,6 @@
 namespace Rockapps\RkLaravel\Traits\States;
 
 use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
-use Rockapps\RkLaravel\Tests\Models\Order;
 
 trait PurchaseableStateTrait
 {
@@ -21,20 +20,20 @@ trait PurchaseableStateTrait
 
         // list of all possible states
         'states' => [
-            PurchaseableInterface::STATUS_BLOCKED,
-            PurchaseableInterface::STATUS_CONFIRMED,
-            PurchaseableInterface::STATUS_PENDING,
+            PurchaseableInterface::STATUS_BLOCKED_PURCHASE,
+            PurchaseableInterface::STATUS_CONFIRMED_PURCHASE,
+            PurchaseableInterface::STATUS_PENDING_PURCHASE,
         ],
 
         // list of all possible transitions
         'transitions' => [
-            PurchaseableInterface::STATUS_CONFIRMED => [
-                'from' => [PurchaseableInterface::STATUS_PENDING, PurchaseableInterface::STATUS_BLOCKED],
-                'to' => PurchaseableInterface::STATUS_CONFIRMED,
+            PurchaseableInterface::STATUS_CONFIRMED_PURCHASE => [
+                'from' => [PurchaseableInterface::STATUS_PENDING_PURCHASE, PurchaseableInterface::STATUS_BLOCKED_PURCHASE],
+                'to' => PurchaseableInterface::STATUS_CONFIRMED_PURCHASE,
             ],
-            PurchaseableInterface::STATUS_BLOCKED => [
-                'from' => [PurchaseableInterface::STATUS_PENDING, PurchaseableInterface::STATUS_CONFIRMED],
-                'to' => PurchaseableInterface::STATUS_BLOCKED,
+            PurchaseableInterface::STATUS_BLOCKED_PURCHASE => [
+                'from' => [PurchaseableInterface::STATUS_PENDING_PURCHASE, PurchaseableInterface::STATUS_CONFIRMED_PURCHASE],
+                'to' => PurchaseableInterface::STATUS_BLOCKED_PURCHASE,
             ],
         ],
         'callbacks' => [

@@ -33,10 +33,10 @@ class PurchaseableTest extends TestCase
         $this->assertDatabaseHas('orders', $order->getAttributes());
         $this->assertGreaterThan(0, $order->value);
         $this->assertFalse($order->isConfirmed());
-        $this->assertEquals($order->status, Order::STATUS_PENDING);
-        $order->apply(Order::STATUS_CONFIRMED);
+        $this->assertEquals(Order::STATUS_PENDING_PURCHASE, $order->status);
+        $order->apply(Order::STATUS_CONFIRMED_PURCHASE);
         $order->save();
-        $this->assertEquals($order->status, Order::STATUS_CONFIRMED);
+        $this->assertEquals(Order::STATUS_CONFIRMED_PURCHASE, $order->status);
     }
 
     /** @test */
@@ -65,7 +65,7 @@ class PurchaseableTest extends TestCase
         $this->assertFalse($payment->isPaid());
         $this->assertDatabaseHas('orders', $order->getAttributes());
         $this->assertFalse($order->isConfirmed());
-        $this->assertEquals($order->status, Order::STATUS_PENDING);
+        $this->assertEquals(Order::STATUS_PENDING_PURCHASE, $order->status);
 
         $this->assertEquals(0, $customer->getBalance());
 
@@ -74,7 +74,7 @@ class PurchaseableTest extends TestCase
         $this->assertTrue($payment->isPaid());
         $order = $order->refresh();
         $this->assertTrue($order->isConfirmed());
-        $this->assertEquals($order->status, Order::STATUS_CONFIRMED);
+        $this->assertEquals(Order::STATUS_CONFIRMED_PURCHASE, $order->status);
 
         $this->assertEquals(0, $customer->getBalance());
 
@@ -83,7 +83,7 @@ class PurchaseableTest extends TestCase
         $this->assertFalse($payment->isPaid());
         $order = $order->refresh();
         $this->assertFalse($order->isConfirmed());
-        $this->assertEquals($order->status, Order::STATUS_BLOCKED);
+        $this->assertEquals(Order::STATUS_BLOCKED_PURCHASE, $order->status);
 
         $this->assertEquals(0, $customer->getBalance());
 
