@@ -116,7 +116,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject
 
     public function devices()
     {
-        return $this->hasMany(UserDevice::class);
+        return $this->hasMany(UserDevice::class, 'user_id', 'id');
     }
 
     public function sendPasswordResetNotification($token)

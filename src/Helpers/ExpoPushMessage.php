@@ -13,6 +13,7 @@ class ExpoPushMessage
     private $channel;
     private $data;
     private $android_channel = 'Default';
+    private $class;
 
     public static function init()
     {
@@ -33,6 +34,12 @@ class ExpoPushMessage
     public function setBody($body)
     {
         $this->body = $body;
+        return $this;
+    }
+
+    public function setClass($class)
+    {
+        $this->class = explode('\\',$class)[2];
         return $this;
     }
 
@@ -131,8 +138,12 @@ class ExpoPushMessage
         if ($this->channel) {
             $return['android']['channelId'] = $this->android_channel;
         }
-        if ($this->data) {
-            $return['data'] = json_encode($this->data);
+        if ($this->data || $this->class) {
+            $data = $this->data;
+            if($this->class) {
+                $data['class'] = $this->class;
+            }
+            $return['data'] = json_encode($data);
         }
 
         return $return;
