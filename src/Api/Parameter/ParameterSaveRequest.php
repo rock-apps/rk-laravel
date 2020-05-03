@@ -1,28 +1,15 @@
 <?php
 
-namespace App\Api\V1\Requests\Parameter;
+namespace Rockapps\RkLaravel\Api\Parameter;
 
-use App\Api\V1\Requests\RequestBase;
-use App\Models\Parameter;
+use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Models\Parameter;
 
 /**
  * @bodyParam name string
- * @bodyParam description string
- * @bodyParam code string required
- * @bodyParam disposable bool
- * @bodyParam active bool
- * @bodyParam expire_at date
- * @bodyParam discount_percentage float
- * @bodyParam discount_value float
- *
  */
 class ParameterSaveRequest extends RequestBase
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;

@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use EloquentFilter\Filterable;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -63,7 +64,7 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
  */
 class Parameter extends ModelBase
 {
-    use SoftDeletes;
+    use SoftDeletes, Filterable;
 
     const TYPE_FLOAT = 'FLOAT';
     const TYPE_BOOL = 'BOOL';
@@ -79,6 +80,18 @@ class Parameter extends ModelBase
         'readonly' => 'bool',
         'hidden' => 'bool',
         'archived' => 'bool'
+    ];
+
+    protected $rules = [
+        'key' => 'required|string',
+        'group' => 'sometimes|string',
+        'type' => 'required|string',
+        'description' => 'sometimes|string',
+        'value' => 'sometimes|string',
+        'value_float' => 'sometimes|float',
+        'value_bool' => 'sometimes|bool',
+        'value_int' => 'sometimes|integer',
+        'value_currency' => 'sometimes|float',
     ];
 
     protected $fillable = [

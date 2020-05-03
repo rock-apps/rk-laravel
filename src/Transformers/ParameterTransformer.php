@@ -2,8 +2,8 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use Rockapps\RkLaravel\Models\Parameter;
 use League\Fractal\TransformerAbstract;
+use Rockapps\RkLaravel\Models\Parameter;
 
 class ParameterTransformer extends TransformerAbstract
 {
@@ -20,6 +20,7 @@ class ParameterTransformer extends TransformerAbstract
             'key' => (string)$parameter->key,
             'type' => (string)$parameter->type,
             'name' => (string)$parameter->name,
+            'readonly' => (string)$parameter->readonly,
             'group' => (string)$parameter->group,
             'value' => (string)$parameter->value,
             'value_float' => (float)$parameter->value_float,
