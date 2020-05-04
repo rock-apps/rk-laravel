@@ -160,7 +160,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'purchaseable_type',
     ];
     protected $rules = [
-//        'address_id' => 'required|numeric|exists:addresses,id,address_id,{$address_id}', # Vai ferificar se já existe na tabela. Now testes, ainda não salvou na base.
+//        'address_id' => 'required|numeric|exists:addresses,id,address_id,{$address_id}', # Vai verificar se já existe na tabela. Now testes, ainda não salvou na base.
         'payer_id' => 'required|numeric',
         'payer_type' => 'required|string',
         'purchaseable_id' => 'nullable|numeric',
@@ -168,13 +168,8 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'value' => 'required|numeric|gt:0',
         'gateway' => 'required|string|in:CASH,PAGARME_CC,PAGARME_BOLETO,FATURA,BANK_TRANSFER',
         'comments_operator' => 'nullable|string',
-    ];
-    protected $rulesRequest = [
-        'payer_id' => 'required|numeric',
-        'payer_type' => 'required|string',
-        'value' => 'required|numeric|gt:0',
-        'gateway' => 'required|string|in:CASH,PAGARME-CC,PAGARME-BOLETO,BANK_TRANSFER',
-        'comments_operator' => 'nullable|string',
+        'credit_card_id' => 'nullable|numeric',
+        'address_id' => 'nullable|numeric',
     ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar o pagamento.',

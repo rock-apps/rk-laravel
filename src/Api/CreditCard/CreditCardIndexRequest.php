@@ -1,32 +1,25 @@
 <?php
 
-namespace App\Api\V1\Requests;
+namespace Rockapps\RkLaravel\Api\CreditCard;
+
+use Rockapps\RkLaravel\Api\RequestBase;
 
 /**
- *
- * @queryParam payable string Payable ID
+ * @queryParam owner_id string Owner ID
+ * @queryParam owner_type string Owner Type
  */
 class CreditCardIndexRequest extends RequestBase
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
     public function rules()
     {
         return [
-            'payable_id' => 'sometimes',
+            'owner_id' => 'sometimes',
+            'owner_type' => 'sometimes',
         ];
     }
 }

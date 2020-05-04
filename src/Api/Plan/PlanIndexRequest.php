@@ -1,35 +1,23 @@
 <?php
 
-namespace App\Api\V1\Requests;
+namespace Rockapps\RkLaravel\Api\Plan;
+
+use Rockapps\RkLaravel\Api\RequestBase;
 
 /**
- *
- * @queryParamaaa roles string Comma separated values with roles (eg: admin,assessor)
+ * @queryParam is_active integer
  */
 class PlanIndexRequest extends RequestBase
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
     public function rules()
     {
         return [
-            'status' => 'sometimes',
-            'start_at' => 'sometimes',
-            'end_at' => 'sometimes',
-            'user_id' => 'sometimes',
+            'is_active' => 'sometimes|bool',
         ];
     }
 }

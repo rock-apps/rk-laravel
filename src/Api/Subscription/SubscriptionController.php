@@ -1,190 +1,137 @@
 <?php
 
-namespace App\Api\V1\Controllers;
+namespace Rockapps\RkLaravel\Api\Subscription;
 
-use App\Api\V1\Requests\PlanIndexRequest;
-use App\Api\V1\Requests\PaymentSaveRequest;
-use App\Helpers\PagarMe;
-use App\Models\Order;
-use App\Models\Payment;
-use App\Models\Transaction;
-use App\Models\User;
-use Auth;
-use Carbon\Carbon;
-use DB;
 use Exception;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Models\CreditCard;
+use Rockapps\RkLaravel\Models\Plan;
+use Rockapps\RkLaravel\Models\Subscription;
+use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Transformers\SubscriptionTransformer;
 
 /**
- * @resource Payment
- * @group Payments
+ * @group Subscription
  *
- * Payment API Requests
+ * Subscription API Requests
  */
-class SubscriptionController extends ApiController
+class SubscriptionController extends ControllerBase
 {
     /**
-     * Get All Payments
+     * Get All Subscriptions
      *
-     * @transformerCollection \App\Transformers\PaymentTransformer
-     * @param PlanIndexRequest $request
-     * @return JsonResponse
-     * @authenticated
+     * @return \Illuminate\Http\JsonResponse
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
+     * @throws \Illuminate\Validation\ValidationException
      */
-    public function index(PlanIndexRequest $request)
+    public function index()
     {
-//        var_dump($request->all());
-        $query = Payment::filter($request->all());
+        $subscriptions = Subscription::filter(request()->all())->get();
 
-        $payments = $query->get();
-
-        return $this->showAll($payments);
+        return $this->showAll($subscriptions, 200, SubscriptionTransformer::class);
     }
 
-    /**
-     * Create new Payment
-     *
-     * Create a new payment description
-     *
-     * @transformer \App\Transformers\PaymentTransformer
-     * @authenticated
-     * @param PaymentSaveRequest $request
-     * @return JsonResponse
-     * @throws Exception
-     */
-    public function store(PaymentSaveRequest $request)
-    {
-        DB::beginTransaction();
-        /** @var User $user */
-        $user = User::findOrFail($request->get('payable_id'));
-
-        $payment = new Payment();
-        $payment->payable_id = $user->id;
-        $payment->payable_type = User::class;
-        $payment->relateable_id = $request->get('relateable_id');
-        $payment->relateable_type = Order::class;
-        $payment->value = $request->get('value');
-        $payment->gateway = $request->get('gateway');
-        $payment->credit_card_id = $request->get('credit_card_id');
-        $payment->boleto_instructions = $request->get('boleto_instructions');
-        $payment->boleto_expiration_date = $request->get('boleto_expiration_date');
-        $payment->credit_card_id = $request->get('credit_card_id');
-        $payment->async = $request->get('type_payment') === Payment::GATEWAY_PAGARME_CC;
-        $payment->charge("PEDIDO-" . $request->get('relateable_id'));
-
-
-        DB::commit();
-
-        return $this->showOne($payment, 201);
-    }
 
     /**
-     * Get specific Payment
+     * Get specific Subscription
      *
-     * @authenticated
-     * @transformer \App\Transformers\PaymentTransformer
-     * @queryParam id required The id of the payment.
+     * @transformer \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
+     * @queryParam Subscription required The id of the Subscription.
      * @param int $id
-     * @return JsonResponse
+     * @return \Illuminate\Http\JsonResponse
      */
     public function show($id)
     {
-        /** @var Payment $payment */
-        $payment = Payment::findOrFail($id);
+        /** @var Subscription $subscription */
+        $subscription = Subscription::filter()->where('id', '=', $id)->firstOrFail();
 
-        $payment->canView(Auth::getUser(), true);
-
-        return $this->showOne($payment, 200);
+        return $this->showOne($subscription, 200, SubscriptionTransformer::class);
     }
 
     /**
-     * Update Payment Status
+     * Cancel specific Subscription
      *
-     * @authenticated
-     * @transformer \App\Transformers\PaymentTransformer
-     * @queryParam id required The id of the payment.
+     * @transformer \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
+     * @queryParam Subscription required The id of the Subscription.
      * @param int $id
-     * @param $status
-     * @return JsonResponse
-     * @throws Exception
+     * @return \Illuminate\Http\JsonResponse
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \SM\SMException
      */
-    public function change_status($id, $status)
+    public function cancel($id)
     {
-        DB::beginTransaction();
-        /** @var Payment $payment */
-        $payment = Payment::findOrFail($id);
-        $status = Str::upper($status);
+        /** @var Subscription $subscription */
+        $subscription = Subscription::filter([])->whereId($id)->firstOrFail();
 
-        if ($payment->status !== $status) {
-            $payment->changeStatusAndNotify($status);
-        }
+        $subscription->apply(Subscription::STATUS_CANCELED);
+        $subscription->save();
 
-        DB::commit();
-
-        return $this->showOne($payment, 200);
+        return $this->showOne($subscription, 200, SubscriptionTransformer::class);
     }
 
     /**
-     * Update Payment
-     *
-     * @authenticated
-     * @transformer \App\Transformers\PaymentTransformer
-     * @param PaymentSaveRequest $request
-     * @queryParam id required The id of the payment.
-     * @param int $id
-     * @return JsonResponse
-     * @throws Exception
-     */
-    public function update(PaymentSaveRequest $request, $id)
-    {
-        DB::beginTransaction();
-        /** @var Payment $payment */
-        $payment = Payment::findOrFail($id);
-
-        $payment->fill($request->except(['relatable_type', 'relatable_id']));
-        $payment->save();
-        DB::commit();
-        return $this->showOne($payment, 200);
-    }
-
-    /**
-     * Delete Payment
-     *
-     * @authenticated
-     * @queryParam id required The id of the payment.
-     * @param int $id
-     * @return JsonResponse
-     * @throws Exception
-     * @response { "message" : "ok" }
-     */
-    public function destroy($id)
-    {
-        /** @var Payment $payment */
-        $payment = Payment::findOrFail($id);
-
-        $payment->delete();
-
-        return $this->successDelete();
-    }
-
-    /**
-     * Receive webhook from Pagar.Me gateways
-     *
+     * Add subscription to User
      *
      * @param Request $request
-     * @return JsonResponse
-     * @throws Exception
-     * @response OK
-     * @bodyParam notification string Gateway notification token
+     * @return \Illuminate\Http\JsonResponse
+     * @transformer \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
      */
-    public function webhooksPagarMe(Request $request)
+    public function addToUser(Request $request)
     {
-        DB::beginTransaction();
-        PagarMe::webhook($request);
-        DB::commit();
-        return $this->successResponse('OK', 200);
+        $subscription = new Subscription();
+        $subscription->plan_id = $request->get('plan_id');
+        $subscription->payment_method = Subscription::PAYMENT_METHOD_FREE;
+        $subscription->mode = $request->get('mode');
+        $subscription->gateway = Subscription::GATEWAY_MANUAL;
+        $subscription->payer_type = User::class;
+        $subscription->payer_id = $request->get('user_id');
+        $subscription->credit_card_id = $request->get('credit_card_id');
+        $subscription->current_period_start = $request->get('current_period_start', now());
+        $subscription->current_period_end = $request->get('current_period_end');
+        $subscription->subscriber_type = User::class;
+        $subscription->subscriber_id = $request->get('user_id');
+        $subscription->save();
+
+        \DB::commit();
+        $subscription->refresh();
+        return $this->showOne($subscription, 201, SubscriptionTransformer::class);
+    }
+
+    /**
+     * Subscription Purchase
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
+     * @queryParam Subscription required The id of the Subscription.
+     * @param SubscriptionSubscribeRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     * @throws Exception
+     */
+    public function subscribe(SubscriptionSubscribeRequest $request)
+    {
+        $user = \Auth::getUser();
+        \DB::beginTransaction();
+
+        /** @var Plan $plan */
+        $plan = Plan::filter(['id' => $request->get('plan_id')])->firstOrFail();
+        /** @var CreditCard $card */
+        $card = CreditCard::filter(['id' => $request->get('credit_card_id')])->firstOrFail();
+
+        $subscription = new Subscription();
+        $subscription->plan_id = $plan->id;
+        $subscription->payment_method = Subscription::PAYMENT_METHOD_CREDIT_CARD;
+        $subscription->mode = Subscription::MODE_RECURRENT;
+        $subscription->gateway = Subscription::GATEWAY_PAGARME;
+        $subscription->payer_type = User::class;
+        $subscription->payer_id = $user->id;
+        $subscription->credit_card_id = $card->id;
+        $subscription->subscriber_type = User::class;
+        $subscription->subscriber_id = $user->id;
+        $subscription->save();
+
+        \DB::commit();
+        $subscription->refresh();
+        return $this->showOne($subscription, 201, SubscriptionTransformer::class);
     }
 
 }

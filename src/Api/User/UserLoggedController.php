@@ -1,0 +1,129 @@
+<?php
+
+namespace Rockapps\RkLaravel\Api\User;
+
+use Auth;
+use Exception;
+use Illuminate\Http\JsonResponse;
+use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Helpers\Image;
+use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Models\UserDevice;
+use Rockapps\RkLaravel\Notifications\UserInvite;
+use Throwable;
+
+/**
+ * @resource User
+ * @group UserLogged
+ *
+ * User API Requests
+ */
+class UserLoggedController extends ControllerBase
+{
+    /**
+     * Add user device
+     *
+     * Add user device to receive notifications
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
+     * @queryParam registration_id required Registration id of the user device.
+     * @param $registration_id
+     * @return JsonResponse
+     * @throws Throwable
+     * @authenticated
+     */
+    public function addDevice($registration_id)
+    {
+        /** @var User $user */
+        $user = Auth::getUser();
+        $device = UserDevice::whereRegistrationId($registration_id)->get()->first();
+
+        if ($device) {
+            $device->user_id = $user->id;
+            $device->save();
+        } else {
+            UserDevice::create([
+                'user_id' => $user->id,
+                'registration_id' => $registration_id
+            ]);
+        }
+
+        return $this->showOne($user, 200);
+    }
+
+    /**
+     * Remove user device
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
+     * @queryParam registration_id required Registration id of the user device.
+     * @param $registration_id
+     * @return JsonResponse
+     * @throws Throwable
+     * @throws Exception
+     * @authenticated
+     */
+    public function removeDevice($registration_id)
+    {
+        /** @var UserDevice $device */
+        $device = UserDevice::whereUserId(Auth::getUser()->id)
+            ->whereRegistrationId($registration_id)
+            ->firstOrFail();
+
+        $device->delete();
+
+        return $this->successDelete();
+    }
+
+    /**
+     * Update Me
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
+     * @param UserSaveRequest $request
+     * @return JsonResponse
+     * @authenticated
+     */
+    public function updateMe(UserSaveRequest $request)
+    {
+        /** @var User $user */
+        $user = $this->currentUser;
+        $user->fill($request->except(['photo_upload', 'suspended']));
+        $path = Image::storeMediable($request->get('photo_upload'), 'user', $user->id);
+        if ($path) $user->photo = env('APP_URL') . '/v1/files/view/' . $path;
+
+        $user->save();
+
+        return $this->showOne($user, 200);
+    }
+
+    /**
+     * Invite
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
+     * @param UserInviteRequest $request
+     * @return JsonResponse
+     * @authenticated
+     */
+    public function invite(UserInviteRequest $request)
+    {
+        /** @var User $user */
+        $user = Auth::getUser();
+        $user->notify(new UserInvite($request->get('email'), $request->get('name')));
+
+        return $this->successResponse(['OK'], 200);
+    }
+
+    /**
+     * Logged User Info
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
+     * @return JsonResponse
+     * @authenticated
+     */
+    public function me()
+    {
+        $user = Auth::getUser();
+
+        return $this->showOne($user, 200);
+    }
+
+}

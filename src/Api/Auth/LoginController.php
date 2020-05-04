@@ -2,9 +2,9 @@
 
 namespace Rockapps\RkLaravel\Api\Auth;
 
-use Rockapps\RkLaravel\Models\User;
 use Auth;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Models\User;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tymon\JWTAuth\Exceptions\JWTException;
@@ -38,18 +38,17 @@ class LoginController extends ControllerBase
         } catch (JWTException $e) {
             throw new HttpException(500, $e->getMessage());
         }
-        $user = User::where('email', $credentials['email'])->first();
+        $user = User::whereEmail($credentials['email'])->firstOrFail();
 
         if ($user->isSuspended()) {
             throw new AccessDeniedHttpException(__('auth.suspended'));
         }
 
-        return response()
-            ->json([
-                'status' => 'ok',
-                'token' => $token,
-                'expires_in' => Auth::guard()->factory()->getTTL() * 60,
-                'user' => $user->transform()
-            ]);
+        return $this->successResponse([
+            'status' => 'ok',
+            'token' => $token,
+            'expires_in' => Auth::guard()->factory()->getTTL() * 60,
+            'user' => $user->transform()
+        ], 200);
     }
 }

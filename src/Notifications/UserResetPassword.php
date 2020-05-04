@@ -2,11 +2,9 @@
 
 namespace Rockapps\RkLaravel\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Auth\Notifications\ResetPassword as ResetPasswordNotification;
+use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
 
 class UserResetPassword extends ResetPasswordNotification
 {
@@ -27,7 +25,7 @@ class UserResetPassword extends ResetPasswordNotification
      * Get the mail representation of the notification.
      *
      * @param  mixed  $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
+     * @return MailMessage
      */
     public function toMail($notifiable)
     {
@@ -38,7 +36,8 @@ class UserResetPassword extends ResetPasswordNotification
             ->line('Você está recebendo este e-mail pois solicitou um reset de senha na sua conta. Clique no botão abaixo para criar uma nova senha')
             ->action('Reiniciar Senha',  url($url))
             ->line('Caso você não tenha solicitado uma nova senha, entre o contato com o suporte.')
-            ->line('Obrigado por utilizar o aplicativo Brasil Drinks!');
+//            ->line('Obrigado por utilizar o aplicativo Brasil Drinks!')
+            ;
     }
 
     /**

@@ -15,6 +15,8 @@ class PlanFilter extends ModelFilter
      */
     public $relations = [];
 
+    protected $blacklist = ['isActive'];
+
     public function setup()
     {
         /** @var User $user */
@@ -22,6 +24,11 @@ class PlanFilter extends ModelFilter
         if (!$user->hasRole('admin')) {
             $this->where('active', true);
         }
+    }
+
+    public function isActive($value)
+    {
+        return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
     }
 
 }

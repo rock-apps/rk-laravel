@@ -3,9 +3,8 @@
 namespace Rockapps\RkLaravel\Api\Auth;
 
 use App\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Models\User;
-use Illuminate\Support\Facades\Password;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Models\User;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
@@ -40,7 +39,7 @@ class ForgotPasswordController extends ControllerBase
         $broker = $this->getPasswordBroker();
         $sendingResponse = $broker->sendResetLink($request->only('email'));
 
-        if ($sendingResponse !== Password::RESET_LINK_SENT) {
+        if ($sendingResponse !== \Password::RESET_LINK_SENT) {
             throw new HttpException(500);
         }
 
@@ -56,6 +55,6 @@ class ForgotPasswordController extends ControllerBase
      */
     private function getPasswordBroker()
     {
-        return Password::broker();
+        return \Password::broker();
     }
 }

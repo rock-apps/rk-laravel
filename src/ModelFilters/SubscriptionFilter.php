@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\ModelFilters;
 
 use EloquentFilter\ModelFilter;
+use Rockapps\RkLaravel\Models\User;
 
 class SubscriptionFilter extends ModelFilter
 {
@@ -14,22 +15,41 @@ class SubscriptionFilter extends ModelFilter
      */
     public $relations = [];
 
+    protected $blacklist = ['subscriber','subscriberType'];
+    public function setup()
+    {
+        /** @var User $user */
+        $user = \Auth::getUser();
+        if ($user->hasRole('admin')) {
+            $this->whitelistMethod('subscriber');
+            $this->whitelistMethod('subscriberType');
+        }else{
+            $this->where('active', true);
+            $this->where('subscriber_id', $user->id);
+            $this->where('subscriber_type', User::class);
+        }
+    }
+
     public function isActive($value)
     {
         return $this->scopes(['isActive']);
     }
+
     public function status($value)
     {
         return $this->whereIn('status', explode(',', $value));
     }
+
     public function gateway($value)
     {
         return $this->whereIn('gateway', explode(',', $value));
     }
+
     public function paymentMethod($value)
     {
         return $this->whereIn('payment_method', explode(',', $value));
     }
+
     public function mode($value)
     {
         return $this->whereIn('mode', explode(',', $value));

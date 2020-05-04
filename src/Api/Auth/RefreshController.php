@@ -26,10 +26,10 @@ class RefreshController extends ControllerBase
     {
         $token = Auth::guard()->refresh();
 
-        return response()->json([
+        return $this->successResponse([
             'status' => 'ok',
             'token' => $token,
             'expires_in' => Auth::guard()->factory()->getTTL() * 60
-        ]);
+        ], 200);
     }
 }

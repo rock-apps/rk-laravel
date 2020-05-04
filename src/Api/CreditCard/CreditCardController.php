@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Api\V1\Controllers;
+namespace Rockapps\RkLaravel\Api\CreditCard;
 
-use App\Api\V1\Requests\CreditCardIndexRequest;
-use App\Api\V1\Requests\CreditCardSaveRequest;
-use App\Models\CreditCard;
-use App\Transformers\CreditCardTransformer;
 use Auth;
 use DB;
 use Exception;
-use Illuminate\Http\JsonResponse;
+use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCreditCard;
+use Rockapps\RkLaravel\Models\CreditCard;
+use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Transformers\CreditCardTransformer;
 
 /**
  * @resource CreditCard
@@ -17,29 +17,22 @@ use Illuminate\Http\JsonResponse;
  *
  * CreditCard API Requests
  */
-class CreditCardController extends ApiController
+class CreditCardController extends ControllerBase
 {
     /**
      * Get All CreditCards
      *
      * @transformerCollection \App\Transformers\CreditCardTransformer
      * @param CreditCardIndexRequest $request
-     * @return JsonResponse
+     * @return \Illuminate\Http\JsonResponse
+     * @throws \Illuminate\Validation\ValidationException
      * @authenticated
      */
     public function index(CreditCardIndexRequest $request)
     {
-        $user = Auth::getUser();
+        $creditCards = CreditCard::filter($request->all())->get();
 
-        if ($user->isAdmin()) {
-            $creditCards = CreditCard::query()->filter($request->all())->get();
-        } else {
-            $creditCards = CreditCard::query()
-                ->where('payable_id', $user->id)
-                ->get();
-        }
-
-        return $this->showAll($creditCards);
+        return $this->showAll($creditCards, 200, CreditCardTransformer::class);
     }
 
     /**
@@ -50,48 +43,22 @@ class CreditCardController extends ApiController
      * @transformer \App\Transformers\CreditCardTransformer
      * @authenticated
      * @param CreditCardSaveRequest $request
-     * @return JsonResponse
+     * @return \Illuminate\Http\JsonResponse
      * @throws Exception
      */
     public function store(CreditCardSaveRequest $request)
     {
+        DB::beginTransaction();
         $data = $request->all(['holder_name', 'number', 'expiration_date', 'cvv', 'default']);
         $user = Auth::getUser();
-
-        if ($user->isAdmin()) {
-            $user_id = $request->get('user_id');
-        } else {
-            $user_id = $user->id;
+        if ($user->hasRole('admin')) {
+            $user = User::whereId($request->get('owner_id'));
         }
+        $card = PagarMeCreditCard::create($data['holder_name'], $data['number'], $data['expiration_date'], $data['cvv'], $user);
 
-        $creditCard = CreditCard::createWithPagarMe($data['holder_name'], $data['number'], $data['expiration_date'], $data['cvv'], $user_id, $data['default']);
+        DB::commit();
 
-        return $this->showOne($creditCard, 201);
-    }
-
-    /**
-     * Get specific CreditCard
-     *
-     * @authenticated
-     * @transformer \App\Transformers\CreditCardTransformer
-     * @queryParam id required The id of the creditCard.
-     * @param int $id
-     * @return JsonResponse
-     */
-    public function show($id)
-    {
-        /** @var CreditCard $creditCard */
-        $user = Auth::getUser();
-        $query = CreditCard::query()->where('id', $id);
-        if (!$user->isAdmin()) {
-            $query->ofPayable($user->id);
-        }
-
-        $creditCard = $query->get()->first();
-
-        if (!$creditCard) CreditCard::throwNotFound();
-
-        return $this->showOne($creditCard, 200);
+        return $this->showOne($card, 201, CreditCardTransformer::class);
     }
 
     /**
@@ -100,22 +67,14 @@ class CreditCardController extends ApiController
      * @authenticated
      * @queryParam id required The id of the creditCard.
      * @param int $id
-     * @return JsonResponse
+     * @return \Illuminate\Http\JsonResponse
      * @throws Exception
      * @response { "message" : "ok" }
      */
     public function destroy($id)
     {
         /** @var CreditCard $creditCard */
-        $user = Auth::getUser();
-        $query = CreditCard::query()->where('id', $id);
-        if (!$user->isAdmin()) {
-            $query->ofPayable($user->id);
-        }
-
-        $creditCard = $query->get()->first();
-
-        if (!$creditCard) CreditCard::throwNotFound();
+        $creditCard = CreditCard::filter()->where('id', $id)->firstOrFail();
 
         $creditCard->delete();
 
@@ -131,28 +90,19 @@ class CreditCardController extends ApiController
      * @transformer \App\Transformers\CreditCardTransformer
      * @queryParam id required The id of the order.
      * @param int $id
-     * @return JsonResponse
+     * @return \Illuminate\Http\JsonResponse
      * @throws Exception
      */
     public function setDefault($id)
     {
         DB::beginTransaction();
         /** @var CreditCard $card */
-        $user = Auth::getUser();
+        $creditCard = CreditCard::filter()->where('id', $id)->firstOrFail();
 
-        $card = CreditCard::query()
-            ->where('id', $id)
-            ->where('payable_id', $user->id)
-            ->get()->first();
-
-        if (!$card) {
-            CreditCard::throwNotFound('Cartão não encontrado para o cliente');
-        }
-
-        $card->setDefault();
+        $creditCard->setDefault();
 
         DB::commit();
-        return $this->showOne($card, 200, CreditCardTransformer::class);
+        return $this->showOne($creditCard, 200, CreditCardTransformer::class);
     }
 
 }

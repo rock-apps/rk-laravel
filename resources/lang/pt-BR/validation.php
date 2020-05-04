@@ -156,7 +156,6 @@ return [
         'address_state' => 'Estado',
         'category_id' => 'Categoria',
         'customer_id' => 'Cliente',
-        'broder_id' => 'Broder',
         'bank_code' => 'código do banco',
         'agencia' => 'agência',
         'agencia_dv' => 'dígito da Agência',

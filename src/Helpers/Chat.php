@@ -6,9 +6,11 @@ use Musonza\Chat\Models\Conversation;
 
 class Chat
 {
+
     public static function createConversation($channel = null, $title = null, $data = null, $participants = [])
     {
         $conversation = \Chat::createConversation($participants);
+
 
         $data['title'] = $title;
         $data['channel'] = $channel;
@@ -36,5 +38,19 @@ class Chat
     {
         $chat = \Chat::conversations()->getById($chat_id);
         $chat->addParticipants($participants);
+    }
+
+    public static function hasParticipant($chat_id, $user_id)
+    {
+        foreach (self::getParticipants($chat_id) as $participant) {
+            if($participant->id === $user_id) return true;
+        }
+        return false;
+    }
+
+    public static function getParticipants($chat_id)
+    {
+        $chat = \Chat::conversations()->getById($chat_id);
+        return $chat->users;
     }
 }

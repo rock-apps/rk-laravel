@@ -1,0 +1,94 @@
+<?php
+
+namespace Rockapps\RkLaravel\Api\BankAccount;
+
+use Auth;
+use DB;
+use Exception;
+use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankAccount;
+use Rockapps\RkLaravel\Models\BankAccount;
+use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Transformers\BankAccountTransformer;
+
+/**
+ * @resource BankAccount
+ * @group BankAccounts
+ *
+ * BankAccount API Requests
+ */
+class BankAccountController extends ControllerBase
+{
+    /**
+     * Get All BankAccounts
+     *
+     * @transformerCollection \App\Transformers\BankAccountTransformer
+     * @param BankAccountIndexRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     * @throws \Illuminate\Validation\ValidationException
+     * @authenticated
+     */
+    public function index(BankAccountIndexRequest $request)
+    {
+        $BankAccounts = BankAccount::filter($request->all())->get();
+
+        return $this->showAll($BankAccounts, 200, BankAccountTransformer::class);
+    }
+
+    /**
+     * Create new BankAccount
+     *
+     * Create a new BankAccount description
+     *
+     * @transformer \App\Transformers\BankAccountTransformer
+     * @authenticated
+     * @param BankAccountSaveRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     * @throws Exception
+     */
+    public function store(BankAccountSaveRequest $request)
+    {
+        DB::beginTransaction();
+        $data = $request->all(['bank_code', 'agencia', 'agencia_dv', 'conta', 'conta_dv', 'document_number', 'legal_name', 'type']);
+
+        $user = Auth::getUser();
+        if ($user->hasRole('admin')) {
+            $user = User::whereId($request->get('owner_id'));
+        }
+        $card = PagarMeBankAccount::create($user,
+            $data['bank_code'],
+            $data['agencia'],
+            $data['agencia_dv'],
+            $data['conta'],
+            $data['conta_dv'],
+            $data['document_number'],
+            $data['legal_name'],
+            $data['type']
+        );
+
+        DB::commit();
+
+        return $this->showOne($card, 201, BankAccountTransformer::class);
+    }
+
+    /**
+     * Delete BankAccount
+     *
+     * @authenticated
+     * @queryParam id required The id of the BankAccount.
+     * @param int $id
+     * @return \Illuminate\Http\JsonResponse
+     * @throws Exception
+     * @response { "message" : "ok" }
+     */
+    public function destroy($id)
+    {
+        /** @var BankAccount $BankAccount */
+        $BankAccount = BankAccount::filter()->where('id', $id)->firstOrFail();
+
+        $BankAccount->delete();
+
+        return $this->successDelete();
+    }
+
+}

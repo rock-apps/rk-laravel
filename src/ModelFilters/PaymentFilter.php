@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\ModelFilters;
 
 use EloquentFilter\ModelFilter;
+use Rockapps\RkLaravel\Models\User;
 
 class PaymentFilter extends ModelFilter
 {
@@ -13,6 +14,20 @@ class PaymentFilter extends ModelFilter
      * @var array
      */
     public $relations = [];
+
+    protected $blacklist = ['payer','payerType'];
+    public function setup()
+    {
+        /** @var User $user */
+        $user = \Auth::getUser();
+        if ($user->hasRole('admin')) {
+            $this->whitelistMethod('payer');
+            $this->whitelistMethod('payerType');
+        }else{
+            $this->where('payer_id', $user->id);
+            $this->where('payer_type', User::class);
+        }
+    }
 
     public function status($value)
     {
@@ -29,14 +44,24 @@ class PaymentFilter extends ModelFilter
         return $this->whereDate('created_at', '<=', $value);
     }
 
-    public function payable($value)
+    public function payer($value)
     {
-        return $this->where('payable_id', $value);
+        return $this->where('payer_id', $value);
     }
 
-    public function relateableId($value)
+    public function payerType($value)
     {
-        return $this->where('relateable_id', $value);
+        return $this->where('payer_type', $value);
+    }
+
+    public function purchaseable($value)
+    {
+        return $this->where('purchaseable_id', $value);
+    }
+
+    public function purchaseableType($value)
+    {
+        return $this->where('purchaseable_type', $value);
     }
 
 }

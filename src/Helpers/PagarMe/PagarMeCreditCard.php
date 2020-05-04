@@ -6,6 +6,7 @@ namespace Rockapps\RkLaravel\Helpers\PagarMe;
 use PagarMe\Exceptions\PagarMeException;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\CreditCard;
+use Rockapps\RkLaravel\Models\User;
 
 class PagarMeCreditCard
 {
@@ -14,10 +15,10 @@ class PagarMeCreditCard
      * @param $number string 4242424242424242
      * @param $expiration_date string 1225
      * @param $cvv string 123
-     * @param PayerInterface $payer
+     * @param PayerInterface|User $payer
      * @return CreditCard
      */
-    public static function create($holder_name, $number, $expiration_date, $cvv, PayerInterface $payer)
+    public static function create($holder_name, $number, $expiration_date, $cvv, $payer)
     {
         $card = null;
         $data = [

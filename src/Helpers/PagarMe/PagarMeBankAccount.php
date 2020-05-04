@@ -7,12 +7,13 @@ use Dingo\Api\Exception\ResourceException;
 use PagarMe\Exceptions\PagarMeException;
 use Rockapps\RkLaravel\Interfaces\HasBankAccountInterface;
 use Rockapps\RkLaravel\Models\BankAccount;
+use Rockapps\RkLaravel\Models\User;
 
 class PagarMeBankAccount
 {
 
     /**
-     * @param HasBankAccountInterface $has_bankable
+     * @param HasBankAccountInterface|User $has_bankable
      * @param $bank_code
      * @param $agencia
      * @param $agencia_dv
@@ -23,7 +24,7 @@ class PagarMeBankAccount
      * @param $type
      * @return BankAccount
      */
-    public static function create(HasBankAccountInterface $has_bankable, $bank_code, $agencia, $agencia_dv, $conta, $conta_dv, $document_number, $legal_name, $type)
+    public static function create($has_bankable, $bank_code, $agencia, $agencia_dv, $conta, $conta_dv, $document_number, $legal_name, $type)
     {
         if (!$bank_code) throw new ResourceException('Preencha o código do banco');
         if (!$agencia) throw new ResourceException('Preencha a agência');

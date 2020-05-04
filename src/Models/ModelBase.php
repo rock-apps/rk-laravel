@@ -28,7 +28,6 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
     use Filterable;
 
     protected $rules = [];
-    protected $rulesRequest = [];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar.',
         'error.not_found' => 'Registro não encontrado.',

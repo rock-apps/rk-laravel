@@ -1,35 +1,41 @@
 <?php
 
-namespace App\Api\V1\Requests;
+namespace Rockapps\RkLaravel\Api\Subscription;
+
+use Rockapps\RkLaravel\Api\RequestBase;
 
 /**
- *
- * @queryParamaaa roles string Comma separated values with roles (eg: admin,assessor)
+ * @bodyParam is_active integer
+ * @bodyParam status string
+ * @bodyParam gateway string
+ * @bodyParam payment_method string
+ * @bodyParam mode string
+ * @bodyParam current_period_start date
+ * @bodyParam current_period_end date
+ * @bodyParam subscriber_id integer
+ * @bodyParam subscriber_type string
+ * @bodyParam plan_id integer
  */
 class SubscriptionIndexRequest extends RequestBase
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
     public function rules()
     {
         return [
+            'is_active' => 'sometimes',
             'status' => 'sometimes',
-            'start_at' => 'sometimes',
-            'end_at' => 'sometimes',
-            'user_id' => 'sometimes',
+            'gateway' => 'sometimes',
+            'payment_method' => 'sometimes',
+            'mode' => 'sometimes',
+            'current_period_start' => 'sometimes',
+            'current_period_end' => 'sometimes',
+            'subscriber_id' => 'sometimes',
+            'subscriber_type' => 'sometimes',
+            'plan_id' => 'sometimes',
         ];
     }
 }

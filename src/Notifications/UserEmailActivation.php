@@ -2,11 +2,9 @@
 
 namespace Rockapps\RkLaravel\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Auth\Notifications\ResetPassword as ResetPasswordNotification;
+use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
 
 class UserEmailActivation extends ResetPasswordNotification
 {
@@ -35,10 +33,11 @@ class UserEmailActivation extends ResetPasswordNotification
         return (new MailMessage)
             ->greeting('Olá ' . $notifiable->getFirstName() . ',')
             ->subject('Ativação de E-mail')
-            ->line('Você está recebendo este e-mail pois se cadastrou na plataforma Broder.App! Clique no botão abaixo para confirmar seu e-mail')
+            ->line('Você está recebendo este e-mail pois se cadastrou! Clique no botão abaixo para confirmar seu e-mail')
             ->action('Confirmar E-mail', url('activation/email', $code))
 //            ->line('Caso você não tenha solicitado uma nova senha, entre o contato com o suporte.')
-            ->line('Obrigado por utilizar o aplicativo Brasil Drinks!');
+//            ->line('Obrigado por utilizar o aplicativo Brasil Drinks!')
+            ;
     }
 
     /**

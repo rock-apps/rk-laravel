@@ -26,14 +26,6 @@ class UserFilter extends ModelFilter
     {
         return $this->where('document', 'LIKE', "%$document%");
     }
-    public function address_city($address_city)
-    {
-        return $this->where('address_city', 'LIKE', "%$address_city%");
-    }
-    public function address_state($address_state)
-    {
-        return $this->where('address_state', 'LIKE', "%$address_state%");
-    }
     public function telephone($value)
     {
         return $this->where(function($q) use ($value)

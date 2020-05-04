@@ -19,6 +19,7 @@ class LogoutController extends ControllerBase
     public function __construct()
     {
         $this->middleware('auth:api', []);
+        parent::__construct();
     }
 
     /**
@@ -32,7 +33,6 @@ class LogoutController extends ControllerBase
     {
         Auth::guard()->logout();
 
-        return response()
-            ->json(['message' => 'Successfully logged out']);
+        return $this->successResponse(['message' => 'Successfully logged out'], 200);
     }
 }

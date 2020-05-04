@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Api\Auth;
 
-use Rockapps\RkLaravel\Models\User;
 use Config;
 use Illuminate\Support\Facades\Password;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Models\User;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tymon\JWTAuth\JWTAuth;
 
@@ -33,19 +33,19 @@ class ResetPasswordController extends ControllerBase
         }
         );
 
-        if ($response !== Password::PASSWORD_RESET) {
+        if ($response !== \Password::PASSWORD_RESET) {
             throw new HttpException(500);
         }
 
         if (!Config::get('boilerplate.reset_password.release_token')) {
-            return response()->json([
+            return $this->successResponse([
                 'status' => 'ok',
             ]);
         }
 
-        $user = User::where('email', '=', $request->get('email'))->first();
+        $user = User::whereEmail($request->get('email'))->firstOrFail();
 
-        return response()->json([
+        return $this->successResponse([
             'status' => 'ok',
             'token' => $JWTAuth->fromUser($user)
         ]);

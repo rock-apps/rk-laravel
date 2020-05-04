@@ -6,7 +6,6 @@ use Dingo\Api\Exception\ValidationHttpException;
 use Dingo\Api\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Support\Facades\Request;
-use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 class RequestBase extends FormRequest
@@ -16,7 +15,6 @@ class RequestBase extends FormRequest
      *
      * @param Validator $validator
      * @return void
-     * @throws ValidationException
      */
     protected function failedValidation(Validator $validator)
     {

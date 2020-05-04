@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Api\V1\Requests\User;
+namespace Rockapps\RkLaravel\Api\User;
 
-use App\Api\V1\Requests\RequestBase;
+use Rockapps\RkLaravel\Api\RequestBase;
 
 /**
  * @bodyParam name string required User name
@@ -23,21 +23,11 @@ use App\Api\V1\Requests\RequestBase;
  */
 class UserSaveRequest extends RequestBase
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
     public function rules()
     {
         return [

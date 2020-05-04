@@ -17,7 +17,7 @@ class ParameterController extends ControllerBase
     /**
      * Get All Parameters
      *
-     * @transformerCollection \App\Transformers\ParameterTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\ParameterTransformer
      * @param ParameterIndexRequest $request
      * @return JsonResponse
      * @authenticated
@@ -40,7 +40,7 @@ class ParameterController extends ControllerBase
      * Update Parameter
      *
      * @authenticated
-     * @transformer \App\Transformers\ParameterTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\ParameterTransformer
      * @param ParameterSaveRequest $request
      * @param int $id
      * @return JsonResponse

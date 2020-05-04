@@ -1,11 +1,11 @@
 <?php
 
-use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 use Rockapps\RkLaravel\Events\ChatMessageSent;
 use Rockapps\RkLaravel\Events\PaymentPaid;
 use Rockapps\RkLaravel\Events\PaymentRefused;
-use Rockapps\RkLaravel\Transformers\ChatMessageTransformer;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Transformers\ChatMessageTransformer;
+use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 
 return [
 
@@ -15,6 +15,10 @@ return [
 
     'cache' => [
         'parameters' => ['ttl' => 60]
+    ],
+    'sign_up' => [
+        'allowed_roles' => ['customer'],
+        'user_activation_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,
     ],
     'chat' => [
         'trigger_events' => false,

@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Notifiable;
 use QCod\Gamify\Gamify;
@@ -12,6 +13,7 @@ use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasConfiguration;
+use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Sentry\Severity;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use Watson\Validating\ValidatingTrait;
@@ -26,12 +28,6 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-read int|null $addresses_count
  * @property-read \Illuminate\Database\Eloquent\Collection|UserDevice[] $devices
  * @property-read int|null $devices_count
- * @property-write mixed $birth_date
- * @property-write mixed $document
- * @property-write mixed $gender
- * @property-write mixed $mobile
- * @property-write mixed $photo
- * @property-write mixed $telephone
  * @method static Builder|User newModelQuery()
  * @method static Builder|User newQuery()
  * @method static Builder|User query()
@@ -101,6 +97,43 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject
     use HasAddress, HasAddresses, UserAttributesTrait;
     use HasConfiguration;
     use Notifiable, Gamify;
+    use Filterable;
+
+    public $fillable_admin = [
+        'admin_comments',
+        'can_pay_with_bank',
+        'can_pay_with_boleto',
+        'can_pay_with_cash',
+        'can_pay_with_cc',
+        'suspended',
+    ];
+    public $transformer = UserTransformer::class;
+    protected $casts = [
+        'is_biker_active' => 'int',
+    ];
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'birth_date',
+        'document',
+        'email',
+        'description',
+        'photo',
+        'gender',
+        'mobile',
+        'name',
+        'password',
+        'telephone',
+        'admin_comments',
+        'can_pay_with_bank',
+        'can_pay_with_boleto',
+        'can_pay_with_cash',
+        'can_pay_with_cc',
+        'suspended',
+    ];
 
     // Disable Laravel's mass assignment protection
     const GENDER_MALE = 'MALE';
@@ -108,7 +141,6 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject
     protected $guarded = [];
 
     protected $rules = [];
-    protected $rulesRequest = [];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar.',
         'error.not_found' => 'Registro não encontrado.',

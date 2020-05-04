@@ -1,11 +1,10 @@
 <?php
 
-namespace App\Api\V1\Controllers\System;
+namespace Rockapps\RkLaravel\Api\System;
 
-use App\Api\V1\Controllers\ApiController;
-use App\Models\Permission;
-use App\Models\Role;
-use Illuminate\Http\Response;
+use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Models\Permission;
+use Rockapps\RkLaravel\Models\Role;
 
 /**
  * @resource System
@@ -13,16 +12,15 @@ use Illuminate\Http\Response;
  *
  * System API Requests
  */
-class SystemController extends ApiController
+class SystemController extends ControllerBase
 {
     /**
      * Get All Roles
      *
-     * [ADMIN]
-     *
-     * @transformerCollection \App\Transformers\RoleTransformer
-     * @return Response
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\RoleTransformer
+     * @return \Illuminate\Http\JsonResponse
      * @authenticated
+     * @throws \Illuminate\Validation\ValidationException
      */
     public function roleGetAll()
     {
@@ -34,11 +32,10 @@ class SystemController extends ApiController
     /**
      * Get All Permissions
      *
-     * [ADMIN]
-     *
-     * @transformerCollection \App\Transformers\PermissionTransformer
-     * @return Response
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\PermissionTransformer
+     * @return \Illuminate\Http\JsonResponse
      * @authenticated
+     * @throws \Illuminate\Validation\ValidationException
      */
     public function permissionGetAll()
     {
@@ -50,7 +47,7 @@ class SystemController extends ApiController
     /**
      * View File
      * @param $name
-     * @return Response
+     * @return \Illuminate\Http\Response
      * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
      * @queryParam $name required The name of the file to render
      */
@@ -66,21 +63,11 @@ class SystemController extends ApiController
             $file = \Storage::get('upload/images/' . $name);
         }
 
-        $response = \Response::make($file, 200)
+        return \Response::make($file, 200)
 //            ->header('Cache-Control','max-age=2592000')
             ->header("Content-Type", $type)
             ->setMaxAge(6048000) //seconds
             ->setPublic();
-
-        return $response;
-
     }
 
-    public function command($command)
-    {
-        if ($command !== 'migrate:fresh --seed') {
-            $command .= ' -F';
-        }
-        \Artisan::call($command);
-    }
 }

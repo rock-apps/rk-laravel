@@ -29,12 +29,6 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property-read int|null $devices_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Payment[] $payments
  * @property-read int|null $payments_count
- * @property-write mixed $birth_date
- * @property-write mixed $document
- * @property-write mixed $gender
- * @property-write mixed $mobile
- * @property-write mixed $photo
- * @property-write mixed $telephone
  * @method static \Illuminate\Database\Eloquent\Builder|Customer newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Customer newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Customer query()

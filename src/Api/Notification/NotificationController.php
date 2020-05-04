@@ -1,15 +1,10 @@
 <?php
 
-namespace App\Api\V1\Controllers\Notification;
+namespace Rockapps\RkLaravel\Api\Notification;
 
-use App\Api\V1\Controllers\ApiController;
-//use App\Api\V1\Requests\Notification\NotificationFinishRequest;
-//use App\Api\V1\Requests\Notification\NotificationSaveRequest;
-//use App\Api\V1\Requests\Notification\NotificationReviewSaveRequest;
-//use App\Helpers\Sentry;
-//use App\Models\Notification;
-//use App\Transformers\NotificationFullTransformer;
-//use Illuminate\Http\Response;
+use Illuminate\Notifications\DatabaseNotification;
+use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Transformers\DatabaseNotificationTransformer;
 
 /**
  * @resource Notification
@@ -18,48 +13,77 @@ use App\Api\V1\Controllers\ApiController;
  * Notification API Requests
  *
  */
-class NotificationController extends ApiController
+class NotificationController extends ControllerBase
 {
+
+    /**
+     * Get All Notifications
+     *
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\DatabaseNotificationTransformer
+     * @return \Illuminate\Http\JsonResponse
+     * @authenticated
+     * @throws \Illuminate\Validation\ValidationException
+     */
     public function index()
     {
-//        $query = Notification::query();
         $user = \Auth::getUser();
 
-//
-//        if ($user->hasRole('customer')) {
-//            $query->where('customer_id', $user->id);
-//        }
-//        if ($user->hasRole('broder')) {
-//            $query->where('broder_id', $user->id);
-//        }
-//
-//        $query->notificationBy('due_at', 'desc');
-//
-//        $notifications = $query->get();
+        $notifications = $this->paginateBuilder($user->notifications());
 
-
-        return $this->showAll($user->notifications);
+        return $this->showAll($notifications, 200, DatabaseNotificationTransformer::class);
     }
 
+    /**
+     * Get All Unread Notifications
+     *
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\DatabaseNotificationTransformer
+     * @return \Illuminate\Http\JsonResponse
+     * @authenticated
+     * @throws \Illuminate\Validation\ValidationException
+     */
     public function indexUnread()
     {
-//        $notifications = Notification::where('status', Notification::STATUS_WAITING_BRODER)
-//            ->whereNull('broder_id')
-//            ->get();
         $user = \Auth::getUser();
 
-        return $this->showAll($user->notifications);
+        $notifications = $this->paginateBuilder($user->notifications());
+
+        return $this->showAll($notifications, 200, DatabaseNotificationTransformer::class);
     }
-//
-//    public function markAsRead($id)
-//    {
-//        \DB::beginTransaction();
-//        /** @var Notification $notification */
-//        $notification = Notification::findOrFail($id);
-//
-//        $notification->broderAssign(\Auth::getUser());
-//        \DB::commit();
-//        return $this->showOne($notification, 200,NotificationFullTransformer::class);
-//    }
+
+    /**
+     * Mark Notification as Read
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\DatabaseNotificationTransformer
+     * @param $id
+     * @queryParam id required string
+     * @return \Illuminate\Http\JsonResponse
+     * @authenticated
+     */
+    public function markAsRead($id)
+    {
+        $user = \Auth::getUser();
+        /** @var DatabaseNotification $notification */
+        $notification = $user->notifications()->where('id', $id)->firstOrFail();
+        $notification->markAsRead();
+
+        return $this->showOne($notification, 200, DatabaseNotificationTransformer::class);
+    }
+
+    /**
+     * Mark All Notifications as Read
+     *
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\DatabaseNotificationTransformer
+     * @queryParam id required string
+     * @return \Illuminate\Http\JsonResponse
+     * @authenticated
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function markAllAsRead()
+    {
+        $user = \Auth::getUser();
+        $user->unreadNotifications()->update(['read_at' => now()]);
+
+        return $this->showAll($user->unreadNotifications()->get(), 200, DatabaseNotificationTransformer::class);
+    }
 
 }

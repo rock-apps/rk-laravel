@@ -1,10 +1,9 @@
 <?php
 
-namespace App\Transformers;
+namespace Rockapps\RkLaravel\Transformers;
 
 use League\Fractal\TransformerAbstract;
 use Rockapps\RkLaravel\Models\Subscription;
-use Rockapps\RkLaravel\Transformers\PlanTransformer;
 
 class SubscriptionTransformer extends TransformerAbstract
 {

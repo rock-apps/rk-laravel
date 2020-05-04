@@ -1,17 +1,16 @@
 <?php
 
-namespace App\Api\V1\Requests;
+namespace Rockapps\RkLaravel\Api\CreditCard;
 
-use App\Api\V1\Requests\RequestBase;
-use App\Models\CreditCard;
+use Rockapps\RkLaravel\Api\RequestBase;
+
 
 /**
  * @bodyParam holder_name string required Name of card holder
  * @bodyParam expiration_date string required Expiration date. 0822 = 08/2022
  * @bodyParam number string required CreditCard Number
  * @bodyParam cvv string required CVV
- * @bodyParam default boole optional Set creditcard as default
- * @bodyParam customer_id int optional Customer ID. If user is admin, the field can be set. Otherwise, is automatically filled.
+ * @bodyParam user_id int optional User ID. If user is admin, the field can be set. Otherwise, is automatically filled.
  *
  */
 class CreditCardSaveRequest extends RequestBase
@@ -34,12 +33,12 @@ class CreditCardSaveRequest extends RequestBase
     public function rules()
     {
         return [
-
             'holder_name' => 'required',
             'expiration_date' => 'required',
             'number' => 'required',
             'cvv' => 'required',
-            'user_id' => 'sometimes',
+            'owner_id' => 'sometimes',
+            'owner_type' => 'sometimes',
         ];
     }
 }

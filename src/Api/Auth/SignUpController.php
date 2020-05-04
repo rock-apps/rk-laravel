@@ -2,16 +2,14 @@
 
 namespace Rockapps\RkLaravel\Api\Auth;
 
-use Rockapps\RkLaravel\Models\Company;
-use Rockapps\RkLaravel\Models\Role;
-use Rockapps\RkLaravel\Models\User;
-use App\Notifications\UserEmailActivation;
 use Config;
 use DB;
 use Exception;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Models\Role;
+use Rockapps\RkLaravel\Models\User;
 use Tymon\JWTAuth\JWTAuth;
 
 /**
@@ -37,30 +35,39 @@ class SignUpController extends ControllerBase
     {
         \DB::beginTransaction();
         $user = new User($request->all());
+        $user->fill($request->except($user->fillable_admin));
         $user->save();
 
-        $role = Role::findOrFailByName($role);
-        $user->attachRole($role);
-
-        /** @var User $refereer */
-        $refereer = User::where('invitation_code', Str::upper($request->get('refereer_code')))->first();
-        if ($refereer) {
-            $user->refereer_id = $refereer->id;
-            $user->save();
+        $allowed_roles = config('rk-laravel.sign_up.allowed_roles');
+        if (in_array($role, $allowed_roles)) {
+            $role = Role::findOrFailByName($role);
+            $user->attachRole($role);
+        } else {
+            throw new ResourceException("Não é permitido se cadastrar com esse perfil ($role)");
         }
 
-        \Notification::send([$user], new UserEmailActivation($user));
+//        /** @var User $refereer */
+//        $refereer = User::where('invitation_code', Str::upper($request->get('refereer_code')))->first();
+//        if ($refereer) {
+//            $user->refereer_id = $refereer->id;
+//            $user->save();
+//        }
+
+        $notification = config('rk-laravel.sign_up.user_activation_notification');
+        if ($notification) {
+            \Notification::send([$user], new $notification($user));
+        }
 
         DB::commit();
 
         if (!Config::get('boilerplate.sign_up.release_token')) {
-            return response()->json([
+            return $this->successResponse([
                 'status' => 'ok'
             ], 201);
         }
 
         $token = $JWTAuth->fromUser($user);
-        return response()->json([
+        return $this->successResponse([
             'status' => 'ok',
             'token' => $token,
             'user' => $user->transform()
