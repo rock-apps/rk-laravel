@@ -13,6 +13,7 @@ namespace Rockapps\RkLaravel\Models;
  * @property string|null $lat
  * @property string|null $lng
  * @property string|null $name
+ * @property boolean|null $default
  * @property string $street
  * @property string $number
  * @property string|null $complement
@@ -26,6 +27,7 @@ namespace Rockapps\RkLaravel\Models;
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $deleted_at
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Address whereDefault($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Address whereCity($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Address whereCName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Address whereComplement($value)
@@ -54,11 +56,46 @@ class Address extends ModelBase
 {
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
-
-    protected $rules = [
-        'street' => 'required',
-        'zipcode' => 'required|string|max:8'
+    protected $casts = [
+        'default' => 'bool',
     ];
+    protected $fillable = [
+        'name',
+        'street',
+        'number',
+        'complement',
+        'district',
+        'zipcode',
+        'city',
+        'state',
+        'country',
+    ];
+    protected $rules = [
+        'name' => 'sometimes',
+        'street' => 'required',
+        'number' => 'required',
+        'complement' => 'sometimes',
+        'district' => 'required',
+        'zipcode' => 'required|string|max:8',
+        'city' => 'required',
+        'state' => 'required',
+        'country' => 'required',
+        'related_id' => 'required',
+        'related_type' => 'required',
+    ];
+
+    public function setDefault()
+    {
+        $addresses = Address::whereRelatedId($this->related_id)
+            ->whereRelatedType($this->related_type)
+            ->get();
+        foreach ($addresses as $address) {
+            $address->default = false;
+            $address->save();
+        }
+        $this->default = true;
+        return $this->save();
+    }
 
     public function setZipcodeAttribute($value)
     {

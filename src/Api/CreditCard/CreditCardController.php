@@ -23,12 +23,12 @@ class CreditCardController extends ControllerBase
      * Get All CreditCards
      *
      * @transformerCollection \App\Transformers\CreditCardTransformer
-     * @param CreditCardIndexRequest $request
+     * @param AddressIndexRequest $request
      * @return \Illuminate\Http\JsonResponse
      * @throws \Illuminate\Validation\ValidationException
      * @authenticated
      */
-    public function index(CreditCardIndexRequest $request)
+    public function index(AddressIndexRequest $request)
     {
         $creditCards = CreditCard::filter($request->all())->get();
 
@@ -42,11 +42,11 @@ class CreditCardController extends ControllerBase
      *
      * @transformer \App\Transformers\CreditCardTransformer
      * @authenticated
-     * @param CreditCardSaveRequest $request
+     * @param AddressSaveRequest $request
      * @return \Illuminate\Http\JsonResponse
      * @throws Exception
      */
-    public function store(CreditCardSaveRequest $request)
+    public function store(AddressSaveRequest $request)
     {
         DB::beginTransaction();
         $data = $request->all(['holder_name', 'number', 'expiration_date', 'cvv', 'default']);

@@ -10,26 +10,26 @@ class BankAccountTransformer extends TransformerAbstract
     /**
      * A Fractal transformer.
      *
-     * @param BankAccount $creditCard
+     * @param BankAccount $bankAccount
      * @return array
      */
-    public function transform(BankAccount $creditCard)
+    public function transform(BankAccount $bankAccount)
     {
         return [
-            'id' => (int)$creditCard->id,
-            'bank_code' => (string)$creditCard->bank_code,
-            'agencia' => (string)$creditCard->agencia,
-            'agencia_dv' => (string)$creditCard->agencia_dv,
-            'conta' => (string)$creditCard->conta,
-            'conta_dv' => (bool)$creditCard->conta_dv,
-            'document_number' => (bool)$creditCard->document_number,
-            'legal_name' => (bool)$creditCard->legal_name,
-            'type' => (bool)$creditCard->type,
-            'owner_type' => (bool)$creditCard->owner_type,
-            'owner_id' => (bool)$creditCard->owner_id,
-            'created_at' => (string)$creditCard->created_at,
-            'updated_at' => (string)$creditCard->updated_at,
-            'deleted_at' => isset($creditCard->deleted_at) ? (string)$creditCard->deleted_at : null,
+            'id' => (int)$bankAccount->id,
+            'bank_code' => (string)$bankAccount->bank_code,
+            'agencia' => (string)$bankAccount->agencia,
+            'agencia_dv' => (string)$bankAccount->agencia_dv,
+            'conta' => (string)$bankAccount->conta,
+            'conta_dv' => (bool)$bankAccount->conta_dv,
+            'document_number' => (bool)$bankAccount->document_number,
+            'legal_name' => (bool)$bankAccount->legal_name,
+            'type' => (bool)$bankAccount->type,
+            'owner_type' => (bool)$bankAccount->owner_type,
+            'owner_id' => (bool)$bankAccount->owner_id,
+            'created_at' => (string)$bankAccount->created_at,
+            'updated_at' => (string)$bankAccount->updated_at,
+            'deleted_at' => isset($bankAccount->deleted_at) ? (string)$bankAccount->deleted_at : null,
         ];
     }
 }

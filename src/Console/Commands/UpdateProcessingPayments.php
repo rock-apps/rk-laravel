@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace Rockapps\RkLaravel\Console\Commands;
 
 use DB;
 use Illuminate\Console\Command;

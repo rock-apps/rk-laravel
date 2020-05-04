@@ -4,6 +4,7 @@
 namespace Rockapps\RkLaravel\Routes;
 
 use Dingo\Api\Routing\Router;
+use Rockapps\RkLaravel\Api\Address\AddressController;
 use Rockapps\RkLaravel\Api\Auth\ForgotPasswordController;
 use Rockapps\RkLaravel\Api\Auth\LoginController;
 use Rockapps\RkLaravel\Api\Auth\LogoutController;
@@ -84,6 +85,15 @@ class Api
         $api->post('credit-cards', CreditCardController::class . '@store');
         $api->delete('credit-cards/{id}', CreditCardController::class . '@destroy');
         $api->put('credit-cards/{id}/default', CreditCardController::class . '@setDefault');
+    }
+
+    public static function address(Router $api)
+    {
+        $api->get('addresses', AddressController::class . '@index');
+        $api->get('addresses/{id}', AddressController::class . '@show');
+        $api->post('addresses', AddressController::class . '@store');
+        $api->delete('addresses/{id}', AddressController::class . '@destroy');
+        $api->put('addresses/{id}/default', AddressController::class . '@setDefault');
     }
 
     public static function webhooks(Router $api)

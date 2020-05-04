@@ -15,6 +15,7 @@ class CreateAddressesTable extends Migration
     {
         Schema::create('addresses', function (Blueprint $table) {
             $table->increments('id');
+            $table->boolean('default')->default(0);
             $table->string('lat')->nullable();
             $table->string('lng')->nullable();
             $table->string('name')->nullable();
