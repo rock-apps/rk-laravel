@@ -87,7 +87,7 @@ class Api
         $api->put('credit-cards/{id}/default', CreditCardController::class . '@setDefault');
     }
 
-    public static function address(Router $api)
+    public static function addresses(Router $api)
     {
         $api->get('addresses', AddressController::class . '@index');
         $api->get('addresses/{id}', AddressController::class . '@show');
