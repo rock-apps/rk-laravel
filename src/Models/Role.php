@@ -2,7 +2,6 @@
 
 use Rockapps\RkLaravel\Transformers\RoleTransformer;
 use Symfony\Component\Console\Exception\LogicException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Zizaco\Entrust\EntrustRole;
 
 /**
@@ -38,17 +37,6 @@ class Role extends EntrustRole
         'error.save' => 'Erro ao salvar a função.',
         'error.not_found' => 'Função não encontrada.',
     ];
-
-    public static function throwNotFound($msg = null)
-    {
-        if (!$msg) {
-            $instance = new static;
-            if (array_has($instance->validationMessages, 'error.not_found')) {
-                $msg = $instance->validationMessages['error.not_found'];
-            }
-        }
-        throw new NotFoundHttpException($msg);
-    }
 
     /**
      * @param $name

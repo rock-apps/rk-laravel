@@ -1,7 +1,6 @@
 <?php namespace Rockapps\RkLaravel\Models;
 
 use Rockapps\RkLaravel\Transformers\PermissionTransformer;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Zizaco\Entrust\EntrustPermission;
 
 /**
@@ -35,16 +34,5 @@ class Permission extends EntrustPermission
         'error.save' => 'Erro ao salvar a permissão.',
         'error.not_found' => 'Permissão não encontrada.'
     ];
-
-    public static function throwNotFound($msg = null)
-    {
-        if (!$msg) {
-            $instance = new static;
-            if (array_has($instance->validationMessages, 'error.not_found')) {
-                $msg = $instance->validationMessages['error.not_found'];
-            }
-        }
-        throw new NotFoundHttpException($msg);
-    }
 
 }
