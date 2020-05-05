@@ -22,7 +22,7 @@ class RkLaravelServiceProvider extends ServiceProvider
         // $this->loadRoutesFrom(__DIR__.'/routes.php');
 //         $this->loadFaRoutesFrom(__DIR__.'/routes.php');
         $this->registerEloquentFactoriesFrom(__DIR__ . '/../database/factories');
-        $this->registerEloquentFactoriesFrom(__DIR__ . '/../tests/factories');
+        $this->registerEloquentFactoriesFrom(__DIR__ . '/../tests/Factories');
 
 
         if ($this->app->runningInConsole()) {
