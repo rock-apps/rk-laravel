@@ -214,6 +214,7 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertNotNull($payment->pgm_transaction_id);
         $this->assertEquals(Payment::STATUS_PROCESSING, $payment->status);
 
+        sleep(2);
         PagarMe::initApi()->transactions()->simulateStatus([
             'id' => $payment->pgm_transaction_id,
             'status' => 'paid'
