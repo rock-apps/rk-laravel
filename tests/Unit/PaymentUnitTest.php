@@ -50,14 +50,14 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertNull($payment->paid_at);
         $payment->charge('TEST_CASH');
         $this->assertFalse($payment->isPaid());
-        $this->assertEquals($payment->status, Payment::STATUS_NOT_STARTED);
+        $this->assertEquals(Payment::STATUS_NOT_STARTED, $payment->status);
 
         $payment->apply(Payment::STATUS_PAID);
         $this->assertTrue($payment->isPaid());
 
         $payment->apply(Payment::STATUS_CANCELED);
         $this->assertFalse($payment->isPaid());
-        $this->assertEquals($payment->status, Payment::STATUS_CANCELED);
+        $this->assertEquals(Payment::STATUS_CANCELED, $payment->status);
     }
 
 
@@ -74,7 +74,7 @@ class PaymentUnitTest extends UnitTestCase
                 'payer_type' => Customer::class,
             ]);
         } catch (ResourceException $exception) {
-            $this->assertEquals($exception->getMessage(), 'O cliente não pode realizar pagamentos com transferência.');
+            $this->assertEquals('O cliente não pode realizar pagamentos com transferência.', $exception->getMessage());
         }
     }
 
@@ -136,15 +136,15 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertNotNull($payment->id);
         $this->assertNotNull($payment->pgm_transaction_id);
         $this->assertFalse($payment->isPaid());
-        $this->assertEquals($payment->status, Payment::STATUS_PROCESSING);
-
+        $this->assertEquals(Payment::STATUS_PROCESSING, $payment->status);
+        sleep(1);
         PagarMe::webhook([
             'id' => $payment->pgm_transaction_id,
             'object' => 'transaction'
         ], true);
 
         $new_p = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
-        $this->assertEquals($new_p->status, Payment::STATUS_PAID);
+        $this->assertEquals(Payment::STATUS_PAID, $new_p->status);
         $this->assertTrue($new_p->isPaid());
 
     }
@@ -180,7 +180,7 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertNotNull($payment->id);
         $this->assertNull($payment->paid_at);
         $this->assertNotNull($payment->pgm_transaction_id);
-        $this->assertEquals($payment->status, Payment::STATUS_REFUSED);
+        $this->assertEquals(Payment::STATUS_REFUSED, $payment->status);
     }
 
     /** @test */
@@ -212,7 +212,7 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertNotNull($payment->id);
         $this->assertNull($payment->paid_at);
         $this->assertNotNull($payment->pgm_transaction_id);
-        $this->assertEquals($payment->status, Payment::STATUS_PROCESSING);
+        $this->assertEquals(Payment::STATUS_PROCESSING, $payment->status);
 
         PagarMe::initApi()->transactions()->simulateStatus([
             'id' => $payment->pgm_transaction_id,
@@ -225,7 +225,7 @@ class PaymentUnitTest extends UnitTestCase
         ], true);
 
         $new_payment = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
-        $this->assertEquals($new_payment->status, Payment::STATUS_PAID);
+        $this->assertEquals(Payment::STATUS_PAID, $new_payment->status);
     }
 
     /** @test */
@@ -245,7 +245,7 @@ class PaymentUnitTest extends UnitTestCase
         ], true);
 
         $new_payment = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
-        $this->assertEquals($new_payment->status,Payment::STATUS_REFUNDED);
+        $this->assertEquals(Payment::STATUS_REFUNDED, $new_payment->status);
         $this->assertFalse($new_payment->isPaid());
     }
 
@@ -263,9 +263,9 @@ class PaymentUnitTest extends UnitTestCase
             'id' => $payment->pgm_transaction_id,
         ]);
 
-        $this->assertEquals($transaction->status,'refunded');
+        $this->assertEquals('refunded', $transaction->status);
 
-        $this->assertEquals($payment->status,Payment::STATUS_REFUNDED);
+        $this->assertEquals(Payment::STATUS_REFUNDED, $payment->status);
         $this->assertFalse($payment->isPaid());
     }
 }

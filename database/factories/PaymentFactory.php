@@ -96,7 +96,7 @@ $factory->state(Payment::class, 'boleto', function (Faker $faker) {
     return [
         'payer_id' => $customer->id,
         'payer_type' => Customer::class,
-        'credit_card_id' => factory(CreditCard::class)->create([
+        'credit_card_id' => factory(CreditCard::class)->state('pgm')->create([
             'owner_id' => $customer->id,
             'owner_type' => Customer::class,
         ])->id,

@@ -1,17 +1,14 @@
 <?php
 
-namespace App;
+namespace Rockapps\RkLaravel\Tests;
 
-use App\Models\Biker;
-use App\Models\Customer;
-use App\Models\User;
-use DatabaseSeeder;
+//use DatabaseSeeder;
 use Faker\Generator;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Throwable;
 
-abstract class TestCase extends BaseTestCase
+abstract class FunctionalTestCase extends BaseTestCase
 {
     //use DatabaseMigrations; // NÃO PODE TER MIGRATION AQUI!!!
 
@@ -49,20 +46,20 @@ abstract class TestCase extends BaseTestCase
 //        $seeder = new \DatabaseSeeder();
 //        $seeder->run();
 //        }
-        $this->user_admin = \App\Models\User::where('email', 'admin@mobilibike.com.br')->first();
-        $this->user_cliente = \App\Models\Customer::where('email', 'cliente@mobilibike.com.br')->first();
-        $this->user_biker = \App\Models\Biker::where('email', 'prestador@mobilibike.com.br')->first();
-
-        $this->header_admin = $this->createAuthHeader($this->user_admin);
-        $this->header_cliente = $this->createAuthHeader($this->user_cliente);
-        $this->header_biker = $this->createAuthHeader($this->user_biker);
+//        $this->user_admin = \App\Models\User::where('email', 'admin@mobilibike.com.br')->first();
+//        $this->user_cliente = \App\Models\Customer::where('email', 'cliente@mobilibike.com.br')->first();
+//        $this->user_biker = \App\Models\Biker::where('email', 'prestador@mobilibike.com.br')->first();
+//
+//        $this->header_admin = $this->createAuthHeader($this->user_admin);
+//        $this->header_cliente = $this->createAuthHeader($this->user_cliente);
+//        $this->header_biker = $this->createAuthHeader($this->user_biker);
     }
 
     public function setUpDatabaseSeeder()
     {
         \Artisan::call('migrate');
-        $seeder = new DatabaseSeeder();
-        $seeder->run();
+//        $seeder = new DatabaseSeeder();
+//        $seeder->run();
     }
 
     /**

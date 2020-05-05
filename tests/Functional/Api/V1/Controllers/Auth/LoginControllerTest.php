@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Functional\Api\V1\Controllers\Auth;
+namespace Rockapps\RkLaravel\Tests\Functional\Api\V1\Controllers\Auth;
 
-use App\Models\User;
-use App\TestCase;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Tests\UnitTestCase;
 
-class LoginControllerTest extends TestCase
+class LoginControllerTest extends UnitTestCase
 {
-    use DatabaseMigrations;
+    use RefreshDatabase;
 
     public function setUp() : void
     {

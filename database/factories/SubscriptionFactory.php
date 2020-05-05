@@ -4,8 +4,6 @@
 
 use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
 use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Models\Subscription;
@@ -43,11 +41,10 @@ $factory->state(Subscription::class, 'pgm-credit-card', function (Faker $faker) 
 
     $customer = factory(Customer::class)->states('pgm', 'cc', 'boleto')->create();
 
-    $card = factory(CreditCard::class)->create([
+    $card = factory(CreditCard::class)->state('pgm')->create([
         'owner_id' => $customer->id,
         'owner_type' => Customer::class,
     ]);
-
     $plan = factory(Plan::class)->state('pgm')->create();
     return [
         'plan_id' => $plan->id,
@@ -66,7 +63,7 @@ $factory->state(Subscription::class, 'pgm-trial', function (Faker $faker) {
 
     $customer = factory(Customer::class)->states('pgm', 'cc', 'boleto')->create();
 
-    $card = factory(CreditCard::class)->create([
+    $card = factory(CreditCard::class)->state('pgm')->create([
         'owner_id' => $customer->id,
         'owner_type' => Customer::class,
     ]);
