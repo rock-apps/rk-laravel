@@ -44,4 +44,38 @@ class AddressUnitTest extends UnitTestCase
 
         $this->assertEquals(2, $company->addresses->count());
     }
+
+    /** @test */
+    function credit_address_set_default()
+    {
+        /** @var Company $company */
+        $company = factory(Company::class)->create();
+
+        /** @var Address $address1 */
+        /** @var Address $address2 */
+        /** @var Address $address3 */
+        $address1 = factory(Address::class)->create([
+            'default' => 1,
+            'related_type' => Company::class,
+            'related_id' => $company->id
+        ]);
+        $address2 = factory(Address::class)->create([
+            'default' => 0,
+            'related_type' => Company::class,
+            'related_id' => $company->id
+        ]);
+        $address3 = factory(Address::class)->create([
+            'default' => 0,
+            'related_type' => Company::class,
+            'related_id' => $company->id
+        ]);
+
+        $address3->setDefault();
+        $address3->save();
+
+        $address2->refresh();
+        $address1->refresh();
+        $this->assertFalse($address2->default);
+        $this->assertFalse($address1->default);
+    }
 }
