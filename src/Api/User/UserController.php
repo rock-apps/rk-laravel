@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Transformers\UserTransformer;
 
 /**
  * @resource User
@@ -31,7 +32,7 @@ class UserController extends ControllerBase
     {
         $users = User::filter($request->all())->get();
 
-        return $this->showAll($users);
+        return $this->showAll($users, 200, UserTransformer::class);
     }
 
     /**
@@ -50,7 +51,7 @@ class UserController extends ControllerBase
         $user = new User($request->all());
         $user->save();
 
-        return $this->showOne($user, 201);
+        return $this->showOne($user, 201, UserTransformer::class);
     }
 
     /**
@@ -67,7 +68,7 @@ class UserController extends ControllerBase
         /** @var User $user */
         $user = User::findOrFail($id);
 
-        return $this->showOne($user, 200);
+        return $this->showOne($user, 200, UserTransformer::class);
     }
 
     /**
@@ -84,13 +85,13 @@ class UserController extends ControllerBase
     {
         /** @var User $user */
         $user = User::findOrFail($id);
-        $user->fill($request->except(['photo_upload']));
+        $user->fill($request->all());
         $path = Image::storeMediable($request->get('photo_upload'), 'user', $user->id);
-        if ($path) $user->photo = env('APP_URL') . '/v1/files/view/' . $path;
+        if ($path) $user->photo = $path->getUrl();
 
         $user->save();
 
-        return $this->showOne($user, 200);
+        return $this->showOne($user, 200, UserTransformer::class);
     }
 
     /**
@@ -120,7 +121,7 @@ class UserController extends ControllerBase
             $user->attachRole($role);
         }
 
-        return $this->showOne($user, 201);
+        return $this->showOne($user, 201, UserTransformer::class);
     }
 
     /**
@@ -149,7 +150,7 @@ class UserController extends ControllerBase
         $user->detachRole($role);
 
         $user->save();
-        return $this->showOne($user, 200);
+        return $this->showOne($user, 200, UserTransformer::class);
     }
 
 }

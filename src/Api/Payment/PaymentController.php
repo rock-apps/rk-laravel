@@ -77,6 +77,26 @@ class PaymentController extends ControllerBase
     }
 
     /**
+     * Create new Plan
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\PlanTransformer
+     * @authenticated
+     * @param PaymentCreateRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     * @throws Exception
+     */
+    public function store(PaymentCreateRequest $request)
+    {
+        DB::beginTransaction();
+        $payment = new Payment($request->all());
+        $payment->save();
+        $payment->charge($request->get('item_title', 'Pagamento Individual'));
+        DB::commit();
+
+        return $this->showOne($payment, 201, PaymentTransformer::class);
+    }
+
+    /**
      * Update Payment
      *
      * @authenticated

@@ -35,9 +35,12 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
 
     public function save(array $options = [])
     {
-        $parent_save = parent::save($options);
         $validated = $this->validate();
         $errors = $this->getErrors();
+        $parent_save = false;
+        if ($validated) {
+            $parent_save = parent::save($options);
+        }
 
         if (!$validated || $errors->isNotEmpty() || $this->isInvalid() || !$parent_save) {
             if (\DB::transactionLevel()) {
@@ -87,10 +90,10 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
             } else {
                 // otherwise set the new ones
                 $this->validationErrors = $validator->messages();
+                return false;
             }
         }
 
-        return true;
     }
 
     public function transform($transformer = null, $keep_data_index = false, $extra_data = [])

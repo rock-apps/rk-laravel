@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeTransaction;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
+use Rockapps\RkLaravel\ModelFilters\PaymentFilter;
 use Rockapps\RkLaravel\Traits\Attributes\PaymentAttributesTrait;
 use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
 
@@ -179,14 +180,9 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'payer_id.required' => 'O pagador é obrigatório.',
     ];
 
-    protected function getGraph()
+    public function modelFilter()
     {
-        return 'payment'; // the SM config to use
-    }
-
-    public function isPaid()
-    {
-        return $this->status === self::STATUS_PAID && $this->paid_at;
+        return $this->provideFilter(PaymentFilter::class);
     }
 
     public function validate($rules = [])
@@ -220,7 +216,33 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         if (!\in_array($this->gateway, self::GATEWAYS)) {
             throw new ResourceException('Tipo de pagamento inválido.');
         }
+
+
+        if ($this->isExternalGateway() && !$this->address) {
+            $address = Address::whereRelatedType($this->payer_type)
+                ->whereRelatedId($this->payer_id)
+                ->first();
+            if ($address) {
+                $this->address_id = $address->id;
+            } else {
+                throw new ResourceException('É necessário que o cliente tenha ao menos um endereço cadastrado');
+            }
+        }
+
         return parent::validate($rules);
+    }
+
+    public function isExternalGateway()
+    {
+        return in_array($this->gateway, [
+            self::GATEWAY_PAGARME_CC,
+            self::GATEWAY_PAGARME_BOLETO
+        ]);
+    }
+
+    public function purchaseable()
+    {
+        return $this->morphTo('purchaseable');
     }
 
     /*
@@ -228,10 +250,6 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
      * RELATION
      *
      */
-    public function purchaseable()
-    {
-        return $this->morphTo('purchaseable');
-    }
 
     public function payer()
     {
@@ -260,7 +278,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
      */
     public function charge($item_title)
     {
-        if($this->isPaid()) {
+        if ($this->isPaid()) {
             throw new ResourceException('Este pagamento já encontra-se pago');
         }
 
@@ -288,6 +306,11 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return $this;
     }
 
+    public function isPaid()
+    {
+        return $this->status === self::STATUS_PAID && $this->paid_at;
+    }
+
     public function changePurchaseableStatus($approved = true)
     {
         /*
@@ -303,5 +326,10 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public function syncWithGateway()
     {
         return PagarMeTransaction::sync($this);
+    }
+
+    protected function getGraph()
+    {
+        return 'payment'; // the SM config to use
     }
 }

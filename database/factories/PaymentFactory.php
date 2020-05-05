@@ -9,15 +9,16 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
 use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\Payment;
+use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\Models\Customer;
 
 $factory->define(Payment::class, function (Faker $faker) {
-    $customer = factory(Customer::class)->create();
+    $user = factory(User::class)->create();
     return [
         'credit_card_id' => null,
         'address_id' => factory(Address::class)->create([
-            'related_type' => Customer::class,
-            'related_id' => $customer->id
+            'related_type' => User::class,
+            'related_id' => $user->id
         ])->id,
         'gateway' => $faker->randomElement(Payment::GATEWAYS),
         'comments_operator' => $faker->sentence,
@@ -27,10 +28,21 @@ $factory->define(Payment::class, function (Faker $faker) {
         'value' => $faker->numberBetween(100000, 999999) + $faker->numberBetween(0, 99) / 100,
         'status' => Payment::STATUS_NOT_STARTED,
         'pgm_transaction_id' => null,
-        'payer_id' => $customer->id,
-        'payer_type' => Customer::class,
+        'payer_id' => $user->id,
+        'payer_type' => User::class,
 //        'purchaseable_id' => factory(Customer::class)->create()->id,
 //        'purchaseable_type' => Customer::class,
+    ];
+});
+$factory->state(Payment::class, 'customer', function ($faker) {
+    $customer = factory(Customer::class)->create();
+    return [
+        'address_id' => factory(Address::class)->create([
+            'related_type' => Customer::class,
+            'related_id' => $customer->id
+        ])->id,
+        'payer_id' => $customer->id,
+        'payer_type' => Customer::class,
     ];
 });
 $factory->state(Payment::class, 'cash', function ($faker) {

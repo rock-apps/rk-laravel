@@ -163,7 +163,7 @@ class ControllerBase extends BaseController
      * @param int $per_page
      * @return Builder[]|\Illuminate\Database\Eloquent\Collection|Collection
      */
-    protected function paginateBuilder(Builder $builder, $page = null, $per_page = null)
+    protected function paginateBuilder($builder, $page = null, $per_page = null)
     {
         if(!$page) $page = \request()->has('page');
 

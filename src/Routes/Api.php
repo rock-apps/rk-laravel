@@ -47,7 +47,6 @@ class Api
 
     public static function system(Router $api)
     {
-        $api->get('files/view/{name}', SystemController::class . '@fileView');
         $api->get('system/roles', SystemController::class . '@roleGetAll');
         $api->get('system/permissions', SystemController::class . '@permissionGetAll');
     }
@@ -56,8 +55,8 @@ class Api
     {
         $api->get('notifications', NotificationController::class . '@index');
         $api->get('notifications/unread', NotificationController::class . '@indexUnread');
+        $api->put('notifications/read/all', NotificationController::class . '@markAllAsRead');
         $api->put('notifications/read/{id}', NotificationController::class . '@markAsRead');
-        $api->put('notifications/read', NotificationController::class . '@markAllAsRead');
     }
 
     public static function parameters(Router $api)
@@ -109,6 +108,7 @@ class Api
 
     public static function paymentsAdmin(Router $api)
     {
+        $api->post('payments', PaymentController::class . '@store');
         $api->put('payments/{id}', PaymentController::class . '@update');
         $api->put('payments/{id}/status/{status}', PaymentController::class . '@changeStatus');
     }

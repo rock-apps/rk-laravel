@@ -22,13 +22,13 @@ class CreditCardController extends ControllerBase
     /**
      * Get All CreditCards
      *
-     * @transformerCollection \App\Transformers\CreditCardTransformer
-     * @param AddressIndexRequest $request
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\CreditCardTransformer
+     * @param CreditCardIndexRequest $request
      * @return \Illuminate\Http\JsonResponse
      * @throws \Illuminate\Validation\ValidationException
      * @authenticated
      */
-    public function index(AddressIndexRequest $request)
+    public function index(CreditCardIndexRequest $request)
     {
         $creditCards = CreditCard::filter($request->all())->get();
 
@@ -40,13 +40,12 @@ class CreditCardController extends ControllerBase
      *
      * Create a new creditCard description
      *
-     * @transformer \App\Transformers\CreditCardTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CreditCardTransformer
      * @authenticated
-     * @param AddressSaveRequest $request
+     * @param CreditCardSaveRequest $request
      * @return \Illuminate\Http\JsonResponse
-     * @throws Exception
      */
-    public function store(AddressSaveRequest $request)
+    public function store(CreditCardSaveRequest $request)
     {
         DB::beginTransaction();
         $data = $request->all(['holder_name', 'number', 'expiration_date', 'cvv', 'default']);
@@ -87,7 +86,7 @@ class CreditCardController extends ControllerBase
      * Cliente define o cartão de crédito parão para transações
      *
      * @authenticated
-     * @transformer \App\Transformers\CreditCardTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CreditCardTransformer
      * @queryParam id required The id of the order.
      * @param int $id
      * @return \Illuminate\Http\JsonResponse

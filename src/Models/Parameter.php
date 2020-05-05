@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\ModelFilters\ParameterFilter;
 
 /**
  * Rockapps\RkLaravel\Models\Parameter
@@ -88,10 +89,10 @@ class Parameter extends ModelBase
         'type' => 'required|string',
         'description' => 'sometimes|string',
         'value' => 'sometimes|string',
-        'value_float' => 'sometimes|float',
+        'value_float' => 'sometimes|numeric',
         'value_bool' => 'sometimes|bool',
         'value_int' => 'sometimes|integer',
-        'value_currency' => 'sometimes|float',
+        'value_currency' => 'sometimes|numeric',
     ];
 
     protected $fillable = [
@@ -118,6 +119,10 @@ class Parameter extends ModelBase
         });
     }
 
+    public function modelFilter()
+    {
+        return $this->provideFilter(ParameterFilter::class);
+    }
     /**
      * @param $key
      * @return Builder|Model|object|null|Parameter

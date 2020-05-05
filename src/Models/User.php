@@ -8,6 +8,7 @@ use Illuminate\Notifications\Notifiable;
 use QCod\Gamify\Gamify;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
+use Rockapps\RkLaravel\ModelFilters\UserFilter;
 use Rockapps\RkLaravel\Notifications\UserResetPassword;
 use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
 use Rockapps\RkLaravel\Traits\HasAddress;
@@ -140,11 +141,20 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject
     const GENDER_FEMALE = 'FEMALE';
     protected $guarded = [];
 
-    protected $rules = [];
+    protected $rules = [
+        'password' => 'required',
+        'name' => 'required|string|min:5',
+        'email' => 'required|email',
+    ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar.',
         'error.not_found' => 'Registro não encontrado.',
     ];
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(UserFilter::class);
+    }
 
     public function devices()
     {
@@ -190,10 +200,12 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject
 
     public function save(array $options = [])
     {
-        $parent_save = parent::save($options);
         $validated = $this->validate();
         $errors = $this->getErrors();
-
+        $parent_save = false;
+        if ($validated) {
+            $parent_save = parent::save($options);
+        }
         if (!$validated || $errors->isNotEmpty() || $this->isInvalid() || !$parent_save) {
             if (\DB::transactionLevel()) {
                 \DB::rollBack();
@@ -220,6 +232,8 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject
         // check for overrides, then remove any empty rules
         $rules = (empty($rules)) ? $this->rules : $rules;
 
+        $rules['email'] = "required|email|unique:users,email,$this->id,id";
+
         foreach ($rules as $field => $rls) {
             if ($rls == '') {
                 unset($rules[$field]);
@@ -242,10 +256,9 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject
             } else {
                 // otherwise set the new ones
                 $this->validationErrors = $validator->messages();
+                return false;
             }
         }
-
-        return true;
     }
 
     public function isVerified()

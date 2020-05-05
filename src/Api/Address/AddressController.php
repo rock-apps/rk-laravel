@@ -21,7 +21,7 @@ class AddressController extends ControllerBase
     /**
      * Get All Addresss
      *
-     * @transformerCollection \App\Transformers\AddressTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\AddressTransformer
      * @param AddressIndexRequest $request
      * @return \Illuminate\Http\JsonResponse
      * @throws \Illuminate\Validation\ValidationException
@@ -39,7 +39,7 @@ class AddressController extends ControllerBase
      *
      * Create a new Address description
      *
-     * @transformer \App\Transformers\AddressTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\AddressTransformer
      * @authenticated
      * @param AddressSaveRequest $request
      * @return \Illuminate\Http\JsonResponse
@@ -68,7 +68,7 @@ class AddressController extends ControllerBase
     /**
      * Update new Address
      *
-     * @transformer \App\Transformers\AddressTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\AddressTransformer
      * @authenticated
      * @param AddressSaveRequest $request
      * @param $id
@@ -81,6 +81,23 @@ class AddressController extends ControllerBase
         $address->save();
 
         return $this->showOne($address, 201, AddressTransformer::class);
+    }
+    /**
+     * Show Address
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\AddressTransformer
+     * @authenticated
+     * @param AddressSaveRequest $request
+     * @param $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function show($id)
+    {
+        $address = Address::filter()->whereId($id)->firstOrFail();
+        $address->fill($request->all());
+        $address->save();
+
+        return $this->showOne($address, 200, AddressTransformer::class);
     }
 
     /**
@@ -109,7 +126,7 @@ class AddressController extends ControllerBase
      * Cliente define o cartão de crédito parão para transações
      *
      * @authenticated
-     * @transformer \App\Transformers\AddressTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\AddressTransformer
      * @queryParam id required The id of the order.
      * @param int $id
      * @return \Illuminate\Http\JsonResponse

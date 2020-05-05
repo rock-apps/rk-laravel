@@ -81,9 +81,12 @@ class NotificationController extends ControllerBase
     public function markAllAsRead()
     {
         $user = \Auth::getUser();
-        $user->unreadNotifications()->update(['read_at' => now()]);
+        $unread = $user->unreadNotifications();
+        if($unread->count()){
+            $unread->update(['read_at' => now()]);
+        }
 
-        return $this->showAll($user->unreadNotifications()->get(), 200, DatabaseNotificationTransformer::class);
+        return $this->showAll(collect(), 200, DatabaseNotificationTransformer::class);
     }
 
 }

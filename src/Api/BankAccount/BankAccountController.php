@@ -22,7 +22,7 @@ class BankAccountController extends ControllerBase
     /**
      * Get All BankAccounts
      *
-     * @transformerCollection \App\Transformers\BankAccountTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\BankAccountTransformer
      * @param BankAccountIndexRequest $request
      * @return \Illuminate\Http\JsonResponse
      * @throws \Illuminate\Validation\ValidationException
@@ -40,7 +40,7 @@ class BankAccountController extends ControllerBase
      *
      * Create a new BankAccount description
      *
-     * @transformer \App\Transformers\BankAccountTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\BankAccountTransformer
      * @authenticated
      * @param BankAccountSaveRequest $request
      * @return \Illuminate\Http\JsonResponse

@@ -6,6 +6,7 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Models\Parameter;
+use Rockapps\RkLaravel\Transformers\ParameterTransformer;
 
 /**
  * @group Parameter
@@ -33,7 +34,7 @@ class ParameterController extends ControllerBase
             });
         }
 
-        return $this->showAll($parameters);
+        return $this->showAll($parameters,200, ParameterTransformer::class);
     }
 
     /**
@@ -54,7 +55,7 @@ class ParameterController extends ControllerBase
         $parameter->fill($request->all());
         $parameter->save();
 
-        return $this->showOne($parameter, 200);
+        return $this->showOne($parameter, 200, ParameterTransformer::class);
     }
 
 
