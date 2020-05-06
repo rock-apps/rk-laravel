@@ -85,7 +85,7 @@ class SubscriptionUnitTest extends UnitTestCase
             'id' => $pgm_subscription->current_transaction->id,
             'status' => 'paid'
         ]);
-        \sleep(1);
+        \sleep(3);
 
         PagarMe::webhook([
             'id' => $subscription->pgm_subscription_id,
