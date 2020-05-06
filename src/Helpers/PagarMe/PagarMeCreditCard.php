@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
 
 use PagarMe\Exceptions\PagarMeException;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\User;
@@ -21,6 +22,9 @@ class PagarMeCreditCard
     public static function create($holder_name, $number, $expiration_date, $cvv, $payer)
     {
         $card = null;
+        if(!$payer->pgm_customer_id) {
+            throw new ResourceException('O pagador não foi criado no gateway');
+        }
         $data = [
             'holder_name' => $holder_name,
             'number' => filter_var($number, FILTER_SANITIZE_NUMBER_INT),

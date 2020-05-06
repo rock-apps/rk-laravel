@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
+use Auth;
 use League\Fractal\TransformerAbstract;
 use Rockapps\RkLaravel\Models\Payment;
 
@@ -20,25 +21,38 @@ class PaymentTransformer extends TransformerAbstract
             'status' => (string)$payment->status,
             'credit_card_id' => (string)$payment->credit_card_id,
             'created_mode' => (string)$payment->created_mode,
-            'pgm_transaction_id' => (string)$payment->pgm_transaction_id,
             'payer_id' => (int)$payment->payer_id,
             'payer_type' => (string)$payment->payer_type,
+            'pgm_transaction_id' => (string)$payment->pgm_transaction_id,
+            'boleto_barcode' => (string)$payment->boleto_barcode,
+            'boleto_expiration_date' => (string)$payment->boleto_expiration_date,
+            'boleto_instructions' => (string)$payment->boleto_instructions,
+            'boleto_url' => (string)$payment->boleto_url,
             'purchaseable_id' => (int)$payment->purchaseable_id,
             'purchaseable_type' => (string)$payment->purchaseable_type,
             'gateway' => (string)$payment->gateway,
             'value' => (float)$payment->value,
             'payer' => null,
+            'credit_card' => null,
             'paid_at' => (string)$payment->paid_at,
             'created_at' => (string)$payment->created_at,
             'updated_at' => (string)$payment->updated_at,
             'deleted_at' => isset($payment->deleted_at) ? (string)$payment->deleted_at : null,
         ];
 
+        $user = Auth::getUser();
+        if($user && $user->hasRole('admin')) {
+            $return['comments_operator'] = $payment->comments_operator;
+        }
+
         if($payment->payer) {
             $return['payer'] = [
                 'name' => $payment->payer->name,
                 'id' => $payment->payer->id,
             ];
+        }
+        if($payment->creditCard) {
+            $return['credit_card'] = $payment->creditCard->transform(CreditCardTransformer::class);
         }
 
         return $return;

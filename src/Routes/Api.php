@@ -5,12 +5,7 @@ namespace Rockapps\RkLaravel\Routes;
 
 use Dingo\Api\Routing\Router;
 use Rockapps\RkLaravel\Api\Address\AddressController;
-use Rockapps\RkLaravel\Api\Auth\ForgotPasswordController;
-use Rockapps\RkLaravel\Api\Auth\LoginController;
-use Rockapps\RkLaravel\Api\Auth\LogoutController;
-use Rockapps\RkLaravel\Api\Auth\RefreshController;
-use Rockapps\RkLaravel\Api\Auth\ResetPasswordController;
-use Rockapps\RkLaravel\Api\Auth\SignUpController;
+use Rockapps\RkLaravel\Api\Auth\AuthController;
 use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
@@ -24,15 +19,16 @@ use Rockapps\RkLaravel\Api\User\UserLoggedController;
 
 class Api
 {
-    public static function auth(Router $api)
+    public static function auth(Router $api, $customController = null)
     {
-        $api->group(['prefix' => 'auth'], function (Router $api) {
-            $api->post('login', LoginController::class . '@login');
-            $api->post('signup/{role}', SignUpController::class . '@signUp');
-            $api->post('recovery', ForgotPasswordController::class . '@sendResetEmail');
-            $api->post('reset', ResetPasswordController::class . '@resetPassword');
-            $api->post('logout', LogoutController::class . '@logout');
-            $api->post('refresh', RefreshController::class . '@refresh');
+        $class = $customController ?? AuthController::class;
+        $api->group(['prefix' => 'auth'], function (Router $api) use ($class) {
+            $api->post('login', $class . '@login');
+            $api->post('signup/{role}', $class . '@signUp');
+            $api->post('recovery', $class . '@sendResetEmail');
+            $api->post('reset', $class . '@resetPassword');
+            $api->post('logout', $class . '@logout');
+            $api->post('refresh', $class . '@refresh');
         });
     }
 
@@ -92,6 +88,7 @@ class Api
         $api->get('addresses/{id}', AddressController::class . '@show');
         $api->post('addresses', AddressController::class . '@store');
         $api->delete('addresses/{id}', AddressController::class . '@destroy');
+        $api->put('addresses/{id}', AddressController::class . '@update');
         $api->put('addresses/{id}/default', AddressController::class . '@setDefault');
     }
 
@@ -144,12 +141,13 @@ class Api
         $api->get('users/{id}', UserController::class . '@show');
     }
 
-    public static function usersAdmin(Router $api)
+    public static function usersAdmin(Router $api, $customClass = null)
     {
-        $api->put('users/{id}', UserController::class . '@update');
-        $api->post('users', UserController::class . '@store');
-        $api->post('users/{user_id}/role/{role_id}', UserController::class . '@roleAdd');
-        $api->delete('users/{user_id}/role/{role_id}', UserController::class . '@roleDestroy');
+        $class = $customClass ?? UserController::class;
+        $api->put('users/{id}', $class . '@update');
+        $api->post('users', $class . '@store');
+        $api->post('users/{user_id}/role/{role_id}', $class . '@roleAdd');
+        $api->delete('users/{user_id}/role/{role_id}', $class . '@roleDestroy');
     }
 }
 

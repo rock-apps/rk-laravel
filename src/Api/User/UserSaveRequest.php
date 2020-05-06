@@ -47,6 +47,7 @@ class UserSaveRequest extends RequestBase
             'mobile' => 'nullable',
             'telephone' => 'nullable',
             'suspended' => 'nullable',
+            'roles' => 'nullable|array',
         ];
     }
 }

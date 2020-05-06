@@ -217,6 +217,9 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             throw new ResourceException('Tipo de pagamento inválido.');
         }
 
+        if ($this->gateway === Payment::GATEWAY_PAGARME_CC && !$this->creditCard) {
+            throw new ResourceException('É necessário selecionar um cartão de crédito.');
+        }
 
         if ($this->isExternalGateway() && !$this->address) {
             $address = Address::whereRelatedType($this->payer_type)

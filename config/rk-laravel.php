@@ -32,5 +32,8 @@ return [
         'event_payment_paid_transformer' => PaymentTransformer::class,
         'event_payment_refused' => PaymentRefused::class,
         'event_payment_refused_transformer' => PaymentTransformer::class,
+    ],
+    'user' => [
+        'transformer' => \Rockapps\RkLaravel\Transformers\UserTransformer::class,
     ]
 ];

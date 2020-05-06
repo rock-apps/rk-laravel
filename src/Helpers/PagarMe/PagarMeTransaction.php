@@ -191,6 +191,9 @@ class PagarMeTransaction
         if (!$payer->can_pay_with_cc) {
             throw new ResourceException('O cliente não pode realizar pagamentos por cartão de crédito.');
         }
+        if (!$payment->creditCard) {
+            throw new ResourceException('Cartão não definido.');
+        }
         if (!$payment->creditCard->pgm_card_id) {
             throw new ResourceException('Cartão não encontrado.');
         }

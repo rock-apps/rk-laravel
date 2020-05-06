@@ -35,7 +35,7 @@ class BankAccountSaveRequest extends RequestBase
             'conta_dv' => 'sometimes',
             'document_number' => 'required',
             'legal_name' => 'required',
-            'type' => 'required',
+            'type' => 'required|in:conta_corrente,conta_poupanca,conta_corrente_conjunta,conta_poupanca_conjunta',
             'owner_type' => 'required',
             'owner_id' => 'required',
         ];

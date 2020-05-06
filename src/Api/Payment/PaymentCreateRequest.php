@@ -33,7 +33,7 @@ class PaymentCreateRequest extends RequestBase
             'gateway' => 'required|string',
             'comments_operator' => 'nullable|string',
             'credit_card_id' => 'nullable|numeric',
-            'address_id' => 'nullable|numeric',
+            'address_id' => 'required|numeric',
         ];
     }
 }

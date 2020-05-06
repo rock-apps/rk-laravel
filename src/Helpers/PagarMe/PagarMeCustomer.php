@@ -15,7 +15,7 @@ class PagarMeCustomer
      * @param PayerInterface|User $payer
      * @return PayerInterface
      */
-    public static function save(PayerInterface $payer)
+    public static function save($payer)
     {
         if ($payer->pgm_customer_id) {
             return $payer;
@@ -35,7 +35,11 @@ class PagarMeCustomer
         return false;
     }
 
-    public static function buildCreateData(PayerInterface $payer)
+    /**
+     * @param PayerInterface $payer
+     * @return array
+     */
+    public static function buildCreateData($payer)
     {
         $error = [];
         if (!$payer->document) $error[] = 'documento (CPF ou CNPJ)';

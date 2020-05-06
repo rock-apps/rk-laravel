@@ -9,7 +9,6 @@ use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
-use Rockapps\RkLaravel\Transformers\UserTransformer;
 
 /**
  * @resource User
@@ -32,7 +31,8 @@ class UserController extends ControllerBase
     {
         $users = User::filter($request->all())->get();
 
-        return $this->showAll($users, 200, UserTransformer::class);
+        $transformer = config('rk-laravel.user.transformer');
+        return $this->showAll($users, 200, $transformer);
     }
 
     /**
@@ -51,7 +51,14 @@ class UserController extends ControllerBase
         $user = new User($request->all());
         $user->save();
 
-        return $this->showOne($user, 201, UserTransformer::class);
+        foreach ($request->get('roles') as $role => $has_role) {
+            if(!$has_role) continue;
+            $role = Role::findOrFailByName($role);
+            $user->attachRole($role);
+        }
+
+        $transformer = config('rk-laravel.user.transformer');
+        return $this->showOne($user, 201, $transformer);
     }
 
     /**
@@ -68,7 +75,8 @@ class UserController extends ControllerBase
         /** @var User $user */
         $user = User::findOrFail($id);
 
-        return $this->showOne($user, 200, UserTransformer::class);
+        $transformer = config('rk-laravel.user.transformer');
+        return $this->showOne($user, 200, $transformer);
     }
 
     /**
@@ -80,6 +88,7 @@ class UserController extends ControllerBase
      * @queryParam id required The id of the user.
      * @param int $id
      * @return JsonResponse
+     * @throws \Plank\Mediable\Exceptions\MediaUrlException
      */
     public function update(UserSaveRequest $request, $id)
     {
@@ -91,7 +100,16 @@ class UserController extends ControllerBase
 
         $user->save();
 
-        return $this->showOne($user, 200, UserTransformer::class);
+        foreach ($request->get('roles') as $role => $add_role) {
+            $role = Role::findOrFailByName($role);
+            $user->detachRole($role);
+            if ($add_role) {
+                $user->attachRole($role);
+            }
+        }
+
+        $transformer = config('rk-laravel.user.transformer');
+        return $this->showOne($user, 200, $transformer);
     }
 
     /**
@@ -121,7 +139,8 @@ class UserController extends ControllerBase
             $user->attachRole($role);
         }
 
-        return $this->showOne($user, 201, UserTransformer::class);
+        $transformer = config('rk-laravel.user.transformer');
+        return $this->showOne($user, 201, $transformer);
     }
 
     /**
@@ -150,7 +169,9 @@ class UserController extends ControllerBase
         $user->detachRole($role);
 
         $user->save();
-        return $this->showOne($user, 200, UserTransformer::class);
+
+        $transformer = config('rk-laravel.user.transformer');
+        return $this->showOne($user, 200, $transformer);
     }
 
 }

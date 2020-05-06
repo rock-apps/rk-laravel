@@ -6,6 +6,7 @@ use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\ModelFilters\CreditCardFilter;
 
 /**
  * Rockapps\RkLaravel\Models\CreditCard
@@ -92,7 +93,9 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
     {
         parent::boot();
         self::creating(function (CreditCard $card) {
-            $count = $card->owner->creditCards->count();
+            $count = CreditCard::whereOwnerId($card->owner_id)
+                ->whereOwnerType($card->owner_type)
+                ->count();
             if ($count === 0) {
                 $card->default = true;
             } else if ($count === 4) {
@@ -131,6 +134,10 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
         ];
     }
 
+    public function modelFilter()
+    {
+        return $this->provideFilter(CreditCardFilter::class);
+    }
     public function owner()
     {
         return $this->morphTo('owner');

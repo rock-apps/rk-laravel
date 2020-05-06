@@ -1,0 +1,267 @@
+<?php
+
+namespace Rockapps\RkLaravel\Api\Auth;
+
+use Auth;
+use Illuminate\Http\JsonResponse;
+use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Models\Role;
+use Rockapps\RkLaravel\Models\User;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Tymon\JWTAuth\Exceptions\JWTException;
+use Tymon\JWTAuth\JWTAuth;
+
+/**
+ * @group Auth
+ *
+ */
+class AuthController extends ControllerBase
+{
+    /**
+     * Forgot Password
+     *
+     * User ask for another password. User will receive a new e-mail with a link for creating a new password.
+     *
+     * The response is 200 even if the user is not found in database.
+     *
+     * @param ForgotPasswordRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     * @response { "status" : "ok" }
+     */
+    public function sendResetEmail(ForgotPasswordRequest $request)
+    {
+        $user = User::where('email', '=', $request->get('email'))->first();
+
+        if (!$user) {
+
+//            return response()->json([
+//                'status' => 'ok'
+//            ], 200);
+            throw new ResourceException('E-mail não encontrado');
+        }
+
+        $broker = $this->getPasswordBroker();
+        $sendingResponse = $broker->sendResetLink($request->only('email'));
+
+        if ($sendingResponse !== \Password::RESET_LINK_SENT) {
+            throw new HttpException(500);
+        }
+
+        return response()->json([
+            'status' => 'ok'
+        ], 200);
+    }
+
+    /**
+     * Get the broker to be used during password reset.
+     *
+     * @return \Illuminate\Contracts\Auth\PasswordBroker
+     */
+    private function getPasswordBroker()
+    {
+        return \Password::broker();
+    }
+
+    /**
+     * Log the user in
+     *
+     * @param LoginRequest $request
+     * @param JWTAuth $JWTAuth
+     * @return \Illuminate\Http\JsonResponse
+     * @response { "status" : "ok", "token" : "TOKEN", "expires_in" : "12345678", "user" : ["USER DATA"] }
+     */
+    public function login(LoginRequest $request, JWTAuth $JWTAuth)
+    {
+        $credentials = $request->only(['email', 'password']);
+
+        try {
+            $token = Auth::guard()->attempt($credentials);
+
+            if (!$token) {
+                throw new AccessDeniedHttpException(__('auth.failed'));
+            }
+
+        } catch (JWTException $e) {
+            throw new HttpException(500, $e->getMessage());
+        }
+        $user = User::whereEmail($credentials['email'])->firstOrFail();
+
+        if ($user->isSuspended()) {
+            throw new AccessDeniedHttpException(__('auth.suspended'));
+        }
+
+        return $this->successResponse([
+            'status' => 'ok',
+            'token' => $token,
+            'expires_in' => Auth::guard()->factory()->getTTL() * 60,
+            'user' => $user->transform()
+        ], 200);
+    }
+
+    /**
+     * Log the user out (Invalidate the token)
+     *
+     * @authenticated
+     * @return \Illuminate\Http\JsonResponse
+     * @response { "message" : "Successfully logged out" }
+     */
+    public function logout()
+    {
+        $this->middleware('auth:api', []);
+        Auth::guard()->logout();
+
+        return $this->successResponse(['message' => 'Successfully logged out'], 200);
+    }
+
+    /**
+     * Refresh a token
+     *
+     * Periodicamente o token é desativado precisando ser refrescado para reutilização.
+     * Essa configuração depende do backend.
+     *
+     * @authenticated
+     * @return \Illuminate\Http\JsonResponse
+     * @response { "status" : "ok", "token" : "TOKEN", "expires_in" : "12345678" }
+     *
+     */
+    public function refresh()
+    {
+        $token = Auth::guard()->refresh();
+
+        return $this->successResponse([
+            'status' => 'ok',
+            'token' => $token,
+            'expires_in' => Auth::guard()->factory()->getTTL() * 60
+        ], 200);
+    }
+
+    /**
+     * Reset user's password
+     *
+     * After receiving the token by email link, user must create a new password.
+     *
+     * @param ResetPasswordRequest $request
+     * @param JWTAuth $JWTAuth
+     * @return \Illuminate\Http\JsonResponse
+     * @response { "status" : "ok", "token" : "TOKEN" }
+     */
+    public function resetPassword(ResetPasswordRequest $request, JWTAuth $JWTAuth)
+    {
+        $response = $this->broker()->reset(
+            $this->credentials($request), function ($user, $password) {
+            $this->reset($user, $password);
+        }
+        );
+
+        if ($response !== \Password::PASSWORD_RESET) {
+            throw new HttpException(500);
+        }
+
+        if (!\Config::get('boilerplate.reset_password.release_token')) {
+            return $this->successResponse([
+                'status' => 'ok',
+            ]);
+        }
+
+        $user = User::whereEmail($request->get('email'))->firstOrFail();
+
+        return $this->successResponse([
+            'status' => 'ok',
+            'token' => $JWTAuth->fromUser($user)
+        ]);
+    }
+
+    /**
+     * Get the broker to be used during password reset.
+     *
+     * @return \Illuminate\Contracts\Auth\PasswordBroker
+     */
+    public function broker()
+    {
+        return \Password::broker();
+    }
+
+    /**
+     * Get the password reset credentials from the request.
+     *
+     * @param ResetPasswordRequest $request
+     * @return array
+     */
+    protected function credentials(ResetPasswordRequest $request)
+    {
+        return $request->only(
+            'email', 'password', 'password_confirmation', 'token'
+        );
+    }
+
+    /**
+     * Reset the given user's password.
+     *
+     * @param \Illuminate\Contracts\Auth\CanResetPassword $user
+     * @param string $password
+     * @return void
+     */
+    protected function reset($user, $password)
+    {
+        $user->password = $password;
+        $user->save();
+    }
+
+    /**
+     * User Sign Up
+     *
+     * Cria o usuário. Este controller deverá ser sobrescrito
+     *
+     * @param SignUpRequest $request
+     * @param JWTAuth $JWTAuth
+     * @param $role
+     * @return JsonResponse
+     * @throws \Exception
+     * @response { "status" : "ok", "token" : "TOKEN", "user" : ["USER DATA"] }
+     * @queryParam role required User Role. Can be CLIENTE or PRESTADOR Example: CLIENTE
+     */
+    public function signUp(SignUpRequest $request, JWTAuth $JWTAuth, $role)
+    {
+        \DB::beginTransaction();
+        $user = new User($request->all());
+        $user->fill($request->except($user->fillable_admin));
+        $user->save();
+
+        $allowed_roles = config('rk-laravel.sign_up.allowed_roles');
+        if (in_array($role, $allowed_roles)) {
+            $role = Role::findOrFailByName($role);
+            $user->attachRole($role);
+        } else {
+            throw new ResourceException("Não é permitido se cadastrar com esse perfil ($role)");
+        }
+
+//        /** @var User $refereer */
+//        $refereer = User::where('invitation_code', Str::upper($request->get('refereer_code')))->first();
+//        if ($refereer) {
+//            $user->refereer_id = $refereer->id;
+//            $user->save();
+//        }
+
+        $notification = config('rk-laravel.sign_up.user_activation_notification');
+        if ($notification) {
+            \Notification::send([$user], new $notification($user));
+        }
+
+        \DB::commit();
+
+        if (!\Config::get('boilerplate.sign_up.release_token')) {
+            return $this->successResponse([
+                'status' => 'ok'
+            ], 201);
+        }
+
+        $token = $JWTAuth->fromUser($user);
+        return $this->successResponse([
+            'status' => 'ok',
+            'token' => $token,
+            'user' => $user->transform()
+        ], 201);
+    }
+}

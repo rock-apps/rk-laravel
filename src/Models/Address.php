@@ -2,6 +2,8 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Rockapps\RkLaravel\ModelFilters\AddressFilter;
+
 /**
  * Rockapps\RkLaravel\Models\Address
  *
@@ -96,6 +98,11 @@ class Address extends ModelBase
         }
         $this->default = true;
         return $this->save();
+    }
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(AddressFilter::class);
     }
 
     public function setZipcodeAttribute($value)

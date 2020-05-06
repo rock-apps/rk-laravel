@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Api\Address;
 
 use Auth;
-use DB;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Models\Address;
@@ -47,7 +46,6 @@ class AddressController extends ControllerBase
      */
     public function store(AddressSaveRequest $request)
     {
-        DB::beginTransaction();
         $address = new Address($request->all());
 
         $user = Auth::getUser();
@@ -80,22 +78,20 @@ class AddressController extends ControllerBase
         $address->fill($request->all());
         $address->save();
 
-        return $this->showOne($address, 201, AddressTransformer::class);
+        return $this->showOne($address, 200, AddressTransformer::class);
     }
+
     /**
      * Show Address
      *
      * @transformer \Rockapps\RkLaravel\Transformers\AddressTransformer
      * @authenticated
-     * @param AddressSaveRequest $request
      * @param $id
      * @return \Illuminate\Http\JsonResponse
      */
     public function show($id)
     {
-        $address = Address::filter()->whereId($id)->firstOrFail();
-        $address->fill($request->all());
-        $address->save();
+        $address = Address::whereId($id)->filter()->firstOrFail();
 
         return $this->showOne($address, 200, AddressTransformer::class);
     }

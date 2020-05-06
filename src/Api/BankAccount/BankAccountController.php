@@ -53,7 +53,7 @@ class BankAccountController extends ControllerBase
 
         $user = Auth::getUser();
         if ($user->hasRole('admin')) {
-            $user = User::whereId($request->get('owner_id'));
+            $user = User::whereId($request->get('owner_id'))->firstOrFail();
         }
         $card = PagarMeBankAccount::create($user,
             $data['bank_code'],

@@ -19,7 +19,7 @@ class PaymentSaveRequest extends RequestBase
     public function rules()
     {
         return [
-            'status' => 'required|numeric',
+            'status' => 'required|string',
             'value' => 'required|numeric|gt:0',
             'comments_operator' => 'nullable|string',
         ];

@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\ModelFilters\BankAccountFilter;
 
 /**
  * Rockapps\RkLaravel\Models\BankAccount
@@ -88,7 +89,7 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         'bank_code' => 'required',
         'agencia' => 'required',
 //        'agencia_dv',
-        'conta' => 'required',
+        'conta' => 'required|in:conta_corrente,conta_poupanca,conta_corrente_conjunta,conta_poupanca_conjunta',
 //        'conta_dv',
         'document_number' => 'required',
         'legal_name' => 'required',
@@ -96,6 +97,11 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         'owner_type' => 'required',
         'owner_id' => 'required',
     ];
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(BankAccountFilter::class);
+    }
 
     public function owner()
     {
