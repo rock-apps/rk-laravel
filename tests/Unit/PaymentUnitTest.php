@@ -137,7 +137,7 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertNotNull($payment->pgm_transaction_id);
         $this->assertFalse($payment->isPaid());
         $this->assertEquals(Payment::STATUS_PROCESSING, $payment->status);
-        sleep(1);
+        sleep(3);
         PagarMe::webhook([
             'id' => $payment->pgm_transaction_id,
             'object' => 'transaction'
