@@ -37,10 +37,6 @@ class CreditCardUnitTest extends UnitTestCase
         }
         $this->assertEquals(4, $customer->creditCards->count());
 
-        $card2->setDefault();
-
-        $this->assertTrue($card2->default);
-        $this->assertEquals(1, $customer->creditCards()->where('default', 1)->count());
     }
 
     /** @test */
@@ -70,10 +66,14 @@ class CreditCardUnitTest extends UnitTestCase
 
         $card3->setDefault();
         $card3->save();
+        $this->assertTrue($card3->default);
 
         $card2->refresh();
         $card1->refresh();
         $this->assertFalse($card2->default);
         $this->assertFalse($card1->default);
+
+        $this->assertEquals(1, $customer->creditCards()->whereDefault(1)->count());
+
     }
 }
