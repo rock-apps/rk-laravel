@@ -33,6 +33,8 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
     {
         // import the CreatePostsTable class from the migration
         include_once __DIR__ . '/../database/migrations/create_users_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/alter_table_users_add_geo.php.stub';
+        include_once __DIR__ . '/../database/migrations/alter_table_users_add_pagarme.php.stub';
         include_once __DIR__ . '/../database/migrations/entrust_setup_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_state_history_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_user_devices_table.php.stub';

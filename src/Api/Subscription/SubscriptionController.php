@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Api\Subscription;
 
 use Exception;
-use Illuminate\Http\Request;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\Plan;
@@ -71,31 +70,51 @@ class SubscriptionController extends ControllerBase
     }
 
     /**
-     * Add subscription to User
+     * Create Subscription
      *
-     * @param Request $request
+     * @param SubscriptionSaveRequest $request
      * @return \Illuminate\Http\JsonResponse
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \SM\SMException
      * @transformer \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
      */
-    public function addToUser(Request $request)
+    public function store(SubscriptionSaveRequest $request)
     {
+        \DB::beginTransaction();
         $subscription = new Subscription();
-        $subscription->plan_id = $request->get('plan_id');
-        $subscription->payment_method = Subscription::PAYMENT_METHOD_FREE;
-        $subscription->mode = $request->get('mode');
-        $subscription->gateway = Subscription::GATEWAY_MANUAL;
-        $subscription->payer_type = User::class;
-        $subscription->payer_id = $request->get('user_id');
-        $subscription->credit_card_id = $request->get('credit_card_id');
-        $subscription->current_period_start = $request->get('current_period_start', now());
-        $subscription->current_period_end = $request->get('current_period_end');
-        $subscription->subscriber_type = User::class;
-        $subscription->subscriber_id = $request->get('user_id');
+        $subscription->fill($request->all());
         $subscription->save();
 
         \DB::commit();
         $subscription->refresh();
         return $this->showOne($subscription, 201, SubscriptionTransformer::class);
+    }
+
+    /**
+     * Update Subscription
+     *
+     * @param SubscriptionUpdateRequest $request
+     * @param $id
+     * @return \Illuminate\Http\JsonResponse
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \SM\SMException
+     * @transformer \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
+     */
+    public function update(SubscriptionUpdateRequest $request, $id)
+    {
+        /** @var Subscription $subscription */
+        $subscription = Subscription::filter()->where('id', '=', $id)->firstOrFail();
+        $subscription->fill($request->all(['comments_operator']));
+        $subscription->save();
+
+        if ($subscription->status !== $request->get('status')) {
+            $subscription->apply($request->get('status'));
+            $subscription->save();
+        }
+
+        $subscription->refresh();
+        \DB::commit();
+        return $this->showOne($subscription, 200, SubscriptionTransformer::class);
     }
 
     /**

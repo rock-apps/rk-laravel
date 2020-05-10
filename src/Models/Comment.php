@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Nagy\LaravelRating\Traits\Like\Likeable;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\Traits\Commentable;
@@ -46,10 +47,15 @@ use Rockapps\RkLaravel\Traits\Commentable;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereEndsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereIsApproved($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
+ * @method static bool|null forceDelete()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Comment onlyTrashed()
+ * @method static bool|null restore()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Comment withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Comment withoutTrashed()
  */
 class Comment extends ModelBase implements CommentableInterface
 {
-    use Likeable, Commentable;
+    use SoftDeletes, Likeable, Commentable;
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
 

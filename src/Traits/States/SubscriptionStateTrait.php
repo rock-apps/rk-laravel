@@ -59,6 +59,7 @@ trait SubscriptionStateTrait
             Subscription::STATUS_ACTIVE_MANUAL => [
                 'from' => [
                     subscription::STATUS_NOT_STARTED,
+                    Subscription::STATUS_ACTIVE_MANUAL,
                 ],
                 'to' => Subscription::STATUS_ACTIVE_MANUAL,
             ],
@@ -100,6 +101,7 @@ trait SubscriptionStateTrait
 
     public function CANCELED()
     {
+
         if ($this->gateway === Subscription::GATEWAY_PAGARME) {
             PagarMeSubscription::cancel($this);
         }

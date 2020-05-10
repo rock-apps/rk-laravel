@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Api\RequestBase;
  * @bodyParam number string required CreditCard Number
  * @bodyParam cvv string required CVV
  * @bodyParam user_id int optional User ID. If user is admin, the field can be set. Otherwise, is automatically filled.
+ * @bodyParam default bool optional
  *
  */
 class CreditCardSaveRequest extends RequestBase
@@ -37,6 +38,7 @@ class CreditCardSaveRequest extends RequestBase
             'expiration_date' => 'required',
             'number' => 'required',
             'cvv' => 'required',
+            'default' => 'nullable|bool',
             'owner_id' => 'sometimes',
             'owner_type' => 'sometimes',
         ];

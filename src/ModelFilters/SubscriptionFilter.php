@@ -20,7 +20,7 @@ class SubscriptionFilter extends ModelFilter
     {
         /** @var User $user */
         $user = \Auth::getUser();
-        if ($user->hasRole('admin')) {
+        if ($user && $user->hasRole('admin')) {
             $this->whitelistMethod('subscriber');
             $this->whitelistMethod('subscriberType');
         }else{

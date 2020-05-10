@@ -58,7 +58,10 @@ class AddressController extends ControllerBase
                 $address->related_type = User::class;
             }
         }
-        $address->save();
+
+        if ($request->get('default')) {
+            $address->setDefault();
+        }
 
         return $this->showOne($address, 201, AddressTransformer::class);
     }
@@ -74,9 +77,14 @@ class AddressController extends ControllerBase
      */
     public function update(AddressSaveRequest $request, $id)
     {
+        /** @var Address $address */
         $address = Address::filter()->where('id', $id)->firstOrFail();
         $address->fill($request->all());
         $address->save();
+
+        if ($request->get('default')) {
+            $address->setDefault();
+        }
 
         return $this->showOne($address, 200, AddressTransformer::class);
     }

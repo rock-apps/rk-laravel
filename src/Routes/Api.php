@@ -7,6 +7,7 @@ use Dingo\Api\Routing\Router;
 use Rockapps\RkLaravel\Api\Address\AddressController;
 use Rockapps\RkLaravel\Api\Auth\AuthController;
 use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
+use Rockapps\RkLaravel\Api\Comment\CommentController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
 use Rockapps\RkLaravel\Api\Parameter\ParameterController;
@@ -82,6 +83,21 @@ class Api
         $api->put('credit-cards/{id}/default', CreditCardController::class . '@setDefault');
     }
 
+    public static function comments(Router $api, $customClass = null)
+    {
+        $class = $customClass ?? CommentController::class;
+        $api->post('comments', $class . '@store');
+    }
+
+    public static function commentsAdmin(Router $api, $customClass = null)
+    {
+        $class = $customClass ?? CommentController::class;
+        $api->put('comments/{id}', $class . '@update');
+        $api->get('comments', $class . '@index');
+        $api->get('comments/{id}',$class. '@show');
+        $api->delete('comments/{id}', $class . '@destroy');
+    }
+
     public static function addresses(Router $api)
     {
         $api->get('addresses', AddressController::class . '@index');
@@ -127,12 +143,13 @@ class Api
         $api->get('subscriptions', SubscriptionController::class . '@index');
         $api->get('subscriptions/{id}', SubscriptionController::class . '@show');
         $api->post('subscriptions/subscribe', SubscriptionController::class . '@subscribe');
+        $api->put('subscriptions/{id}/cancel', SubscriptionController::class . '@cancel');
     }
 
     public static function subscriptionsAdmin(Router $api)
     {
-        $api->post('subscriptions/{id}/cancel', SubscriptionController::class . '@cancel');
-        $api->post('subscriptions/add-to-user', SubscriptionController::class . '@addToUser');
+        $api->post('subscriptions', SubscriptionController::class . '@store');
+        $api->put('subscriptions/{id}', SubscriptionController::class . '@update');
     }
 
     public static function users(Router $api)

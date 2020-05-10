@@ -7,6 +7,7 @@ use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\Builder;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
+use Rockapps\RkLaravel\ModelFilters\SubscriptionFilter;
 use Rockapps\RkLaravel\Traits\HasPayer;
 use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
 
@@ -163,8 +164,13 @@ class Subscription extends ModelBase
                 PagarMeSubscription::save($subscription);
             }
         });
+        self::created(function (Subscription $subscription) {
+            if ($subscription->gateway === self::GATEWAY_MANUAL) {
+                $subscription->apply(self::STATUS_ACTIVE_MANUAL);
+                $subscription->save();
+            }
+        });
     }
-
 
     public function validate($rules = [])
     {
@@ -175,7 +181,32 @@ class Subscription extends ModelBase
             if ($this->mode !== self::MODE_RECURRENT) {
                 throw new ResourceException('Este modo não é permitido para este gateway.');
             }
+
+        } else if ($this->gateway === self::GATEWAY_MANUAL) {
+            if ($this->payment_method !== self::PAYMENT_METHOD_FREE) {
+                throw new ResourceException('Para assinaturas manuais, só é permitido o método pagamento gratuito.');
+            }
         }
+
+        if ($this->payment_method === self::PAYMENT_METHOD_CREDIT_CARD) {
+            if (!$this->credit_card_id) {
+                throw new ResourceException('É necessário selecionar um cartão de crédito para este método de pagamento.');
+            }
+        }
+
+        if ($this->mode === self::MODE_LIFETIME) {
+            $this->current_period_end = null;
+        } elseif ($this->mode === self::MODE_SINGLE) {
+            $rules['current_period_start'] = 'required|date';
+            $rules['current_period_end'] = 'required|date';
+        } elseif ($this->mode === self::MODE_RECURRENT) {
+            if (!in_array($this->payment_method, [self::PAYMENT_METHOD_CREDIT_CARD, self::PAYMENT_METHOD_BOLETO])) {
+                throw new ResourceException('Para o modo recorrente, é necessário um tipo de pagamento não gratuito.');
+            }
+        }
+
+        if (!$this->payer_type) $this->payer_type = $this->subscriber_type;
+        if (!$this->payer_id) $this->payer_id = $this->subscriber_id;
 
         return parent::validate($rules);
     }
@@ -233,6 +264,11 @@ class Subscription extends ModelBase
                     ->whereDate('current_period_end', '>=', now());
             });
 
+    }
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(SubscriptionFilter::class);
     }
 
     protected function getGraph()

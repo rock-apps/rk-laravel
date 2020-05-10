@@ -68,37 +68,39 @@ class RkLaravelServiceProvider extends ServiceProvider
     {
 //            if (! class_exists('CreatePostsTable')) {
         $files = [
-            'create_parameters_table',
-            'create_state_history_table',
+
             'create_users_table',
-            'entrust_setup_tables',
+            'alter_table_users_add_geo',
             'alter_table_users_add_pagarme',
+            'entrust_setup_tables',
+            'create_state_history_table',
             'create_user_devices_table',
             'create_audits_table',
-            'create_addresses_table',
-            'create_bank_accounts_table',
+            'create_parameters_table',
             'create_credit_cards_table',
             'create_plans_table',
             'create_subscriptions_table',
+            'create_addresses_table',
+            'create_bank_accounts_table',
             'create_payments_table',
-            'create_favorites_table',
-            'create_configurations_table',
-            'create_comments_table',
             'create_chat_tables',
+            'create_favorites_table',
+            'create_comments_table',
+            'create_configurations_table',
+            'create_ratings_table',
+            'add_reputation_field_on_user_table',
+            'create_gamify_tables',
             'create_tag_tables',
             'create_mediable_tables',
-            'create_companies_table',
-//            'alter_table_customers_add_company',
-//            'create_orders_table',
-//            'create_posts_table',
-            'add_reputation_field_on_user_table',
             'create_notifications_table',
             'create_password_resets_table',
         ];
 
         $publish = [];
+        $date = date('Y_m_d_Hi', time());
+        $date = '2000_01_01_0000';
         foreach ($files as $k => $file) {
-            $publish[__DIR__ . "/../database/migrations/$file.php.stub"] = database_path('migrations/' . date('Y_m_d_Hi', time()) . ($k < 10 ? "0$k" : $k) . '_' . $file . '.php');
+            $publish[__DIR__ . "/../database/migrations/$file.php.stub"] = database_path('migrations/' . $date . ($k < 10 ? "0$k" : $k) . '_' . $file . '.php');
         }
 
         $this->publishes($publish, 'rk-migration');

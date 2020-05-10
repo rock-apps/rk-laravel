@@ -30,11 +30,17 @@ class PlanTransformer extends TransformerAbstract
             'charges' => (int)$plan->charges,
             'installments' => (int)$plan->installments,
             'invoice_reminder' => (int)$plan->invoice_reminder,
+            'pgm_plan_id' => (int)$plan->pgm_plan_id,
 
             'created_at' => (string)$plan->created_at,
             'updated_at' => (string)$plan->updated_at,
             'deleted_at' => isset($plan->deleted_at) ? (string)$plan->deleted_at : null,
         ];
+
+        $user = \Auth::getUser();
+        if($user && $user->hasRole('admin')) {
+            $return['comments_operator'] = $plan->comments_operator;
+        }
 
         return $return;
     }

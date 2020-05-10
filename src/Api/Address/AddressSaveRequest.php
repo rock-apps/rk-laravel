@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Api\RequestBase;
  * @bodyParam number string required Address Number
  * @bodyParam cvv string required CVV
  * @bodyParam user_id int optional User ID. If user is admin, the field can be set. Otherwise, is automatically filled.
+ * @bodyParam default bool optional
  *
  */
 class AddressSaveRequest extends RequestBase
@@ -42,6 +43,7 @@ class AddressSaveRequest extends RequestBase
             'city' => 'required',
             'state' => 'required',
             'country' => 'required',
+            'default' => 'nullable|bool',
             'related_id' => 'sometimes',
             'related_type' => 'sometimes',
         ];

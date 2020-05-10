@@ -14,6 +14,21 @@ class CommentFilter extends ModelFilter
      */
     public $relations = [];
 
+    protected $blacklist = ['includeTrashed'];
+
+    public function setup()
+    {
+        $user = \Auth::getUser();
+        if($user && $user->hasRole('admin')) {
+            $this->whitelistMethod('includeTrashed');
+        }
+    }
+
+    public function includeTrashed($value)
+    {
+        return $this->withTrashed();
+    }
+
     public function is_approved($value)
     {
         return $this->whereIn('is_approved', $value);

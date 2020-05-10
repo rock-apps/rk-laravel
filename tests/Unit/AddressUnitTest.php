@@ -22,6 +22,7 @@ class AddressUnitTest extends UnitTestCase
 
         $this->assertGreaterThan(0, $address->id);
         $this->assertEquals($address->id, $company->address->id);
+        $this->assertInstanceOf(Company::class, $address->related);
     }
 
     /** @test */

@@ -54,6 +54,7 @@ use Rockapps\RkLaravel\ModelFilters\AddressFilter;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereEndsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Address whereName($value)
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $related
  */
 class Address extends ModelBase
 {
@@ -87,6 +88,23 @@ class Address extends ModelBase
         'related_type' => 'required',
     ];
 
+    public static function boot()
+    {
+        parent::boot();
+        self::creating(function (Address $address) {
+
+            $addresses_count = Address::whereRelatedType($address->related_type)
+                ->whereRelatedId($address->related_id)
+                ->count();
+
+            if ($addresses_count === 0) {
+                $address->default = true;
+            }
+            return true;
+        });
+    }
+
+
     public function setDefault()
     {
         $addresses = Address::whereRelatedId($this->related_id)
@@ -103,6 +121,11 @@ class Address extends ModelBase
     public function modelFilter()
     {
         return $this->provideFilter(AddressFilter::class);
+    }
+
+    public function related()
+    {
+        return $this->morphTo('related');
     }
 
     public function setZipcodeAttribute($value)

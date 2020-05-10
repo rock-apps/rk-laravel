@@ -6,6 +6,7 @@ use DB;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
 use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Transformers\PlanTransformer;
 
@@ -46,6 +47,7 @@ class PlanController extends ControllerBase
     {
         DB::beginTransaction();
         $plan = new Plan($request->all());
+        $plan = PagarMePlan::save($plan);
         DB::commit();
 
         return $this->showOne($plan, 201, PlanTransformer::class);
@@ -83,8 +85,9 @@ class PlanController extends ControllerBase
     {
         $plan = Plan::filter()->findOrFail($id);
         $plan->fill($request->all());
+        $plan = PagarMePlan::save($plan);
         $plan->save();
-        return $this->showOne($plan, 200);
+        return $this->showOne($plan, 200, PlanTransformer::class);
     }
 
 }

@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
+use Rockapps\RkLaravel\ModelFilters\PlanFilter;
 use Rockapps\RkLaravel\Transformers\PlanTransformer;
 
 /**
@@ -132,6 +133,7 @@ class Plan extends ModelBase
     ];
     protected $fillable = [
         'value',
+        'code',
         'name',
         'gateway',
         'days',
@@ -147,7 +149,7 @@ class Plan extends ModelBase
     ];
     protected $rules = [
         'value' => 'required|numeric',
-        'name' => 'required',
+        'name' => 'required|string',
         'gateway' => 'required|string',
         'days' => 'required|numeric',
         'trial_days' => 'required|numeric',
@@ -198,4 +200,8 @@ class Plan extends ModelBase
         return $this->hasMany(Subscription::class);
     }
 
+    public function modelFilter()
+    {
+        return $this->provideFilter(PlanFilter::class);
+    }
 }

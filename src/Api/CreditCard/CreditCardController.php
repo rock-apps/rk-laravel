@@ -44,6 +44,7 @@ class CreditCardController extends ControllerBase
      * @authenticated
      * @param CreditCardSaveRequest $request
      * @return \Illuminate\Http\JsonResponse
+     * @throws Exception
      */
     public function store(CreditCardSaveRequest $request)
     {
@@ -55,6 +56,9 @@ class CreditCardController extends ControllerBase
         }
         $card = PagarMeCreditCard::create($data['holder_name'], $data['number'], $data['expiration_date'], $data['cvv'], $user);
 
+        if ($request->get('default')) {
+            $card->setDefault();
+        }
         DB::commit();
 
         return $this->showOne($card, 201, CreditCardTransformer::class);
