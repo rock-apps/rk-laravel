@@ -38,7 +38,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/entrust_setup_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_state_history_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_user_devices_table.php.stub';
-        include_once __DIR__ . '/../database/migrations/create_media_tables.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_media_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_audits_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_parameters_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_plans_table.php.stub';
@@ -55,7 +55,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/add_reputation_field_on_user_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_gamify_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_tag_tables.php.stub';
-        include_once __DIR__ . '/../database/migrations/create_media_tables.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_media_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_notifications_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_password_resets_table.php.stub';
 

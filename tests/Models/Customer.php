@@ -115,6 +115,10 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereEndsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereInvitationCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereLike($column, $value, $boolean = 'and')
+ * @property float|null $longitude
+ * @property float|null $latitude
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereLatitude($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereLongitude($value)
  */
 class Customer extends User implements PayerInterface, FavoriterInterface, CommenterInterface
 {

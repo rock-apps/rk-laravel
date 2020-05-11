@@ -91,7 +91,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_reputation_field_on_user_table',
             'create_gamify_tables',
             'create_tag_tables',
-            'create_media_tables',
+            'create_media_table',
             'create_notifications_table',
             'create_password_resets_table',
         ];
