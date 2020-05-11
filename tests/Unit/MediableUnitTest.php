@@ -20,16 +20,12 @@ class MediableUnitTest extends UnitTestCase
 
         $this->assertEquals(0, $post->getMedia()->count());
 
-        $url = Image::storeMediable($data, $post, 'post')->getFullUrl();
+        $url = Image::storeMediable($data, $post)->getFullUrl();
         $this->assertStringContainsString('https://', $url);
 
         $post->refresh();
         $this->assertEquals(1, $post->getMedia()->count());
 
         $this->assertStringContainsString('https://', $post->media()->first()->getFullUrl());
-
-//        $post
-//            ->addMediaFromDisk('/path/to/file', 's3')
-//            ->toMediaCollection();
     }
 }

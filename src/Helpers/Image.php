@@ -4,32 +4,26 @@ namespace Rockapps\RkLaravel\Helpers;
 
 use Illuminate\Support\Str;
 use MediaUploader;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Storage;
 
 class Image
 {
     /**
      * @param $data64
-     * @param HasMedia $object
-     * @param $object_name
+     * @param $object
      * @param string $collection
      * @param int $size
      * @param int $quality
      * @param string $suffix
      * @return bool|\Spatie\MediaLibrary\Models\Media
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
      */
-    public static function storeMediable($data64, HasMedia $object, $object_name, $collection = 'default', $size = 640, $quality = 40, $suffix = 'jpg')
+    public static function storeMediable($data64, $object, $collection = 'default', $size = 640, $quality = 40, $suffix = 'jpg')
     {
         /** @var \Intervention\Image\Image $img */
         $img = self::convertB64($data64, $size, $quality);
         if (!$img) return false;
-
-        $uniq = str_replace('.', '', microtime(true));
-        $imageName = $object_name . '-' . $object->id . '-' . date('Ymdhis') . '-' . (string) Str::uuid() . '.' . $suffix;
+//        $object_name = ClassManipulation::extractClassSlugName($object);
+        $imageName = date('Ymdhis') . '-' . (string) Str::uuid() . '.' . $suffix;
 
         // Salva o arquivo temporariamente
         $img->save(storage_path($imageName));
