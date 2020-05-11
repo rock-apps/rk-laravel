@@ -70,7 +70,6 @@ class Image
      * @param $id
      * @param int $size
      * @param int $quality
-     * @return bool|\Plank\Mediable\Media
      */
     public static function storeMediableOLD($data64, $object, $id, $size = 640, $quality = 40)
     {

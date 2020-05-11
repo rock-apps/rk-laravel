@@ -123,7 +123,6 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
             'Chat' => \Musonza\Chat\Facades\ChatFacade::class,
             'Image' => \Intervention\Image\Facades\Image::class,
             'LaravelRating' => \Nagy\LaravelRating\LaravelRatingFacade::class,
-            'MediaUploader' => \Plank\Mediable\MediaUploaderFacade::class,
             'StateMachine' => \Sebdesign\SM\Facade::class,
         ];
     }

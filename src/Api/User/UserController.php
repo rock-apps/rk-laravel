@@ -88,7 +88,6 @@ class UserController extends ControllerBase
      * @queryParam id required The id of the user.
      * @param int $id
      * @return JsonResponse
-     * @throws \Plank\Mediable\Exceptions\MediaUrlException
      */
     public function update(UserSaveRequest $request, $id)
     {
