@@ -91,7 +91,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_reputation_field_on_user_table',
             'create_gamify_tables',
             'create_tag_tables',
-            'create_mediable_tables',
+            'create_media_tables',
             'create_notifications_table',
             'create_password_resets_table',
         ];
@@ -118,7 +118,7 @@ class RkLaravelServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__ . '/../config/state-machine.php', 'config');
         $this->mergeConfigFrom(__DIR__ . '/../config/gamify.php', 'gamify');
         $this->mergeConfigFrom(__DIR__ . '/../config/entrust.php', 'entrust');
-        $this->mergeConfigFrom(__DIR__ . '/../config/mediable.php', 'mediable');
+        $this->mergeConfigFrom(__DIR__ . '/../config/medialibrary.php', 'medialibrary');
 
         // Register the main class to use with the facade
         $this->app->singleton('rk-laravel', function () {

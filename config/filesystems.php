@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Str;
+
 return [
 
     /*
@@ -26,7 +28,7 @@ return [
     |
     */
 
-    'cloud' => 's3',
+    'cloud' => 'cdn',
 
     /*
     |--------------------------------------------------------------------------
@@ -69,8 +71,10 @@ return [
             'endpoint' => 'https://'.env('DO_CDN_REGION'),
             'region' => env('DO_CDN_REGION'),
             'bucket' => env('DO_CDN_BUCKET'),
+            'root' => Str::slug(env('APP_NAME','rk-laravel')),
             'visibility' => 'public',
         ],
+
     ],
 
 ];

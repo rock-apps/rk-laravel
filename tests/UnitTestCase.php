@@ -26,7 +26,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         $app['config']->set('state-machine', $state_machine);
         $app['config']->set('musonza_chat', include(__DIR__ . '/../config/musonza_chat.php'));
         $app['config']->set('filesystems', include(__DIR__ . '/../config/filesystems.php'));
-        $app['config']->set('mediable', include(__DIR__ . '/../config/mediable.php'));
+        $app['config']->set('mediable', include(__DIR__ . '/../config/medialibrary.php'));
     }
 
     public function setupMigration()
@@ -38,6 +38,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/entrust_setup_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_state_history_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_user_devices_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_media_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_audits_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_parameters_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_plans_table.php.stub';
@@ -54,7 +55,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/add_reputation_field_on_user_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_gamify_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_tag_tables.php.stub';
-        include_once __DIR__ . '/../database/migrations/create_mediable_tables.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_media_tables.php.stub';
         include_once __DIR__ . '/../database/migrations/create_notifications_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_password_resets_table.php.stub';
 
@@ -85,7 +86,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         (new \CreateFavoritesTable)->up();
         (new \CreateCommentsTable)->up();
         (new \CreateConfigurationsTable)->up();
-        (new \CreateMediableTables)->up();
+        (new \CreateMediaTable())->up();
         (new \CreateTagTables)->up();
         (new \CreateRatingsTable)->up();
         (new \CreateGamifyTables)->up();
@@ -108,7 +109,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
             \Intervention\Image\ImageServiceProvider::class,
             \Musonza\Chat\ChatServiceProvider::class,
             \Nagy\LaravelRating\LaravelRatingServiceProvider::class,
-            \Plank\Mediable\MediableServiceProvider::class,
+            \Spatie\MediaLibrary\MediaLibraryServiceProvider::class,
             \QCod\Gamify\GamifyServiceProvider::class,
             \Sebdesign\SM\ServiceProvider::class,
             \Spatie\Tags\TagsServiceProvider::class,

@@ -190,14 +190,12 @@ return [
         App\Providers\BroadcastServiceProvider::class,
         RkLaravelServiceProvider::class,
         Intervention\Image\ImageServiceProvider::class,
-        Plank\Mediable\MediableServiceProvider::class,
         Sebdesign\SM\ServiceProvider::class,
         Musonza\Chat\ChatServiceProvider::class,
         \Nagy\LaravelRating\LaravelRatingServiceProvider::class,
         \QCod\Gamify\GamifyServiceProvider::class,
         \Spatie\Tags\TagsServiceProvider::class,
-
-
+        \Spatie\MediaLibrary\MediaLibraryServiceProvider::class,
     ],
 
     /*

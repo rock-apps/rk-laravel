@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Nagy\LaravelRating\Traits\Like\Likeable;
 use Nagy\LaravelRating\Traits\Rate\Rateable;
 use Nagy\LaravelRating\Traits\Vote\Votable;
-use Plank\Mediable\Mediable;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Traits\Commentable;
+use Spatie\MediaLibrary\HasMedia\HasMedia;
+use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 
 /**
  * Rockapps\RkLaravel\Tests\Models\Post
@@ -59,12 +60,12 @@ use Rockapps\RkLaravel\Traits\Commentable;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Post withMedia($tags = [], $match_all = false)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Post withMediaMatchAll($tags = [])
  */
-class Post extends ModelBase implements CommentableInterface
+class Post extends ModelBase implements CommentableInterface, HasMedia
 {
     use SoftDeletes, Filterable;
     use Rateable, Votable, Likeable;
     use Commentable;
-    use Mediable;
+    use HasMediaTrait;
 
 
     // Disable Laravel's mass assignment protection
@@ -85,4 +86,12 @@ class Post extends ModelBase implements CommentableInterface
         'body' => 'required|string',
         'posted_at' => 'required|date',
     ];
+
+//    public function registerMediaConversions(Media $media = null)
+//    {
+//        $this->addMediaConversion('thumb')
+//            ->width(600)
+////            ->height(232)
+//            ->sharpen(10);
+//    }
 }
