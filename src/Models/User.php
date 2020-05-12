@@ -16,6 +16,8 @@ use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasConfiguration;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Sentry\Severity;
+use Spatie\MediaLibrary\HasMedia\HasMedia;
+use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use Watson\Validating\ValidatingTrait;
 use Zizaco\Entrust\Traits\EntrustUserTrait;
@@ -108,7 +110,7 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereLatitude($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereLongitude($value)
  */
-class User extends \Illuminate\Foundation\Auth\User implements JWTSubject
+class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia
 {
     use ValidatingTrait;
     use HasConfiguration;
@@ -117,6 +119,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject
     use HasConfiguration;
     use Notifiable, Gamify;
     use Filterable;
+    use HasMediaTrait;
 
     public $fillable_admin = [
         'admin_comments',

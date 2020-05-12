@@ -85,7 +85,7 @@ class UserLoggedController extends ControllerBase
     public function updateMe(UserSaveRequest $request)
     {
         /** @var User $user */
-        $user = $this->currentUser;
+        $user = Auth::getUser();
         $user->fill($request->except(['suspended']));
         $path = Image::storeMediable($request->get('photo_upload'), $user);
         if ($path) $user->photo = $path->getUrl();
