@@ -53,6 +53,8 @@ class CreditCardController extends ControllerBase
         $user = Auth::getUser();
         if ($user->hasRole('admin')) {
             $user = User::whereId($request->get('owner_id'))->firstOrFail();
+        }else{
+            $user = User::whereId($user->id)->firstOrFail();
         }
         $card = PagarMeCreditCard::create($data['holder_name'], $data['number'], $data['expiration_date'], $data['cvv'], $user);
 
