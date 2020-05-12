@@ -58,6 +58,7 @@ class AddressController extends ControllerBase
                 $address->related_type = User::class;
             }
         }
+        $address->save();
 
         if ($request->get('default')) {
             $address->setDefault();

@@ -27,7 +27,7 @@ class RkLaravelServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->publishes([
-                __DIR__ . '/../config/config.php' => config_path('rk-laravel.php'),
+                __DIR__ . '/../config/rk-laravel.php' => config_path('rk-laravel.php'),
             ], 'config');
 
             $this->publishMigration();
@@ -114,7 +114,7 @@ class RkLaravelServiceProvider extends ServiceProvider
     {
         // Automatically apply the package configuration
         $this->mergeConfigFrom(__DIR__ . '/../config/filesystems.php', 'filesystems');
-        $this->mergeConfigFrom(__DIR__ . '/../config/config.php', 'rk-laravel');
+        $this->mergeConfigFrom(__DIR__ . '/../config/rk-laravel.php', 'rk-laravel');
         $this->mergeConfigFrom(__DIR__ . '/../config/state-machine.php', 'config');
         $this->mergeConfigFrom(__DIR__ . '/../config/gamify.php', 'gamify');
         $this->mergeConfigFrom(__DIR__ . '/../config/entrust.php', 'entrust');
