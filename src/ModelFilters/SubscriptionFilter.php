@@ -24,15 +24,15 @@ class SubscriptionFilter extends ModelFilter
             $this->whitelistMethod('subscriber');
             $this->whitelistMethod('subscriberType');
         }else{
-            $this->where('active', true);
             $this->where('subscriber_id', $user->id);
             $this->where('subscriber_type', User::class);
+            $this->scopes(['onlyActive']);
         }
     }
 
-    public function isActive($value)
+    public function onlyActive($value)
     {
-        return $this->scopes(['isActive']);
+        return $this->scopes(['onlyActive']);
     }
 
     public function status($value)

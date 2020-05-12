@@ -27,7 +27,7 @@ class AddressTransformer extends TransformerAbstract
             'city' => (string)$address->city,
             'state' => (string)$address->state,
             'country' => (string)$address->country,
-            'related' => $address->related->transform(),
+            'related' => $address->related ? $address->related->transform() : null,
             'related_id' => (int)$address->related_id,
             'related_type' => (string)$address->related_type,
             'created_at' => (string)$address->created_at,
