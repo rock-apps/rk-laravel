@@ -87,7 +87,7 @@ class UserLoggedController extends ControllerBase
         /** @var User $user */
         $user = $this->currentUser;
         $user->fill($request->except(['suspended']));
-        $path = Image::storeMediable($request->get('photo_upload'), 'user', $user->id);
+        $path = Image::storeMediable($request->get('photo_upload'), $user);
         if ($path) $user->photo = $path->getUrl();
 
         $user->save();
