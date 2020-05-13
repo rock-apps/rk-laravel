@@ -52,6 +52,7 @@ class BankAccountController extends ControllerBase
         $data = $request->all(['bank_code', 'agencia', 'agencia_dv', 'conta', 'conta_dv', 'document_number', 'legal_name', 'type']);
 
         $user = Auth::getUser();
+        $user = User::whereId($user->id)->firstOrFail();
         if ($user->hasRole('admin')) {
             $user = User::whereId($request->get('owner_id'))->firstOrFail();
         }

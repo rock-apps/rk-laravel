@@ -36,8 +36,8 @@ class BankAccountSaveRequest extends RequestBase
             'document_number' => 'required',
             'legal_name' => 'required',
             'type' => 'required|in:conta_corrente,conta_poupanca,conta_corrente_conjunta,conta_poupanca_conjunta',
-            'owner_type' => 'required',
-            'owner_id' => 'required',
+            'owner_type' => 'nullable',
+            'owner_id' => 'nullable',
         ];
     }
 }
