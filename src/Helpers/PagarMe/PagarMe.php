@@ -87,15 +87,27 @@ class PagarMe
             $msg .= ' Verifique o seu documento. ';
         } elseif ($gateway_parameter === 'legal_name') {
             if ($gateway_message[1] === 'Value too long') {
-                $msg .= ' Verifique o nome da empresa. ';
+                $msg .= ' Reduze o tamanho do nome. ';
             } else {
-                $msg .= ' Nome da empresa muito longo. ';
+                $msg .= ' Erro no nome. ';
             }
         } elseif ($gateway_parameter === 'bank_code') {
             if ($gateway_message[1] === 'Value too short') {
                 $msg .= ' Código do banco muito curto. ';
             } else {
                 $msg .= ' Erro no código bancário. ';
+            }
+        } elseif ($gateway_parameter === 'conta_dv') {
+            if ($gateway_message[1] === 'Value is required') {
+                $msg .= ' O dígito da conta é obrigatório. ';
+            } else {
+                $msg .= ' Erro no dígito da conta. ';
+            }
+        }  elseif ($gateway_parameter === 'agencia_dv') {
+            if ($gateway_message[1] === 'Value is required') {
+                $msg .= ' O dígito da agência é obrigatório. ';
+            } else {
+                $msg .= ' Erro no dígito da agência. ';
             }
         } else {
             $msg .= " {$gateway_parameter} ";

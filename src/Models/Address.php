@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Rockapps\RkLaravel\ModelFilters\AddressFilter;
 
 /**
@@ -58,6 +59,8 @@ use Rockapps\RkLaravel\ModelFilters\AddressFilter;
  */
 class Address extends ModelBase
 {
+    use SoftDeletes;
+
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
     protected $casts = [

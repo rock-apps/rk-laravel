@@ -30,9 +30,9 @@ class BankAccountSaveRequest extends RequestBase
         return [
             'bank_code' => 'required',
             'agencia' => 'required',
-            'agencia_dv' => 'sometimes',
+            'agencia_dv' => 'nullable',
             'conta' => 'required',
-            'conta_dv' => 'sometimes',
+            'conta_dv' => 'nullable',
             'document_number' => 'required',
             'legal_name' => 'required',
             'type' => 'required|in:conta_corrente,conta_poupanca,conta_corrente_conjunta,conta_poupanca_conjunta',

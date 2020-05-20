@@ -261,12 +261,12 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     public function creditCard()
     {
-        return $this->belongsTo(CreditCard::class, 'credit_card_id', 'id');
+        return $this->belongsTo(CreditCard::class, 'credit_card_id', 'id')->withTrashed();
     }
 
     public function address()
     {
-        return $this->hasOne(Address::class, 'id', 'address_id');
+        return $this->hasOne(Address::class, 'id', 'address_id')->withTrashed();
     }
 
     public function subscription()

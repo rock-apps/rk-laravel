@@ -24,6 +24,7 @@ class PagarMeCustomer
         $data = self::buildCreateData($payer);
         try {
             $pgm_customer = PagarMe::initApi()->customers()->create($data);
+            dd($pgm_customer);
             $payer->pgm_customer_id = $pgm_customer->id;
             $payer->save();
             return $payer;
@@ -65,12 +66,12 @@ class PagarMeCustomer
         return [
             'external_id' => $payer->id . '',
             'name' => $payer->name,
-            'type' => 'individual',
+            'type' => strlen($payer->document) === 14 ? 'corporation' : 'individual',
             'country' => 'br',
             'email' => $payer->email,
             'documents' => [
                 [
-                    'type' => strlen($payer->document) === 11 ? 'cpf' : 'cnpj',
+                    'type' => strlen($payer->document) === 14 ? 'cnpj' : 'cpf',
                     'number' => (string)$payer->document
                 ]
             ],
