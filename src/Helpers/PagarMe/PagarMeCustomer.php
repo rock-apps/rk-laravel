@@ -13,7 +13,7 @@ class PagarMeCustomer
 {
     /**
      * @param PayerInterface|User $payer
-     * @return PayerInterface
+     * @return bool|PayerInterface
      */
     public static function save($payer)
     {
@@ -24,7 +24,6 @@ class PagarMeCustomer
         $data = self::buildCreateData($payer);
         try {
             $pgm_customer = PagarMe::initApi()->customers()->create($data);
-            dd($pgm_customer);
             $payer->pgm_customer_id = $pgm_customer->id;
             $payer->save();
             return $payer;
