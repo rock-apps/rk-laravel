@@ -23,6 +23,7 @@ class PlanFilter extends ModelFilter
         $user = \Auth::getUser();
         if (!$user->hasRole('admin')) {
             $this->where('active', true);
+            $this->withTrashed();
         }
     }
 

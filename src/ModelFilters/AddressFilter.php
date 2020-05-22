@@ -23,6 +23,7 @@ class AddressFilter extends ModelFilter
 
         if ($user->hasRole('admin')) {
             $this->whitelistMethod('relate');
+            $this->withTrashed();
         } else {
             $this->where('related_type', User::class);
             $this->where('related_id', $user->id);
