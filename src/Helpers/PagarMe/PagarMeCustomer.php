@@ -58,7 +58,8 @@ class PagarMeCustomer
             $phone_numbers[] = '+55' . $payer->telephone;
         }
         if (!count($phone_numbers)) {
-            $phone_numbers[] = '+5521000000000';
+            throw new \Rockapps\RkLaravel\Exceptions\ResourceException('É necessário ao menos um telefone de contato');
+//            $phone_numbers[] = '+5521000000000';
         }
 
 
