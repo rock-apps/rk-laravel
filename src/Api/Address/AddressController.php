@@ -120,6 +120,8 @@ class AddressController extends ControllerBase
         /** @var Address $Address */
         $Address = Address::filter()->where('id', $id)->firstOrFail();
 
+        $Address->default = false;
+        $Address->save();
         $Address->delete();
 
         return $this->successDelete();

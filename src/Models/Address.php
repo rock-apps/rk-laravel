@@ -76,6 +76,8 @@ class Address extends ModelBase
         'city',
         'state',
         'country',
+        'lat',
+        'lng',
     ];
     protected $rules = [
         'name' => 'sometimes',
@@ -89,6 +91,8 @@ class Address extends ModelBase
         'country' => 'required',
         'related_id' => 'required',
         'related_type' => 'required',
+        'lat' => 'required',
+        'lng' => 'required',
     ];
 
     public static function boot()
