@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankAccount;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeReceiver;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Tests\Models\Company;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
@@ -33,6 +34,13 @@ class BankAccountUnitTest extends UnitTestCase
         $bank = PagarMeBankAccount::create($company, 1, 123, null, 12345, 1, 10684584700, 'John Doe', BankAccount::TYPES[1]);
         $this->assertNotEmpty($bank->pgm_bank_id);
         $this->assertEquals($company->bankAccounts()->first()->id, $bank->id);
+
+        $bank = PagarMeReceiver::create($bank, 'monthly', true, 5);
+        $this->assertNotEmpty($bank->pgm_recipient_id);
+
+        /** @var BankAccount $bank2 */
+        $bank2 = factory(BankAccount::class)->state('pgm')->create();
+        $this->assertNotEmpty($bank2->pgm_bank_id);
 
     }
 }

@@ -10,6 +10,31 @@ use Rockapps\RkLaravel\ModelFilters\BankAccountFilter;
 /**
  * Rockapps\RkLaravel\Models\BankAccount
  *
+ * @property int $id
+ * @property string $pgm_bank_id
+ * @property string $bank_code
+ * @property string $agencia
+ * @property string|null $agencia_dv
+ * @property string $conta
+ * @property string|null $conta_dv
+ * @property string $document_number
+ * @property string $legal_name
+ * @property string $type
+ * @property bool $charge_transfer_fees
+ * @property string|null $pgm_recipient_id
+ * @property string|null $transfer_interval
+ * @property string|null $transfer_day
+ * @property int|null $transfer_enabled
+ * @property string|null $anticipatable_volume_percentage
+ * @property string|null $automatic_anticipation_enabled
+ * @property string|null $automatic_anticipation_type
+ * @property string|null $automatic_anticipation_days
+ * @property string|null $automatic_anticipation_1025_delay
+ * @property string $owner_type
+ * @property int $owner_id
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
  * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $owner
@@ -22,53 +47,59 @@ use Rockapps\RkLaravel\ModelFilters\BankAccountFilter;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount query()
  * @method static bool|null restore()
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereBeginsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereEndsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereLike($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\BankAccount withTrashed()
- * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\BankAccount withoutTrashed()
- * @mixin \Eloquent
- * @property int $id
- * @property string $pgm_bank_id
- * @property string $bank_code
- * @property string $agencia
- * @property string|null $agencia_dv
- * @property string $conta
- * @property string|null $conta_dv
- * @property string $document_number
- * @property string $legal_name
- * @property string $type
- * @property string $owner_type
- * @property int $owner_id
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereAgencia($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereAgenciaDv($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereAnticipatableVolumePercentage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereAutomaticAnticipation1025Delay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereAutomaticAnticipationDays($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereAutomaticAnticipationEnabled($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereAutomaticAnticipationType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereBankCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereChargeTransferFees($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereConta($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereContaDv($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereDeletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereDocumentNumber($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereEndsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereLegalName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereLike($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereOwnerId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereOwnerType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount wherePgmBankId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount wherePgmRecipientId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereTransferDay($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereTransferEnabled($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereTransferInterval($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankAccount whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\BankAccount withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\BankAccount withoutTrashed()
+ * @mixin \Eloquent
  */
 class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
     use SoftDeletes, Auditable, Filterable;
 
-    const TYPES = ['conta_corrente', 'conta_poupanca', 'conta_corrente_conjunta', 'conta_poupanca_conjunta'];
+    const TYPE_CONTA_CORRENTE = 'conta_corrente';
+    const TYPE_CONTA_POUPANCA = 'conta_poupanca';
+    const TYPE_CONTA_CORRENTE_CONJUNTA = 'conta_corrente_conjunta';
+    const TYPE_CONTA_POUPANCA_CONJUNTA = 'conta_poupanca_conjunta';
+
+    const TYPES = [
+        self::TYPE_CONTA_CORRENTE,
+        self::TYPE_CONTA_POUPANCA,
+        self::TYPE_CONTA_CORRENTE_CONJUNTA,
+        self::TYPE_CONTA_POUPANCA_CONJUNTA
+    ];
 
     protected $casts = [
         'owner_id' => 'int',
         'valid' => 'bool',
         'default' => 'bool',
+        'charge_transfer_fees' => 'bool',
     ];
     protected $fillable = [
         'pgm_bank_id',
@@ -103,7 +134,7 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
     {
         $rules['conta'] = ['required'
 //            , Rule::in(self::TYPES) // Não está funcionando. Os testes estão falhando
-            ];
+        ];
         return parent::validate($rules); // TODO: Change the autogenerated stub
     }
 

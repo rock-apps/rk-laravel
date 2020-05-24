@@ -48,6 +48,7 @@ class PagarMeBankAccount
         $bank = false;
         try {
             $pgm_bank = PagarMe::initApi()->bankAccounts()->create($data);
+
             $bank = new BankAccount([
                 'pgm_bank_id' => $pgm_bank->id,
                 'bank_code' => $pgm_bank->bank_code,

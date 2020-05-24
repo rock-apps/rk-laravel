@@ -114,7 +114,11 @@ class PagarMe
         }
 
         if ($gateway_message[1]) {
-            $msg .= "{$gateway_message[1]}";
+            if($gateway_message[1] == 'Value is required'){
+                $msg .= "O valor é obrigatório.";
+            }else {
+                $msg .= "{$gateway_message[1]}";
+            }
         }
         throw new IntegrationException($msg, $errors, null, $e);
     }

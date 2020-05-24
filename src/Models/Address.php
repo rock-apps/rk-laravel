@@ -56,6 +56,11 @@ use Rockapps\RkLaravel\ModelFilters\AddressFilter;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Address whereName($value)
  * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $related
+ * @method static bool|null forceDelete()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Address onlyTrashed()
+ * @method static bool|null restore()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Address withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Address withoutTrashed()
  */
 class Address extends ModelBase
 {
@@ -91,8 +96,8 @@ class Address extends ModelBase
         'country' => 'required',
         'related_id' => 'required',
         'related_type' => 'required',
-        'lat' => 'required',
-        'lng' => 'required',
+//        'lat' => 'required',
+//        'lng' => 'required',
     ];
 
     public static function boot()

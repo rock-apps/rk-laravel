@@ -196,7 +196,7 @@ class PaymentUnitTest extends UnitTestCase
         PagarMeCustomer::save($customer);
 
         $payment = new Payment([
-            'value' => mt_rand(1, 100) + mt_rand(1, 99) / 100,
+            'value' => mt_rand(100, 1000) + mt_rand(1, 99) / 100,
             'gateway' => Payment::GATEWAY_PAGARME_BOLETO,
             'payer_id' => $customer->id,
             'payer_type' => Customer::class,

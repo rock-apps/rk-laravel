@@ -45,6 +45,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_subscriptions_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_credit_cards_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_bank_accounts_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_bank_transfers_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_payments_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_addresses_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_chat_tables.php.stub';
@@ -76,6 +77,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         (new \EntrustSetupTables)->up();
         (new \CreateCreditCardsTable)->up();
         (new \CreateBankAccountsTable)->up();
+        (new \CreateBankTransfersTable)->up();
         (new \CreateAddressesTable)->up();
         (new \CreatePaymentsTable)->up();
         (new \CreateUserDevicesTable)->up();

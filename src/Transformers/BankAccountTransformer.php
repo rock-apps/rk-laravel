@@ -15,7 +15,7 @@ class BankAccountTransformer extends TransformerAbstract
      */
     public function transform(BankAccount $bankAccount)
     {
-        return [
+        $return =  [
             'id' => (int)$bankAccount->id,
             'bank_code' => (string)$bankAccount->bank_code,
             'agencia' => (string)$bankAccount->agencia,
@@ -25,11 +25,28 @@ class BankAccountTransformer extends TransformerAbstract
             'document_number' => (string)$bankAccount->document_number,
             'legal_name' => (string)$bankAccount->legal_name,
             'type' => (string)$bankAccount->type,
+            'charge_transfer_fees' => (bool)$bankAccount->charge_transfer_fees,
             'owner_type' => (string)$bankAccount->owner_type,
             'owner_id' => (integer)$bankAccount->owner_id,
             'created_at' => (string)$bankAccount->created_at,
             'updated_at' => (string)$bankAccount->updated_at,
             'deleted_at' => isset($bankAccount->deleted_at) ? (string)$bankAccount->deleted_at : null,
         ];
+
+        $user = \Auth::getUser();
+        if($user && $user->hasRole('admin')) {
+
+            $return['pgm_recipient_id'] = $bankAccount->pgm_recipient_id;
+            $return['transfer_interval'] = $bankAccount->transfer_interval;
+            $return['transfer_day'] = $bankAccount->transfer_day;
+            $return['transfer_enabled'] = $bankAccount->transfer_enabled;
+            $return['anticipatable_volume_percentage'] = $bankAccount->anticipatable_volume_percentage;
+            $return['automatic_anticipation_enabled'] = $bankAccount->automatic_anticipation_enabled;
+            $return['automatic_anticipation_type'] = $bankAccount->automatic_anticipation_type;
+            $return['automatic_anticipation_days'] = $bankAccount->automatic_anticipation_days;
+            $return['automatic_anticipation_1025_delay'] = $bankAccount->automatic_anticipation_1025_delay;
+        }
+
+        return $return;
     }
 }

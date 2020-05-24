@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\Traits\Favoritable;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasBankAccounts;
+use Rockapps\RkLaravel\Traits\HasBankTransfers;
 use Rockapps\RkLaravel\Traits\Subscriber;
 
 /**
@@ -41,10 +42,12 @@ use Rockapps\RkLaravel\Traits\Subscriber;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereBeginsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereEndsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankTransfer[] $bankTransfers
+ * @property-read int|null $bank_transfers_count
  */
 class Company extends ModelBase implements HasBankAccountInterface, FavoritableInterface
 {
-    use HasAddress, HasAddresses, HasBankAccounts, Subscriber;
+    use HasAddress, HasAddresses, HasBankAccounts, Subscriber, HasBankTransfers;
 
     use Favoritable;
     // Disable Laravel's mass assignment protection

@@ -1,0 +1,52 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateBankTransfersTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('bank_transfers', function (Blueprint $table) {
+            $table->increments('id');
+
+            $table->string('pgm_transfer_id')->nullable();
+            $table->string('pgm_recipient_id')->nullable();
+            $table->string('pgm_transaction_id')->nullable();
+
+            $table->decimal('value');
+            $table->decimal('fee');
+            $table->string('status');
+            $table->string('type');
+
+            $table->morphs('transfered');
+
+            $table->integer('bank_account_id')->unsigned()->index()->nullable();
+            $table->foreign('bank_account_id')->references('id')->on('bank_accounts');
+
+            $table->string('comments_operator')->nullable();
+            $table->string('gateway');
+            $table->dateTime('funding_at')->nullable();
+            $table->dateTime('funding_estimated_at')->nullable();
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('bank_accounts');
+    }
+}

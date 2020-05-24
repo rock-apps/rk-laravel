@@ -1,0 +1,43 @@
+<?php
+
+namespace Rockapps\RkLaravel\Transformers;
+
+use League\Fractal\TransformerAbstract;
+use Rockapps\RkLaravel\Models\BankTransfer;
+
+class BankTransferTransformer extends TransformerAbstract
+{
+    /**
+     * A Fractal transformer.
+     *
+     * @param BankTransfer $bankTransfer
+     * @return array
+     */
+    public function transform(BankTransfer $bankTransfer)
+    {
+        $return = [
+            'id' => (int)$bankTransfer->id,
+            'pgm_transfer_id' => (string)$bankTransfer->pgm_transfer_id,
+            'pgm_recipient_id' => (string)$bankTransfer->pgm_recipient_id,
+            'pgm_transaction_id' => (string)$bankTransfer->pgm_transaction_id,
+            'gateway' => (string)$bankTransfer->gateway,
+            'comments_operator' => null,
+            'bank_account_id' => (int)$bankTransfer->bank_account_id,
+            'status' => (string)$bankTransfer->status,
+            'value' => (float)$bankTransfer->value,
+            'fee' => (float)$bankTransfer->fee,
+            'type' => (string)$bankTransfer->type,
+            'transfered_type' => (string)$bankTransfer->transfered_type,
+            'transfered_id' => (integer)$bankTransfer->transfered_id,
+            'created_at' => (string)$bankTransfer->created_at,
+            'updated_at' => (string)$bankTransfer->updated_at,
+            'deleted_at' => isset($bankTransfer->deleted_at) ? (string)$bankTransfer->deleted_at : null,
+        ];
+        $user = \Auth::getUser();
+        if ($user && $user->hasRole('admin')) {
+            $return['comments_operator'] = (string)$bankTransfer->comments_operator;
+        }
+
+        return $return;
+    }
+}

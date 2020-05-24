@@ -109,6 +109,8 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property float|null $latitude
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereLatitude($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereLongitude($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
+ * @property-read int|null $media_count
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia
 {

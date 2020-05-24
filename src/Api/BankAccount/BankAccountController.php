@@ -7,6 +7,7 @@ use DB;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankAccount;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeReceiver;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Transformers\BankAccountTransformer;
@@ -56,7 +57,7 @@ class BankAccountController extends ControllerBase
         if ($user->hasRole('admin')) {
             $user = User::whereId($request->get('owner_id'))->firstOrFail();
         }
-        $card = PagarMeBankAccount::create($user,
+        $account = PagarMeBankAccount::create($user,
             $data['bank_code'],
             $data['agencia'],
             $data['agencia_dv'],
@@ -67,9 +68,11 @@ class BankAccountController extends ControllerBase
             $data['type']
         );
 
+        $account = PagarMeReceiver::create($account, 'monthly', true, 5);
+
         DB::commit();
 
-        return $this->showOne($card, 201, BankAccountTransformer::class);
+        return $this->showOne($account, 201, BankAccountTransformer::class);
     }
 
     /**

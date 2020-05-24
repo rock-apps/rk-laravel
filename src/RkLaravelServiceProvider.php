@@ -82,6 +82,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_subscriptions_table',
             'create_addresses_table',
             'create_bank_accounts_table',
+            'create_bank_transfers_table',
             'create_payments_table',
             'create_chat_tables',
             'create_favorites_table',

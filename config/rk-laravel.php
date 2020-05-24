@@ -33,6 +33,15 @@ return [
         'event_payment_refused' => PaymentRefused::class,
         'event_payment_refused_transformer' => PaymentTransformer::class,
     ],
+    'bank_transfer' => [
+        'trigger_events' => false,
+        'event_bank_transfer_pending_transfer' => PaymentPaid::class,
+        'event_bank_transfer_transferred' => \Rockapps\RkLaravel\Events\BankTransferTransferred::class,
+        'event_bank_transfer_failed' => PaymentPaid::class,
+        'event_bank_transfer_processing' => PaymentPaid::class,
+        'event_bank_transfer_canceled' => PaymentRefused::class,
+    ],
+
     'user' => [
         'transformer' => \Rockapps\RkLaravel\Transformers\UserTransformer::class,
     ]

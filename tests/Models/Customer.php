@@ -119,6 +119,8 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property float|null $latitude
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereLatitude($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereLongitude($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
+ * @property-read int|null $media_count
  */
 class Customer extends User implements PayerInterface, FavoriterInterface, CommenterInterface
 {

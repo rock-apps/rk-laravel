@@ -1,0 +1,50 @@
+<?php
+
+namespace Rockapps\RkLaravel\ModelFilters;
+
+use EloquentFilter\ModelFilter;
+use Rockapps\RkLaravel\Models\User;
+
+class BankTransferFilter extends ModelFilter
+{
+    /**
+     * Related Models that have ModelFilters as well as the method on the ModelFilter
+     * As [relationMethod => [input_key1, input_key2]].
+     *
+     * @var array
+     */
+    public $relations = [];
+
+    public $blacklist = ['transfered'];
+
+    public function setup()
+    {
+        /** @var User $user */
+        $user = \Auth::getUser();
+
+        if (!$user) return null;
+
+        if ($user->hasRole('admin')) {
+            $this->whitelistMethod('transfered');
+            $this->withTrashed();
+        } else {
+            $this->where('transfered_type', User::class);
+            $this->where('transfered_id', $user->id);
+        }
+    }
+
+    public function transfered($owner_id)
+    {
+        return $this->where('transfered_id', $owner_id);
+    }
+
+    public function transfered_type($owner_type)
+    {
+        return $this->where('transfered_type', $owner_type);
+    }
+
+    public function status($value)
+    {
+        return $this->whereIn('status', explode(',', $value));
+    }
+}
