@@ -27,14 +27,4 @@ class BankTransferUnitTest extends UnitTestCase
         $this->assertEquals(BankTransfer::STATUS_TRANSFERRED, $transfer->status);
     }
 
-    /**
-     * @test
-     */
-//    function bank_transfer_create_in_pagar_me()
-//    {
-//        /** @var BankTransfer $transfer */
-//        $transfer = factory(BankTransfer::class)->state('pgm')->create();
-//        $this->assertNotEmpty($transfer->pgm_transfer_id);
-//        $this->assertEquals($transfer->transfered_type$company->bankAccounts()->first()->id, $bank->id);
-//    }
 }

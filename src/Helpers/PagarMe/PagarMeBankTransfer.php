@@ -19,20 +19,14 @@ class PagarMeBankTransfer
      */
     public static function create(BankAccount $bankAccount, $amount)
     {
+        if (!$amount) throw new ResourceException('Função não implementada. Precisa fazer o split na transação antes');
+
         if (!$bankAccount) throw new ResourceException('Preencha a conta bancária');
         if (!$amount) throw new ResourceException('Preencha o valor');
 
         $data = [
-            // Indica que o valor da transferência sairá da conta do recebedor identificado por este parâmetro. OBS: Caso o recipient_id seja passado, não é necessário passar bank_account_id
-//            'recipient_id' => $bankAccount->pgm_recipient_id, // Saldo insuf
-//            'recipient_id' => 're_ck44f0pnl00h75w6db3kc3pm3', // Saldo insuf
-
-//            'bank_account_id' => $bankAccount->pgm_bank_id, //Either source or target should be company default recipient
-//            'bank_account' => ['id' => $bankAccount->pgm_bank_id,], // Cria, porém com um banco novo
-//            'bank_account' => $bankAccount->getAttributes(), // Cria, porém com um banco novo
-            'bank_account' => [
-                'bank_code' => $bankAccount->bank_code
-            ],
+            // É necessário que o marketplace possua saldo para recebero o saldo só é disponibilizado na conta dele através de split
+            'recipient_id' => $bankAccount->pgm_recipient_id, // Saldo insuf
             'amount' => number_format($amount, 2, '', ''),
             'metadata' => [
                 'bank_id' => $bankAccount->id,
@@ -40,7 +34,7 @@ class PagarMeBankTransfer
                 'owner_type' => $bankAccount->owner_type,
             ]
         ];
-//        $data['bank_account']['id'] = $bankAccount->pgm_bank_id;
+
 //dd($data);
         try {
             $pgm_transfer = PagarMe::initApi()->transfers()->create($data);
@@ -48,6 +42,8 @@ class PagarMeBankTransfer
             $transfer = new BankTransfer();
             $transfer->status = $pgm_transfer->status;
             $transfer->pgm_transfer_id = $pgm_transfer->id;
+            $transfer->pgm_recipient_id = $bankAccount->pgm_recipient_id;
+            $transfer->pgm_transaction_id = $bankAccount->transaction->id;
             $transfer->bank_account_id = $bankAccount->id;
             $transfer->value = $amount;
             $transfer->fee = $pgm_transfer->fee / 100;
