@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Helpers\Image;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 
@@ -52,7 +53,7 @@ class UserController extends ControllerBase
         $user->save();
 
         foreach ($request->get('roles') as $role => $has_role) {
-            if(!$has_role) continue;
+            if (!$has_role) continue;
             $role = Role::findOrFailByName($role);
             $user->attachRole($role);
         }
@@ -106,6 +107,28 @@ class UserController extends ControllerBase
                 $user->attachRole($role);
             }
         }
+
+        $transformer = config('rk-laravel.user.transformer');
+        return $this->showOne($user, 200, $transformer);
+    }
+
+    /**
+     * Create Customer in Pagar.Me
+     *
+     * @authenticated
+     * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
+     * @param UserCreateCustomerPagarMeRequest $request
+     * @return JsonResponse
+     */
+    public function createCustomerPagarme(UserCreateCustomerPagarMeRequest $request)
+    {
+        /** @var User $user */
+        $user = \Auth::getUser();
+        if ($user->hasRole('admin')) {
+            $user = User::findOrFail($request->get('id'));
+        }
+
+        $user = PagarMeCustomer::save($user);
 
         $transformer = config('rk-laravel.user.transformer');
         return $this->showOne($user, 200, $transformer);
