@@ -52,6 +52,9 @@ class PushNotificationSending implements ShouldBroadcast, ShouldQueue
             }
         }
 
+        $pushNotification->apply(PushNotification::STATUS_FINISHED);
+        $pushNotification->save();
+
     }
 
     /**
