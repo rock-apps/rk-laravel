@@ -3,10 +3,8 @@
 
 namespace Rockapps\RkLaravel\Traits\States;
 
-use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Models\PushMessage;
+use Rockapps\RkLaravel\Events\PushNotificationSending;
 use Rockapps\RkLaravel\Models\PushNotification;
-use Rockapps\RkLaravel\Models\User;
 
 trait PushNotificationStateTrait
 {
@@ -56,27 +54,7 @@ trait PushNotificationStateTrait
     public function SENDING()
     {
         $this->started_at = now();
-        $available_destinations = config('rk-laravel.push_notification.destination');
-
-        if (!array_key_exists($this->destination, $available_destinations)) {
-            throw new ResourceException('O grupo de destinaríos não foi configurado.');
-        }
-
-        /** @var User[] $users */
-        $users = $available_destinations[$this->destination];
-        $data = [];
-        foreach ($users as $user) {
-
-            foreach ($user->devices as $device) {
-                $data[] = [
-                    'user_id' => $user->id,
-                    'device_id' => $device->id,
-                    'push_notification_id' => $this->id,
-                ];
-            }
-        }
-
-        PushMessage::insert($data);
+        event(new PushNotificationSending($this));
     }
 
     public function FINISHED()

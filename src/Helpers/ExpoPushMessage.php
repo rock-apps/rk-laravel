@@ -12,17 +12,24 @@ class ExpoPushMessage
     private $body;
     private $channel;
     private $data;
-    private $android_channel = 'Default';
+    private $android_channel;
     private $class;
-
-    public static function init()
-    {
-        return Expo::normalSetup();
-    }
 
     public function __construct()
     {
         $this->android_channel = 'Default';
+    }
+
+    public static function subscribe($channel, $token)
+    {
+        $expo = self::init();
+        return $expo->subscribe($channel, $token);
+    }
+
+    public static function unsubscribe($channel, $token)
+    {
+        $expo = self::init();
+        return $expo->unsubscribe($channel, $token);
     }
 
     public function setTitle($title)
@@ -39,7 +46,7 @@ class ExpoPushMessage
 
     public function setClass($class)
     {
-        $this->class = explode('\\',$class)[2];
+        $this->class = explode('\\', $class)[2];
         return $this;
     }
 
@@ -55,7 +62,7 @@ class ExpoPushMessage
         return $this;
     }
 
-    public function setData(Array $data, $data_message, $data_type = null)
+    public function setData(array $data, $data_message, $data_type = null)
     {
         $data['msg'] = $data_message;
         $data['type'] = $data_type;
@@ -85,6 +92,36 @@ class ExpoPushMessage
         return $push;
     }
 
+    private function buildNotification()
+    {
+        $return = [
+            'title' => $this->title,
+            'sound' => 'default',
+            'body' => $this->body,
+            'android' => [
+                'priority' => 'Urgent',
+                'vibrate' => [0, 250, 250, 250]
+            ],
+        ];
+        if ($this->channel) {
+            $return['android']['channelId'] = $this->android_channel;
+        }
+        if ($this->data || $this->class) {
+            $data = $this->data;
+            if ($this->class) {
+                $data['class'] = $this->class;
+            }
+            $return['data'] = json_encode($data);
+        }
+
+        return $return;
+    }
+
+    public static function init()
+    {
+        return Expo::normalSetup();
+    }
+
     /**
      * @param User $user
      * @return array|bool
@@ -111,7 +148,7 @@ class ExpoPushMessage
             $expo->subscribe($device, $device);
             $push = $expo->notify($device, $notification);
         } catch (Exception $exception) {
-            Sentry::capture('Erro no envio do Push', [
+            $data = [
                 'exception' => [
                     'message' => $exception->getMessage(),
                     'file' => $exception->getFile(),
@@ -119,46 +156,11 @@ class ExpoPushMessage
                 ],
                 'notification' => $notification,
                 'channel' => $device
-            ]);
+            ];
+            Sentry::capture('Erro no envio do Push', $data);
+            $push = json_encode($data);
         }
         return $push;
-    }
-
-    private function buildNotification()
-    {
-        $return = [
-            'title' => $this->title,
-            'sound' => 'default',
-            'body' => $this->body,
-            'android' => [
-                'priority' => 'Urgent',
-                'vibrate' => [0, 250, 250, 250]
-            ],
-        ];
-        if ($this->channel) {
-            $return['android']['channelId'] = $this->android_channel;
-        }
-        if ($this->data || $this->class) {
-            $data = $this->data;
-            if($this->class) {
-                $data['class'] = $this->class;
-            }
-            $return['data'] = json_encode($data);
-        }
-
-        return $return;
-    }
-
-    public static function subscribe($channel, $token)
-    {
-        $expo = self::init();
-        return $expo->subscribe($channel, $token);
-    }
-
-    public static function unsubscribe($channel, $token)
-    {
-        $expo = self::init();
-        return $expo->unsubscribe($channel, $token);
     }
 
 

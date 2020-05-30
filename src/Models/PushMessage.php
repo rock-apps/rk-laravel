@@ -4,9 +4,10 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Rockapps\RkLaravel\Notifications\PushMessageSent;
 
 /**
- * Rockapps\RkLaravel\Models\PushMessage
+ * Rockapps\RkLaravel\Models\PushMessageSent
  *
  * @property int $id
  * @property \Illuminate\Support\Carbon|null $sent_at
@@ -82,6 +83,13 @@ class PushMessage extends ModelBase
         'status',
         'sent_at',
     ];
+
+    public function send()
+    {
+        if ($this->isSent()) return true;
+        $this->user->notify(new PushMessageSent($this));
+        return true;
+    }
 
     public function isSent()
     {
