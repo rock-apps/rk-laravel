@@ -59,6 +59,8 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_media_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_notifications_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_password_resets_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_push_notifications_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_push_messages_table.php.stub';
 
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
@@ -93,6 +95,8 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         (new \CreateRatingsTable)->up();
         (new \CreateGamifyTables)->up();
         (new \AddReputationFieldOnUserTable)->up();
+        (new \CreatePushNotificationsTable)->up();
+        (new \CreatePushMessagesTable)->up();
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
         (new \CreateCompaniesTable)->up();

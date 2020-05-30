@@ -1,6 +1,5 @@
 <?php
 
-use \Rockapps\RkLaravel\Api\Chat\ChatController;
 use App\Api\V1\Controllers\CombatController;
 use App\Api\V1\Controllers\CoreController;
 use App\Api\V1\Controllers\CreditCardController;
@@ -20,6 +19,7 @@ use App\Api\V1\Controllers\TournamentRegistrationController;
 use App\Api\V1\Controllers\TrapController;
 use App\Api\V1\Controllers\User\UserController;
 use Dingo\Api\Routing\Router;
+use Rockapps\RkLaravel\Api\Chat\ChatController;
 
 /** @var Router $api */
 $api = app(Router::class);
@@ -66,7 +66,7 @@ $api->version('v1', function (Router $api) {
             $api->put('credit-cards/{id}/default', CreditCardController::class . '@setDefault');
             $api->resource('orders', OrderController::class, ['except' => ['destroy', 'update']]);
 
-//            $api->resource('payments', PlanController::class, ['only' => ['store']]);
+//            $api->resource('payments', PushNotificationController::class, ['only' => ['store']]);
             $api->get('payments/pending', PlanController::class . '@pending');
             $api->put('payments/{payment_id}/charge-with-credit-card/{credit_card_id}', PlanController::class . '@chargeWithCreditCard');
 

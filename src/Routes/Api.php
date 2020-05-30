@@ -13,6 +13,7 @@ use Rockapps\RkLaravel\Api\Notification\NotificationController;
 use Rockapps\RkLaravel\Api\Parameter\ParameterController;
 use Rockapps\RkLaravel\Api\Payment\PaymentController;
 use Rockapps\RkLaravel\Api\Plan\PlanController;
+use Rockapps\RkLaravel\Api\PushNotification\PushNotificationController;
 use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
 use Rockapps\RkLaravel\Api\System\SystemController;
 use Rockapps\RkLaravel\Api\User\UserController;
@@ -136,6 +137,13 @@ class Api
     {
         $api->put('plans/{id}', PlanController::class . '@update');
         $api->post('plans', PlanController::class . '@store');
+    }
+
+    public static function pushNotificationAdmin(Router $api, $customController = null)
+    {
+        $class = $customController ?? PushNotificationController::class;
+        $api->resource('push-notifications', $class);
+        $api->put('push-notifications/{id}/{status}', $class.'@changeStatus');
     }
 
     public static function subscriptions(Router $api)

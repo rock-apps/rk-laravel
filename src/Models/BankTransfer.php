@@ -69,6 +69,7 @@ use Rockapps\RkLaravel\Traits\States\BankTransferStateTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereValue($value)
  * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $transfered
+ * @property-read \Rockapps\RkLaravel\Models\BankAccount|null $bankAccount
  */
 class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

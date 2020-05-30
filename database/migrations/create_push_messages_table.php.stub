@@ -1,0 +1,46 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+
+class CreatePushMessagesTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('push_messages', function (Blueprint $table) {
+            $table->increments('id');
+
+            $table->string('status');
+            $table->text('data')->nullable();
+            $table->text('response')->nullable();
+            $table->dateTime('sent_at')->nullable();
+
+            $table->integer('push_notification_id')->unsigned()->index();
+            $table->foreign('push_notification_id')->references('id')->on('push_notifications');
+
+            $table->integer('user_device_id')->unsigned()->index();
+            $table->foreign('user_device_id')->references('id')->on('user_devices');
+
+            $table->integer('user_id')->unsigned()->index();
+            $table->foreign('user_id')->references('id')->on('users');
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('push_messages');
+    }
+}

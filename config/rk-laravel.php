@@ -44,5 +44,12 @@ return [
 
     'user' => [
         'transformer' => \Rockapps\RkLaravel\Transformers\UserTransformer::class,
+    ],
+    'push_notification' => [
+        'destination' => [
+            'ALL'=> function(){
+                return User::all();
+            },
+        ]
     ]
 ];

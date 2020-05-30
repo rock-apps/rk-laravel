@@ -1,0 +1,118 @@
+<?php
+
+namespace Rockapps\RkLaravel\Models;
+
+use EloquentFilter\Filterable;
+use Iben\Statable\Statable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Rockapps\RkLaravel\ModelFilters\PushNotificationFilter;
+use Rockapps\RkLaravel\Traits\States\PushNotificationStateTrait;
+
+/**
+ * Rockapps\RkLaravel\Models\PushNotification
+ *
+ * @property int $id
+ * @property string $name
+ * @property string $status
+ * @property string $type
+ * @property string $channel
+ * @property string $destination
+ * @property \Illuminate\Support\Carbon $scheduled_at
+ * @property string $title
+ * @property string|null $body
+ * @property \Illuminate\Support\Carbon|null $started_at
+ * @property \Illuminate\Support\Carbon|null $finished_at
+ * @property string|null $object_type
+ * @property int|null $object_id
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\PushMessage[] $pushMessages
+ * @property-read int|null $push_messages_count
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification filter($input = [], $filter = null)
+ * @method static bool|null forceDelete()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification newQuery()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\PushNotification onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification query()
+ * @method static bool|null restore()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereBody($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereChannel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereDestination($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereEndsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereFinishedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereLike($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereObjectId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereObjectType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereScheduledAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereStartedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereTitle($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\PushNotification withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\PushNotification withoutTrashed()
+ * @mixin \Eloquent
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
+ * @property-read int|null $state_history_count
+ */
+class PushNotification extends ModelBase
+{
+    use SoftDeletes, Filterable, Statable;
+    use PushNotificationStateTrait;
+
+    const STATUS_SENDING = 'SENDING';
+    const STATUS_SCHEDULED = 'SCHEDULED';
+    const STATUS_FINISHED = 'FINISHED';
+
+    const CHANNEL_PUSH = 'PUSH';
+
+    protected $attributes = [
+        'channel' => self::CHANNEL_PUSH,
+        'status' => self::STATUS_SCHEDULED,
+    ];
+
+    protected $dates=[
+        'scheduled_at',
+        'started_at',
+        'finished_at',
+    ];
+
+    protected $rules = [
+        'name' => 'required|string',
+        'channel' => 'required|string',
+        'type' => 'required|string',
+        'destination' => 'required|string',
+        'scheduled_at' => 'required|date',
+        'title' => 'required|string',
+        'body' => 'nullable|string',
+    ];
+
+    protected $fillable = [
+        'name',
+        'type',
+        'destination',
+        'scheduled_at',
+        'title',
+        'body',
+        'object_id',
+        'object_type'
+    ];
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(PushNotificationFilter::class);
+    }
+
+    public function pushMessages()
+    {
+        return $this->hasMany(PushMessage::class, 'push_notification_id', 'id');
+    }
+}
