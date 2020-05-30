@@ -47,6 +47,7 @@ class PushNotificationController extends ControllerBase
     {
         DB::beginTransaction();
         $pushNotification = new PushNotification($request->all());
+        $pushNotification->save();
         DB::commit();
 
         return $this->showOne($pushNotification, 201, PushNotificationTransformer::class);

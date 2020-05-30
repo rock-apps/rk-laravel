@@ -17,6 +17,7 @@ class PushNotificationTransformer extends TransformerAbstract
     {
         return [
             'id' => (int)$pushNotification->id,
+            'status' => (string)$pushNotification->status,
             'name' => (string)$pushNotification->name,
             'type' => (string)$pushNotification->type,
             'destination' => (string)$pushNotification->destination,

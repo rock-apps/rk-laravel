@@ -15,7 +15,7 @@ trait PushNotificationStateTrait
         'class' => PushNotification::class,
 
         // name of the graph (default is "default")
-        'graph' => 'PushNotification',
+        'graph' => 'push_notification',
 
         // property of your object holding the actual state (default is "state")
         'property_path' => 'status',
@@ -55,6 +55,7 @@ trait PushNotificationStateTrait
 
     public function SENDING()
     {
+        $this->started_at = now();
         $available_destinations = config('rk-laravel.push_notification.destination');
 
         if (!array_key_exists($this->destination, $available_destinations)) {
@@ -80,7 +81,7 @@ trait PushNotificationStateTrait
 
     public function FINISHED()
     {
-
+        $this->finished_at = now();
     }
 
 }

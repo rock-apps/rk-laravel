@@ -7,12 +7,6 @@ use Rockapps\RkLaravel\Models\User;
 
 class PushNotificationFilter extends ModelFilter
 {
-    /**
-     * Related Models that have ModelFilters as well as the method on the ModelFilter
-     * As [relationMethod => [input_key1, input_key2]].
-     *
-     * @var array
-     */
     public $relations = [];
 
     protected $blacklist = ['isActive'];
@@ -26,9 +20,39 @@ class PushNotificationFilter extends ModelFilter
         }
     }
 
-    public function isActive($value)
+    public function objectType($value)
     {
-        return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
+        return $this->where('object_type', $value);
+    }
+
+    public function objectId($value)
+    {
+        return $this->where('object_id', $value);
+    }
+
+    public function destination($value)
+    {
+        return $this->where('destination', $value);
+    }
+
+    public function type($value)
+    {
+        return $this->where('type', $value);
+    }
+
+    public function status($value)
+    {
+        return $this->where('status', $value);
+    }
+
+    public function scheduledAtStart($value)
+    {
+        return $this->whereDate('scheduled_at', '>=', $value);
+    }
+
+    public function scheduledAtEnd($value)
+    {
+        return $this->whereDate('scheduled_at', '<=', $value);
     }
 
 }

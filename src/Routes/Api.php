@@ -143,7 +143,7 @@ class Api
     {
         $class = $customController ?? PushNotificationController::class;
         $api->resource('push-notifications', $class);
-        $api->put('push-notifications/{id}/{status}', $class.'@changeStatus');
+        $api->put('push-notifications/{id}/status/{status}', $class.'@changeStatus');
     }
 
     public static function subscriptions(Router $api)

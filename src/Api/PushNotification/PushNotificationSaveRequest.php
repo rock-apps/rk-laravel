@@ -26,7 +26,7 @@ class PushNotificationSaveRequest extends RequestBase
     {
         return [
             'name' => 'required|string',
-            'channel' => 'required|string',
+            'channel' => 'nullable|string',
             'type' => 'required|string',
             'destination' => 'required|string',
             'scheduled_at' => 'required|date',

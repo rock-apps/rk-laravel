@@ -20,7 +20,7 @@ class CreatePushNotificationsTable extends Migration
             $table->string('type');
             $table->string('channel');
             $table->string('destination');
-            $table->date('scheduled_at');
+            $table->dateTime('scheduled_at');
             $table->string('title');
             $table->string('body')->nullable();
             $table->dateTime('started_at')->nullable();

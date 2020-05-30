@@ -5,7 +5,13 @@ namespace Rockapps\RkLaravel\Api\PushNotification;
 use Rockapps\RkLaravel\Api\RequestBase;
 
 /**
- * @queryParam is_active integer
+ * @queryParam object_type
+ * @queryParam object_id
+ * @queryParam destination
+ * @queryParam type
+ * @queryParam status
+ * @queryParam scheduled_at_start
+ * @queryParam scheduled_at_end
  */
 class PushNotificationIndexRequest extends RequestBase
 {
@@ -17,7 +23,13 @@ class PushNotificationIndexRequest extends RequestBase
     public function rules()
     {
         return [
-            'is_active' => 'sometimes|bool',
+            'object_type' => 'sometimes|string',
+            'object_id' => 'sometimes|integer',
+            'destination' => 'sometimes|string',
+            'type' => 'sometimes|string',
+            'status' => 'sometimes|string',
+            'scheduled_at_start' => 'sometimes|date',
+            'scheduled_at_end' => 'sometimes|date',
         ];
     }
 }
