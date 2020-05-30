@@ -49,6 +49,7 @@ class PushNotificationSending implements ShouldBroadcast, ShouldQueue
                 $pushMessage->push_notification_id = $pushNotification->id;
                 $pushMessage->save();
                 $pushMessage->send();
+
             }
         }
 
