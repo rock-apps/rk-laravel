@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
 use Rockapps\RkLaravel\ModelFilters\PlanFilter;
 use Rockapps\RkLaravel\Transformers\PlanTransformer;
@@ -103,7 +104,7 @@ use Rockapps\RkLaravel\Transformers\PlanTransformer;
  */
 class Plan extends ModelBase
 {
-    use Filterable;
+    use Filterable, SoftDeletes;
 
     public $transformer = PlanTransformer::class;
 

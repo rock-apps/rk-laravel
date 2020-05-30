@@ -42,8 +42,8 @@ class PagarMeBankAccount
             'type' => $type,
         ];
 
-        is_int((int)$agencia_dv) ? $data['agencia_dv'] = $agencia_dv : null;
-        is_int((int)$conta_dv) ? $data['conta_dv'] = $conta_dv : null;
+        !is_null($agencia_dv) ? $data['agencia_dv'] = (int) $agencia_dv : null;
+        !is_null($conta_dv) ? $data['conta_dv'] = (int) $conta_dv : null;
 
         $bank = false;
         try {

@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\ModelFilters\SubscriptionFilter;
@@ -76,7 +77,7 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  */
 class Subscription extends ModelBase
 {
-    use HasPayer, Statable, Filterable;
+    use HasPayer, Statable, Filterable, SoftDeletes;
     use SubscriptionStateTrait;
 
     const GATEWAY_PAGARME = 'PAGARME';
