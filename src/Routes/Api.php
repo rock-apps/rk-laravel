@@ -139,7 +139,7 @@ class Api
         $api->post('plans', PlanController::class . '@store');
     }
 
-    public static function pushNotificationAdmin(Router $api, $customController = null)
+    public static function pushNotificationsAdmin(Router $api, $customController = null)
     {
         $class = $customController ?? PushNotificationController::class;
         $api->resource('push-notifications', $class);
