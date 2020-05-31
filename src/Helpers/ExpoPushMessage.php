@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Helpers;
 
 use Exception;
 use ExponentPhpSDK\Expo;
+use Illuminate\Database\Eloquent\Model;
 use Rockapps\RkLaravel\Models\User;
 
 class ExpoPushMessage
@@ -123,7 +124,7 @@ class ExpoPushMessage
     }
 
     /**
-     * @param User $user
+     * @param User|Model $user
      * @return array|bool
      */
     public function sendToUser($user)
