@@ -69,10 +69,10 @@ class PushMessage extends ModelBase
     ];
 
     protected $rules = [
-        'push_notification_id' => 'required|string',
-        'user_device_id' => 'required|string',
-        'user_id' => 'required|string',
-        'data' => 'required|string',
+        'push_notification_id' => 'required|int',
+        'user_device_id' => 'required|int',
+        'user_id' => 'required|int',
+        'data' => 'nullable|string',
     ];
 
     protected $fillable = [
@@ -108,6 +108,6 @@ class PushMessage extends ModelBase
 
     public function device()
     {
-        return $this->hasOne(UserDevice::class, 'id', 'user_device_id');
+        return $this->hasOne(UserDevice::class, 'id', 'user_device_id')->withTrashed();
     }
 }

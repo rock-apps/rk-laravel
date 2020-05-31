@@ -26,6 +26,11 @@ class ExpoPushMessage
         return $expo->subscribe($channel, $token);
     }
 
+    public static function init()
+    {
+        return Expo::normalSetup();
+    }
+
     public static function unsubscribe($channel, $token)
     {
         $expo = self::init();
@@ -117,11 +122,6 @@ class ExpoPushMessage
         return $return;
     }
 
-    public static function init()
-    {
-        return Expo::normalSetup();
-    }
-
     /**
      * @param User $user
      * @return array|bool
@@ -157,8 +157,11 @@ class ExpoPushMessage
                 'notification' => $notification,
                 'channel' => $device
             ];
-            Sentry::capture('Erro no envio do Push', $data);
-            $push = json_encode($data);
+
+            if (config('rk-laravel.push_notification.send_to_sentry_on_error')) {
+                Sentry::capture('Erro no envio do Push', $data);
+            }
+            $push = $data;
         }
         return $push;
     }

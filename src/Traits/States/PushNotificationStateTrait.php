@@ -32,7 +32,7 @@ trait PushNotificationStateTrait
                 'to' => PushNotification::STATUS_SENDING,
             ],
             PushNotification::STATUS_FINISHED => [
-                'from' => [PushNotification::STATUS_SENDING],
+                'from' => [PushNotification::STATUS_SCHEDULED, PushNotification::STATUS_SENDING],
                 'to' => PushNotification::STATUS_FINISHED,
             ],
         ],

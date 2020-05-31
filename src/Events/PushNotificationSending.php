@@ -14,6 +14,7 @@ use Rockapps\RkLaravel\Models\PushMessage;
 use Rockapps\RkLaravel\Models\PushNotification;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Traits\States\PushNotificationStateTrait;
+use Rockapps\RkLaravel\Transformers\PushNotificationTransformer;
 
 class PushNotificationSending implements ShouldBroadcast, ShouldQueue
 {
@@ -39,7 +40,8 @@ class PushNotificationSending implements ShouldBroadcast, ShouldQueue
         }
 
         /** @var User[] $users */
-        $users = $available_destinations[$pushNotification->destination];
+        $users_closure = $available_destinations[$pushNotification->destination];
+        $users = $users_closure();
 
         foreach ($users as $user) {
             foreach ($user->devices as $device) {
@@ -49,13 +51,8 @@ class PushNotificationSending implements ShouldBroadcast, ShouldQueue
                 $pushMessage->push_notification_id = $pushNotification->id;
                 $pushMessage->save();
                 $pushMessage->send();
-
             }
         }
-
-        $pushNotification->apply(PushNotification::STATUS_FINISHED);
-        $pushNotification->save();
-
     }
 
     /**
@@ -65,7 +62,7 @@ class PushNotificationSending implements ShouldBroadcast, ShouldQueue
      */
     public function broadcastWith()
     {
-        return $this->pushNotification->transform();
+        return $this->pushNotification->transform(PushNotificationTransformer::class);
     }
 
     public function broadcastOn()

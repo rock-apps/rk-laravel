@@ -50,6 +50,8 @@ return [
             'ALL'=> function(){
                 return User::all();
             },
-        ]
+        ],
+        'remove_device_on_error' => true,
+        'send_to_sentry_on_error' => false,
     ]
 ];

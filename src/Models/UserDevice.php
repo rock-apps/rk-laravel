@@ -2,8 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use Rockapps\RkLaravel\Traits\HasAddress;
-use Rockapps\RkLaravel\Traits\HasAddresses;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Rockapps\RkLaravel\Models\UserDevice
@@ -31,6 +30,7 @@ use Rockapps\RkLaravel\Traits\HasAddresses;
  */
 class UserDevice extends ModelBase
 {
+    use SoftDeletes;
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
 }

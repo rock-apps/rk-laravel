@@ -115,4 +115,9 @@ class PushNotification extends ModelBase
     {
         return $this->hasMany(PushMessage::class, 'push_notification_id', 'id');
     }
+
+    protected function getGraph()
+    {
+        return 'push_notification'; // the SM config to use
+    }
 }

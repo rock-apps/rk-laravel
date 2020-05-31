@@ -28,7 +28,7 @@ class PushMessageSent extends Notification implements ShouldQueue
     public function __construct(PushMessage $pushMessage, PushNotification $pushNotification = null)
     {
         $this->pushMessage = $pushMessage;
-        if ($pushNotification) $pushNotification = $pushMessage->pushNotification;
+        if (!$pushNotification) $pushNotification = $pushMessage->pushNotification;
         $this->pushNotification = $pushNotification;
     }
 
@@ -46,6 +46,7 @@ class PushMessageSent extends Notification implements ShouldQueue
     {
         $pushNotification = $this->pushNotification;
         $pushMessage = $this->pushMessage;
+
         return
             [
                 'id' => $pushMessage->id,
@@ -73,7 +74,7 @@ class PushMessageSent extends Notification implements ShouldQueue
         $pushMessage = $this->pushMessage;
 
         $expo = new ExpoPushMessage();
-        $pushMessage->return = $expo->setTitle($this->pushNotification->title)
+        $return = $expo->setTitle($this->pushNotification->title)
             ->setBody($this->pushNotification->body)
             ->setData(
                 [
@@ -90,7 +91,30 @@ class PushMessageSent extends Notification implements ShouldQueue
                 $pushNotification->title,
                 $pushNotification->type
             )
-            ->sendToDevice($this->pushMessage->device);
+            ->sendToDevice($this->pushMessage->device->registration_id);
+
+        if (count($return) === 1 && array_key_exists('status', $return[0]) && $return[0]['status'] === 'ok') {
+            $pushMessage->status = PushMessage::STATUS_SUCCESS;
+            $pushMessage->sent_at = now();
+            $pushMessage->response = json_encode($return[0]);
+        } else {
+            $pushMessage->status = PushMessage::STATUS_ERROR;
+            $pushMessage->response = json_encode($return);
+            if (config('rk-laravel.push_notification.remove_device_on_error')) {
+                $pushMessage->device->delete();
+            }
+        }
         $pushMessage->save();
+
+        $remainingMessages = PushMessage::wherePushNotificationId($pushMessage->push_notification_id)
+            ->whereStatus(PushMessage::STATUS_WAITING)
+            ->count();
+
+        if ($remainingMessages === 0) {
+            $pushNotification = $pushMessage->pushNotification;
+            $pushNotification->apply(PushNotification::STATUS_FINISHED);
+            $pushNotification->finished_at = now();
+            $pushNotification->save();
+        }
     }
 }
