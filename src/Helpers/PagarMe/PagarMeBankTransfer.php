@@ -35,7 +35,6 @@ class PagarMeBankTransfer
             ]
         ];
 
-//dd($data);
         try {
             $pgm_transfer = PagarMe::initApi()->transfers()->create($data);
             dd($pgm_transfer);

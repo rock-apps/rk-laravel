@@ -26,7 +26,7 @@ class PagarMeCreditCard
             throw new ResourceException('O pagador não foi criado no gateway');
         }
         $data = [
-            'holder_name' => $holder_name,
+            'holder_name' => trim($holder_name),
             'number' => filter_var($number, FILTER_SANITIZE_NUMBER_INT),
             'expiration_date' => filter_var($expiration_date, FILTER_SANITIZE_NUMBER_INT),
             'cvv' => $cvv,

@@ -23,7 +23,6 @@ class SubscriptionFilter extends ModelFilter
         if ($user && $user->hasRole('admin')) {
             $this->whitelistMethod('subscriber');
             $this->whitelistMethod('subscriberType');
-            $this->withTrashed();
         }else{
             $this->where('subscriber_id', $user->id);
             $this->where('subscriber_type', User::class);

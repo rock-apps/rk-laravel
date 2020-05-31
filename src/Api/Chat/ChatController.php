@@ -86,7 +86,6 @@ class ChatController extends ControllerBase
         $user = Auth::getUser();
         $conversations = \Chat::conversations()->setUser($user)->get();
 
-//        dd($conversations);
         return $this->showAll($conversations, 201, ChatConversationTransformer::class);
     }
 
