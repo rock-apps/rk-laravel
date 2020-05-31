@@ -97,6 +97,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_password_resets_table',
             'create_push_notifications_table',
             'create_push_messages_table',
+            'create_failed_jobs_table',
         ];
 
         $publish = [];
