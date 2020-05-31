@@ -85,14 +85,14 @@ class Parameter extends ModelBase
 
     protected $rules = [
         'key' => 'required|string',
-        'group' => 'sometimes|string',
+        'group' => 'nullable|string',
         'type' => 'required|string',
-        'description' => 'sometimes|string',
-        'value' => 'sometimes|string',
-        'value_float' => 'sometimes|numeric',
-        'value_bool' => 'sometimes|bool',
-        'value_int' => 'sometimes|integer',
-        'value_currency' => 'sometimes|numeric',
+        'description' => 'nullable|string',
+        'value' => 'nullable|string',
+        'value_float' => 'nullable|numeric',
+        'value_bool' => 'nullable|bool',
+        'value_int' => 'nullable|integer',
+        'value_currency' => 'nullable|numeric',
     ];
 
     protected $fillable = [

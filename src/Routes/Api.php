@@ -64,6 +64,7 @@ class Api
 
     public static function parametersAdmin(Router $api)
     {
+        $api->get('parameters/{id}', ParameterController::class . '@show');
         $api->put('parameters/{id}', ParameterController::class . '@update');
     }
 

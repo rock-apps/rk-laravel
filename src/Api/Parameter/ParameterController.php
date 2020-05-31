@@ -58,5 +58,20 @@ class ParameterController extends ControllerBase
         return $this->showOne($parameter, 200, ParameterTransformer::class);
     }
 
+    /**
+     * Get specific Parameter
+     *
+     * @authenticated
+     * @transformer \Rockapps\RkLaravel\Transformers\ParameterTransformer
+     * @queryParam id required The id of the payment.
+     * @param int $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function show($id)
+    {
+        $parameter = Parameter::filter()->whereId($id)->firstOrFail();
+
+        return $this->showOne($parameter, 200, ParameterTransformer::class);
+    }
 
 }
