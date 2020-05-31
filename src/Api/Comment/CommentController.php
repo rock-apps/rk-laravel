@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\ModelFilters\CommentFilter;
 use Rockapps\RkLaravel\Models\Comment;
+use Rockapps\RkLaravel\Notifications\CommentDeleted;
 use Rockapps\RkLaravel\Transformers\CommentTransformer;
 
 /**
@@ -77,8 +78,12 @@ class CommentController extends ControllerBase
     public function destroy($id)
     {
         /** @var Comment $Comment */
-        $Comments = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
+        $Comment = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
         $Comment->delete();
+
+        if (method_exists($Comment->commenter, 'notify')) {
+            $Comment->commenter->notify(new CommentDeleted($Comment));
+        }
 
         return $this->successDelete();
     }
