@@ -105,9 +105,6 @@ class Parameter extends ModelBase
         'value_bool',
         'value_int',
         'value_currency',
-        'readonly',
-        'hidden',
-        'archived'
     ];
 
     public static function boot()
