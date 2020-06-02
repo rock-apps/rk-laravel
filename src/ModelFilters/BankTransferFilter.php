@@ -22,7 +22,10 @@ class BankTransferFilter extends ModelFilter
         /** @var User $user */
         $user = \Auth::getUser();
 
-        if (!$user) return null;
+        if (!$user) {
+            $this->where('owner_type', User::class);
+            $this->where('owner_id', 0);
+        };
 
         if ($user->hasRole('admin')) {
             $this->whitelistMethod('transfered');
