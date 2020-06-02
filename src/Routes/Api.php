@@ -113,6 +113,7 @@ class Api
     public static function webhooks(Router $api)
     {
         $api->get('webhooks-pagarme', PaymentController::class . '@webhooksPagarMe');
+        $api->post('webhooks-pagarme', PaymentController::class . '@webhooksPagarMe');
     }
 
     public static function payments(Router $api)
