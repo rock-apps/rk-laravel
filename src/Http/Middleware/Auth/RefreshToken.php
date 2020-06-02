@@ -9,11 +9,11 @@
  * file that was distributed with this source code.
  */
 
-namespace App\Http\Middleware\Auth;
+namespace Rockapps\RkLaravel\Http\Middleware\Auth;
 
 use Closure;
-use Tymon\JWTAuth\Exceptions\JWTException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use Tymon\JWTAuth\Exceptions\JWTException;
 
 class RefreshToken extends \Tymon\JWTAuth\Http\Middleware\BaseMiddleware
 {

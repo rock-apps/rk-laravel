@@ -9,9 +9,8 @@
  * file that was distributed with this source code.
  */
 
-namespace App\Http\Middleware\Auth;
+namespace Rockapps\RkLaravel\Http\Middleware\Auth;
 
-use App\Exceptions\AccessDeniedException;
 use Closure;
 use Illuminate\Contracts\Auth\Guard;
 use Rockapps\RkLaravel\Exceptions\ResourceException;

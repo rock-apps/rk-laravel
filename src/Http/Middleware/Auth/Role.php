@@ -9,9 +9,8 @@
  * file that was distributed with this source code.
  */
 
-namespace App\Http\Middleware\Auth;
+namespace Rockapps\RkLaravel\Http\Middleware\Auth;
 
-use App\Exceptions\AccessDeniedException;
 use Closure;
 use Illuminate\Contracts\Auth\Guard;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
@@ -49,7 +48,7 @@ class Role
         }
 
         if ($this->auth->guest() || !$request->user()->hasRole($roles)) {
-            $roles = \App\Models\Role::whereIn('name', $roles)->get();
+            $roles = \Rockapps\RkLaravel\Models\Role::whereIn('name', $roles)->get();
             $roles_array = [];
             foreach ($roles as $role) {
                 $roles_array[] = $role->display_name;

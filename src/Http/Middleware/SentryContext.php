@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace Rockapps\RkLaravel\Http\Middleware;
 
 use Closure;
 use Sentry\Laravel\SentryHandler;
