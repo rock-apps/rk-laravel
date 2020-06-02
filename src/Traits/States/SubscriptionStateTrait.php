@@ -63,6 +63,13 @@ trait SubscriptionStateTrait
                 ],
                 'to' => Subscription::STATUS_ACTIVE_MANUAL,
             ],
+            Subscription::STATUS_ENDED => [
+                'from' => [
+                    subscription::STATUS_TRIALING,
+                    subscription::STATUS_PAID,
+                ],
+                'to' => Subscription::STATUS_ENDED,
+            ],
         ],
         'callbacks' => [
             'after' => [
@@ -108,6 +115,11 @@ trait SubscriptionStateTrait
 
         if (!$this->current_period_end) $this->current_period_end = now();
 
+    }
+
+    public function ENDED()
+    {
+//        if (!$this->current_period_end) $this->current_period_end = now();
     }
 
 

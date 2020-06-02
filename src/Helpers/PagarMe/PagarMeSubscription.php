@@ -9,7 +9,6 @@ use Rockapps\RkLaravel\Exceptions\IntegrationException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
-use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\Subscription;
 
 class PagarMeSubscription
@@ -118,9 +117,9 @@ class PagarMeSubscription
             }
         }
 
-        if ($subscription->status !== $new_status) {
-            $subscription->apply($new_status);
-        }
+//        if ($subscription->status !== $new_status) {
+//            $subscription->apply($new_status);
+//        }
         $subscription->save();
         return $subscription;
     }

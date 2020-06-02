@@ -134,7 +134,6 @@ class SubscriptionController extends ControllerBase
         /** @var Plan $plan */
         $plan = Plan::filter()->whereId($request->get('plan_id'))->firstOrFail();
         /** @var CreditCard $card */
-
         $card = CreditCard::filter()->whereId($request->get('credit_card_id'))->firstOrFail();
 
         $subscription = new Subscription();

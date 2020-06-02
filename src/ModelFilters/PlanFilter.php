@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\ModelFilters;
 
 use EloquentFilter\ModelFilter;
+use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Models\User;
 
 class PlanFilter extends ModelFilter
@@ -21,9 +22,12 @@ class PlanFilter extends ModelFilter
     {
         /** @var User $user */
         $user = \Auth::getUser();
-        if (!$user->hasRole('admin')) {
-            $this->where('active', true);
+        if ($user->hasRole('admin')) {
             $this->withTrashed();
+            $this->whitelistMethod('isActive');
+        }else{
+            $this->where('active', true);
+            $this->where('gateway',Plan::GATEWAY_PAGARME);
         }
     }
 

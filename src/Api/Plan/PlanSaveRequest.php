@@ -38,7 +38,7 @@ class PlanSaveRequest extends RequestBase
             'color' => 'nullable|string',
             'charges' => 'nullable|numeric',
             'installments' => 'nullable|numeric',
-            'active' => 'required|boolean',
+            'active' => 'nullable|boolean',
             'invoice_reminder' => 'required|numeric',
             'comments_operator' => 'nullable|string',
         ];

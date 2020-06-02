@@ -148,10 +148,11 @@ class Plan extends ModelBase
         'invoice_reminder',
         'comments_operator',
     ];
+
     protected $rules = [
         'value' => 'required|numeric',
         'name' => 'required|string',
-        'gateway' => 'required|string',
+        'gateway' => 'required|string|in:MANUAL,PAGARME',
         'days' => 'required|numeric',
         'trial_days' => 'required|numeric',
         'payment_method' => 'nullable|string',
