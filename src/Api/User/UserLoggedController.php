@@ -36,11 +36,13 @@ class UserLoggedController extends ControllerBase
     {
         /** @var User $user */
         $user = Auth::getUser();
-        $device = UserDevice::whereRegistrationId($registration_id)->get()->first();
+        /** @var UserDevice $device */
+        $device = UserDevice::whereRegistrationId($registration_id)->withTrashed()->get()->first();
 
         if ($device) {
             $device->user_id = $user->id;
             $device->save();
+            $device->restore();
         } else {
             UserDevice::create([
                 'user_id' => $user->id,
