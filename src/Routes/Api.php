@@ -5,7 +5,6 @@ namespace Rockapps\RkLaravel\Routes;
 
 use Dingo\Api\Routing\Router;
 use Rockapps\RkLaravel\Api\Address\AddressController;
-use Rockapps\RkLaravel\Api\Auth\AuthController;
 use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
@@ -21,9 +20,8 @@ use Rockapps\RkLaravel\Api\User\UserLoggedController;
 
 class Api
 {
-    public static function auth(Router $api, $customController = null)
+    public static function auth(Router $api, $class = UserLoggedController::class)
     {
-        $class = $customController ?? AuthController::class;
         $api->group(['prefix' => 'auth'], function (Router $api) use ($class) {
             $api->post('login', $class . '@login');
             $api->post('signup/{role}', $class . '@signUp');
@@ -34,99 +32,97 @@ class Api
         });
     }
 
-    public static function userLogged(Router $api)
+    public static function userLogged(Router $api, $class = UserLoggedController::class)
     {
-        $api->get('user/me', UserLoggedController::class . '@me');
-        $api->put('user/me', UserLoggedController::class . '@updateMe');
-        $api->post('user/invite', UserLoggedController::class . '@invite');
-        $api->post('user/device/{registration_id}', UserLoggedController::class . '@addDevice');
-        $api->delete('user/device/{registration_id}', UserLoggedController::class . '@removeDevice');
+        $api->get('user/me', $class . '@me');
+        $api->put('user/me', $class . '@updateMe');
+        $api->post('user/invite', $class . '@invite');
+        $api->post('user/device/{registration_id}', $class . '@addDevice');
+        $api->delete('user/device/{registration_id}', $class . '@removeDevice');
     }
 
-    public static function system(Router $api)
+    public static function system(Router $api, $class = SystemController::class)
     {
-        $api->get('system/roles', SystemController::class . '@roleGetAll');
-        $api->get('system/permissions', SystemController::class . '@permissionGetAll');
+        $api->get('system/roles', $class . '@roleGetAll');
+        $api->get('system/permissions', $class . '@permissionGetAll');
     }
 
-    public static function notifications(Router $api)
+    public static function notifications(Router $api, $class = NotificationController::class)
     {
-        $api->get('notifications', NotificationController::class . '@index');
-        $api->get('notifications/unread', NotificationController::class . '@indexUnread');
-        $api->put('notifications/read/all', NotificationController::class . '@markAllAsRead');
-        $api->put('notifications/read/{id}', NotificationController::class . '@markAsRead');
+        $api->get('notifications', $class . '@index');
+        $api->get('notifications/unread', $class . '@indexUnread');
+        $api->put('notifications/read/all', $class . '@markAllAsRead');
+        $api->put('notifications/read/{id}', $class . '@markAsRead');
     }
 
-    public static function parameters(Router $api)
+    public static function parameters(Router $api, $class = ParameterController::class)
     {
-        $api->get('parameters', ParameterController::class . '@index');
+        $api->get('parameters', $class . '@index');
     }
 
-    public static function parametersAdmin(Router $api)
+    public static function parametersAdmin(Router $api, $class = ParameterController::class)
     {
-        $api->get('parameters/{id}', ParameterController::class . '@show');
-        $api->put('parameters/{id}', ParameterController::class . '@update');
+        $api->get('parameters/{id}', $class . '@show');
+        $api->put('parameters/{id}', $class . '@update');
     }
 
-    public static function bankAccounts(Router $api)
+    public static function bankAccounts(Router $api, $class = BankAccountController::class)
     {
-        $api->get('bank-accounts', BankAccountController::class . '@index');
-//        $api->get('bank-accounts/{id}',BankAccountController::class. '@show');
-        $api->post('bank-accounts', BankAccountController::class . '@store');
-        $api->delete('bank-accounts/{id}', BankAccountController::class . '@destroy');
+        $api->get('bank-accounts', $class . '@index');
+//        $api->get('bank-accounts/{id}',$class. '@show');
+        $api->post('bank-accounts', $class . '@store');
+        $api->delete('bank-accounts/{id}', $class . '@destroy');
     }
 
-    public static function creditCards(Router $api)
+    public static function creditCards(Router $api, $class = CreditCardController::class)
     {
-        $api->get('credit-cards', CreditCardController::class . '@index');
-//        $api->get('credit-cards/{id}',CreditCardController::class. '@show');
-        $api->post('credit-cards', CreditCardController::class . '@store');
-        $api->delete('credit-cards/{id}', CreditCardController::class . '@destroy');
-        $api->put('credit-cards/{id}/default', CreditCardController::class . '@setDefault');
+        $api->get('credit-cards', $class . '@index');
+//        $api->get('credit-cards/{id}',$class. '@show');
+        $api->post('credit-cards', $class . '@store');
+        $api->delete('credit-cards/{id}', $class . '@destroy');
+        $api->put('credit-cards/{id}/default', $class . '@setDefault');
     }
 
-    public static function comments(Router $api, $customClass = null)
+    public static function comments(Router $api, $class = CommentController::class)
     {
-        $class = $customClass ?? CommentController::class;
         $api->post('comments', $class . '@store');
     }
 
-    public static function commentsAdmin(Router $api, $customClass = null)
+    public static function commentsAdmin(Router $api, $class = CommentController::class)
     {
-        $class = $customClass ?? CommentController::class;
         $api->put('comments/{id}', $class . '@update');
         $api->get('comments', $class . '@index');
         $api->get('comments/{id}',$class. '@show');
         $api->delete('comments/{id}', $class . '@destroy');
     }
 
-    public static function addresses(Router $api)
+    public static function addresses(Router $api, $class = AddressController::class)
     {
-        $api->get('addresses', AddressController::class . '@index');
-        $api->get('addresses/{id}', AddressController::class . '@show');
-        $api->post('addresses', AddressController::class . '@store');
-        $api->delete('addresses/{id}', AddressController::class . '@destroy');
-        $api->put('addresses/{id}', AddressController::class . '@update');
-        $api->put('addresses/{id}/default', AddressController::class . '@setDefault');
+        $api->get('addresses', $class . '@index');
+        $api->get('addresses/{id}', $class . '@show');
+        $api->post('addresses', $class . '@store');
+        $api->delete('addresses/{id}', $class . '@destroy');
+        $api->put('addresses/{id}', $class . '@update');
+        $api->put('addresses/{id}/default', $class . '@setDefault');
     }
 
-    public static function webhooks(Router $api)
+    public static function webhooks(Router $api, $class = PaymentController::class)
     {
-        $api->get('webhooks-pagarme', PaymentController::class . '@webhooksPagarMe');
-        $api->post('webhooks-pagarme', PaymentController::class . '@webhooksPagarMe');
+        $api->get('webhooks-pagarme', $class . '@webhooksPagarMe');
+        $api->post('webhooks-pagarme', $class . '@webhooksPagarMe');
     }
 
-    public static function payments(Router $api)
+    public static function payments(Router $api, $class = PaymentController::class)
     {
-        $api->get('payments', PaymentController::class . '@index');
-        $api->get('payments/{id}', PaymentController::class . '@show');
+        $api->get('payments', $class . '@index');
+        $api->get('payments/{id}', $class . '@show');
     }
 
-    public static function paymentsAdmin(Router $api)
+    public static function paymentsAdmin(Router $api, $class = PaymentController::class)
     {
-        $api->post('payments', PaymentController::class . '@store');
-        $api->put('payments/{id}', PaymentController::class . '@update');
-        $api->put('payments/{id}/status/{status}', PaymentController::class . '@changeStatus');
+        $api->post('payments', $class . '@store');
+        $api->put('payments/{id}', $class . '@update');
+        $api->put('payments/{id}/status/{status}', $class . '@changeStatus');
     }
 
     public static function plans(Router $api)
@@ -135,15 +131,14 @@ class Api
         $api->get('plans/{id}', PlanController::class . '@show');
     }
 
-    public static function plansAdmin(Router $api)
+    public static function plansAdmin(Router $api, $class = PushNotificationController::class)
     {
-        $api->put('plans/{id}', PlanController::class . '@update');
-        $api->post('plans', PlanController::class . '@store');
+        $api->put('plans/{id}', $class . '@update');
+        $api->post('plans', $class . '@store');
     }
 
-    public static function pushNotificationsAdmin(Router $api, $customController = null)
+    public static function pushNotificationsAdmin(Router $api, $class = PushNotificationController::class)
     {
-        $class = $customController ?? PushNotificationController::class;
         $api->resource('push-notifications', $class);
         $api->put('push-notifications/{id}/status/{status}', $class.'@changeStatus');
     }
@@ -156,21 +151,20 @@ class Api
         $api->put('subscriptions/{id}/cancel', SubscriptionController::class . '@cancel');
     }
 
-    public static function subscriptionsAdmin(Router $api)
+    public static function subscriptionsAdmin(Router $api, $class = SubscriptionController::class)
     {
-        $api->post('subscriptions', SubscriptionController::class . '@store');
-        $api->put('subscriptions/{id}', SubscriptionController::class . '@update');
+        $api->post('subscriptions', $class . '@store');
+        $api->put('subscriptions/{id}', $class . '@update');
     }
 
-    public static function users(Router $api)
+    public static function users(Router $api, $class = UserController::class)
     {
-        $api->get('users', UserController::class . '@index');
-        $api->get('users/{id}', UserController::class . '@show');
+        $api->get('users', $class . '@index');
+        $api->get('users/{id}', $class . '@show');
     }
 
-    public static function usersAdmin(Router $api, $customClass = null)
+    public static function usersAdmin(Router $api, $class = UserController::class)
     {
-        $class = $customClass ?? UserController::class;
         $api->put('users/{id}', $class . '@update');
         $api->post('users', $class . '@store');
         $api->post('users/{user_id}/role/{role_id}', $class . '@roleAdd');
