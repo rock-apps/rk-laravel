@@ -214,18 +214,18 @@ class Subscription extends ModelBase
 
     public function payments()
     {
-        return $this->hasMany(Payment::class, 'subscription_id', 'id');
+        return $this->hasMany(Payment::class, 'subscription_id', 'id')->withTrashed();
     }
 
     public function plan()
     {
 //        return $this->hasOne(Plan::class,'id','plan_id');
-        return $this->belongsTo(Plan::class);
+        return $this->belongsTo(Plan::class)->withTrashed();
     }
 
     public function creditCard()
     {
-        return $this->belongsTo(CreditCard::class);
+        return $this->belongsTo(CreditCard::class)->withTrashed();
     }
 
     public function subscriber()
