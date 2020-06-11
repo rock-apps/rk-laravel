@@ -20,6 +20,7 @@ class Kernel extends ConsoleKernel
      */
     protected $commands = [
 //        TournamentsFillWithBots::class,
+//        TournamentsFillWithBots::class,
     ];
 
     /**
