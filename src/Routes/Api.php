@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Routes;
 
 use Dingo\Api\Routing\Router;
 use Rockapps\RkLaravel\Api\Address\AddressController;
+use Rockapps\RkLaravel\Api\Auth\AuthController;
 use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
@@ -20,7 +21,7 @@ use Rockapps\RkLaravel\Api\User\UserLoggedController;
 
 class Api
 {
-    public static function auth(Router $api, $class = UserLoggedController::class)
+    public static function auth(Router $api, $class = AuthController::class)
     {
         $api->group(['prefix' => 'auth'], function (Router $api) use ($class) {
             $api->post('login', $class . '@login');
@@ -125,13 +126,13 @@ class Api
         $api->put('payments/{id}/status/{status}', $class . '@changeStatus');
     }
 
-    public static function plans(Router $api)
+    public static function plans(Router $api, $class = PlanController::class)
     {
-        $api->get('plans', PlanController::class . '@index');
-        $api->get('plans/{id}', PlanController::class . '@show');
+        $api->get('plans', $class . '@index');
+        $api->get('plans/{id}', $class . '@show');
     }
 
-    public static function plansAdmin(Router $api, $class = PushNotificationController::class)
+    public static function plansAdmin(Router $api, $class = PlanController::class)
     {
         $api->put('plans/{id}', $class . '@update');
         $api->post('plans', $class . '@store');
@@ -143,12 +144,12 @@ class Api
         $api->put('push-notifications/{id}/status/{status}', $class.'@changeStatus');
     }
 
-    public static function subscriptions(Router $api)
+    public static function subscriptions(Router $api, $class = SubscriptionController::class)
     {
-        $api->get('subscriptions', SubscriptionController::class . '@index');
-        $api->get('subscriptions/{id}', SubscriptionController::class . '@show');
-        $api->post('subscriptions/subscribe', SubscriptionController::class . '@subscribe');
-        $api->put('subscriptions/{id}/cancel', SubscriptionController::class . '@cancel');
+        $api->get('subscriptions', $class . '@index');
+        $api->get('subscriptions/{id}', $class . '@show');
+        $api->post('subscriptions/subscribe', $class . '@subscribe');
+        $api->put('subscriptions/{id}/cancel', $class . '@cancel');
     }
 
     public static function subscriptionsAdmin(Router $api, $class = SubscriptionController::class)
