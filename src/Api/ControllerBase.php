@@ -13,7 +13,7 @@ use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Validator;
 use JWTAuth;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Exceptions\RequestValidationException;
 use Rockapps\RkLaravel\Models\User;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Exceptions\TokenExpiredException;
@@ -60,7 +60,7 @@ class ControllerBase extends BaseController
     public function checkValidator($validator, $message = 'Requisiçao Inválida', $code = 500)
     {
         if ($validator->errors()->count()) {
-            throw new ResourceException($message, $validator->errors());
+            throw new RequestValidationException($message, $validator->errors());
         }
         return true;
     }

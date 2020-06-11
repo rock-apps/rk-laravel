@@ -3,7 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Exceptions\StoreResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Sentry\Severity;
 use Watson\Validating\ValidatingTrait;
@@ -52,7 +52,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
             if (\App::environment('testing')) {
                 \var_dump($errors,$options, $this->toArray());
             }
-            throw new ResourceException($this->validationMessages['error.save'], $errors);
+            throw new StoreResourceException($this->validationMessages['error.save'], $errors);
         }
         return true;
     }
