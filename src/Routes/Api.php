@@ -8,6 +8,7 @@ use Rockapps\RkLaravel\Api\Address\AddressController;
 use Rockapps\RkLaravel\Api\Auth\AuthController;
 use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
 use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
+use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
@@ -127,6 +128,13 @@ class Api
     {
         $api->get('payments', $class . '@index');
         $api->get('payments/{id}', $class . '@show');
+    }
+
+    public static function chats(Router $api, $class = ChatController::class)
+    {
+        $api->post('chats', $class . '@store');
+        $api->get('chats', $class . '@index');
+        $api->get('chats/{chat_id}/{page}', $class . '@indexMessages');
     }
 
     public static function paymentsAdmin(Router $api, $class = PaymentController::class)
