@@ -88,6 +88,10 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  * @property int|null $subscription_id
  * @property-read \Rockapps\RkLaravel\Models\Subscription $subscription
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Payment whereSubscriptionId($value)
+ * @property string $direction
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Payment whereDirection($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankTransfer[] $bankTransfers
+ * @property-read int|null $bank_transfers_count
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -127,6 +131,12 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::GATEWAY_BANK_TRANSFER,
     ];
 
+    const DIRECTION_INCOME = 'INCOME';
+    const DIRECTION_OUTCOME = 'OUTCOME';
+    const DIRECTIONS = [
+        self::DIRECTION_INCOME,
+        self::DIRECTION_OUTCOME,
+    ];
 
     protected $casts = [
         'value' => 'float',
@@ -142,6 +152,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     protected $attributes = [
         'status' => self::STATUS_NOT_STARTED,
         'async' => false,
+        'direction' => self::DIRECTION_INCOME,
     ];
     protected $fillable = [
         'credit_card_id',
@@ -151,6 +162,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'boleto_expiration_date',
         'boleto_barcode',
         'value',
+        'direction',
         'status',
         'async',
         'pgm_transaction_id',
@@ -271,7 +283,12 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     public function subscription()
     {
-        return $this->hasOne(Subscription::class, 'id', 'subscription_id');
+        return $this->hasOne(Subscription::class, 'id', 'subscription_id')->withTrashed();
+    }
+
+    public function bankTransfers()
+    {
+        return $this->hasMany(BankTransfer::class, 'payment_id', 'id')->withTrashed();
     }
 
     /**

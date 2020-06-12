@@ -27,6 +27,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereBeginsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereEndsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @method static bool|null forceDelete()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\UserDevice onlyTrashed()
+ * @method static bool|null restore()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\UserDevice whereDeletedAt($value)
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\UserDevice withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\UserDevice withoutTrashed()
  */
 class UserDevice extends ModelBase
 {

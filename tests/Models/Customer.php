@@ -121,6 +121,8 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereLongitude($value)
  * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
  * @property-read int|null $media_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankAccount[] $bankAccounts
+ * @property-read int|null $bank_accounts_count
  */
 class Customer extends User implements PayerInterface, FavoriterInterface, CommenterInterface
 {

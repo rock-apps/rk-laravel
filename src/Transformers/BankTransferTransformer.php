@@ -24,6 +24,7 @@ class BankTransferTransformer extends TransformerAbstract
             'comments_operator' => null,
             'bank_account_id' => (int)$bankTransfer->bank_account_id,
             'status' => (string)$bankTransfer->status,
+            'payment_id' => (int)$bankTransfer->payment_id,
             'value' => (float)$bankTransfer->value,
             'fee' => (float)$bankTransfer->fee,
             'type' => (string)$bankTransfer->type,

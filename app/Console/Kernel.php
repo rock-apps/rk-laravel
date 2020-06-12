@@ -4,10 +4,6 @@ namespace App\Console;
 
 
 use App;
-use App\Console\Commands\CombatsGoToNextRound;
-use App\Console\Commands\DevSendTournamentsBroadcast;
-use App\Console\Commands\RoundsBotsAnswerQuestion;
-use App\Console\Commands\TournamentsFillWithBots;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 

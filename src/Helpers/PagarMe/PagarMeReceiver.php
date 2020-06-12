@@ -19,7 +19,7 @@ class PagarMeReceiver
      * @param array $data
      * @return bool|BankAccount
      */
-    public static function create(BankAccount $bankAccount, $transfer_interval = 'monthly', $transfer_enabled = true, $transfer_day = 5, $data = [])
+    public static function save(BankAccount $bankAccount, $transfer_interval = 'monthly', $transfer_enabled = true, $transfer_day = 5, $data = [])
     {
         if (!$bankAccount) throw new ResourceException('Preencha a conta bancária');
         if (!$transfer_interval) throw new ResourceException('Preencha o intervalo de transferência');

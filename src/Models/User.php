@@ -111,6 +111,8 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereLongitude($value)
  * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
  * @property-read int|null $media_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankAccount[] $bankAccounts
+ * @property-read int|null $bank_accounts_count
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia
 {
@@ -123,6 +125,8 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     use Filterable;
     use HasMediaTrait;
 
+    const GENDER_MALE = 'MALE';
+    const GENDER_FEMALE = 'FEMALE';
     public $fillable_admin = [
         'admin_comments',
         'can_pay_with_bank',
@@ -132,6 +136,8 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'suspended',
     ];
     public $transformer = UserTransformer::class;
+
+    // Disable Laravel's mass assignment protection
     protected $casts = [
         'is_biker_active' => 'int',
     ];
@@ -158,10 +164,6 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'can_pay_with_cc',
         'suspended',
     ];
-
-    // Disable Laravel's mass assignment protection
-    const GENDER_MALE = 'MALE';
-    const GENDER_FEMALE = 'FEMALE';
     protected $guarded = [];
 
     protected $rules = [

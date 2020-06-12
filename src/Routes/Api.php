@@ -7,6 +7,7 @@ use Dingo\Api\Routing\Router;
 use Rockapps\RkLaravel\Api\Address\AddressController;
 use Rockapps\RkLaravel\Api\Auth\AuthController;
 use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
+use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
@@ -73,6 +74,15 @@ class Api
 //        $api->get('bank-accounts/{id}',$class. '@show');
         $api->post('bank-accounts', $class . '@store');
         $api->delete('bank-accounts/{id}', $class . '@destroy');
+    }
+
+    public static function bankTransfers(Router $api, $class = BankTransferController::class)
+    {
+        $api->get('bank-transfers', $class . '@index');
+        $api->put('bank-transfers/{id}', $class . '@update');
+        $api->get('bank-transfers/{id}',$class. '@show');
+        $api->post('bank-transfers', $class . '@store');
+        $api->delete('bank-transfers/{id}', $class . '@destroy');
     }
 
     public static function creditCards(Router $api, $class = CreditCardController::class)

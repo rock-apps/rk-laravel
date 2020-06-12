@@ -74,6 +74,11 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  * @method static Builder|Subscription whereEndsWith($column, $value, $boolean = 'and')
  * @method static Builder|Subscription whereLike($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription onlyActive()
+ * @method static bool|null forceDelete()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Subscription onlyTrashed()
+ * @method static bool|null restore()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Subscription withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Subscription withoutTrashed()
  */
 class Subscription extends ModelBase
 {
@@ -135,7 +140,7 @@ class Subscription extends ModelBase
         'mode' => 'required',
         'gateway' => 'required|in:PAGARME,MANUAL',
         'comments_operator' => 'nullable|string',
-        'plan_id' => 'required|numeric',
+        'plan_id' => 'required|numeric|exists:plans',
         'subscriber_type' => 'required|string',
         'subscriber_id' => 'required|numeric',
         'subscribed_at' => 'nullable|date',

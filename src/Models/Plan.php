@@ -101,6 +101,11 @@ use Rockapps\RkLaravel\Transformers\PlanTransformer;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereEndsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereLike($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereHeadline($value)
+ * @method static bool|null forceDelete()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Plan onlyTrashed()
+ * @method static bool|null restore()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Plan withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Plan withoutTrashed()
  */
 class Plan extends ModelBase
 {

@@ -19,6 +19,7 @@ trait BankTransferStateTrait
 
         // list of all possible states
         'states' => [
+            BankTransfer::STATUS_REQUESTED,
             BankTransfer::STATUS_TRANSFERRED,
             BankTransfer::STATUS_PROCESSING,
             BankTransfer::STATUS_CANCELED,
@@ -29,19 +30,19 @@ trait BankTransferStateTrait
         // list of all possible transitions
         'transitions' => [
             BankTransfer::STATUS_TRANSFERRED => [
-                'from' => [BankTransfer::STATUS_PROCESSING, BankTransfer::STATUS_PENDING_TRANSFER],
+                'from' => [BankTransfer::STATUS_REQUESTED,BankTransfer::STATUS_PROCESSING, BankTransfer::STATUS_PENDING_TRANSFER],
                 'to' => BankTransfer::STATUS_TRANSFERRED,
             ],
             BankTransfer::STATUS_PROCESSING => [
-                'from' => [BankTransfer::STATUS_PENDING_TRANSFER],
+                'from' => [BankTransfer::STATUS_REQUESTED,BankTransfer::STATUS_PENDING_TRANSFER],
                 'to' => BankTransfer::STATUS_PROCESSING,
             ],
             BankTransfer::STATUS_CANCELED => [
-                'from' => [BankTransfer::STATUS_PROCESSING, BankTransfer::STATUS_PENDING_TRANSFER],
+                'from' => [BankTransfer::STATUS_REQUESTED,BankTransfer::STATUS_PROCESSING, BankTransfer::STATUS_PENDING_TRANSFER],
                 'to' => BankTransfer::STATUS_CANCELED,
             ],
             BankTransfer::STATUS_FAILED => [
-                'from' => [BankTransfer::STATUS_PROCESSING, BankTransfer::STATUS_PENDING_TRANSFER],
+                'from' => [BankTransfer::STATUS_REQUESTED,BankTransfer::STATUS_PROCESSING, BankTransfer::STATUS_PENDING_TRANSFER],
                 'to' => BankTransfer::STATUS_FAILED,
             ],
         ],

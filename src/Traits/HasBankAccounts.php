@@ -18,4 +18,15 @@ trait HasBankAccounts
     {
         return $this->morphMany(BankAccount::class, 'owner');
     }
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|object|BankAccount|null
+     */
+    public function bankAccountDefault()
+    {
+        return BankAccount::whereOwnerType(get_called_class())
+            ->whereOwnerId($this->id)
+            ->where('default',1)
+            ->first();
+    }
 }

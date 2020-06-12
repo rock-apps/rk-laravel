@@ -19,6 +19,7 @@ class CreatePaymentsTable extends Migration
             $table->boolean('async')->default(0);
 
             $table->string('status');
+            $table->string('direction')->default(\Rockapps\RkLaravel\Models\Payment::DIRECTION_INCOME);
 
             $table->dateTime('paid_at')->nullable();
 
