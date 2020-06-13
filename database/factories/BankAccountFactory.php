@@ -38,7 +38,7 @@ $factory->state(\Rockapps\RkLaravel\Models\BankAccount::class, 'pgm', function (
         $faker->randomElement(\Rockapps\RkLaravel\Models\BankAccount::TYPES)
     );
 
-    $account = PagarMeReceiver::create($account, 'monthly', true, 5);
+    $account = PagarMeReceiver::save($account, 'monthly', true, 5);
 
     $account->id = null;
 

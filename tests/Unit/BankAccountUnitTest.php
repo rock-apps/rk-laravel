@@ -35,7 +35,7 @@ class BankAccountUnitTest extends UnitTestCase
         $this->assertNotEmpty($bank->pgm_bank_id);
         $this->assertEquals($company->bankAccounts()->first()->id, $bank->id);
 
-        $bank = PagarMeReceiver::create($bank, 'monthly', true, 5);
+        $bank = PagarMeReceiver::save($bank, 'monthly', true, 5);
         $this->assertNotEmpty($bank->pgm_recipient_id);
 
         /** @var BankAccount $bank2 */

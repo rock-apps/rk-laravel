@@ -140,7 +140,7 @@ class Subscription extends ModelBase
         'mode' => 'required',
         'gateway' => 'required|in:PAGARME,MANUAL',
         'comments_operator' => 'nullable|string',
-        'plan_id' => 'required|numeric|exists:plans',
+        'plan_id' => 'required|numeric|exists:plans,id',
         'subscriber_type' => 'required|string',
         'subscriber_id' => 'required|numeric',
         'subscribed_at' => 'nullable|date',
