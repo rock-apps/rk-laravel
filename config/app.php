@@ -196,6 +196,7 @@ return [
         \QCod\Gamify\GamifyServiceProvider::class,
         \Spatie\Tags\TagsServiceProvider::class,
         \Spatie\MediaLibrary\MediaLibraryServiceProvider::class,
+        \geekcom\ValidatorDocs\ValidatorProvider::class,
     ],
 
     /*

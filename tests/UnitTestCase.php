@@ -121,6 +121,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
             \QCod\Gamify\GamifyServiceProvider::class,
             \Sebdesign\SM\ServiceProvider::class,
             \Spatie\Tags\TagsServiceProvider::class,
+            \geekcom\ValidatorDocs\ValidatorProvider::class
 
         ];
     }
