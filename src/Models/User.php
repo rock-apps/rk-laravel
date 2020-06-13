@@ -258,6 +258,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         // check for overrides, then remove any empty rules
         $rules = (empty($rules)) ? $this->rules : $rules;
 
+//        $rules['document'] = "nullable|cpf|unique:users,document,$this->id,id";
         $rules['email'] = "required|email|unique:users,email,$this->id,id";
 
         foreach ($rules as $field => $rls) {
