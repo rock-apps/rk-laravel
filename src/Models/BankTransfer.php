@@ -84,14 +84,14 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const TYPE_CREDITO_CONTA = 'CREDITO_EM_CONTA';
     const TYPE_MANUAL = 'MANUAL';
     const TYPE_NEW = 'NEW';
-    const TYPES = [self::TYPE_DOC, self::TYPE_TED, self::TYPE_CREDITO_CONTA, self::TYPE_MANUAL];
+    const TYPES = [self::TYPE_NEW, self::TYPE_DOC, self::TYPE_TED, self::TYPE_CREDITO_CONTA, self::TYPE_MANUAL];
 
     const GATEWAY_PAGARME_TRANSFER = 'PAGARME_TRANSFER';
     const GATEWAY_PAGARME_PAYMENT_SPLIT = 'PAGARME_PAYMENT_SPLIT';
     const GATEWAY_MANUAL = 'MANUAL';
     const GATEWAYS = [self::GATEWAY_MANUAL, self::GATEWAY_PAGARME_TRANSFER,self::GATEWAY_PAGARME_PAYMENT_SPLIT];
 
-    const STATUS_REQUESTED = 'STATUS_REQUESTED'; // Não faz parte do PAGARME
+    const STATUS_REQUESTED = 'REQUESTED'; // Não faz parte do PAGARME
     const STATUS_PENDING_TRANSFER = 'PENDING_TRANSFER';
     const STATUS_TRANSFERRED = 'TRANSFERRED';
     const STATUS_FAILED = 'FAILED';
@@ -135,7 +135,7 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'status' => 'required',
         'fee' => 'required|numeric|min:0',
         'value' => 'required|numeric|min:0',
-        'payment_id' => 'nullable|numeric|exists:payments',
+        'payment_id' => 'nullable|numeric|exists:payments,id',
     ];
 
     public function payment()

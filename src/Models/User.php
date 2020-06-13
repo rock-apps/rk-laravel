@@ -170,6 +170,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'password' => 'required',
         'name' => 'required|string|min:5',
         'email' => 'required|email',
+        'document' => 'nullable|cpf_cnpj',
     ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar.',

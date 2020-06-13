@@ -4,6 +4,7 @@ use Rockapps\RkLaravel\Events\ChatMessageSent;
 use Rockapps\RkLaravel\Events\PaymentPaid;
 use Rockapps\RkLaravel\Events\PaymentRefused;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Transformers\ChatConversationTransformer;
 use Rockapps\RkLaravel\Transformers\ChatMessageTransformer;
 use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 
@@ -25,6 +26,7 @@ return [
         'user_model' => User::class,
         'event_chat_message_sent' => ChatMessageSent::class,
         'chat_message_transformer' => ChatMessageTransformer::class,
+        'chat_conversation_transformer' => ChatConversationTransformer::class,
     ],
     'payment' => [
         'trigger_events' => false,

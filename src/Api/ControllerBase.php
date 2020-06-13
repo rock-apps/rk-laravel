@@ -2,9 +2,7 @@
 
 namespace Rockapps\RkLaravel\Api;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
@@ -155,25 +153,6 @@ class ControllerBase extends BaseController
         }
         $transformation = fractal($data, new $transformer);
         return $transformation->toArray();
-    }
-
-    /**
-     * @param Builder|Relation $builder
-     * @param $page
-     * @param int $per_page
-     * @return Builder[]|\Illuminate\Database\Eloquent\Collection|Collection
-     */
-    protected function paginateBuilder($builder, $page = null, $per_page = null)
-    {
-        if(!$page) $page = \request()->has('page');
-
-        if(!$per_page) $per_page = \request()->has('per_page');
-        if(!$per_page) $per_page = 10;
-
-        if ($page) {
-            return \collect($builder->simplePaginate($per_page, ['*'], 'page', $per_page)->items());
-        }
-        return $builder->get();
     }
 
     protected function showData(Collection $data, $code = 200)

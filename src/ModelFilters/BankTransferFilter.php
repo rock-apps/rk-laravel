@@ -23,9 +23,9 @@ class BankTransferFilter extends ModelFilter
         $user = \Auth::getUser();
 
         if (!$user) {
-            $this->where('owner_type', User::class);
-            $this->where('owner_id', 0);
-        };
+            $this->where('transfered_type', User::class);
+            $this->where('transfered_id', 0);
+        }
 
         if ($user->hasRole('admin')) {
             $this->whitelistMethod('transfered');
@@ -49,5 +49,15 @@ class BankTransferFilter extends ModelFilter
     public function status($value)
     {
         return $this->whereIn('status', explode(',', $value));
+    }
+
+    public function startAt($value)
+    {
+        return $this->whereDate('created_at', '>=', $value);
+    }
+
+    public function endAt($value)
+    {
+        return $this->whereDate('created_at', '<=', $value);
     }
 }

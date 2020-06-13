@@ -80,9 +80,13 @@ class Api
     public static function bankTransfers(Router $api, $class = BankTransferController::class)
     {
         $api->get('bank-transfers', $class . '@index');
-        $api->put('bank-transfers/{id}', $class . '@update');
         $api->get('bank-transfers/{id}',$class. '@show');
         $api->post('bank-transfers', $class . '@store');
+    }
+
+    public static function bankTransfersAdmin(Router $api, $class = BankTransferController::class)
+    {
+        $api->put('bank-transfers/{id}', $class . '@update');
         $api->delete('bank-transfers/{id}', $class . '@destroy');
     }
 
@@ -132,9 +136,10 @@ class Api
 
     public static function chats(Router $api, $class = ChatController::class)
     {
-        $api->post('chats', $class . '@store');
         $api->get('chats', $class . '@index');
-        $api->get('chats/{chat_id}/{page}', $class . '@indexMessages');
+        $api->get('chats/{chat_id}', $class . '@show');
+        $api->post('chats/{chat_id}/messages', $class . '@storeMessage');
+        $api->get('chats/{chat_id}/messages', $class . '@showMessages');
     }
 
     public static function paymentsAdmin(Router $api, $class = PaymentController::class)

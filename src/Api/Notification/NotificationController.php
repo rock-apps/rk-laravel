@@ -28,7 +28,7 @@ class NotificationController extends ControllerBase
     {
         $user = \Auth::getUser();
 
-        $notifications = $this->paginateBuilder($user->notifications());
+        $notifications = $user->notifications()->get();
 
         return $this->showAll($notifications, 200, DatabaseNotificationTransformer::class);
     }
@@ -45,7 +45,7 @@ class NotificationController extends ControllerBase
     {
         $user = \Auth::getUser();
 
-        $notifications = $this->paginateBuilder($user->notifications());
+        $notifications = $user->unreadNotifications()->get();
 
         return $this->showAll($notifications, 200, DatabaseNotificationTransformer::class);
     }

@@ -22,6 +22,7 @@
         "barryvdh/laravel-cors": "0.11.*",
         "barryvdh/laravel-ide-helper": "^2.6",
         "dingo/api": "^2.1",
+        "geekcom/validator-docs": "^3.4",
         "google/apiclient": "^2.0",
         "iben12/laravel-statable": "1.0",
         "illuminate/support": "5.8.*",

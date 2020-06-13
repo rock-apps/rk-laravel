@@ -8,8 +8,6 @@ use Musonza\Chat\Models\Message;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Chat;
-use Rockapps\RkLaravel\Transformers\ChatConversationTransformer;
-use Rockapps\RkLaravel\Transformers\ChatMessageTransformer;
 
 /**
  * @group Chat
@@ -26,21 +24,22 @@ class ChatController extends ControllerBase
      * @bodyParam type string
      * @transformer \Rockapps\RkLaravel\Transformers\ChatMessageTransformer
      * @param ChatPostRequest $request
+     * @param $chat_id
      * @return JsonResponse
      */
-    public function store(ChatPostRequest $request)
+    public function storeMessage(ChatPostRequest $request, $chat_id)
     {
         $user = Auth::getUser();
 
-        $conversation = \Chat::conversations()->getById($request->get('chat_id'));
+        $conversation = \Chat::conversations()->getById($chat_id);
 
         if (!$conversation->users()->where('user_id', $user->id)) {
             throw new ResourceException('Usuário não percente a esse chat');
-        };
+        }
 
         $m = Chat::sendMessage($request->get('message'), $user->id, $request->get('chat_id'));
 
-        return $this->showOne($m, 201, ChatMessageTransformer::class);
+        return $this->showOne($m, 201, config('rk-laravel.chat.chat_message_transformer'));
     }
 
     /**
@@ -49,11 +48,10 @@ class ChatController extends ControllerBase
      *
      * @transformer \App\Transformers\ChatMessageTransformer
      * @param $chat_id
-     * @param $page
      * @return JsonResponse
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function indexMessages($chat_id, $page)
+    public function showMessages($chat_id)
     {
         $user = Auth::getUser();
 
@@ -61,17 +59,37 @@ class ChatController extends ControllerBase
 
         if (!$conversation->users()->where('user_id', $user->id)) {
             throw new ResourceException('Usuário não percente a esse chat');
-        };
+        }
 
         \Chat::conversation($conversation)->setUser($user)->readAll();
 
-        $builder = Message::query()
+        $messages = Message::query()
             ->where('conversation_id', $conversation->id)
-            ->orderByDesc('id');
+            ->get();
 
-        $messages = $this->paginateBuilder($builder);
+        return $this->showAll($messages, 200, config('rk-laravel.chat.chat_message_transformer'));
+    }
 
-        return $this->showAll($messages, 200, ChatMessageTransformer::class);
+
+    /**
+     * Get Chat Messages from Conversation
+     *
+     *
+     * @transformer \App\Transformers\ChatMessageTransformer
+     * @param $chat_id
+     * @return JsonResponse
+     */
+    public function show($chat_id)
+    {
+        $user = Auth::getUser();
+
+        $conversation = \Chat::conversations()->getById($chat_id);
+
+        if (!$conversation->users()->where('user_id', $user->id)) {
+            throw new ResourceException('Usuário não percente a esse chat');
+        }
+
+        return $this->showOne($conversation, 200, config('rk-laravel.chat.chat_conversation_transformer'));
     }
 
     /**
@@ -86,7 +104,7 @@ class ChatController extends ControllerBase
         $user = Auth::getUser();
         $conversations = \Chat::conversations()->setUser($user)->get();
 
-        return $this->showAll($conversations, 201, ChatConversationTransformer::class);
+        return $this->showAll($conversations, 200, config('rk-laravel.chat.chat_conversation_transformer'));
     }
 
 }
