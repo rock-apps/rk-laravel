@@ -84,9 +84,7 @@ class BankTransferController extends ControllerBase
     }
 
     /**
-     * Create new BankTransfer
-     *
-     * Create a new BankTransfer description
+     * Update BankTransfer
      *
      * @transformer \Rockapps\RkLaravel\Transformers\BankTransferTransformer
      * @authenticated

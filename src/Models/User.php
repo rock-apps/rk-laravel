@@ -352,4 +352,9 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
             $query->whereIn('name', $roles);
         });
     }
+
+    public function getRkUser()
+    {
+        return User::findOrFail($this->id);
+    }
 }
