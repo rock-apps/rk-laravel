@@ -42,6 +42,9 @@ return [
         'event_bank_transfer_failed' => PaymentPaid::class,
         'event_bank_transfer_processing' => PaymentPaid::class,
         'event_bank_transfer_canceled' => PaymentRefused::class,
+        'pgm_receiver_transfer_interval' => 'monthly',
+        'pgm_receiver_transfer_enabled' => false,
+        'pgm_receiver_transfer_day' => 5,
     ],
 
     'user' => [

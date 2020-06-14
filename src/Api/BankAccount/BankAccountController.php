@@ -68,7 +68,11 @@ class BankAccountController extends ControllerBase
             $data['type']
         );
 
-        $account = PagarMeReceiver::create($account, 'monthly', true, 5);
+        $account = PagarMeReceiver::save($account,
+            config('rk-laravel.bank_transfer.pgm_receiver_transfer_interval'),
+            config('rk-laravel.bank_transfer.pgm_receiver_transfer_enabled'),
+            config('rk-laravel.bank_transfer.pgm_receiver_transfer_day')
+        );
 
         DB::commit();
 

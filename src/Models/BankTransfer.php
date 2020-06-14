@@ -128,7 +128,7 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 
     protected $rules = [
         'gateway' => 'required',
-        'bank_account_id' => 'nullable',
+        'bank_account_id' => 'nullable|exists:bank_accounts,id',
         'transfered_id' => 'required',
         'transfered_type' => 'required',
         'type' => 'required',
