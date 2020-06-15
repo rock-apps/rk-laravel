@@ -14,7 +14,6 @@ use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
-use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Traits\Payer;
 
 class PagarMeTransaction
@@ -41,7 +40,9 @@ class PagarMeTransaction
             'payer_id' => $payment->payer_id,
             'payer_type' => $payment->payer_type
         ];
-        $this->data['amount'] = $payment->getValueAsInt();
+        $this->data['split_rules'] = $this->buildSplitRules();
+
+        $this->data['amount'] = $this->buildAmount();
 
         /** @var PayerInterface $payer */
         $payer = $payment->payer;
@@ -74,9 +75,64 @@ class PagarMeTransaction
         $this->data['soft_descriptor'] = Parameter::getByKey(Constants::PGM_SOFT_DESCRIPTOR)->value;
     }
 
+    /**
+     *
+     */
+    public function buildSplitRules()
+    {
+        $payment = $this->payment;
+        if ($this->payment->direction === Payment::DIRECTION_OUTCOME) {
+
+            $value = (float)$payment->bankTransfers()->sum('value');
+            if ($payment->value !== $value) {
+                throw new ResourceException('O valor do pagamento é diferente da soma do valor das transferências');
+            }
+            if (!$payment->bankTransfers()->count()) {
+                throw new ResourceException('Não existem transferências vinculadas a esse pagamento');
+            }
+            $rules = [];
+            $rules[] = [
+                'liable' => true,
+                'charge_processing_fee' => true,
+                'amount' => number_format(Parameter::getByKey(Constants::PGM_BOLETO_FEE)->value_float,2,'',''),
+                'charge_remainder_fee' => true,
+                'recipient_id' => Parameter::getByKey(Constants::PGM_DEFAULT_RECIPIENT_ID)->value,
+            ];
+
+            foreach ($payment->bankTransfers as $bankTransfer) {
+                if (!$bankTransfer->transfered->bankRecipient) {
+                    throw new ResourceException("O destinatário ({$bankTransfer->transfered->name}) não é um recebedor");
+                }
+                $rules[] = [
+                    'liable' => false,
+                    'charge_processing_fee' => false,
+                    'amount' => number_format($bankTransfer->value, 2, '', ''),
+                    'charge_remainder_fee' => true,
+                    'recipient_id' => $bankTransfer->transfered->bankRecipient->pgm_recipient_id,
+                ];
+            }
+            return $rules;
+        }
+        return null;
+    }
 
     /**
-     * @param PayerInterface|User $address
+     *
+     */
+    public function buildAmount()
+    {
+        $payment = $this->payment;
+
+        if ($this->payment->direction === Payment::DIRECTION_OUTCOME) {
+            $value = $payment->value + Parameter::getByKey(Constants::PGM_BOLETO_FEE)->value_float;
+        } else {
+            $value = $payment->value;
+        }
+        return number_format($value, 2, '', '');
+    }
+
+    /**
+     * @param PayerInterface|Address $address
      * @return bool
      */
     public static function addressValid(Address $address)
@@ -228,7 +284,7 @@ class PagarMeTransaction
         $this->data['items'][] = [
             'id' => $id,
             'title' => $title,
-            'unit_price' => $unit_price ? $unit_price : $this->payment->getValueAsInt(),
+            'unit_price' => $unit_price ? $unit_price : $this->buildAmount(),
             'quantity' => $quantity,
             'tangible' => $tangible
         ];

@@ -4,12 +4,13 @@ namespace Rockapps\RkLaravel\Tests\Models;
 
 use Rockapps\RkLaravel\Interfaces\FavoritableInterface;
 use Rockapps\RkLaravel\Interfaces\HasBankAccountInterface;
+use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
 use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Traits\Favoritable;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasBankAccounts;
-use Rockapps\RkLaravel\Traits\HasBankTransfers;
+use Rockapps\RkLaravel\Traits\HasBankRecipient;
 use Rockapps\RkLaravel\Traits\Subscriber;
 
 /**
@@ -44,10 +45,12 @@ use Rockapps\RkLaravel\Traits\Subscriber;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankTransfer[] $bankTransfers
  * @property-read int|null $bank_transfers_count
+ * @property-read \Rockapps\RkLaravel\Models\BankRecipient $bankRecipient
  */
-class Company extends ModelBase implements HasBankAccountInterface, FavoritableInterface
+class Company extends ModelBase implements HasBankAccountInterface, FavoritableInterface, BankRecipientInterface
 {
-    use HasAddress, HasAddresses, HasBankAccounts, Subscriber, HasBankTransfers;
+    use HasAddress, HasAddresses, HasBankAccounts, Subscriber;
+    use HasBankRecipient;
 
     use Favoritable;
     // Disable Laravel's mass assignment protection

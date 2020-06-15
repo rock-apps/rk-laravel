@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankTransfer;
 use Rockapps\RkLaravel\ModelFilters\BankTransferFilter;
 use Rockapps\RkLaravel\Traits\Attributes\BankTransferAttributesTrait;
 use Rockapps\RkLaravel\Traits\States\BankTransferStateTrait;
@@ -176,6 +177,11 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     public function bankAccount()
     {
         return $this->belongsTo(BankAccount::class, 'bank_account_id', 'id')->withTrashed();
+    }
+
+    public function syncWithGateway()
+    {
+        return PagarMeBankTransfer::sync($this);
     }
 
 }

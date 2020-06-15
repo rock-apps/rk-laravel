@@ -6,7 +6,7 @@ use Auth;
 use DB;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeReceiver;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeRecipient;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\User;
@@ -65,7 +65,7 @@ class BankTransferController extends ControllerBase
                 ->where('default', 1)
                 ->first();
 
-            $bankAccountObject = PagarMeReceiver::save($bankAccountObject, 'monthly', true, 5);
+            $bankAccountObject = PagarMeRecipient::save($bankAccountObject, 'monthly', true, 5);
 
             $bankTransfer->transfered_type = get_class($user);
             $bankTransfer->transfered_id = $user->id;

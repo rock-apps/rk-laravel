@@ -21,7 +21,6 @@ use Rockapps\RkLaravel\ModelFilters\BankAccountFilter;
  * @property string $legal_name
  * @property string $type
  * @property bool $charge_transfer_fees
- * @property string|null $pgm_recipient_id
  * @property string|null $transfer_interval
  * @property string|null $transfer_day
  * @property int|null $transfer_enabled

@@ -8,11 +8,13 @@ use Illuminate\Notifications\Notifiable;
 use QCod\Gamify\Gamify;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
+use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
 use Rockapps\RkLaravel\ModelFilters\UserFilter;
 use Rockapps\RkLaravel\Notifications\UserResetPassword;
 use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
+use Rockapps\RkLaravel\Traits\HasBankRecipient;
 use Rockapps\RkLaravel\Traits\HasConfiguration;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Sentry\Severity;
@@ -114,7 +116,7 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankAccount[] $bankAccounts
  * @property-read int|null $bank_accounts_count
  */
-class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia
+class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface
 {
     use ValidatingTrait;
     use HasConfiguration;
@@ -124,6 +126,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     use Notifiable, Gamify;
     use Filterable;
     use HasMediaTrait;
+    use HasBankRecipient;
 
     const GENDER_MALE = 'MALE';
     const GENDER_FEMALE = 'FEMALE';
@@ -141,11 +144,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     protected $casts = [
         'is_biker_active' => 'int',
     ];
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
+
     protected $fillable = [
         'birth_date',
         'document',

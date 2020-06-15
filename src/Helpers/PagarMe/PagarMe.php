@@ -6,6 +6,7 @@ use PagarMe\Client;
 use PagarMe\Exceptions\PagarMeException;
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
 use Rockapps\RkLaravel\Helpers\Sentry;
+use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\Subscription;
 
@@ -47,7 +48,13 @@ class PagarMe
             $subscription = Subscription::wherePgmSubscriptionId($id)->get()->first();
             $subscription->syncWithGateway();
 
-        };
+        } else if ($object === 'transfer') {
+
+            /** @var BankTransfer $bankTransfer */
+            $bankTransfer = BankTransfer::wherePgmTransferId($id)->get()->first();
+            $bankTransfer->syncWithGateway();
+
+        }
     }
 
     /**

@@ -99,6 +99,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_push_messages_table',
             'create_failed_jobs_table',
             'create_telescope_entries_table',
+            'create_bank_recipients_table',
         ];
 
         $publish = [];

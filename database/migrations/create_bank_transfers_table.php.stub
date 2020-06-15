@@ -17,7 +17,6 @@ class CreateBankTransfersTable extends Migration
             $table->increments('id');
 
             $table->string('pgm_transfer_id')->nullable();
-            $table->string('pgm_recipient_id')->nullable();
             $table->string('pgm_transaction_id')->nullable();
 
             $table->decimal('value');

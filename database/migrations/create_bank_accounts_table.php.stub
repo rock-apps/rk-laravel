@@ -27,7 +27,6 @@ class CreateBankAccountsTable extends Migration
             $table->string('type');
             $table->boolean('charge_transfer_fees')->default(false);
 
-            $table->string('pgm_recipient_id')->nullable();
             $table->string('transfer_interval')->nullable();
             $table->string('transfer_day')->nullable();
             $table->boolean('transfer_enabled')->nullable();

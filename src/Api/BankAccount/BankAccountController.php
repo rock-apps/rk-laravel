@@ -7,7 +7,7 @@ use DB;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankAccount;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeReceiver;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeRecipient;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Transformers\BankAccountTransformer;
@@ -68,7 +68,9 @@ class BankAccountController extends ControllerBase
             $data['type']
         );
 
-        $account = PagarMeReceiver::save($account,
+
+        $account = PagarMeRecipient::save($account,
+            $user,
             config('rk-laravel.bank_transfer.pgm_receiver_transfer_interval'),
             config('rk-laravel.bank_transfer.pgm_receiver_transfer_enabled'),
             config('rk-laravel.bank_transfer.pgm_receiver_transfer_day')

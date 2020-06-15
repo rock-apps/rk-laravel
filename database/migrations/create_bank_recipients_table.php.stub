@@ -1,0 +1,50 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateBankRecipientsTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('bank_recipients', function (Blueprint $table) {
+            $table->increments('id');
+
+            $table->morphs('related');
+
+            $table->string('pgm_recipient_id')->nullable();
+            $table->string('transfer_interval')->nullable();
+            $table->string('transfer_day')->nullable();
+            $table->boolean('transfer_enabled')->nullable();
+            $table->string('anticipatable_volume_percentage')->nullable();
+            $table->string('automatic_anticipation_enabled')->nullable();
+            $table->string('automatic_anticipation_type')->nullable();
+            $table->string('automatic_anticipation_days')->nullable();
+            $table->string('automatic_anticipation_1025_delay')->nullable();
+            $table->string('status')->nullable();
+            $table->string('status_reason')->nullable();
+
+            $table->integer('bank_account_id')->unsigned()->index();
+            $table->foreign('bank_account_id')->references('id')->on('bank_accounts');
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('bank_accounts');
+    }
+}
