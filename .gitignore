@@ -6,3 +6,4 @@ coverage
 /.phpunit.result.cache
 phpunit.xml
 storage/database.sqlite
+_ide_helper.php
