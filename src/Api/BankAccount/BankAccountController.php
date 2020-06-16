@@ -68,17 +68,16 @@ class BankAccountController extends ControllerBase
             $data['type']
         );
 
-
-        $account = PagarMeRecipient::save($account,
+        $recipient = PagarMeRecipient::save($account,
             $user,
-            config('rk-laravel.bank_transfer.pgm_receiver_transfer_interval'),
             config('rk-laravel.bank_transfer.pgm_receiver_transfer_enabled'),
+            config('rk-laravel.bank_transfer.pgm_receiver_transfer_interval'),
             config('rk-laravel.bank_transfer.pgm_receiver_transfer_day')
         );
 
         DB::commit();
 
-        return $this->showOne($account, 201, BankAccountTransformer::class);
+        return $this->showOne($recipient->bankAccount, 201, BankAccountTransformer::class);
     }
 
     /**

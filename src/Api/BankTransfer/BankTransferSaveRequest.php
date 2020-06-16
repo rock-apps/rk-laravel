@@ -25,15 +25,17 @@ class BankTransferSaveRequest extends RequestBase
     public function rules()
     {
         return [
-            'gateway' => 'required',
+
+            'gateway' => 'nullable',
             'bank_account_id' => 'nullable',
-            'transfered_id' => 'required',
-            'transfered_type' => 'required',
-//            'type' => 'required',
-            'status' => 'required',
-//            'fee' => 'required|numeric|min:0',
+            'transfered_id' => 'nullable',
+            'transfered_type' => 'nullable',
+            'status' => 'nullable',
             'value' => 'required|numeric|min:0',
             'payment_id' => 'nullable|numeric|exists:payments',
+
+//            'type' => 'required',
+//            'fee' => 'required|numeric|min:0',
         ];
     }
 }

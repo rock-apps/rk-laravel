@@ -3,9 +3,9 @@
 namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
 
-use Dingo\Api\Exception\ResourceException;
 use PagarMe\Exceptions\PagarMeException;
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\BankRecipient;
@@ -28,7 +28,7 @@ class PagarMeRecipient
     {
         if (!$bankAccount || !$bankAccount->id) throw new ResourceException('Preencha a conta bancária');
         if (!$recipientObj) throw new ResourceException('Preencha o recebedor');
-        if (!is_bool($transfer_enabled)) throw new ResourceException('Preencha a ativação de transferência');
+        if ($transfer_enabled === null) throw new ResourceException('Preencha a ativação de transferência');
 //        if (!is_int($transfer_day)) throw new ResourceException('Preencha a data de transferência');
 //        if (!is_int($transfer_interval)) throw new ResourceException('Preencha o intervalo de transferência');
 
