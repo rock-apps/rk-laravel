@@ -59,8 +59,7 @@
         ],
         "psr-4": {
             "Rockapps\\RkLaravel\\": "src",
-            "App\\": "app/",
-            "Rockapps\\RkLaravel\\Tests\\": "tests"
+            "App\\": "app/"
         }
     },
     "autoload-dev": {
