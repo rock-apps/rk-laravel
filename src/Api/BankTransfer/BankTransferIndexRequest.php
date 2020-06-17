@@ -28,8 +28,15 @@ class BankTransferIndexRequest extends RequestBase
     public function rules()
     {
         return [
-            'owner_id' => 'sometimes',
-            'owner_type' => 'sometimes',
+            'gateway' => 'nullable',
+            'bank_account_id' => 'nullable',
+            'transfered_id' => 'nullable',
+            'transfered_type' => 'nullable',
+            'type' => 'nullable',
+            'status' => 'nullable',
+//            'fee' => 'required|numeric|min:0',
+//            'value' => 'required|numeric|min:0',
+            'payment_id' => 'nullable',
         ];
     }
 }
