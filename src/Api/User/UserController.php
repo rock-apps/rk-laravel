@@ -10,6 +10,7 @@ use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Transformers\UserTransformer;
 
 /**
  * @resource User
@@ -32,7 +33,7 @@ class UserController extends ControllerBase
     {
         $users = User::filter($request->all())->get();
 
-        $transformer = config('rk-laravel.user.transformer');
+        $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showAll($users, 200, $transformer);
     }
 
@@ -58,7 +59,7 @@ class UserController extends ControllerBase
             $user->attachRole($role);
         }
 
-        $transformer = config('rk-laravel.user.transformer');
+        $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 201, $transformer);
     }
 
@@ -76,7 +77,7 @@ class UserController extends ControllerBase
         /** @var User $user */
         $user = User::findOrFail($id);
 
-        $transformer = config('rk-laravel.user.transformer');
+        $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 200, $transformer);
     }
 
@@ -108,7 +109,7 @@ class UserController extends ControllerBase
             }
         }
 
-        $transformer = config('rk-laravel.user.transformer');
+        $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 200, $transformer);
     }
 
@@ -130,7 +131,7 @@ class UserController extends ControllerBase
 
         $user = PagarMeCustomer::save($user);
 
-        $transformer = config('rk-laravel.user.transformer');
+        $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 200, $transformer);
     }
 
@@ -161,7 +162,7 @@ class UserController extends ControllerBase
             $user->attachRole($role);
         }
 
-        $transformer = config('rk-laravel.user.transformer');
+        $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 201, $transformer);
     }
 
@@ -192,7 +193,7 @@ class UserController extends ControllerBase
 
         $user->save();
 
-        $transformer = config('rk-laravel.user.transformer');
+        $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 200, $transformer);
     }
 

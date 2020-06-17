@@ -15,7 +15,7 @@ class SubscriptionTransformer extends TransformerAbstract
      */
     public function transform(Subscription $subscription)
     {
-        return [
+        $return = [
             'id' => (int)$subscription->id,
             'status' => (string)$subscription->status,
             'gateway' => (string)$subscription->gateway,
@@ -24,19 +24,19 @@ class SubscriptionTransformer extends TransformerAbstract
             'mode' => (string)$subscription->mode,
 
             'plan_id' => (int)$subscription->plan_id,
-            'plan' => $subscription->plan->transform(PlanTransformer::class),
+            'plan' => $subscription->plan ? $subscription->plan->transform(PlanTransformer::class) : null,
             'subscriber_type' => (string)$subscription->subscriber_type,
             'subscriber_id' => (int)$subscription->subscriber_id,
-            'subscriber' => [
-                'name'=>(string)$subscription->subscriber->name ? $subscription->subscriber->name : null,
-                'id'=>(int)$subscription->subscriber->id,
-            ],
-            'payer_id' =>(int) $subscription->payer_id,
+            'subscriber' => $subscription->subscriber ? [
+                'name' => (string)$subscription->subscriber->name ? $subscription->subscriber->name : null,
+                'id' => (int)$subscription->subscriber->id,
+            ] : [],
+            'payer_id' => (int)$subscription->payer_id,
             'payer_type' => (string)$subscription->payer_type,
-            'payer' => [
-                'name'=>(string)$subscription->payer->name ? $subscription->payer->name : null,
-                'id'=>(int)$subscription->payer->id,
-            ],
+            'payer' => $subscription->payer ? [
+                'name' => (string)$subscription->payer->name ? $subscription->payer->name : null,
+                'id' => (int)$subscription->payer->id,
+            ] : [],
             'subscribed_at' => (string)$subscription->subscribed_at,
             'expired_at' => (string)$subscription->expired_at,
             'current_period_start' => (string)$subscription->current_period_start,
@@ -49,5 +49,7 @@ class SubscriptionTransformer extends TransformerAbstract
             'updated_at' => (string)$subscription->updated_at,
             'deleted_at' => isset($subscription->deleted_at) ? (string)$subscription->deleted_at : null,
         ];
+
+        return $return;
     }
 }

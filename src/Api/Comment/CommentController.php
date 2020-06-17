@@ -21,7 +21,7 @@ class CommentController extends ControllerBase
      * Get All Comments
      *
      * @return \Illuminate\Http\JsonResponse
-     * @transformerCollection \App\Transformers\CommentTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\CommentTransformer
      * @throws \Illuminate\Validation\ValidationException
      */
     public function index()
@@ -39,7 +39,7 @@ class CommentController extends ControllerBase
      * @param int $id
      *
      * @return \Illuminate\Http\JsonResponse
-     * @transformer \App\Transformers\CommentTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CommentTransformer
      */
     public function show($id)
     {
@@ -55,7 +55,7 @@ class CommentController extends ControllerBase
      * @param int $id
      *
      * @return \Illuminate\Http\JsonResponse
-     * @transformer \App\Transformers\CommentTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CommentTransformer
      */
     public function update(CommentSaveRequest $request, $id)
     {

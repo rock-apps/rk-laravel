@@ -23,7 +23,7 @@ class CommentTransformer extends TransformerAbstract
             'commenter_type' => (string)$comment->commenter_type,
             'commenter_id' => (int)$comment->commenter_id,
             'comment' => (string)$comment->getAttribute('comment'),
-            'user_id' => $comment->commenter->id,
+            'user_id' => $comment->commenter ? $comment->commenter->id : null,
             'user' => $fractal->toArray()['data'],
             'created_at' => (string)$comment->created_at,
         ];

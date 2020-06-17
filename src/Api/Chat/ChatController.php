@@ -46,7 +46,7 @@ class ChatController extends ControllerBase
      * Get Chat Messages from Conversation
      *
      *
-     * @transformer \App\Transformers\ChatMessageTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\ChatMessageTransformer
      * @param $chat_id
      * @return JsonResponse
      * @throws \Illuminate\Validation\ValidationException
@@ -75,7 +75,7 @@ class ChatController extends ControllerBase
      * Get Chat Messages from Conversation
      *
      *
-     * @transformer \App\Transformers\ChatMessageTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\ChatMessageTransformer
      * @param $chat_id
      * @return JsonResponse
      */
@@ -95,7 +95,7 @@ class ChatController extends ControllerBase
     /**
      * Get All Chat Rooms
      *
-     * @transformer \App\Transformers\ChatMessageTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\ChatMessageTransformer
      * @return JsonResponse|\Illuminate\Http\Response
      * @throws \Illuminate\Validation\ValidationException
      */
