@@ -128,7 +128,7 @@ class AddressController extends ControllerBase
     }
 
     /**
-     * Set default credit card
+     * Set default address
      *
      * Cliente define o cartão de crédito parão para transações
      *
