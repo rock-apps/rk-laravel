@@ -12,6 +12,7 @@ use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
+use Rockapps\RkLaravel\Api\Media\MediaController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
 use Rockapps\RkLaravel\Api\Parameter\ParameterController;
 use Rockapps\RkLaravel\Api\Payment\PaymentController;
@@ -103,6 +104,12 @@ class Api
         $api->post('categories', $class . '@store');
         $api->put('categories/{id}', $class . '@update');
         $api->delete('categories/{id}', $class . '@destroy');
+    }
+
+    public static function mediasAdmin(Router $api, $class = MediaController::class)
+    {
+        $api->put('medias/reorder', $class . '@reorder');
+        $api->delete('medias/{id}', $class . '@destroy');
     }
 
     public static function creditCards(Router $api, $class = CreditCardController::class)

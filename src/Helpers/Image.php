@@ -11,7 +11,7 @@ class Image
 {
     /**
      * @param $data64
-     * @param HasMediaTrait $object
+     * @param HasMedia|HasMediaTrait $object
      * @param string $collection
      * @param null $extension
      * @param null $name
