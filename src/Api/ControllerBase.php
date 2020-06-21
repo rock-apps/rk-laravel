@@ -12,7 +12,11 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\Validator;
 use JWTAuth;
 use Rockapps\RkLaravel\Exceptions\RequestValidationException;
+use Rockapps\RkLaravel\Helpers\Image;
+use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Models\User;
+use Spatie\MediaLibrary\HasMedia\HasMedia;
+use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Exceptions\TokenExpiredException;
 use Tymon\JWTAuth\Exceptions\TokenInvalidException;
@@ -61,6 +65,27 @@ class ControllerBase extends BaseController
             throw new RequestValidationException($message, $validator->errors());
         }
         return true;
+    }
+
+    /**
+     * @param ModelBase|HasMediaTrait|HasMedia $object
+     * @param $media_uploads
+     * @return array
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     */
+    public function addMedias(ModelBase $object, $media_uploads)
+    {
+        $media_obj = [];
+        foreach ($media_uploads as $media_upload) {
+            $obj = Image::storeMediable($media_upload, $object);
+            if ($obj) $media_obj[] = $obj;
+        }
+
+        return $media_obj;
     }
 
     protected function successDelete($data = '', $code = 200)
@@ -160,7 +185,6 @@ class ControllerBase extends BaseController
         return $this->successResponse(['data' => $data], $code);
     }
 
-
     protected function showOne(Model $model, $code = 200, $transformer = null, $cache_tags = null, $cache_key = null)
     {
         if ($cache_key) {
@@ -183,5 +207,4 @@ class ControllerBase extends BaseController
     {
         return response()->json(['message' => $message], $code);
     }
-
 }

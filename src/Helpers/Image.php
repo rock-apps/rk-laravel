@@ -3,114 +3,52 @@
 namespace Rockapps\RkLaravel\Helpers;
 
 use Illuminate\Support\Str;
-use MediaUploader;
-use Storage;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Spatie\MediaLibrary\HasMedia\HasMedia;
+use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 
 class Image
 {
     /**
      * @param $data64
-     * @param $object
+     * @param HasMediaTrait $object
      * @param string $collection
-     * @param int $size
-     * @param int $quality
-     * @param string $suffix
+     * @param null $extension
+     * @param null $name
      * @return bool|\Spatie\MediaLibrary\Models\Media
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      */
-    public static function storeMediable($data64, $object, $collection = 'default', $size = 640, $quality = 40, $suffix = 'jpg')
+    public static function storeMediable($data64, HasMedia $object, $collection = 'default', $extension = null, $name = null)
     {
-        /** @var \Intervention\Image\Image $img */
-        $img = self::convertB64($data64, $size, $quality);
-        if (!$img) return false;
+        if (!$extension) $extension = self::extractExtension($data64);
+
 //        $object_name = ClassManipulation::extractClassSlugName($object);
-        $imageName = date('Ymdhis') . '-' . (string) Str::uuid() . '.' . $suffix;
+        $imageName = date('Ymdhis') . '-' . (string)Str::orderedUuid() . $extension;
 
-        // Salva o arquivo temporariamente
-        $img->save(storage_path($imageName));
-
-        /*
-         * Não utilizei o addMediaFromBase64 pois está dando um erro no GD para converter o PNG.
-         * Caso utilize em conjunto com o withResponsiveImages
-         */
         return $object
-            ->addMedia($img->basePath())
-//            ->addMediaFromBase64($data64)
-//            ->withResponsiveImages() // Não está funcionando para testes
-            ->setName($imageName)
-            ->setFileName($imageName)
+            ->addMediaFromBase64($data64)
+            ->usingFileName($imageName)
+            ->setName($name ?: $imageName)
             ->toMediaCollection($collection);
     }
 
     /**
      * @param $data64
-     * @param int $size
-     * @param int $quality
      * @return bool|string
      */
-    public static function convertB64($data64, $size = 640, $quality = 40)
+    public static function extractExtension($data64)
     {
-        if (!$data64) return false;
+        if (strpos($data64, ';base64')) {
+            $extension = explode('/', $data64);
+            $extension = explode(';', $extension[1]);
+            return '.' . $extension[0];
+        }
 
-        $image = $data64;  // your base64 encoded
-        $image = str_replace('data:image/png;base64,', '', $image);
-        $image = str_replace('data:image/jpg;base64,', '', $image);
-        $image = str_replace(' ', '+', $image);
-
-        /** @var \Intervention\Image\Image $img */
-        $img = \Image::make($image)->resize($size, null, function ($constraint) {
-            $constraint->aspectRatio();
-        })->fit(640)->encode('png', $quality);
-
-        return $img;
-    }
-
-    /**
-     * @param $data64
-     * @param $object
-     * @param $id
-     * @param int $size
-     * @param int $quality
-     */
-    public static function storeMediableOLD($data64, $object, $id, $size = 640, $quality = 40)
-    {
-        /** @var \Intervention\Image\Image $img */
-        $img = self::convertB64($data64, $size, $quality);
-        if (!$img) return false;
-
-        $uniq = str_replace('.', '', microtime(true));
-        $imageName = $object . '-' . $id . '-' . date('Ymdhis') . '-' . $uniq;
-
-        return MediaUploader::fromString($img)
-            ->useFilename($imageName)
-            ->toDirectory(Str::slug(env('APP_NAME')) . '/' . $object)
-            ->upload();
-    }
-
-    /**
-     * @param $data64
-     * @param $object
-     * @param $id
-     * @return bool|string
-     */
-    public static function storeB64($data64, $object, $id)
-    {
-        /** @var \Intervention\Image\Image $img */
-        $img = self::convertB64($data64);
-
-        $uniq = str_replace('.', '', microtime(true));
-        $imageName = $object . '-' . $id . '-' . date('Ymdhis') . '-' . $uniq . '.jpg';
-
-        $img->save(storage_path("app/upload/images/$imageName"));
-
-        return $imageName;
-
-    }
-
-    public static function removeFromStorage($name)
-    {
-        $arr = explode('/', $name);
-        $name = $arr[count($arr) - 1];
-        return Storage::delete("upload/images/$name");
+        throw new ResourceException('O arquivo enviado não está no formato base64');
     }
 
 }
