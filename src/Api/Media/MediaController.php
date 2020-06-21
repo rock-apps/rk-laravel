@@ -2,15 +2,14 @@
 
 namespace Rockapps\RkLaravel\Api\Media;
 
-use DB;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Spatie\MediaLibrary\Models\Media;
 
 /**
- * @resource Plan
- * @group Plans
+ * @resource Media
+ * @group Medias
  *
  * Plan API Requests
  */
@@ -20,7 +19,7 @@ class MediaController extends ControllerBase
     /**
      * Reorder Media
      *
-     * @transformer \Rockapps\RkLaravel\Transformers\PlanTransformer
+     * @response { "message" : "ok" }
      * @authenticated
      * @param MediaReorderRequest $request
      * @return JsonResponse
