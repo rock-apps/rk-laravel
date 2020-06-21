@@ -42,6 +42,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_audits_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_parameters_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_plans_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_categories_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_subscriptions_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_credit_cards_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_bank_accounts_table.php.stub';
@@ -87,6 +88,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         (new \CreateUserDevicesTable)->up();
         (new \CreateAuditsTable)->up();
         (new \CreatePlansTable)->up();
+        (new \CreateCategoriesTable)->up();
         (new \CreateSubscriptionsTable)->up();
         (new \CreateChatTables)->up();
         (new \CreateFavoritesTable)->up();

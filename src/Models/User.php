@@ -115,6 +115,9 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-read int|null $media_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankAccount[] $bankAccounts
  * @property-read int|null $bank_accounts_count
+ * @property-read \Rockapps\RkLaravel\Models\BankRecipient|null $bankRecipient
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankTransfer[] $bankTransfers
+ * @property-read int|null $bank_transfers_count
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface
 {

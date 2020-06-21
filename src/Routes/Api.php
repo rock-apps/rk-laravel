@@ -8,6 +8,7 @@ use Rockapps\RkLaravel\Api\Address\AddressController;
 use Rockapps\RkLaravel\Api\Auth\AuthController;
 use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
 use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
+use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
@@ -88,6 +89,20 @@ class Api
     {
         $api->put('bank-transfers/{id}', $class . '@update');
         $api->delete('bank-transfers/{id}', $class . '@destroy');
+    }
+
+
+    public static function categories(Router $api, $class = CategoryController::class)
+    {
+        $api->get('categories', $class . '@index');
+        $api->get('categories/{id}',$class. '@show');
+    }
+
+    public static function categoriesAdmin(Router $api, $class = CategoryController::class)
+    {
+        $api->post('categories', $class . '@store');
+        $api->put('categories/{id}', $class . '@update');
+        $api->delete('categories/{id}', $class . '@destroy');
     }
 
     public static function creditCards(Router $api, $class = CreditCardController::class)
