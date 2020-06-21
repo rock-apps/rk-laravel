@@ -17,8 +17,8 @@ class MediaTransformer extends TransformerAbstract
         $urls = [
             'default' => $media->getUrl()
         ];
-        foreach ($media as $custom_properties) {
-            foreach ($custom_properties['generated_conversions'] as $key => $value) {
+        foreach ($media['custom_properties'] as $custom_properties) {
+            foreach ($custom_properties as $key => $value) {
                 if ($value) $urls[$key] = $media->getUrl($key);
             }
         }
