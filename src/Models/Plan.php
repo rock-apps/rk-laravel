@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
 use Rockapps\RkLaravel\ModelFilters\PlanFilter;
 use Rockapps\RkLaravel\Transformers\PlanTransformer;
@@ -107,9 +108,9 @@ use Rockapps\RkLaravel\Transformers\PlanTransformer;
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Plan withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Plan withoutTrashed()
  */
-class Plan extends ModelBase
+class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use Filterable, SoftDeletes;
+    use Filterable, SoftDeletes, Auditable;
 
     public $transformer = PlanTransformer::class;
 

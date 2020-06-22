@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
 
 /**
@@ -56,8 +57,10 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankRecipient whereUpdatedAt($value)
  * @mixin \Eloquent
  */
-class BankRecipient extends ModelBase
+class BankRecipient extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
+    use Auditable;
+
     protected $guarded = [];
     protected $casts = [
         'transfer_day' => 'int',

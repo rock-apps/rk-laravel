@@ -60,7 +60,7 @@ use Rockapps\RkLaravel\ModelFilters\CategoryFilter;
  * @property-read int|null $audits_count
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Category whereModelType($value)
  */
-class Category extends ModelBase
+class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
     use SoftDeletes;
     use Auditable;

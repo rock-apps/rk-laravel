@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Nagy\LaravelRating\Traits\Like\Likeable;
+use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\Traits\Commentable;
 
@@ -53,9 +54,9 @@ use Rockapps\RkLaravel\Traits\Commentable;
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Comment withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Comment withoutTrashed()
  */
-class Comment extends ModelBase implements CommentableInterface
+class Comment extends ModelBase implements CommentableInterface, \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes, Likeable, Commentable;
+    use SoftDeletes, Likeable, Commentable, Auditable;
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
 

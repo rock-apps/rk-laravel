@@ -6,6 +6,7 @@ use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\ModelFilters\SubscriptionFilter;
@@ -80,10 +81,11 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Subscription withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Subscription withoutTrashed()
  */
-class Subscription extends ModelBase
+class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
     use HasPayer, Statable, Filterable, SoftDeletes;
     use SubscriptionStateTrait;
+    use Auditable;
 
     const GATEWAY_PAGARME = 'PAGARME';
     const GATEWAY_MANUAL = 'MANUAL';

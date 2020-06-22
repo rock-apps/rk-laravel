@@ -3,6 +3,8 @@
 namespace Rockapps\RkLaravel\Models;
 
 
+use OwenIt\Auditing\Auditable;
+
 /**
  * Rockapps\RkLaravel\Models\Configuration
  *
@@ -48,8 +50,9 @@ namespace Rockapps\RkLaravel\Models;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereEndsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
  */
-class Configuration extends ModelBase
+class Configuration extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
+    use Auditable;
 
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
@@ -57,6 +60,7 @@ class Configuration extends ModelBase
     protected $casts = [
         'data' => 'array'
     ];
+
     public function configurable()
     {
         return $this->morphTo('configurable');

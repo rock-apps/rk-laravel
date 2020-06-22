@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\PushNotificationFilter;
 use Rockapps\RkLaravel\Traits\States\PushNotificationStateTrait;
 
@@ -63,9 +64,9 @@ use Rockapps\RkLaravel\Traits\States\PushNotificationStateTrait;
  * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
  * @property-read int|null $state_history_count
  */
-class PushNotification extends ModelBase
+class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes, Filterable, Statable;
+    use SoftDeletes, Filterable, Statable, Auditable;
     use PushNotificationStateTrait;
 
     const STATUS_SENDING = 'SENDING';
