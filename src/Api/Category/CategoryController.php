@@ -98,7 +98,7 @@ class CategoryController extends ControllerBase
     public function destroy($id)
     {
         /** @var Category $category */
-        $category = Category::filter()->findOrFail('id', $id);
+        $category = Category::filter()->findOrFail($id);
 
         $category->delete();
 
