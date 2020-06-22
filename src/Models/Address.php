@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\AddressFilter;
 
 /**
@@ -62,9 +63,9 @@ use Rockapps\RkLaravel\ModelFilters\AddressFilter;
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Address withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Address withoutTrashed()
  */
-class Address extends ModelBase
+class Address extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes;
+    use SoftDeletes, Auditable;
 
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
