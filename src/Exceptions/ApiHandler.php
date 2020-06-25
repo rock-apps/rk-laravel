@@ -1,0 +1,57 @@
+<?php
+
+namespace Rockapps\RkLaravel\Exceptions;
+
+use Dingo\Api\Exception\Handler as DingoHandler;
+use Exception;
+use Illuminate\Auth\AuthenticationException;
+use Rockapps\RkLaravel\Models\ModelBase;
+use Tymon\JWTAuth\Exceptions\JWTException;
+use Tymon\JWTAuth\Exceptions\TokenExpiredException;
+use Tymon\JWTAuth\Exceptions\TokenInvalidException;
+
+class ApiHandler extends DingoHandler
+{
+    public function handle(Exception $exception)
+    {
+        if ($exception instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
+
+            /** @var ModelBase $model */
+            $model = ($exception->getModel());
+            $model = new $model;
+            $validationMessages = $model->getValidationMessages();
+
+            $message = "Registro não encontrado";
+            if (key_exists('error.not_found', $validationMessages)) {
+                $message = $validationMessages['error.not_found'];
+            }
+
+            return $this->renderError($message, 404);
+        }
+
+        if ($exception instanceof AuthenticationException) {
+            return $this->renderError('Não Autenticado.', 401);
+        }
+        if ($exception instanceof TokenExpiredException) {
+            return $this->renderError('Token Expirado.', 403);
+        }
+        if ($exception instanceof TokenInvalidException) {
+            return $this->renderError('Token Inválido.', 403);
+        }
+        if ($exception instanceof JWTException) {
+            return $this->renderError('Token Ausente.', 403);
+        }
+
+        return parent::handle($exception);
+    }
+
+    public function renderError($message = 'Error', $status_code = 400)
+    {
+        return response()->json([
+            'error' => [
+                'message' => $message
+            ]
+        ], $status_code);
+    }
+
+}
