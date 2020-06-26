@@ -29,6 +29,9 @@ class ApiHandler extends DingoHandler
             return $this->renderError($message, 404);
         }
 
+        if ($exception instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
+            return $this->renderError('Rota não encontrada.', 404);
+        }
         if ($exception instanceof AuthenticationException) {
             return $this->renderError('Não Autenticado.', 401);
         }

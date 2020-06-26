@@ -77,7 +77,7 @@ class ControllerBase extends BaseController
      * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
      * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      */
-    public function addMedias(ModelBase $object, $media_uploads)
+    public function addMedias(ModelBase $object, $media_uploads = [])
     {
         $media_obj = [];
         foreach ($media_uploads as $media_upload) {
