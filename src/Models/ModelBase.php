@@ -52,6 +52,10 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
             if (\App::environment('testing')) {
                 \var_dump($errors,$options, $this->toArray());
             }
+            if (\App::runningInConsole())
+            {
+                \var_dump($errors,$options, $this->toArray());
+            }
             throw new StoreResourceException($this->validationMessages['error.save'], $this->getErrors());
         }
         return true;

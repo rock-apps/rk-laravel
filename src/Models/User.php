@@ -246,6 +246,10 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
             if (\App::environment('testing')) {
                 \var_dump($errors);
             }
+            if (\App::runningInConsole())
+            {
+                \var_dump($errors,$options, $this->toArray());
+            }
             throw new ResourceException($this->validationMessages['error.save'], $errors);
         }
         return true;
