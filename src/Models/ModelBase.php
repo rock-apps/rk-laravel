@@ -33,6 +33,12 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         'error.not_found' => 'Registro não encontrado.',
     ];
 
+    public static function getRulesRequest()
+    {
+        $self = new self();
+        return \property_exists($self, 'rules') ? $self->rules : [];
+    }
+
     public function save(array $options = [])
     {
         $validated = $this->validate();
@@ -50,11 +56,10 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
                 Sentry::capture($this->validationMessages['error.save'], $errors, Severity::DEBUG());
             }
             if (\App::environment('testing')) {
-                \var_dump($errors,$options, $this->toArray());
+                \var_dump($errors, $options, $this->toArray());
             }
-            if (\App::runningInConsole())
-            {
-                \var_dump($errors,$options, $this->toArray());
+            if (\App::runningInConsole()) {
+                \var_dump($errors, $options, $this->toArray());
             }
             throw new StoreResourceException($this->validationMessages['error.save'], $this->getErrors());
         }
@@ -123,11 +128,5 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         } else {
             return $data['data'];
         }
-    }
-
-    public static function getRulesRequest()
-    {
-        $self = new self();
-        return \property_exists($self,'rules') ? $self->rules : [];
     }
 }

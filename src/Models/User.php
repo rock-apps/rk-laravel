@@ -244,11 +244,10 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
                 Sentry::capture($this->validationMessages['error.save'], $errors, Severity::DEBUG());
             }
             if (\App::environment('testing')) {
-                \var_dump($errors);
+                \var_dump($errors, $options, $this->toArray());
             }
-            if (\App::runningInConsole())
-            {
-                \var_dump($errors,$options, $this->toArray());
+            if (\App::runningInConsole()) {
+                \var_dump($errors, $options, $this->toArray());
             }
             throw new ResourceException($this->validationMessages['error.save'], $errors);
         }
