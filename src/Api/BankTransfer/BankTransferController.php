@@ -37,6 +37,20 @@ class BankTransferController extends ControllerBase
     }
 
     /**
+     * Show BankTransfers
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\BankTransferTransformer
+     * @authenticated
+     * @param $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function show($id)
+    {
+        $BankTransfer = BankTransfer::whereId($id)->filter()->firstOrFail();
+
+        return $this->showOne($BankTransfer, 200, BankTransferTransformer::class);
+    }
+    /**
      * Create new BankTransfer
      *
      * Create a new BankTransfer description
