@@ -37,6 +37,7 @@ class BankTransferTransformer extends TransformerAbstract
         $user = \Auth::getUser();
         if ($user && $user->hasRole('admin')) {
             $return['comments_operator'] = (string)$bankTransfer->comments_operator;
+            $return['bank_account'] = $bankTransfer->bankAccount->transform(BankAccountSingleTransformer::class);
         }
 
         return $return;
