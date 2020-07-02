@@ -21,6 +21,7 @@
         "alymosul/laravel-exponent-push-notifications": "^2.0",
         "barryvdh/laravel-cors": "0.11.*",
         "barryvdh/laravel-ide-helper": "^2.6",
+        "beyondcode/laravel-vouchers": "^1.2",
         "dingo/api": "^2.1",
         "geekcom/validator-docs": "^3.4",
         "google/apiclient": "^2.0",

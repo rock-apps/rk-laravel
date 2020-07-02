@@ -197,7 +197,9 @@ class BankingUnitTest extends UnitTestCase
          * Transferências Efetivadas
          */
         foreach ($payment->bankTransfers as $bankTransfer) {
+            $this->assertEquals(BankTransfer::STATUS_REQUESTED,$bankTransfer->status);
             $bankTransfer = PagarMeBankTransfer::create($bankTransfer);
+            $this->assertEquals(BankTransfer::STATUS_PENDING_TRANSFER,$bankTransfer->status);
         }
 
         /*
