@@ -13,7 +13,7 @@ use ReflectionException;
 
 class Constants
 {
-    const DEFAULT_MARKETPLACE_USER_ID = null;
+    const DEFAULT_MARKETPLACE_USER_ID = 'DEFAULT_MARKETPLACE_USER_ID';
     const ROLE_ADMIN = 'admin';
     const ROLE_CUSTOMER = 'cliente';
 

@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
 use Rockapps\RkLaravel\Models\BankTransfer;
+use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Transformers\PaymentTransformer;
@@ -150,11 +151,15 @@ class PaymentController extends ControllerBase
     public function storeProvisionPayment()
     {
         /** @var User $user */
-        $user = User::findOrFail(Constants::DEFAULT_MARKETPLACE_USER_ID);
+//        $user = User::findOrFail(1);
+//        dd($user);
+        $user = User::findOrFail(Parameter::getByKey(Constants::DEFAULT_MARKETPLACE_USER_ID)->value_int);
         DB::beginTransaction();
         /*
          * Boletão de provisionamento
          */
+        if(!$user->address) throw new ResourceException('O usuário padrão não possui um endereço vinculado');
+
         $payment = new Payment([
             'value' => 1,
             'gateway' => Payment::GATEWAY_PAGARME_BOLETO,
@@ -168,9 +173,7 @@ class PaymentController extends ControllerBase
         $payment->save();
 
         $bankTransfers = BankTransfer::whereStatus(BankTransfer::STATUS_REQUESTED)->get();
-        if (!$bankTransfers->count()) {
-            throw new ResourceException('Não existem solicitações de transferência solicitadas');
-        }
+
         foreach ($bankTransfers as $bankTransfer) {
             $bankTransfer->payment_id = $payment->id;
             $bankTransfer->save();
