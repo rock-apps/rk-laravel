@@ -7,8 +7,11 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
+use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Payment;
+use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 
 /**
@@ -135,4 +138,91 @@ class PaymentController extends ControllerBase
         return $this->successResponse('OK', 200);
     }
 
+    /**
+     * Create new Payment Provision
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\PaymentTransformer
+     * @authenticated
+     * @return \Illuminate\Http\JsonResponse
+     * @throws Exception
+     */
+    public function storeProvisionPayment()
+    {
+        /** @var User $user */
+        $user = User::findOrFail(Constants::DEFAULT_MARKETPLACE_USER_ID);
+        DB::beginTransaction();
+        /*
+         * Boletão de provisionamento
+         */
+        $payment = new Payment([
+            'value' => 1,
+            'gateway' => Payment::GATEWAY_PAGARME_BOLETO,
+            'direction' => Payment::DIRECTION_OUTCOME,
+            'payer_id' => $user->id,
+            'payer_type' => User::class,
+            'address_id' => $user->address->id,
+            'async' => false,
+            'boleto_instructions' => 'Provisionamento de Pagamento',
+        ]);
+        $payment->save();
+
+        $bankTransfers = BankTransfer::whereStatus(BankTransfer::STATUS_REQUESTED)->get();
+
+        foreach ($bankTransfers as $bankTransfer) {
+            $bankTransfer->payment_id = $payment->id;
+            $bankTransfer->save();
+        }
+
+        $payment->refresh();
+
+        /*
+         * Pagamento do Boleto de Provisionamento com SPLIT de pagamento para vários recebedores
+         */
+        $value = BankTransfer::whereStatus(BankTransfer::STATUS_REQUESTED)->sum('value');
+        if ($value) {
+            $payment->value = BankTransfer::whereStatus(BankTransfer::STATUS_REQUESTED)->sum('value');
+            $payment->save();
+            $payment->charge('Boleto Provisionamento');
+            DB::commit();
+        } else {
+            DB::rollBack();
+        }
+
+        return $this->showOne($payment, 201, PaymentTransformer::class);
+    }
+
+    /**
+     * Update Payment Provision
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\PaymentTransformer
+     * @authenticated
+     * @param PaymentProvisionUpdateRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     * @throws Exception
+     */
+    public function updateProvisionPayment(PaymentProvisionUpdateRequest $request)
+    {
+        /** @var User $user */
+        $user = User::findOrFail(Constants::DEFAULT_MARKETPLACE_USER_ID);
+
+        /*
+         * Boletão de provisionamento
+         */
+        $payment = Payment::findOrFail($request->get('id'));
+        $payment->bankTransfers()->update(['payment_id' => null]);
+
+        /*
+         * Pagamento do Boleto de Provisionamento com SPLIT de pagamento para vários recebedores
+         */
+        foreach ($request->get('bank_transfers') as $bank_transfer) {
+            $bank_transfer->payment_id = $payment->id;
+            $bank_transfer->save();
+        }
+        $payment->refresh();
+        $payment->value = $payment->bankTransfers()->sum('value');
+        $payment->save();
+        $payment->charge('Boleto Provisionamento');
+
+        return $this->showOne($payment, 201, PaymentTransformer::class);
+    }
 }
