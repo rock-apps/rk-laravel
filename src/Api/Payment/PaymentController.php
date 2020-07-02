@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Payment;
@@ -167,7 +168,9 @@ class PaymentController extends ControllerBase
         $payment->save();
 
         $bankTransfers = BankTransfer::whereStatus(BankTransfer::STATUS_REQUESTED)->get();
-
+        if (!$bankTransfers->count()) {
+            throw new ResourceException('Não existem solicitações de transferência solicitadas');
+        }
         foreach ($bankTransfers as $bankTransfer) {
             $bankTransfer->payment_id = $payment->id;
             $bankTransfer->save();

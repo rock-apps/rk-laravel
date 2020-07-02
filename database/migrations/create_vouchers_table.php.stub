@@ -24,7 +24,7 @@ class CreateVouchersTable extends Migration
 
         \Schema::create($pivotTable, function (Blueprint $table) use ($voucherTable) {
             $table->bigIncrements('id');
-            $table->unsignedBigInteger('user_id');
+            $table->unsignedInteger('user_id');
             $table->unsignedBigInteger('voucher_id');
             $table->timestamp('redeemed_at');
 
