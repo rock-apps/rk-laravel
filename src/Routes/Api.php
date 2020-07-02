@@ -162,7 +162,7 @@ class Api
         $api->post('payments', $class . '@store');
         $api->put('payments/{id}', $class . '@update');
         $api->post('payments/provision', $class . '@storeProvisionPayment');
-        $api->post('payments/provision/{id}', $class . '@updateProvisionPayment');
+        $api->put('payments/provision/{id}', $class . '@updateProvisionPayment');
         $api->put('payments/{id}/status/{status}', $class . '@changeStatus');
     }
 

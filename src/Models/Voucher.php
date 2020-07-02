@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Rockapps\RkLaravel\ModelFilters\VoucherFilter;
 use Rockapps\RkLaravel\Transformers\VoucherTransformer;
 use BeyondCode\Vouchers\VoucherGenerator;
 use Carbon\Carbon;
@@ -51,6 +52,7 @@ class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     use Auditable;
 
     public $transformer = VoucherTransformer::class;
+
     protected $fillable = [
         'model_id',
         'model_type',
@@ -75,6 +77,11 @@ class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         parent::__construct($attributes);
 
         $this->table = config('vouchers.table', 'vouchers');
+    }
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(VoucherFilter::class);
     }
 
     public static function check(string $code)
