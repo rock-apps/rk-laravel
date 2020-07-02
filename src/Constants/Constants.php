@@ -13,6 +13,7 @@ use ReflectionException;
 
 class Constants
 {
+    const DEFAULT_MARKETPLACE_USER_ID = null;
     const ROLE_ADMIN = 'admin';
     const ROLE_CUSTOMER = 'cliente';
 
@@ -27,7 +28,6 @@ class Constants
 
     /**
      * @return array
-     * @throws ReflectionException
      */
     public static function ALL()
     {

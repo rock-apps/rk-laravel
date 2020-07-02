@@ -1,0 +1,39 @@
+<?php
+
+namespace Rockapps\RkLaravel\ModelFilters;
+
+use EloquentFilter\ModelFilter;
+
+class VoucherFilter extends ModelFilter
+{
+    public $relations = [];
+    public $blacklist = [];
+
+    public function setup()
+    {
+
+    }
+
+    public function code($value)
+    {
+        return $this->where('code', 'LIKE', "%$value%");
+    }
+    public function model_type($value)
+    {
+        return $this->where('model_type', '=', "%$value%");
+    }
+
+    public function model_id($value)
+    {
+        return $this->where('model_id', '=', $value);
+    }
+
+    public function data($value)
+    {
+        return $this->where('data', '=', $value);
+    }
+    public function expires_at($value)
+    {
+        return $this->where('expires_at', '=', $value);
+    }
+}

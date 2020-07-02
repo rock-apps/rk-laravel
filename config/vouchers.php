@@ -48,4 +48,8 @@ return [
      * The user model that belongs to vouchers.
      */
     'user_model' => \Rockapps\RkLaravel\Models\User::class,
+    /*
+     * The event used .
+     */
+    'event_voucher_redeemed' => \BeyondCode\Vouchers\Events\VoucherRedeemed::class,
 ];

@@ -13,6 +13,7 @@ use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
 use Rockapps\RkLaravel\ModelFilters\UserFilter;
 use Rockapps\RkLaravel\Notifications\UserResetPassword;
 use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
+use Rockapps\RkLaravel\Traits\CanRedeemVouchers;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasBankRecipient;
@@ -132,6 +133,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     use Filterable;
     use HasMediaTrait;
     use HasBankRecipient;
+    use CanRedeemVouchers;
 
     const GENDER_MALE = 'MALE';
     const GENDER_FEMALE = 'FEMALE';

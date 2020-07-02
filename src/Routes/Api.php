@@ -22,6 +22,7 @@ use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
 use Rockapps\RkLaravel\Api\System\SystemController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
+use Rockapps\RkLaravel\Api\Voucher\VoucherController;
 
 class Api
 {
@@ -82,7 +83,7 @@ class Api
     public static function bankTransfers(Router $api, $class = BankTransferController::class)
     {
         $api->get('bank-transfers', $class . '@index');
-        $api->get('bank-transfers/{id}',$class. '@show');
+        $api->get('bank-transfers/{id}', $class . '@show');
         $api->post('bank-transfers', $class . '@store');
     }
 
@@ -96,7 +97,7 @@ class Api
     public static function categories(Router $api, $class = CategoryController::class)
     {
         $api->get('categories', $class . '@index');
-        $api->get('categories/{id}',$class. '@show');
+        $api->get('categories/{id}', $class . '@show');
     }
 
     public static function categoriesAdmin(Router $api, $class = CategoryController::class)
@@ -130,7 +131,7 @@ class Api
     {
         $api->put('comments/{id}', $class . '@update');
         $api->get('comments', $class . '@index');
-        $api->get('comments/{id}',$class. '@show');
+        $api->get('comments/{id}', $class . '@show');
         $api->delete('comments/{id}', $class . '@destroy');
     }
 
@@ -156,6 +157,13 @@ class Api
         $api->get('payments/{id}', $class . '@show');
     }
 
+    public static function paymentsAdmin(Router $api, $class = PaymentController::class)
+    {
+        $api->post('payments', $class . '@store');
+        $api->put('payments/{id}', $class . '@update');
+        $api->put('payments/{id}/status/{status}', $class . '@changeStatus');
+    }
+
     public static function chats(Router $api, $class = ChatController::class)
     {
         $api->get('chats', $class . '@index');
@@ -164,11 +172,18 @@ class Api
         $api->get('chats/{chat_id}/messages', $class . '@showMessages');
     }
 
-    public static function paymentsAdmin(Router $api, $class = PaymentController::class)
+    public static function vouchers(Router $api, $class = VoucherController::class)
     {
-        $api->post('payments', $class . '@store');
-        $api->put('payments/{id}', $class . '@update');
-        $api->put('payments/{id}/status/{status}', $class . '@changeStatus');
+        $api->post('vouchers/redeemed/{code}', $class . '@redeemed');
+    }
+
+    public static function vouchersAdmin(Router $api, $class = VoucherController::class)
+    {
+        $api->get('vouchers', $class . '@index');
+        $api->get('vouchers/{id}', $class . '@show');
+        $api->post('vouchers', $class . '@store');
+        $api->put('vouchers/{id}', $class . '@update');
+        $api->put('vouchers/{id}/status/{status}', $class . '@changeStatus');
     }
 
     public static function plans(Router $api, $class = PlanController::class)
@@ -186,7 +201,7 @@ class Api
     public static function pushNotificationsAdmin(Router $api, $class = PushNotificationController::class)
     {
         $api->resource('push-notifications', $class);
-        $api->put('push-notifications/{id}/status/{status}', $class.'@changeStatus');
+        $api->put('push-notifications/{id}/status/{status}', $class . '@changeStatus');
     }
 
     public static function subscriptions(Router $api, $class = SubscriptionController::class)

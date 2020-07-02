@@ -1,0 +1,119 @@
+<?php
+
+namespace Rockapps\RkLaravel\Api\Voucher;
+
+use Exception;
+use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Models\Voucher;
+use Rockapps\RkLaravel\Transformers\VoucherTransformer;
+
+/**
+ * @group Voucher
+ *
+ * Voucher API Requests
+ */
+class VoucherController extends ControllerBase
+{
+    /**
+     * Get All Vouchers
+     *
+     * @param VoucherIndexRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     * @throws \Illuminate\Validation\ValidationException
+     * @transformerCollection \App\Transformers\VoucherTransformer
+     */
+    public function index(VoucherIndexRequest $request)
+    {
+        $vouchers = Voucher::filter($request->all())->get();
+
+        return $this->showAll($vouchers,200,VoucherTransformer::class);
+    }
+
+    /**
+     * Create new Voucher
+     *
+     * @param VoucherSaveRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     * @transformer \App\Transformers\VoucherTransformer
+     */
+    public function store(VoucherSaveRequest $request)
+    {
+        $voucher = new Voucher($request->except(['medias_upload']));
+        $voucher->save();
+//        $voucher->syncCategories($request->get('categories'));
+//        $this->addMedias($voucher, $request->get('medias_upload'));
+
+        return $this->showOne($voucher, 201,VoucherTransformer::class);
+    }
+
+    /**
+     * Get specific Voucher
+     *
+     * @transformer \App\Transformers\VoucherTransformer
+     * @param int $id
+     * @urlParam voucher required Voucher ID
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function show($id)
+    {
+        $voucher = Voucher::filter()->findOrFail($id);
+
+        return $this->showOne($voucher, 200,VoucherTransformer::class);
+    }
+
+    /**
+     * Update Voucher
+     *
+     * @transformer \App\Transformers\VoucherTransformer
+     * @param VoucherSaveRequest $request
+     * @param int $id
+     * @return \Illuminate\Http\JsonResponse
+     * @urlParam voucher required Voucher ID
+     */
+    public function update(VoucherSaveRequest $request, $id)
+    {
+        /** @var Voucher $voucher */
+        $voucher = Voucher::filter()->findOrFail($id);
+        $voucher->fill($request->except(['medias_upload']));
+        $voucher->save();
+//        $this->addMedias($voucher, $request->get('medias_upload'));
+
+        return $this->showOne($voucher, 200,VoucherTransformer::class);
+    }
+
+    /**
+     * Use specific Voucher
+     *
+     * @transformer \App\Transformers\VoucherTransformer
+     * @param int $code
+     * @urlParam voucher required Voucher ID
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function redeemed($code)
+    {
+        $user = \Auth::getUser();
+        $user->redeemCode($code);
+        $voucher = Voucher::filter()->where('code', $code)->firstOrFail();
+
+        return $this->showOne($voucher, 200,VoucherTransformer::class);
+    }
+
+    /**
+     * Delete Voucher
+     *
+     * @param int $id
+     * @queryParam Voucher required The id of the Voucher.
+     * @return \Illuminate\Http\JsonResponse
+     * @urlParam voucher required Voucher ID
+     * @throws Exception
+     */
+    public function destroy($id)
+    {
+        /** @var Voucher $voucher */
+        $voucher = Voucher::filter()->findOrFail($id);
+        $voucher->delete();
+
+        return $this->successDelete();
+    }
+
+}
