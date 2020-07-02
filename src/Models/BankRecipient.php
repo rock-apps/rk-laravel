@@ -56,6 +56,8 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankRecipient whereTransferInterval($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankRecipient whereUpdatedAt($value)
  * @mixin \Eloquent
+ * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
  */
 class BankRecipient extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

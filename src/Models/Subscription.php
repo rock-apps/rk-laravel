@@ -80,6 +80,8 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  * @method static bool|null restore()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Subscription withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Subscription withoutTrashed()
+ * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
  */
 class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

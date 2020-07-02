@@ -62,6 +62,8 @@ use Rockapps\RkLaravel\ModelFilters\AddressFilter;
  * @method static bool|null restore()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Address withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Address withoutTrashed()
+ * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
  */
 class Address extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

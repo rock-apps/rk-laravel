@@ -107,6 +107,8 @@ use Rockapps\RkLaravel\Transformers\PlanTransformer;
  * @method static bool|null restore()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Plan withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Plan withoutTrashed()
+ * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
  */
 class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

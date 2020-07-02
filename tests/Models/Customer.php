@@ -126,6 +126,10 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property-read \Rockapps\RkLaravel\Models\BankRecipient|null $bankRecipient
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankTransfer[] $bankTransfers
  * @property-read int|null $bank_transfers_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Voucher[] $vouchers
+ * @property-read int|null $vouchers_count
  */
 class Customer extends User implements PayerInterface, FavoriterInterface, CommenterInterface
 {

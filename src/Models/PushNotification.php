@@ -63,6 +63,8 @@ use Rockapps\RkLaravel\Traits\States\PushNotificationStateTrait;
  * @mixin \Eloquent
  * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
  * @property-read int|null $state_history_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
  */
 class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

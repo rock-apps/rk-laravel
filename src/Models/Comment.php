@@ -53,6 +53,8 @@ use Rockapps\RkLaravel\Traits\Commentable;
  * @method static bool|null restore()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Comment withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Comment withoutTrashed()
+ * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
  */
 class Comment extends ModelBase implements CommentableInterface, \OwenIt\Auditing\Contracts\Auditable
 {
