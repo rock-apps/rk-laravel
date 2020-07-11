@@ -91,10 +91,12 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 
     const GATEWAY_PAGARME = 'PAGARME';
     const GATEWAY_MANUAL = 'MANUAL';
+    const GATEWAY_INTERNAL = 'INTERNAL';
 
     const PAYMENT_METHOD_CREDIT_CARD = 'CREDIT_CARD';
     const PAYMENT_METHOD_BOLETO = 'BOLETO';
     const PAYMENT_METHOD_FREE = 'FREE';
+    const PAYMENT_METHOD_INTERNAL = 'INTERNAL'; // reutilização de pontos ou saldo acumulado
 
     const STATUS_NOT_STARTED = 'NOT_STARTED';
     const STATUS_ACTIVE_MANUAL = 'ACTIVE_MANUAL';
@@ -140,9 +142,9 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     ];
     protected $rules = [
         'status' => 'required',
-        'payment_method' => 'required|in:CREDIT_CARD,BOLETO,FREE',
+        'payment_method' => 'required|in:CREDIT_CARD,BOLETO,FREE,INTERNAL',
         'mode' => 'required',
-        'gateway' => 'required|in:PAGARME,MANUAL',
+        'gateway' => 'required|in:PAGARME,MANUAL,INTERNAL',
         'comments_operator' => 'nullable|string',
         'plan_id' => 'required|numeric|exists:plans,id',
         'subscriber_type' => 'required|string',
@@ -195,6 +197,10 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         } else if ($this->gateway === self::GATEWAY_MANUAL) {
             if ($this->payment_method !== self::PAYMENT_METHOD_FREE) {
                 throw new ResourceException('Para assinaturas manuais, só é permitido o método pagamento gratuito.');
+            }
+        } else if ($this->gateway === self::GATEWAY_INTERNAL) {
+            if ($this->payment_method !== self::PAYMENT_METHOD_INTERNAL) {
+                throw new ResourceException('Para assinaturas internas, só é permitido o método pagamento interno (ex: saldo).');
             }
         }
 
