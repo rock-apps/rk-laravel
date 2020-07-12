@@ -40,19 +40,25 @@ class PagarMe
 
             /** @var Payment $payment */
             $payment = Payment::wherePgmTransactionId($id)->get()->first();
-            $payment->syncWithGateway();
+            if($payment) {
+                $payment->syncWithGateway();
+            }
 
         } else if ($object === 'subscription') {
 
             /** @var Subscription $subscription */
             $subscription = Subscription::wherePgmSubscriptionId($id)->get()->first();
-            $subscription->syncWithGateway();
+            if($subscription) {
+                $subscription->syncWithGateway();
+            }
 
         } else if ($object === 'transfer') {
 
             /** @var BankTransfer $bankTransfer */
             $bankTransfer = BankTransfer::wherePgmTransferId($id)->get()->first();
-            $bankTransfer->syncWithGateway();
+            if($bankTransfer) {
+                $bankTransfer->syncWithGateway();
+            }
 
         }
     }

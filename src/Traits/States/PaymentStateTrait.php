@@ -3,9 +3,7 @@
 
 namespace Rockapps\RkLaravel\Traits\States;
 
-use Carbon\Carbon;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeTransaction;
 use Rockapps\RkLaravel\Models\Payment;
 
@@ -37,6 +35,10 @@ trait PaymentStateTrait
 
         // list of all possible transitions
         'transitions' => [
+            Payment::STATUS_WAITING_PAYMENT => [
+                'from' => [Payment::STATUS_NOT_STARTED],
+                'to' => Payment::STATUS_WAITING_PAYMENT,
+            ],
             Payment::STATUS_REFUNDED => [
                 'from' => [Payment::STATUS_PAID, Payment::STATUS_PENDING_REFUND],
                 'to' => Payment::STATUS_REFUNDED,
@@ -77,6 +79,10 @@ trait PaymentStateTrait
             ],
         ],
     ];
+
+    public function WAITING_PAYMENT()
+    {
+    }
 
     public function CANCELED()
     {
