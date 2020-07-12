@@ -57,6 +57,22 @@ class UpdateOngoingSubscription extends Command
         }
         DB::commit();
 
+        /** @var Subscription[] $subscriptions */
+        $subscriptions = Subscription::query()
+            ->whereIn('status', [
+                Subscription::STATUS_PAID,
+            ])
+            ->whereIn('gateway', [Subscription::GATEWAY_INTERNAL, Subscription::GATEWAY_MANUAL])
+            ->whereDate('current_period_end','<',now()->format('Y-m-d'))
+            ->get();
+
+        DB::beginTransaction();
+        foreach ($subscriptions as $subscription) {
+            $subscription->apply(Subscription::STATUS_ENDED);
+            $subscription->save();
+        }
+        DB::commit();
+
         return 0;
     }
 }
