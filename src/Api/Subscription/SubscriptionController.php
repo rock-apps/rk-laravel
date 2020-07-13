@@ -163,13 +163,14 @@ class SubscriptionController extends ControllerBase
      */
     public function subscribeBalance(SubscriptionSubscribeInternalRequest $request)
     {
-        $user = \Auth::getUser()->getRkUser();
+        $user = \Auth::getUser();
+        $userRK = $user->getRkUser();
         \DB::beginTransaction();
 
         /** @var Plan $plan */
         $plan = Plan::filter()->whereId($request->get('plan_id'))->firstOrFail();
 
-        $subscription = Subscription::createBalance($plan, $user, $user);
+        $subscription = Subscription::createBalance($plan, $user, $userRK, $userRK);
 
         \DB::commit();
 
