@@ -10,6 +10,7 @@ use QCod\Gamify\Gamify;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
+use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\ModelFilters\UserFilter;
 use Rockapps\RkLaravel\Notifications\UserResetPassword;
 use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
@@ -18,6 +19,7 @@ use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasBankRecipient;
 use Rockapps\RkLaravel\Traits\HasConfiguration;
+use Rockapps\RkLaravel\Traits\Payer;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Sentry\Severity;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
@@ -127,7 +129,7 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-read int|null $vouchers_count
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereCanPayWithBalance($value)
  */
-class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, \OwenIt\Auditing\Contracts\Auditable
+class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable
 {
     use Auditable;
     use ValidatingTrait;
@@ -140,6 +142,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     use HasMediaTrait;
     use HasBankRecipient;
     use CanRedeemVouchers;
+    use Payer;
 
     const GENDER_MALE = 'MALE';
     const GENDER_FEMALE = 'FEMALE';
@@ -189,6 +192,11 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'error.save' => 'Erro ao salvar.',
         'error.not_found' => 'Registro não encontrado.',
     ];
+
+    public function getBalance()
+    {
+        throw new ResourceException('getBalance Não implementado');
+    }
 
     public function modelFilter()
     {

@@ -153,4 +153,26 @@ class SubscriptionController extends ControllerBase
         return $this->showOne($subscription, 201, SubscriptionTransformer::class);
     }
 
+    /**
+     * Subscription Purchase with Balance
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
+     * @queryParam Subscription required The id of the Subscription.
+     * @param SubscriptionSubscribeInternalRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function subscribeInternal(SubscriptionSubscribeInternalRequest $request)
+    {
+        $user = \Auth::getUser()->getRkUser();
+        \DB::beginTransaction();
+
+        /** @var Plan $plan */
+        $plan = Plan::filter()->whereId($request->get('plan_id'))->firstOrFail();
+
+        $subscription = Subscription::createBalance($plan, $user, $user);
+
+        \DB::commit();
+
+        return $this->showOne($subscription, 201, SubscriptionTransformer::class);
+    }
 }
