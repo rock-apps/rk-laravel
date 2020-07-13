@@ -4,7 +4,6 @@
 namespace Rockapps\RkLaravel\Traits\Services;
 
 use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\Plan;
@@ -12,7 +11,13 @@ use Rockapps\RkLaravel\Models\Subscription;
 
 trait SubscriptionServiceTrait
 {
-    public static function createBalance(Plan $plan, PayerInterface $payer, $subscriber)
+    /**
+     * @param Plan $plan
+     * @param PayerInterface $payer
+     * @param $subscriber
+     * @return Subscription
+     */
+    public static function createBalance(Plan $plan, $payer, $subscriber)
     {
         \DB::beginTransaction();
 
@@ -39,7 +44,7 @@ trait SubscriptionServiceTrait
         $payment->status = Payment::STATUS_PAID;
         $payment->async = false;
         $payment->payer_id = $payer->id;
-        $payment->payer_type =get_class($payer);
+        $payment->payer_type = get_class($payer);
         $payment->subscription_id = $subscription->id;
         $payment->direction = Payment::DIRECTION_INCOME;
         $payment->save();
