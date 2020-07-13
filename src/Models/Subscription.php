@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\ModelFilters\SubscriptionFilter;
 use Rockapps\RkLaravel\Traits\HasPayer;
+use Rockapps\RkLaravel\Traits\Services\SubscriptionServiceTrait;
 use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
 
 /**
@@ -86,17 +87,18 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
 class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
     use HasPayer, Statable, Filterable, SoftDeletes;
-    use SubscriptionStateTrait;
     use Auditable;
+    use SubscriptionStateTrait;
+    use SubscriptionServiceTrait;
 
     const GATEWAY_PAGARME = 'PAGARME';
     const GATEWAY_MANUAL = 'MANUAL';
-    const GATEWAY_INTERNAL = 'INTERNAL';
+    const GATEWAY_BALANCE = 'BALANCE';
 
     const PAYMENT_METHOD_CREDIT_CARD = 'CREDIT_CARD';
     const PAYMENT_METHOD_BOLETO = 'BOLETO';
     const PAYMENT_METHOD_FREE = 'FREE';
-    const PAYMENT_METHOD_INTERNAL = 'INTERNAL'; // reutilização de pontos ou saldo acumulado
+    const PAYMENT_METHOD_BALANCE = 'BALANCE'; // reutilização de pontos ou saldo acumulado
 
     const STATUS_NOT_STARTED = 'NOT_STARTED';
     const STATUS_ACTIVE_MANUAL = 'ACTIVE_MANUAL';
@@ -198,8 +200,8 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             if ($this->payment_method !== self::PAYMENT_METHOD_FREE) {
                 throw new ResourceException('Para assinaturas manuais, só é permitido o método pagamento gratuito.');
             }
-        } else if ($this->gateway === self::GATEWAY_INTERNAL) {
-            if ($this->payment_method !== self::PAYMENT_METHOD_INTERNAL) {
+        } else if ($this->gateway === self::GATEWAY_BALANCE) {
+            if ($this->payment_method !== self::PAYMENT_METHOD_BALANCE) {
                 throw new ResourceException('Para assinaturas internas, só é permitido o método pagamento interno (ex: saldo).');
             }
         }

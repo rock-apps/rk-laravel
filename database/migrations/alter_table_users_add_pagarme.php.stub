@@ -15,6 +15,7 @@ class AlterTableUsersAddPagarme extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->string('pgm_customer_id')->nullable();
             $table->boolean('can_pay_with_boleto')->default(false);
+            $table->boolean('can_pay_with_balance')->default(true);
             $table->boolean('can_pay_with_bank')->default(false);
             $table->boolean('can_pay_with_cash')->default(false);
             $table->boolean('can_pay_with_cc')->default(true);

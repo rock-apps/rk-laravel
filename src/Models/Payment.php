@@ -123,12 +123,14 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     const GATEWAY_PAGARME_BOLETO = 'PAGARME_BOLETO';
     const GATEWAY_FATURA = 'FATURA';
     const GATEWAY_BANK_TRANSFER = 'BANK_TRANSFER'; // Não será cadastrado!
+    const GATEWAY_BALANCE = 'BALANCE'; // Não será cadastrado!
     const GATEWAYS = [
         self::GATEWAY_PAGARME_CC,
         self::GATEWAY_PAGARME_BOLETO,
         self::GATEWAY_FATURA,
         self::GATEWAY_CASH,
         self::GATEWAY_BANK_TRANSFER,
+        self::GATEWAY_BALANCE,
     ];
 
     const DIRECTION_INCOME = 'INCOME';
@@ -179,7 +181,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'purchaseable_id' => 'nullable|numeric',
         'purchaseable_type' => 'nullable|string',
         'value' => 'required|numeric|gt:0',
-        'gateway' => 'required|string|in:CASH,PAGARME_CC,PAGARME_BOLETO,FATURA,BANK_TRANSFER',
+        'gateway' => 'required|string|in:CASH,PAGARME_CC,PAGARME_BOLETO,FATURA,BANK_TRANSFER,BALANCE',
         'comments_operator' => 'nullable|string',
         'credit_card_id' => 'nullable|numeric',
         'address_id' => 'nullable|numeric',
@@ -209,6 +211,9 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         $payer = $this->payer;
         if (!$payer) {
             throw new ResourceException('Payer não definido.');
+        }
+        if ($this->gateway === Payment::GATEWAY_BALANCE && !$payer->can_pay_with_balance) {
+            throw new ResourceException('O cliente não pode realizar pagamentos com saldo.');
         }
         if ($this->gateway === Payment::GATEWAY_FATURA && !$payer->can_pay_with_boleto) {
             throw new ResourceException('O cliente não pode realizar pagamentos faturados.');

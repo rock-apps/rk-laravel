@@ -50,6 +50,7 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $pgm_customer_id
+ * @property int $can_pay_with_balance
  * @property int $can_pay_with_boleto
  * @property int $can_pay_with_bank
  * @property int $can_pay_with_cash
@@ -144,6 +145,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     public $fillable_admin = [
         'admin_comments',
         'can_pay_with_bank',
+        'can_pay_with_balance',
         'can_pay_with_boleto',
         'can_pay_with_cash',
         'can_pay_with_cc',

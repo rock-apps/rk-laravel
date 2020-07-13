@@ -30,6 +30,9 @@ $factory->state(Customer::class, 'cash', [
 $factory->state(Customer::class, 'boleto', [
     'can_pay_with_boleto' => true,
 ]);
+$factory->state(Customer::class, 'balance', [
+    'can_pay_with_balance' => true,
+]);
 $factory->state(Customer::class, 'cc', [
     'can_pay_with_cc' => true,
 ]);

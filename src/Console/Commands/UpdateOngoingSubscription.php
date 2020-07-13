@@ -62,7 +62,7 @@ class UpdateOngoingSubscription extends Command
             ->whereIn('status', [
                 Subscription::STATUS_PAID,
             ])
-            ->whereIn('gateway', [Subscription::GATEWAY_INTERNAL, Subscription::GATEWAY_MANUAL])
+            ->whereIn('gateway', [Subscription::GATEWAY_BALANCE, Subscription::GATEWAY_MANUAL])
             ->whereDate('current_period_end','<',now()->format('Y-m-d'))
             ->get();
 
