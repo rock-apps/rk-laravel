@@ -211,6 +211,7 @@ class Api
         $api->get('subscriptions', $class . '@index');
         $api->get('subscriptions/{id}', $class . '@show');
         $api->post('subscriptions/subscribe', $class . '@subscribe');
+        $api->post('subscriptions/subscribe-balance', $class . '@subscribeBalance');
         $api->put('subscriptions/{id}/cancel', $class . '@cancel');
     }
 

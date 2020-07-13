@@ -161,7 +161,7 @@ class SubscriptionController extends ControllerBase
      * @param SubscriptionSubscribeInternalRequest $request
      * @return \Illuminate\Http\JsonResponse
      */
-    public function subscribeInternal(SubscriptionSubscribeInternalRequest $request)
+    public function subscribeBalance(SubscriptionSubscribeInternalRequest $request)
     {
         $user = \Auth::getUser()->getRkUser();
         \DB::beginTransaction();
