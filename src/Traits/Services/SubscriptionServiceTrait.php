@@ -13,15 +13,16 @@ trait SubscriptionServiceTrait
 {
     /**
      * @param Plan $plan
+     * @param PayerInterface $payerBalanceChecker
      * @param PayerInterface $payer
      * @param $subscriber
      * @return Subscription
      */
-    public static function createBalance(Plan $plan, $payer, $subscriber)
+    public static function createBalance(Plan $plan, $payerBalanceChecker, $payer, $subscriber)
     {
         \DB::beginTransaction();
 
-        if ($plan->value > $payer->getBalance()) {
+        if ($plan->value > $payerBalanceChecker->getBalance()) {
             throw new ResourceException('Saldo suficiente para assinar este plano');
         }
 
