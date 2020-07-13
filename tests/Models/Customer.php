@@ -130,6 +130,8 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property-read int|null $audits_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Voucher[] $vouchers
  * @property-read int|null $vouchers_count
+ * @property int $can_pay_with_balance
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereCanPayWithBalance($value)
  */
 class Customer extends User implements PayerInterface, FavoriterInterface, CommenterInterface
 {

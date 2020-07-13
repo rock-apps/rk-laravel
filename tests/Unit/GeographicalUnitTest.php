@@ -51,7 +51,7 @@ class GeographicalUnitTest extends UnitTestCase
         $this->assertEquals(5578, $geo->getDistance()[0]);
         $this->assertGreaterThanOrEqual(11, $geo->getDurationInMinutes());
         $this->assertLessThanOrEqual(13, $geo->getDurationInMinutes());
-        $this->assertEquals([["hours" => 0, "minutes" => 12]], $geo->getDuration());
+        $this->assertEquals([["hours" => 0, "minutes" => 11]], $geo->getDuration());
 
     }
 

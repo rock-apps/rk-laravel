@@ -125,6 +125,7 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-read int|null $audits_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Voucher[] $vouchers
  * @property-read int|null $vouchers_count
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\User whereCanPayWithBalance($value)
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, \OwenIt\Auditing\Contracts\Auditable
 {
