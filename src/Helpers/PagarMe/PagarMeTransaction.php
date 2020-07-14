@@ -179,9 +179,9 @@ class PagarMeTransaction
         $status = Str::upper($pgm_transaction->status);
 
         if ($pgm_transaction->boleto_barcode) {
-            $payment->boleto_barcode = $pme_transaction->boleto_barcode;
-            $payment->boleto_url = $pme_transaction->boleto_url;
-            $payment->boleto_expiration_date = Carbon::parse($pme_transaction->boleto_expiration_date)->format('Y-m-d H:i:s');
+            $payment->boleto_barcode = $pgm_transaction->boleto_barcode;
+            $payment->boleto_url = $pgm_transaction->boleto_url;
+            $payment->boleto_expiration_date = Carbon::parse($pgm_transaction->boleto_expiration_date)->format('Y-m-d H:i:s');
             $payment->save();
         }
 
