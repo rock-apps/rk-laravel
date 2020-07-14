@@ -10,7 +10,6 @@ class Sentry
 {
     public static function capture($message, $data = [], $severity = null)
     {
-        return;
         /** @var Hub $hub */
         $hub = app('sentry');
 
@@ -24,7 +23,6 @@ class Sentry
 
     public static function addContent($data)
     {
-        return;
         /** @var Hub $hub */
         $hub = app('sentry');
 
