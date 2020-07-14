@@ -127,8 +127,8 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
             \QCod\Gamify\GamifyServiceProvider::class,
             \Sebdesign\SM\ServiceProvider::class,
             \Spatie\Tags\TagsServiceProvider::class,
-            \geekcom\ValidatorDocs\ValidatorProvider::class
-
+            \geekcom\ValidatorDocs\ValidatorProvider::class,
+            \Sentry\Laravel\ServiceProvider::class,
         ];
     }
 
@@ -139,6 +139,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
             'Image' => \Intervention\Image\Facades\Image::class,
             'LaravelRating' => \Nagy\LaravelRating\LaravelRatingFacade::class,
             'StateMachine' => \Sebdesign\SM\Facade::class,
+            'sentry' => \Sentry\Laravel\Facade::class,
         ];
     }
 }
