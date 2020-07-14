@@ -36,7 +36,7 @@ trait PaymentStateTrait
         // list of all possible transitions
         'transitions' => [
             Payment::STATUS_WAITING_PAYMENT => [
-                'from' => [Payment::STATUS_NOT_STARTED],
+                'from' => [Payment::STATUS_PROCESSING, Payment::STATUS_NOT_STARTED],
                 'to' => Payment::STATUS_WAITING_PAYMENT,
             ],
             Payment::STATUS_REFUNDED => [
