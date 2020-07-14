@@ -34,7 +34,10 @@ class PagarMe
             $object = $_POST['object']; // transaction || subscription
             $id = $_POST['id'];
         }
-        Sentry::capture('Webhook', $request);
+
+        if(config('rk-laravel.payment.capture_webhooks_sentry')) {
+            Sentry::capture("Webhook [$object]", $request);
+        }
 
         if ($object === 'transaction') {
 

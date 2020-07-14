@@ -94,7 +94,7 @@ class PagarMeTransaction
             $rules[] = [
                 'liable' => true,
                 'charge_processing_fee' => true,
-                'amount' => number_format(Parameter::getByKey(Constants::PGM_BOLETO_FEE)->value_float,2,'',''),
+                'amount' => number_format(Parameter::getByKey(Constants::PGM_BOLETO_FEE)->value_float, 2, '', ''),
                 'charge_remainder_fee' => true,
                 'recipient_id' => Parameter::getByKey(Constants::PGM_DEFAULT_RECIPIENT_ID)->value,
             ];
@@ -178,6 +178,13 @@ class PagarMeTransaction
         $pgm_transaction = PagarMe::initApi()->transactions()->get(['id' => $payment->pgm_transaction_id]);
         $status = Str::upper($pgm_transaction->status);
 
+        if ($pgm_transaction->boleto_barcode) {
+            $payment->boleto_barcode = $pme_transaction->boleto_barcode;
+            $payment->boleto_url = $pme_transaction->boleto_url;
+            $payment->boleto_expiration_date = Carbon::parse($pme_transaction->boleto_expiration_date)->format('Y-m-d H:i:s');
+            $payment->save();
+        }
+
         if ($pgm_transaction->authorized_amount) {
             $payment->value = $pgm_transaction->authorized_amount / 100;
             $payment->save();
@@ -207,14 +214,18 @@ class PagarMeTransaction
             throw new ResourceException('O cliente não pode realizar pagamentos por boleto.');
         }
 
-        if ($boleto_expiration_date) $this->data['boleto_expiration_date'] = $boleto_expiration_date;
+        if ($boleto_expiration_date) $this->data['boleto_expiration_date'] = Carbon::parse($boleto_expiration_date)->format('Y-m-d');
         if ($boleto_instructions) $this->data['boleto_instructions'] = $boleto_instructions;
 
         $this->setWebhook();
 
         try {
             $pme_transaction = PagarMe::initApi()->transactions()->create($this->data);
-            Sentry::capture('boleto novo', $pme_transaction);
+
+            // O PGM precisa para enviar o código e url do obleto;
+            sleep(2);
+            $pme_transaction = PagarMe::initApi()->transactions()->get(['id' => $pme_transaction->id]);
+
             $payment->pgm_transaction_id = $pme_transaction->id;
             $payment->status = $pme_transaction->status;
             $payment->boleto_barcode = $pme_transaction->boleto_barcode;

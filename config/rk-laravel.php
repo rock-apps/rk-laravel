@@ -30,6 +30,7 @@ return [
     ],
     'payment' => [
         'trigger_events' => false,
+        'capture_webhooks_sentry' => true,
         'event_payment_paid' => PaymentPaid::class,
         'event_payment_paid_transformer' => PaymentTransformer::class,
         'event_payment_refused' => PaymentRefused::class,
