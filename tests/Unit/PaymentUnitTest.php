@@ -212,7 +212,8 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertNotNull($payment->id);
         $this->assertNull($payment->paid_at);
         $this->assertNotNull($payment->pgm_transaction_id);
-        $this->assertEquals(Payment::STATUS_PROCESSING, $payment->status);
+//        $this->assertEquals(Payment::STATUS_PROCESSING, $payment->status); // Após a mudança no ChargeBoleto o status já vai direto
+        $this->assertEquals(Payment::STATUS_WAITING_PAYMENT, $payment->status);
 
         sleep(2);
         PagarMe::initApi()->transactions()->simulateStatus([
