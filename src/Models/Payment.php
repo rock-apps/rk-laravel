@@ -92,6 +92,8 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Payment whereDirection($value)
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankTransfer[] $bankTransfers
  * @property-read int|null $bank_transfers_count
+ * @property int $change_purchaseable_state
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Payment whereChangePurchaseableState($value)
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -146,6 +148,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'payer_id' => 'int',
         'credit_card_id' => 'int',
         'async' => 'bool',
+        'change_purchaseable_state' => 'bool',
     ];
     protected $dates = [
         'paid_at',
@@ -154,6 +157,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     protected $attributes = [
         'status' => self::STATUS_NOT_STARTED,
         'async' => false,
+        'change_purchaseable_state' => true,
         'direction' => self::DIRECTION_INCOME,
     ];
     protected $fillable = [
@@ -341,7 +345,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         /*
          * Não verificar com $this->purchaseable pois ele vai chamar o relacionamento e disparar um erro caso o relacionamento não exista
          */
-        if ($this->purchaseable_type && $this->purchaseable_id) {
+        if ($this->change_purchaseable_state && $this->purchaseable_type && $this->purchaseable_id) {
             $this->purchaseable->apply($approved ? PurchaseableInterface::STATUS_CONFIRMED_PURCHASE : PurchaseableInterface::STATUS_BLOCKED_PURCHASE);
             $this->purchaseable->save();
         }
