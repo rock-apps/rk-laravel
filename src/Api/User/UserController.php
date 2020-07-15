@@ -87,16 +87,21 @@ class UserController extends ControllerBase
      * @authenticated
      * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
      * @param UserSaveRequest $request
-     * @queryParam id required The id of the user.
      * @param int $id
      * @return JsonResponse
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     * @queryParam id required The id of the user.
      */
     public function update(UserSaveRequest $request, $id)
     {
         /** @var User $user */
         $user = User::findOrFail($id);
         $user->fill($request->all());
-        $path = Image::storeMediable($request->get('photo_upload'), 'user', $user->id);
+        $path = Image::storeMediable($request->get('photo_upload'), $user);
         if ($path) $user->photo = $path->getUrl();
 
         $user->save();

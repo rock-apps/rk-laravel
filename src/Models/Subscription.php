@@ -144,9 +144,9 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     ];
     protected $rules = [
         'status' => 'required',
-        'payment_method' => 'required|in:CREDIT_CARD,BOLETO,FREE,INTERNAL',
+        'payment_method' => 'required|in:CREDIT_CARD,BOLETO,FREE,BALANCE',
         'mode' => 'required',
-        'gateway' => 'required|in:PAGARME,MANUAL,INTERNAL',
+        'gateway' => 'required|in:PAGARME,MANUAL,BALANCE',
         'comments_operator' => 'nullable|string',
         'plan_id' => 'required|numeric|exists:plans,id',
         'subscriber_type' => 'required|string',
