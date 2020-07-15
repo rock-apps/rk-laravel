@@ -383,6 +383,6 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
 
     public function getRkUser()
     {
-        return User::findOrFail($this->id);
+        return \Rockapps\RkLaravel\Models\User::findOrFail($this->id);
     }
 }

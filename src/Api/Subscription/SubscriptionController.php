@@ -160,11 +160,12 @@ class SubscriptionController extends ControllerBase
      * @queryParam Subscription required The id of the Subscription.
      * @param SubscriptionSubscribeInternalRequest $request
      * @return \Illuminate\Http\JsonResponse
+     * @throws Exception
      */
     public function subscribeBalance(SubscriptionSubscribeInternalRequest $request)
     {
         $user = \Auth::getUser();
-        $userRK = $user->getRkUser();
+        $userRK = User::findOrFail($user->id);
         \DB::beginTransaction();
 
         /** @var Plan $plan */

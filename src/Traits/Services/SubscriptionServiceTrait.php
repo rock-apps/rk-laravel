@@ -38,6 +38,8 @@ trait SubscriptionServiceTrait
         $subscription->current_period_start = now();
         $subscription->current_period_end = now()->addDays($plan->days);
         $subscription->save();
+        $subscription->apply(Subscription::STATUS_PAID);
+        $subscription->save();
 
         $payment = new Payment();
         $payment->gateway = Payment::GATEWAY_BALANCE;
@@ -48,6 +50,8 @@ trait SubscriptionServiceTrait
         $payment->payer_type = get_class($payer);
         $payment->subscription_id = $subscription->id;
         $payment->direction = Payment::DIRECTION_INCOME;
+        $payment->purchaseable_id = $subscription->id;
+        $payment->purchaseable_type = Subscription::class;
         $payment->save();
 
         \DB::commit();
