@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Helpers\GoogleMapsGeoDecode;
 use Rockapps\RkLaravel\ModelFilters\AddressFilter;
 
 /**
@@ -106,6 +107,15 @@ class Address extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public static function boot()
     {
         parent::boot();
+        self::saving(function (Address $address) {
+            if(config('rk-laravel.address.decode_lat_lng')) {
+                $geo = new GoogleMapsGeoDecode();
+                $geo->geoDecode($address->street, $address->number, $address->city, $address->state, $address->country);
+                $address->lat = $geo->getLat();
+                $address->lng = $geo->getLong();
+            }
+        });
+
         self::creating(function (Address $address) {
 
             $addresses_count = Address::whereRelatedType($address->related_type)

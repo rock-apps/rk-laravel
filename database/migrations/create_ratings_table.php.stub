@@ -15,6 +15,7 @@ class CreateRatingsTable extends Migration
         if (!Schema::hasTable('ratings')) {
             Schema::create('ratings', function (Blueprint $table) {
                 $table->increments('id');
+                $table->text('description');
 
                 $table->morphs('model');
                 $table->morphs('rateable');

@@ -4,9 +4,9 @@ namespace Rockapps\RkLaravel\Tests\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Nagy\LaravelRating\Traits\Like\Likeable;
-use Nagy\LaravelRating\Traits\Rate\Rateable;
-use Nagy\LaravelRating\Traits\Vote\Votable;
+use Rockapps\RkLaravel\Traits\Like\Likeable;
+use Rockapps\RkLaravel\Traits\Rate\Rateable;
+use Rockapps\RkLaravel\Traits\Vote\Votable;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Traits\Commentable;
@@ -21,13 +21,13 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @property-read int|null $addresses_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Comment[] $comments
  * @property-read int|null $comments_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Nagy\LaravelRating\Models\Rating[] $likes
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $likes
  * @property-read int|null $likes_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
  * @property-read int|null $media_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Nagy\LaravelRating\Models\Rating[] $ratings
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $ratings
  * @property-read int|null $ratings_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Nagy\LaravelRating\Models\Rating[] $votes
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $votes
  * @property-read int|null $votes_count
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Post filter($input = [], $filter = null)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Post newModelQuery()

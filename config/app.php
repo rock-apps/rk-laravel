@@ -192,7 +192,6 @@ return [
         Intervention\Image\ImageServiceProvider::class,
         Sebdesign\SM\ServiceProvider::class,
         Musonza\Chat\ChatServiceProvider::class,
-        \Nagy\LaravelRating\LaravelRatingServiceProvider::class,
         \QCod\Gamify\GamifyServiceProvider::class,
         \Spatie\Tags\TagsServiceProvider::class,
         \Spatie\MediaLibrary\MediaLibraryServiceProvider::class,
@@ -253,7 +252,6 @@ return [
         'Entrust' => Zizaco\Entrust\EntrustFacade::class,
         'Chat' => Musonza\Chat\Facades\ChatFacade::class,
         'Image' => Intervention\Image\Facades\Image::class,
-        'LaravelRating' => \Nagy\LaravelRating\LaravelRatingFacade::class,
         'StateMachine' => Sebdesign\SM\Facade::class,
     ],
 

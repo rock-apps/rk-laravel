@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Nagy\LaravelRating\Traits\Like\Likeable;
+use Rockapps\RkLaravel\Traits\Like\Likeable;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\Traits\Commentable;
@@ -36,7 +36,7 @@ use Rockapps\RkLaravel\Traits\Commentable;
  * @property string|null $deleted_at
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Comment[] $comments
  * @property-read int|null $comments_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Nagy\LaravelRating\Models\Rating[] $likes
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $likes
  * @property-read int|null $likes_count
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereComment($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Comment whereDeletedAt($value)

@@ -162,7 +162,6 @@
       <path value="$PROJECT_DIR$/vendor/symfony/polyfill-php56" />
       <path value="$PROJECT_DIR$/vendor/musonza/chat" />
       <path value="$PROJECT_DIR$/vendor/watson/validating" />
-      <path value="$PROJECT_DIR$/vendor/nagy/laravel-rating" />
       <path value="$PROJECT_DIR$/vendor/qcod/laravel-gamify" />
       <path value="$PROJECT_DIR$/vendor/spatie/temporary-directory" />
       <path value="$PROJECT_DIR$/vendor/spatie/db-dumper" />
@@ -187,6 +186,7 @@
       <path value="$PROJECT_DIR$/vendor/phpseclib/bcmath_compat" />
       <path value="$PROJECT_DIR$/vendor/moontoast/math" />
       <path value="$PROJECT_DIR$/vendor/beyondcode/laravel-vouchers" />
+      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-php70" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="7.2" />

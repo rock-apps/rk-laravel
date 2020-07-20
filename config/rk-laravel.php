@@ -47,14 +47,16 @@ return [
         'pgm_receiver_transfer_enabled' => false,
         'pgm_receiver_transfer_day' => 5,
     ],
-
+    'address' => [
+        'decode_lat_lng' => false,
+    ],
     'user' => [
         'model' => User::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\UserTransformer::class,
     ],
     'push_notification' => [
         'destination' => [
-            'ALL'=> function(){
+            'ALL' => function () {
                 return User::all();
             },
         ],

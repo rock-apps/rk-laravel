@@ -122,7 +122,6 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
             RkLaravelServiceProvider::class,
             \Intervention\Image\ImageServiceProvider::class,
             \Musonza\Chat\ChatServiceProvider::class,
-            \Nagy\LaravelRating\LaravelRatingServiceProvider::class,
             \Spatie\MediaLibrary\MediaLibraryServiceProvider::class,
             \QCod\Gamify\GamifyServiceProvider::class,
             \Sebdesign\SM\ServiceProvider::class,
