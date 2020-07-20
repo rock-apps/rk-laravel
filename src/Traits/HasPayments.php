@@ -13,7 +13,7 @@ use Rockapps\RkLaravel\Models\Payment;
  */
 trait HasPayments
 {
-    public function payment()
+    public function payments()
     {
         return $this->morphMany(Payment::class, 'purchaseable');
     }
