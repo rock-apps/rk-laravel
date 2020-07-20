@@ -111,6 +111,7 @@ class Address extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             if(config('rk-laravel.address.decode_lat_lng')) {
                 $geo = new GoogleMapsGeoDecode();
                 $geo->geoDecode($address->street, $address->number, $address->city, $address->state, $address->country);
+                $address->zipcode = $geo->getZipcode();
                 $address->lat = $geo->getLat();
                 $address->lng = $geo->getLong();
             }
