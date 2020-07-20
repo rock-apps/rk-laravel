@@ -66,6 +66,17 @@ class GoogleMapsGeoDecode
         return $this->result->results[0]->geometry->location->lng;
     }
 
+    public function getZipcode()
+    {
+        $components = $this->result->results[0]->address_components;
+        foreach ($components as $i => $item) {
+            foreach ($item->types as $k => $props) {
+                if ($props === 'postal_code') return $components[$i]->long_name;
+            }
+        }
+        return null;
+    }
+
     /**
      * @param string $address Pode ser endereço ou ponto de interesse
      * @param null $number
