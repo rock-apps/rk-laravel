@@ -49,6 +49,7 @@ return [
     ],
 
     'user' => [
+        'model' => User::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\UserTransformer::class,
     ],
     'push_notification' => [

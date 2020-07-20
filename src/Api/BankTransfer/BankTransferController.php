@@ -50,6 +50,7 @@ class BankTransferController extends ControllerBase
 
         return $this->showOne($BankTransfer, 200, BankTransferTransformer::class);
     }
+
     /**
      * Create new BankTransfer
      *
@@ -66,7 +67,9 @@ class BankTransferController extends ControllerBase
         DB::beginTransaction();
 
         $user = Auth::getUser();
-        $user = User::whereId($user->id)->firstOrFail();
+
+        $user_class = config('rk-laravel.user.model', User::class);
+        $user = $user_class::whereId($user->id)->firstOrFail();
 
         $bankTransfer = new BankTransfer();
 

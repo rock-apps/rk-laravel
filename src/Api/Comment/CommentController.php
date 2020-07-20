@@ -44,7 +44,7 @@ class CommentController extends ControllerBase
     public function show($id)
     {
         /** @var Comment $Comment */
-        $Comments = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
+        $Comment = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
 
         return $this->showOne($Comment, 200);
     }
@@ -60,7 +60,7 @@ class CommentController extends ControllerBase
     public function update(CommentSaveRequest $request, $id)
     {
         /** @var Comment $Comment */
-        $Comments = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
+        $Comment = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
         $Comment->fill($request->all());
         $Comment->save();
 

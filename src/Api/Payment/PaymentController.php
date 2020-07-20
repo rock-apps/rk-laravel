@@ -153,19 +153,21 @@ class PaymentController extends ControllerBase
         /** @var User $user */
 //        $user = User::findOrFail(1);
 //        dd($user);
-        $user = User::findOrFail(Parameter::getByKey(Constants::DEFAULT_MARKETPLACE_USER_ID)->value_int);
+
+        $user_class = config('rk-laravel.user.model', User::class);
+        $user = $user_class::findOrFail(Parameter::getByKey(Constants::DEFAULT_MARKETPLACE_USER_ID)->value_int);
         DB::beginTransaction();
         /*
          * Boletão de provisionamento
          */
-        if(!$user->address) throw new ResourceException('O usuário padrão não possui um endereço vinculado');
+        if (!$user->address) throw new ResourceException('O usuário padrão não possui um endereço vinculado');
 
         $payment = new Payment([
             'value' => 1,
             'gateway' => Payment::GATEWAY_PAGARME_BOLETO,
             'direction' => Payment::DIRECTION_OUTCOME,
             'payer_id' => $user->id,
-            'payer_type' => User::class,
+            'payer_type' => $user_class,
             'address_id' => $user->address->id,
             'async' => false,
             'boleto_instructions' => 'Provisionamento de Pagamento',
@@ -208,9 +210,6 @@ class PaymentController extends ControllerBase
      */
     public function updateProvisionPayment(PaymentProvisionUpdateRequest $request)
     {
-        /** @var User $user */
-        $user = User::findOrFail(Constants::DEFAULT_MARKETPLACE_USER_ID);
-
         /*
          * Boletão de provisionamento
          */

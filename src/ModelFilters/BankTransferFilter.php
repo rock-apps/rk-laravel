@@ -23,7 +23,7 @@ class BankTransferFilter extends ModelFilter
         $user = \Auth::getUser();
 
         if (!$user) {
-            $this->where('transfered_type', User::class);
+            $this->where('transfered_type',  config('rk-laravel.user.model',User::class));
             $this->where('transfered_id', 0);
         }
 
@@ -31,7 +31,7 @@ class BankTransferFilter extends ModelFilter
             $this->whitelistMethod('transfered');
             $this->withTrashed();
         } else {
-            $this->where('transfered_type', User::class);
+            $this->where('transfered_type',  config('rk-laravel.user.model',User::class));
             $this->where('transfered_id', $user->id);
         }
     }

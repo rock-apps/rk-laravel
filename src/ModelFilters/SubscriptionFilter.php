@@ -25,7 +25,7 @@ class SubscriptionFilter extends ModelFilter
             $this->whitelistMethod('subscriberType');
         }else{
             $this->where('subscriber_id', $user->id);
-            $this->where('subscriber_type', User::class);
+            $this->where('subscriber_type',  config('rk-laravel.user.model',User::class));
             $this->scopes(['onlyActive']);
         }
     }

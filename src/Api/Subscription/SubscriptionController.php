@@ -141,10 +141,10 @@ class SubscriptionController extends ControllerBase
         $subscription->payment_method = Subscription::PAYMENT_METHOD_CREDIT_CARD;
         $subscription->mode = Subscription::MODE_RECURRENT;
         $subscription->gateway = Subscription::GATEWAY_PAGARME;
-        $subscription->payer_type = User::class;
+        $subscription->payer_type = config('rk-laravel.user.model',User::class);
         $subscription->payer_id = $user->id;
         $subscription->credit_card_id = $card->id;
-        $subscription->subscriber_type = User::class;
+        $subscription->subscriber_type = config('rk-laravel.user.model',User::class);
         $subscription->subscriber_id = $user->id;
         $subscription->save();
 
@@ -165,13 +165,12 @@ class SubscriptionController extends ControllerBase
     public function subscribeBalance(SubscriptionSubscribeInternalRequest $request)
     {
         $user = \Auth::getUser();
-        $userRK = User::findOrFail($user->id);
         \DB::beginTransaction();
 
         /** @var Plan $plan */
         $plan = Plan::filter()->whereId($request->get('plan_id'))->firstOrFail();
 
-        $subscription = Subscription::createBalance($plan, $user, $userRK, $userRK);
+        $subscription = Subscription::createBalance($plan, $user, $user, $user);
 
         \DB::commit();
 

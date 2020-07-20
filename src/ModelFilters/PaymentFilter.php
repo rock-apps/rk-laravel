@@ -25,7 +25,7 @@ class PaymentFilter extends ModelFilter
             $this->whitelistMethod('payerType');
         }else{
             $this->where('payer_id', $user->id);
-            $this->where('payer_type', User::class);
+            $this->where('payer_type',  config('rk-laravel.user.model',User::class));
         }
     }
 

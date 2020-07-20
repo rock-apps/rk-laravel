@@ -52,9 +52,11 @@ class CreditCardController extends ControllerBase
         $data = $request->all(['holder_name', 'number', 'expiration_date', 'cvv', 'default']);
         $user = Auth::getUser();
         if ($user->hasRole('admin')) {
-            $user = User::whereId($request->get('owner_id'))->firstOrFail();
+            $user_class = config('rk-laravel.user.model',User::class);
+            $user = $user_class::whereId($request->get('owner_id'))->firstOrFail();
         }else{
-            $user = User::whereId($user->id)->firstOrFail();
+            $user_class = config('rk-laravel.user.model',User::class);
+            $user = $user_class::whereId($user->id)->firstOrFail();
         }
         $card = PagarMeCreditCard::create($data['holder_name'], $data['number'], $data['expiration_date'], $data['cvv'], $user);
 

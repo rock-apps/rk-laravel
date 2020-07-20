@@ -55,7 +55,7 @@ class AddressController extends ControllerBase
                 $address->related_type = $request->get('related_type');
             } else {
                 $address->related_id = $user->id;
-                $address->related_type = User::class;
+                $address->related_type = config('rk-laravel.user.model',User::class);
             }
         }
         $address->save();
