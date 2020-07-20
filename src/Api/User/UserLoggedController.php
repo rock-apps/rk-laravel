@@ -82,6 +82,11 @@ class UserLoggedController extends ControllerBase
      * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
      * @param UserSaveRequest $request
      * @return JsonResponse
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      * @authenticated
      */
     public function updateMe(UserSaveRequest $request)
@@ -89,8 +94,10 @@ class UserLoggedController extends ControllerBase
         /** @var User $user */
         $user = Auth::getUser();
         $user->fill($request->except(['suspended', 'name', 'birth_date', 'document']));
-        $path = Image::storeMediable($request->get('photo_upload'), $user);
-        if ($path) $user->photo = $path->getUrl();
+        if ($request->get('photo_upload')) {
+            $path = Image::storeMediable($request->get('photo_upload'), $user);
+            if ($path) $user->photo = $path->getUrl();
+        }
 
         $user->save();
 
