@@ -27,7 +27,7 @@ class CreateCategoriesTable extends Migration
             $table->string('model_type');
 
             // Indexes
-            $table->unique('slug');
+            $table->unique(['slug','model_type']);
 
             $table->softDeletes();
             $table->timestamps();
