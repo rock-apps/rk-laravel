@@ -5,7 +5,7 @@ namespace Rockapps\RkLaravel\Transformers;
 use League\Fractal\TransformerAbstract;
 use Rockapps\RkLaravel\Models\Category;
 
-class CategoryTransformer extends TransformerAbstract
+class CategoryTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.
@@ -24,6 +24,7 @@ class CategoryTransformer extends TransformerAbstract
             'color_front' => (string)$category->color_front,
             'color_back' => (string)$category->color_back,
             'icon' => (string)$category->icon,
+            'medias' => $this->transformMedias($category),
             'active' => (bool)$category->active,
             'sequence' => (int)$category->sequence,
             'model' => (string)$category->model_type,
