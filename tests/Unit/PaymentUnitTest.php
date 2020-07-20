@@ -174,7 +174,7 @@ class PaymentUnitTest extends UnitTestCase
         try {
             $payment->charge("PEDIDO-CARTAO");
         } catch (\Exception $e) {
-            $this->assertEquals('Seu pagamento não foi aceito.', $e->getMessage());
+            $this->assertEquals('O pagamento não foi aceito.', $e->getMessage());
         }
 
         $this->assertNotNull($payment->id);

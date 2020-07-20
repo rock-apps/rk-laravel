@@ -281,7 +281,7 @@ class PagarMeTransaction
             $payment->save();
             if (!$payment->async) {
                 if (!$payment->isPaid()) {
-                    throw new ResourceException('Seu pagamento não foi aceito.');
+                    throw new ResourceException('O pagamento não foi aceito.');
                 }
             }
         } catch (PagarMeException $e) {
