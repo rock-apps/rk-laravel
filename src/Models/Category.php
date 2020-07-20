@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\CategoryFilter;
+use Spatie\MediaLibrary\HasMedia\HasMedia;
+use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 
 /**
  * Rockapps\RkLaravel\Models\Category
@@ -59,11 +61,14 @@ use Rockapps\RkLaravel\ModelFilters\CategoryFilter;
  * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Category whereModelType($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
+ * @property-read int|null $media_count
  */
-class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
+class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
     use SoftDeletes;
     use Auditable;
+    use HasMediaTrait;
 
     protected $guarded = [];
     protected $casts = [
