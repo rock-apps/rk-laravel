@@ -6,39 +6,50 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 
 class Rating
 {
-    public function rate($user, $rateable, $value)
+    public function rate($user, $rateable, $value, $description = null)
     {
         if ($this->isRated($user, $rateable)) {
             return $user->ratings()
-                        ->where('rateable_id', $rateable->id)
-                        ->where('rateable_type', $this->getRateableByClass($rateable))
-                        ->update(['value' => $value]);
+                ->where('rateable_id', $rateable->id)
+                ->where('rateable_type', $this->getRateableByClass($rateable))
+                ->update(['value' => $value, 'description' => $description]);
         }
 
         return $user->ratings()->create([
-            'rateable_id'   => $rateable->id,
+            'rateable_id' => $rateable->id,
             'rateable_type' => $this->getRateableByClass($rateable),
-            'value'         => $value
+            'value' => $value,
+            'description' => $description
         ]);
     }
 
     public function isRated($user, $rateable)
     {
         $rating = $user->ratings()
-                        ->where('rateable_id', $rateable->id)
-                        ->where('rateable_type', $this->getRateableByClass($rateable))
-                        ->first();
+            ->where('rateable_id', $rateable->id)
+            ->where('rateable_type', $this->getRateableByClass($rateable))
+            ->first();
 
         return $rating != null;
 
     }
 
+    private function getRateableByClass($rateable)
+    {
+        $rateable = get_class($rateable);
+        if (in_array($rateable, Relation::$morphMap)) {
+            $rateable = array_search($rateable, Relation::$morphMap);
+        }
+
+        return $rateable;
+    }
+
     public function getRatingValue($user, $rateable)
     {
         $rating = $user->ratings()
-                        ->where('rateable_id', $rateable->id)
-                        ->where('rateable_type', $this->getRateableByClass($rateable))
-                        ->first();
+            ->where('rateable_id', $rateable->id)
+            ->where('rateable_type', $this->getRateableByClass($rateable))
+            ->first();
 
         return $rating != null ? $rating->value : null;
     }
@@ -53,16 +64,6 @@ class Rating
         }
 
         return $collection;
-    }
-
-    private function getRateableByClass($rateable)
-    {
-        $rateable = get_class($rateable);
-        if (in_array($rateable, Relation::$morphMap)) {
-            $rateable = array_search($rateable, Relation::$morphMap);
-        }
-
-        return $rateable;
     }
 
     private function getRateableByKey($rateable)

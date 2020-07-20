@@ -12,9 +12,9 @@ trait CanRate
         return $this->morphMany(Rating::class, 'model');
     }
 
-    public function rate($model, $value)
+    public function rate($model, $value, $description = null)
     {
-        return (new \Rockapps\RkLaravel\Helpers\Rating)->rate($this, $model, $value);
+        return (new \Rockapps\RkLaravel\Helpers\Rating)->rate($this, $model, $value, $description);
     }
 
     public function getRatingValue($model)
