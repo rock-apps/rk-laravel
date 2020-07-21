@@ -6,8 +6,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\CategoryFilter;
+use Rockapps\RkLaravel\Transformers\CategoryTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\Models\Media;
 
 /**
  * Rockapps\RkLaravel\Models\Category
@@ -70,6 +72,8 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     use Auditable;
     use HasMediaTrait;
 
+    public $transformer = CategoryTransformer::class;
+
     protected $guarded = [];
     protected $casts = [
         'active' => 'bool',
@@ -107,6 +111,11 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'model_type' => 'required|string',
     ];
 
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar a mídia.',
+        'error.not_found' => 'Mídia não encontrada.',
+    ];
+
     public function validate(array $rules = array())
     {
         if (!$this->slug) $this->slug = Str::slug($this->name);
@@ -116,5 +125,18 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public function modelFilter()
     {
         return $this->provideFilter(CategoryFilter::class);
+    }
+
+    /**
+     * @param Media|null $media
+     * @throws \Spatie\Image\Exceptions\InvalidManipulation
+     */
+    public function registerMediaConversions(Media $media = null)
+    {
+        $this->addMediaConversion('thumb')
+            ->keepOriginalImageFormat()
+            ->width(600)
+//            ->height(232)
+            ->sharpen(10);
     }
 }

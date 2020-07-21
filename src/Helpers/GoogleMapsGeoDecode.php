@@ -113,7 +113,8 @@ class GoogleMapsGeoDecode
         ]));
 
         if ($this->result->status === 'ZERO_RESULTS') {
-            throw new ResourceException('Verifique o endereço digitado.', $this->toArray());
+            Sentry::capture('Erro na Chamada do Google Maps', $this->toArray());
+            throw new ResourceException('Verifique o endereço digitado.');
         }
 
         return $this;
@@ -127,5 +128,4 @@ class GoogleMapsGeoDecode
             'uri' => $this->uri,
         ];
     }
-
 }
