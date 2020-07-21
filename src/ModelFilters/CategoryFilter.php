@@ -45,7 +45,8 @@ class CategoryFilter extends ModelFilter
 
     public function modelType($value)
     {
-        return $this->where('model_type', 'LIKE', "%$value%");
+        return $this->where('model_type', '=', $value);
     }
+
 
 }
