@@ -71,7 +71,9 @@ class GoogleMapsGeoDecode
         $components = $this->result->results[0]->address_components;
         foreach ($components as $i => $item) {
             foreach ($item->types as $k => $props) {
-                if ($props === 'postal_code') return $components[$i]->long_name;
+                if ($props === 'postal_code') {
+                    return str_pad($components[$i]->long_name, '8', 0, STR_PAD_RIGHT);
+                }
             }
         }
         return null;

@@ -108,10 +108,15 @@ class Address extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     {
         parent::boot();
         self::saving(function (Address $address) {
-            if(config('rk-laravel.address.decode_lat_lng')) {
+            if (config('rk-laravel.address.decode_lat_lng')) {
                 $geo = new GoogleMapsGeoDecode();
                 $geo->geoDecode($address->street, $address->number, $address->city, $address->state, $address->country);
-                $address->zipcode = $geo->getZipcode();
+                $zip = $geo->getZipcode();
+                if ($zip && strlen($zip) === 5) {
+                    $address->zipcode = $zip . '-000';
+                } elseif ($zip && strlen($zip) > 5) {
+                    $address->zipcode = $zip;
+                }
                 $address->lat = $geo->getLat();
                 $address->lng = $geo->getLong();
             }
