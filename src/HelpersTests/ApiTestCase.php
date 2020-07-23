@@ -50,10 +50,9 @@ abstract class ApiTestCase extends BaseTestCase
      * Generate authentication headers
      *
      * @param User $user
-     * @param bool $refreshApplication
      * @return array
      */
-    public function createAuthHeader($user = null, $refreshApplication = false)
+    public function createAuthHeader($user = null)
     {
         $headers = ['Accept' => 'application/json'];
 
@@ -64,14 +63,6 @@ abstract class ApiTestCase extends BaseTestCase
             \JWTAuth::setToken($token);
             $headers['Authorization'] = 'Bearer ' . $token;
         }
-
-        // Strange auth bug, we need to reboot the appilication
-        // SEE: https://laracasts.com/discuss/channels/testing/laravel-testig-request-setting-header
-//        if ($refreshApplication) {
-//            dd(3);
-//            $this->refreshApplication();
-//            $this->setUp();
-//        }
 
         return $headers;
     }
