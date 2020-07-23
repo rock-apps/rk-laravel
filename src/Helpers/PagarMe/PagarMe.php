@@ -12,8 +12,6 @@ use Rockapps\RkLaravel\Models\Subscription;
 
 class PagarMe
 {
-    const EXCEPTION_ID_PGME_01 = 'PGME01';
-
     /**
      * @param $request
      * @param null $test
@@ -35,7 +33,7 @@ class PagarMe
             $id = $_POST['id'];
         }
 
-        if(config('rk-laravel.payment.capture_webhooks_sentry')) {
+        if(config('rk-laravel.sentry.log_pagarme_webhook')) {
             Sentry::capture("Webhook [$object]", $request);
         }
 
@@ -103,7 +101,7 @@ class PagarMe
             $msg .= ' Verifique o seu documento. ';
         } elseif ($gateway_parameter === 'legal_name') {
             if ($gateway_message[1] === 'Value too long') {
-                $msg .= ' Reduze o tamanho do nome. ';
+                $msg .= ' Reduza o tamanho do nome. ';
             } else {
                 $msg .= ' Erro no nome. ';
             }
