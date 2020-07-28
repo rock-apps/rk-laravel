@@ -10,6 +10,7 @@ use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Models\UserDevice;
 use Rockapps\RkLaravel\Notifications\UserInvite;
+use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Throwable;
 
 /**
@@ -50,7 +51,9 @@ class UserLoggedController extends ControllerBase
             ]);
         }
 
-        return $this->showOne($user, 200);
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
+
+        return $this->showOne($user, 200, $transformer);
     }
 
     /**
@@ -100,8 +103,9 @@ class UserLoggedController extends ControllerBase
         }
 
         $user->save();
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
-        return $this->showOne($user, 200);
+        return $this->showOne($user, 200, $transformer);
     }
 
     /**
@@ -132,7 +136,9 @@ class UserLoggedController extends ControllerBase
     {
         $user = Auth::getUser();
 
-        return $this->showOne($user, 200);
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
+
+        return $this->showOne($user, 200, $transformer);
     }
 
 }

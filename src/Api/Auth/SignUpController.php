@@ -10,6 +10,7 @@ use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Tymon\JWTAuth\JWTAuth;
 
 /**
@@ -52,6 +53,7 @@ class SignUpController extends ControllerBase
 //            $user->refereer_id = $refereer->id;
 //            $user->save();
 //        }
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
         $notification = config('rk-laravel.sign_up.user_activation_notification');
         if ($notification) {
@@ -70,7 +72,7 @@ class SignUpController extends ControllerBase
         return $this->successResponse([
             'status' => 'ok',
             'token' => $token,
-            'user' => $user->transform()
+            'user' => $user->transform($transformer)
         ], 201);
     }
 }
