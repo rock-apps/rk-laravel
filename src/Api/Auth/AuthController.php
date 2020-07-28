@@ -8,6 +8,7 @@ use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tymon\JWTAuth\Exceptions\JWTException;
@@ -92,11 +93,13 @@ class AuthController extends ControllerBase
             throw new AccessDeniedHttpException(__('auth.suspended'));
         }
 
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
+
         return $this->successResponse([
             'status' => 'ok',
             'token' => $token,
             'expires_in' => Auth::guard()->factory()->getTTL() * 60,
-            'user' => $user->transform()
+            'user' => $user->transform($transformer)
         ], 200);
     }
 
