@@ -19,6 +19,7 @@
         "php": "^7.2",
         "ext-json": "*",
         "alymosul/laravel-exponent-push-notifications": "^2.0",
+        "aporat/store-receipt-validator": "^3.4",
         "barryvdh/laravel-cors": "0.11.*",
         "barryvdh/laravel-ide-helper": "^2.6",
         "beyondcode/laravel-vouchers": "^1.2",
