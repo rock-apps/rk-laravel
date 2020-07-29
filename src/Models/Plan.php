@@ -109,6 +109,10 @@ use Rockapps\RkLaravel\Transformers\PlanTransformer;
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Plan withoutTrashed()
  * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
+ * @property string|null $apple_product_id
+ * @property string|null $google_product_id
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereAppleProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereGoogleProductId($value)
  */
 class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -142,6 +146,8 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     ];
     protected $fillable = [
         'value',
+        'apple_product_id',
+        'google_product_id',
         'code',
         'name',
         'gateway',
@@ -171,6 +177,8 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'active' => 'required|boolean',
         'invoice_reminder' => 'required|numeric',
         'comments_operator' => 'nullable|string',
+        'apple_product_id' => 'nullable|string',
+        'google_product_id' => 'nullable|string',
     ];
 
     protected $validationMessages = [

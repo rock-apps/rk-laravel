@@ -19,6 +19,8 @@ class PlanTransformer extends TransformerAbstract
             'id' => (int)$plan->id,
             'active' => (bool)$plan->active,
             'gateway' => (string)$plan->gateway,
+            'apple_product_id' => (string)$plan->apple_product_id,
+            'google_product_id' => (string)$plan->google_product_id,
             'name' => (string)$plan->name,
             'code' => (string)$plan->code,
             'headline' => (string)$plan->headline,

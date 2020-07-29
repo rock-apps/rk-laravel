@@ -21,6 +21,8 @@ class CreatePlansTable extends Migration
             $table->string('code');
             $table->string('headline')->nullable();
             $table->string('gateway');
+            $table->string('apple_product_id')->nullable();
+            $table->string('google_product_id')->nullable();
             $table->integer('days')->default(30);
             $table->integer('trial_days')->default(0);
             $table->string('payment_method')->nullable();
