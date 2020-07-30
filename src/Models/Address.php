@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\GoogleMapsGeoDecode;
 use Rockapps\RkLaravel\ModelFilters\AddressFilter;
 
@@ -112,11 +113,25 @@ class Address extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 $geo = new GoogleMapsGeoDecode();
                 $geo->geoDecode($address->street, $address->number, $address->city, $address->state, $address->country);
                 $zip = $geo->getZipcode();
+                $state = $geo->getState('short_name');
+                $street = $geo->getStreet();
+                $city = $geo->getCity();
+                $district = $geo->getDistrict();
+                $country = $geo->getCountry();
+
                 if ($zip && strlen($zip) === 5) {
                     $address->zipcode = $zip . '-000';
                 } elseif ($zip && strlen($zip) > 5) {
                     $address->zipcode = $zip;
                 }
+                if (!$zip || !$street || !$state || !$city || !$district || !$country) {
+                    throw new ResourceException('Não foi possível encontrar o endereço');
+                }
+                if ($state) $address->state = $state;
+                if ($street) $address->street = $street;
+                if ($city) $address->city = $city;
+                if ($district) $address->district = $district;
+                if ($country) $address->country = $country;
                 $address->lat = $geo->getLat();
                 $address->lng = $geo->getLong();
             }

@@ -68,15 +68,54 @@ class GoogleMapsGeoDecode
 
     public function getZipcode()
     {
+        $zip = $this->findComponent('postal_code', 'long_name');
+        if ($zip) {
+            return str_pad($zip, '8', 0, STR_PAD_RIGHT);
+        }
+        return null;
+    }
+
+    private function findComponent($key, $name = 'long_name')
+    {
         $components = $this->result->results[0]->address_components;
         foreach ($components as $i => $item) {
             foreach ($item->types as $k => $props) {
-                if ($props === 'postal_code') {
-                    return str_pad($components[$i]->long_name, '8', 0, STR_PAD_RIGHT);
+                if ($props === $key) {
+                    return $components[$i]->$name;
                 }
             }
         }
         return null;
+    }
+
+    public function getCountry($name = 'long_name')
+    {
+        return $this->findComponent('country', $name);
+    }
+
+    public function getState($name = 'long_name')
+    {
+        return $this->findComponent('administrative_area_level_1', $name);
+    }
+
+    public function getNumber()
+    {
+        return $this->findComponent('street_number');
+    }
+
+    public function getCity($name = 'long_name')
+    {
+        return $this->findComponent('administrative_area_level_2', $name);
+    }
+
+    public function getStreet($name = 'long_name')
+    {
+        return $this->findComponent('route', $name);
+    }
+
+    public function getDistrict($name = 'long_name')
+    {
+        return $this->findComponent('sublocality_level_1', $name);
     }
 
     /**
@@ -95,7 +134,7 @@ class GoogleMapsGeoDecode
 
         $address = urlencode(implode(',', [$address, $number, $city, $state, $country]));
 
-        $this->uri = 'https://maps.googleapis.com/maps/api/geocode/json?key=' . $this->key . '&address=' . $address;
+        $this->uri = 'https://maps.googleapis.com/maps/api/geocode/json?key=' . $this->key . '&address=' . $address.'&language=pt-BR';
 
         try {
             $return = file_get_contents($this->uri);

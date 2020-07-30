@@ -36,4 +36,14 @@ class PlanFilter extends ModelFilter
         return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
     }
 
+    public function apple($value)
+    {
+        return $this->whereNotNull('apple_product_id');
+    }
+
+    public function google($value)
+    {
+        return $this->whereNotNull('google_product_id');
+    }
+
 }
