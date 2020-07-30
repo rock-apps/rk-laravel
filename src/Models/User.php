@@ -212,6 +212,11 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         return $this->hasMany(UserDevice::class, 'user_id', 'id');
     }
 
+    public function socialAccounts()
+    {
+        return $this->hasMany(UserSocialAccount::class,'user_id','id');
+    }
+
     public function sendPasswordResetNotification($token)
     {
         $this->notify(new UserResetPassword($token));

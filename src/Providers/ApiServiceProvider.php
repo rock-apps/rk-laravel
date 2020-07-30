@@ -7,6 +7,7 @@ use Dingo\Api\Provider\DingoServiceProvider;
 
 class ApiServiceProvider extends DingoServiceProvider
 {
+
     protected function registerExceptionHandler()
     {
         $this->app->singleton('api.exception', function ($app) {

@@ -65,6 +65,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_failed_jobs_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_bank_recipients_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_vouchers_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_user_social_accounts_table.php.stub';
 
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
@@ -105,6 +106,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         (new \CreateFailedJobsTable)->up();
         (new \CreateBankRecipientsTable)->up();
         (new \CreateVouchersTable)->up();
+        (new \CreateUserSocialAccountsTable)->up();
 
         // Modelos auxiliares para teste - Não fazem parte do pacote
         (new \CreateCompaniesTable)->up();
