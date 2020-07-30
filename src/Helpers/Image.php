@@ -24,6 +24,7 @@ class Image
      */
     public static function storeMediable($data64, HasMedia $object, $collection = 'default', $extension = null, $name = null)
     {
+        if(!$data64) return false;
         if (!$extension) $extension = self::extractExtension($data64);
 
 //        $object_name = ClassManipulation::extractClassSlugName($object);
