@@ -132,6 +132,8 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property-read int|null $vouchers_count
  * @property int $can_pay_with_balance
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Tests\Models\Customer whereCanPayWithBalance($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\UserSocialAccount[] $socialAccounts
+ * @property-read int|null $social_accounts_count
  */
 class Customer extends User implements PayerInterface, FavoriterInterface, CommenterInterface
 {
