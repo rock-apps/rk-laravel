@@ -46,6 +46,7 @@ return [
         'pgm_receiver_transfer_interval' => 'monthly',
         'pgm_receiver_transfer_enabled' => false,
         'pgm_receiver_transfer_day' => 5,
+        'transformer' => \Rockapps\RkLaravel\Transformers\BankTransferTransformer::class,
     ],
     'address' => [
         'decode_lat_lng' => false,

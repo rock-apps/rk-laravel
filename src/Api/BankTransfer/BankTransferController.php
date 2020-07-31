@@ -33,7 +33,8 @@ class BankTransferController extends ControllerBase
     {
         $BankTransfers = BankTransfer::filter($request->all())->get();
 
-        return $this->showAll($BankTransfers, 200, BankTransferTransformer::class);
+        $transformer = config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class);
+        return $this->showAll($BankTransfers, 200, $transformer);
     }
 
     /**
@@ -48,7 +49,8 @@ class BankTransferController extends ControllerBase
     {
         $BankTransfer = BankTransfer::whereId($id)->filter()->firstOrFail();
 
-        return $this->showOne($BankTransfer, 200, BankTransferTransformer::class);
+        $transformer = config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class);
+        return $this->showOne($BankTransfer, 200, $transformer);
     }
 
     /**
@@ -82,7 +84,7 @@ class BankTransferController extends ControllerBase
                 ->where('default', 1)
                 ->first();
 
-            $bankAccountObject = PagarMeRecipient::save($bankAccountObject, 'monthly', true, 5);
+            $bankAccountObject = PagarMeRecipient::save($bankAccountObject, $user,true);
 
             $bankTransfer->transfered_type = get_class($user);
             $bankTransfer->transfered_id = $user->id;
@@ -97,7 +99,8 @@ class BankTransferController extends ControllerBase
 
         DB::commit();
 
-        return $this->showOne($bankTransfer, 201, BankTransferTransformer::class);
+        $transformer = config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class);
+        return $this->showOne($bankTransfer, 201, $transformer);
     }
 
     /**
@@ -120,7 +123,8 @@ class BankTransferController extends ControllerBase
 
         DB::commit();
 
-        return $this->showOne($bankTransfer, 200, BankTransferTransformer::class);
+        $transformer = config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class);
+        return $this->showOne($bankTransfer, 200, $transformer);
     }
 
     /**
