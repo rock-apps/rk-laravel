@@ -25,8 +25,12 @@ class MetricsValue extends MetricsBase
      * @var Builder
      */
     private $query_compare;
+    /**
+     * @var array
+     */
+    private $extra_data;
 
-    public function __construct(Builder $query, $range, $range_column)
+    public function __construct(Builder $query, $range, $range_column, $extra_data = [])
     {
         if (!in_array($range, [
             self::RANGE_7, self::RANGE_15, self::RANGE_30, self::RANGE_60, self::RANGE_365, self::RANGE_TODAY, self::RANGE_MTD, self::RANGE_YTD,
@@ -37,6 +41,7 @@ class MetricsValue extends MetricsBase
         $this->range_column = $range_column;
         $this->query_actual = clone $query;
         $this->query_compare = clone $query;
+        $this->extra_data = $extra_data;
     }
 
     public function setRange($range)
@@ -133,6 +138,7 @@ class MetricsValue extends MetricsBase
             'actual' => (float)$actual,
             'compare' => (float)$compare,
             'ratio' => (float)(!$compare ? 0 : round($actual / $compare, 2)),
+            'extra_data' => $this->extra_data,
         ];
     }
 
