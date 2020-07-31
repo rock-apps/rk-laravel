@@ -29,7 +29,7 @@ class BankTransferFilter extends ModelFilter
 
         if ($user->hasRole('admin')) {
             $this->whitelistMethod('transfered');
-            $this->withTrashed();
+//            $this->withTrashed();
         } else {
             $this->where('transfered_type',  config('rk-laravel.user.model',User::class));
             $this->where('transfered_id', $user->id);
