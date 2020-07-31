@@ -22,9 +22,9 @@ class BankTransferTransformer extends TransformerAbstract
             'pgm_transaction_id' => (string)$bankTransfer->pgm_transaction_id,
             'gateway' => (string)$bankTransfer->gateway,
             'comments_operator' => null,
-            'bank_account_id' => (int)$bankTransfer->bank_account_id,
+            'bank_account_id' => $bankTransfer->bank_account_id,
             'status' => (string)$bankTransfer->status,
-            'payment_id' => (int)$bankTransfer->payment_id,
+            'payment_id' => $bankTransfer->payment_id,
             'value' => (float)$bankTransfer->value,
             'fee' => (float)$bankTransfer->fee,
             'type' => (string)$bankTransfer->type,
@@ -37,7 +37,7 @@ class BankTransferTransformer extends TransformerAbstract
         $user = \Auth::getUser();
         if ($user && $user->hasRole('admin')) {
             $return['comments_operator'] = (string)$bankTransfer->comments_operator;
-            $return['bank_account'] = $bankTransfer->bankAccount->transform(BankAccountSingleTransformer::class);
+            $return['bank_account'] = $bankTransfer->bankAccount ? $bankTransfer->bankAccount->transform(BankAccountSingleTransformer::class) : null;
         }
 
         return $return;
