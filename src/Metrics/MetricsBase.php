@@ -15,6 +15,7 @@ class MetricsBase
     const RANGE_P1M = 'P1M'; // Past 1 Month
     const RANGE_P3M = 'P3M'; // Past 3 Months
     const RANGE_P6M = 'P6M'; // Past 6 Months
+    const RANGE_P12M = 'P12M'; // Past 12 Months
     const RANGE_365 = '365';
     const RANGE_TODAY = 'TODAY';
     const RANGE_MTD = 'MTD';
@@ -104,6 +105,15 @@ class MetricsBase
                     'actual_date_end' => now()->endOfMonth()->format('Y-m-d') . ' 23:59:59',
                     'compare_date_start' => now()->subMonths(13)->firstOfMonth()->format('Y-m-d') . ' 00:00:00',
                     'compare_date_end' => now()->subMonths(7)->endOfMonth()->format('Y-m-d') . ' 23:59:59',
+                ];
+                break;
+            case self::RANGE_P12M:
+                return [
+                    'key' => self::RANGE_P12M,
+                    'actual_date_start' => now()->subMonths(12)->firstOfMonth()->format('Y-m-d') . ' 00:00:00',
+                    'actual_date_end' => now()->endOfMonth()->format('Y-m-d') . ' 23:59:59',
+                    'compare_date_start' => now()->subMonths(25)->firstOfMonth()->format('Y-m-d') . ' 00:00:00',
+                    'compare_date_end' => now()->subMonths(13)->endOfMonth()->format('Y-m-d') . ' 23:59:59',
                 ];
                 break;
             case self::RANGE_TODAY:
