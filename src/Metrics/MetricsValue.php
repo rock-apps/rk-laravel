@@ -7,24 +7,12 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 class MetricsValue extends MetricsBase
 {
-    const RANGE_7 = '7';
-    const RANGE_15 = '15';
-    const RANGE_30 = '30';
-    const RANGE_60 = '60';
-    const RANGE_365 = '365';
-    const RANGE_TODAY = 'TODAY';
-    const RANGE_MTD = 'MTD';
-    const RANGE_YTD = 'YTD';
     private $range;
     private $range_column;
     /**
      * @var Builder
      */
-    private $query_actual;
-    /**
-     * @var Builder
-     */
-    private $query_compare;
+    private $query;
     /**
      * @var array
      */
@@ -32,15 +20,9 @@ class MetricsValue extends MetricsBase
 
     public function __construct(Builder $query, $range, $range_column, $extra_data = [])
     {
-        if (!in_array($range, [
-            self::RANGE_7, self::RANGE_15, self::RANGE_30, self::RANGE_60, self::RANGE_365, self::RANGE_TODAY, self::RANGE_MTD, self::RANGE_YTD,
-        ])) {
-            throw new ResourceException("Intervalo inválido ($range).");
-        }
         $this->range = $this->setRange($range);
         $this->range_column = $range_column;
-        $this->query_actual = clone $query;
-        $this->query_compare = clone $query;
+        $this->query = $query;
         $this->extra_data = $extra_data;
     }
 
@@ -120,18 +102,20 @@ class MetricsValue extends MetricsBase
 
     public function count()
     {
-        $actual = $this->query_actual
-            ->whereDate($this->range_column, '>=', $this->range['actual_date_start'])
-            ->whereDate($this->range_column, '<=', $this->range['actual_date_end'])
-            ->count();
-        $compare = $this->query_compare
-            ->whereDate($this->range_column, '>=', $this->range['compare_date_start'])
-            ->whereDate($this->range_column, '<=', $this->range['compare_date_end'])
-            ->count();
-        return $this->transformResult($actual, $compare);
+        $actual = $this->calculate('count', '*', $this->range['actual_date_start'], $this->range['actual_date_end']);
+        $compare = $this->calculate('count', '*', $this->range['compare_date_start'], $this->range['compare_date_end']);
+        return $this->transformResult($actual, $compare, 'count');
     }
 
-    private function transformResult($actual, $compare)
+    private function calculate($function, $column, $range_start, $range_end)
+    {
+        return (clone $this->query)
+            ->whereDate($this->range_column, '>=', $range_start)
+            ->whereDate($this->range_column, '<=', $range_end)
+            ->$function($column);
+    }
+
+    private function transformResult($actual, $compare, $action)
     {
         return [
             'range' => $this->range,
@@ -139,58 +123,35 @@ class MetricsValue extends MetricsBase
             'compare' => (float)$compare,
             'ratio' => (float)(!$compare ? 0 : round($actual / $compare, 2)),
             'extra_data' => $this->extra_data,
+            'action' => $action,
         ];
     }
 
     public function sum($column)
     {
-        $actual = $this->query_actual
-            ->whereDate($this->range_column, '>=', $this->range['actual_date_start'])
-            ->whereDate($this->range_column, '<=', $this->range['actual_date_end'])
-            ->sum($column);
-        $compare = $this->query_compare
-            ->whereDate($this->range_column, '>=', $this->range['compare_date_start'])
-            ->whereDate($this->range_column, '<=', $this->range['compare_date_end'])
-            ->sum($column);
-        return $this->transformResult($actual, $compare);
+        $actual = $this->calculate('sum', $column, $this->range['actual_date_start'], $this->range['actual_date_end']);
+        $compare = $this->calculate('sum', $column, $this->range['compare_date_start'], $this->range['compare_date_end']);
+        return $this->transformResult($actual, $compare, 'sum');
     }
 
     public function average($column)
     {
-        $actual = $this->query_actual
-            ->whereDate($this->range_column, '>=', $this->range['actual_date_start'])
-            ->whereDate($this->range_column, '<=', $this->range['actual_date_end'])
-            ->average($column);
-        $compare = $this->query_compare
-            ->whereDate($this->range_column, '>=', $this->range['compare_date_start'])
-            ->whereDate($this->range_column, '<=', $this->range['compare_date_end'])
-            ->average($column);
-        return $this->transformResult($actual, $compare);
+        $actual = $this->calculate('average', $column, $this->range['actual_date_start'], $this->range['actual_date_end']);
+        $compare = $this->calculate('average', $column, $this->range['compare_date_start'], $this->range['compare_date_end']);
+        return $this->transformResult($actual, $compare, 'average');
     }
 
     public function max($column)
     {
-        $actual = $this->query_actual
-            ->whereDate($this->range_column, '>=', $this->range['actual_date_start'])
-            ->whereDate($this->range_column, '<=', $this->range['actual_date_end'])
-            ->max($column);
-        $compare = $this->query_compare
-            ->whereDate($this->range_column, '>=', $this->range['compare_date_start'])
-            ->whereDate($this->range_column, '<=', $this->range['compare_date_end'])
-            ->max($column);
-        return $this->transformResult($actual, $compare);
+        $actual = $this->calculate('max', $column, $this->range['actual_date_start'], $this->range['actual_date_end']);
+        $compare = $this->calculate('max', $column, $this->range['compare_date_start'], $this->range['compare_date_end']);
+        return $this->transformResult($actual, $compare, 'max');
     }
 
     public function min($column)
     {
-        $actual = $this->query_actual
-            ->whereDate($this->range_column, '>=', $this->range['actual_date_start'])
-            ->whereDate($this->range_column, '<=', $this->range['actual_date_end'])
-            ->min($column);
-        $compare = $this->query_compare
-            ->whereDate($this->range_column, '>=', $this->range['compare_date_start'])
-            ->whereDate($this->range_column, '<=', $this->range['compare_date_end'])
-            ->min($column);
-        return $this->transformResult($actual, $compare);
+        $actual = $this->calculate('min', $column, $this->range['actual_date_start'], $this->range['actual_date_end']);
+        $compare = $this->calculate('min', $column, $this->range['compare_date_start'], $this->range['compare_date_end']);
+        return $this->transformResult($actual, $compare, 'min');
     }
 }
