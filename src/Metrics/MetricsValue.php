@@ -118,6 +118,7 @@ class MetricsValue extends MetricsBase
     private function transformResult($actual, $compare, $action)
     {
         return [
+            'type' => 'value',
             'range' => $this->range,
             'actual' => (float)$actual,
             'compare' => (float)$compare,

@@ -81,6 +81,7 @@ class MetricsTrend extends MetricsBase
     private function transformResult($actual, $compare, $action)
     {
         return [
+            'type' => 'trend',
             'range' => $this->range,
             'actual' => $actual,
             'compare' => $compare,
