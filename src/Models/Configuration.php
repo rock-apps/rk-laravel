@@ -4,6 +4,8 @@ namespace Rockapps\RkLaravel\Models;
 
 
 use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\ModelFilters\ConfigurationFilter;
+use Rockapps\RkLaravel\Transformers\ConfigurationTransformer;
 
 /**
  * Rockapps\RkLaravel\Models\Configuration
@@ -57,10 +59,14 @@ class Configuration extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
     use Auditable;
 
     // Disable Laravel's mass assignment protection
+    public $transformer = ConfigurationTransformer::class;
     protected $guarded = [];
-
     protected $casts = [
         'data' => 'array'
+    ];
+
+    protected $attributes = [
+        'data' => []
     ];
 
     public function configurable()
@@ -68,14 +74,9 @@ class Configuration extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         return $this->morphTo('configurable');
     }
 
-//    public function setData(array $value)
-//    {
-//        $this->attributes['data'] = \json_encode($value);
-//    }
-//
-//    public function getData()
-//    {
-//        return \json_decode($this->data);
-//    }
+    public function modelFilter()
+    {
+        return $this->provideFilter(ConfigurationFilter::class);
+    }
 
 }

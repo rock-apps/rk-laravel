@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
 use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
+use Rockapps\RkLaravel\Api\Configuration\ConfigurationController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\Media\MediaController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
@@ -59,6 +60,13 @@ class Api
         $api->get('notifications/unread', $class . '@indexUnread');
         $api->put('notifications/read/all', $class . '@markAllAsRead');
         $api->put('notifications/read/{id}', $class . '@markAsRead');
+    }
+
+    public static function configuration(Router $api, $class = ConfigurationController::class)
+    {
+        $api->get('notifications', $class . '@index');
+        $api->put('notifications', $class . '@update');
+        $api->post('notifications', $class . '@store');
     }
 
     public static function parameters(Router $api, $class = ParameterController::class)
