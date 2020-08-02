@@ -64,9 +64,9 @@ class Api
 
     public static function configuration(Router $api, $class = ConfigurationController::class)
     {
-        $api->get('notifications', $class . '@index');
-        $api->put('notifications', $class . '@update');
-        $api->post('notifications', $class . '@store');
+        $api->get('configurations', $class . '@index');
+        $api->put('configurations', $class . '@update');
+        $api->post('configurations', $class . '@store');
     }
 
     public static function parameters(Router $api, $class = ParameterController::class)
