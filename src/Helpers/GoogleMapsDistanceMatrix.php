@@ -174,7 +174,7 @@ class GoogleMapsDistanceMatrix
                     } else {
                         $this->throwException(self::ERROR_UNKNOWN_ERROR);
                     }
-                };
+                }
             }
         }
         return $this;
@@ -197,8 +197,8 @@ class GoogleMapsDistanceMatrix
 
     private function throwException($message)
     {
-//        Sentry::capture($message, $this->toArray());
-        throw new ResourceException($message, $this->toArray());
+        Sentry::capture($message, $this->toArray());
+        throw new ResourceException($message);
     }
 
     /**
