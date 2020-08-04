@@ -19,6 +19,7 @@ class RatingTransformer extends TransformerAbstract
         return [
             'id' => (int)$rate->id,
             'rating' => (string)$rate->value,
+            'model' => $rate->model ? $rate->model->transform(config('rk-laravel.rating.user_transformer', UserSingleTransformer::class)) : null,
             'description' => (string)$rate->description,
             'created_at' => (string)$rate->created_at,
         ];

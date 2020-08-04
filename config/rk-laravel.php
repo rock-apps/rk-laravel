@@ -55,6 +55,9 @@ return [
         'model' => User::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\UserTransformer::class,
     ],
+    'rating' => [
+        'transformer' => \Rockapps\RkLaravel\Transformers\RatingTransformer::class
+    ],
     'push_notification' => [
         'destination' => [
             'ALL' => function () {
