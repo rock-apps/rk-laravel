@@ -11,7 +11,6 @@ use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
 use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
-use Rockapps\RkLaravel\Api\Configuration\ConfigurationController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\Media\MediaController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
@@ -60,13 +59,6 @@ class Api
         $api->get('notifications/unread', $class . '@indexUnread');
         $api->put('notifications/read/all', $class . '@markAllAsRead');
         $api->put('notifications/read/{id}', $class . '@markAsRead');
-    }
-
-    public static function configuration(Router $api, $class = ConfigurationController::class)
-    {
-        $api->get('configurations', $class . '@index');
-        $api->put('configurations', $class . '@update');
-        $api->post('configurations', $class . '@store');
     }
 
     public static function parameters(Router $api, $class = ParameterController::class)
@@ -220,6 +212,7 @@ class Api
         $api->get('subscriptions/{id}', $class . '@show');
         $api->post('subscriptions/subscribe', $class . '@subscribe');
         $api->post('subscriptions/subscribe-balance', $class . '@subscribeBalance');
+        $api->post('subscriptions/subscribe-iap-ios', $class . '@subscribeIapIos');
         $api->put('subscriptions/{id}/cancel', $class . '@cancel');
     }
 

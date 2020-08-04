@@ -1,0 +1,23 @@
+<?php
+
+namespace Rockapps\RkLaravel\Api\Subscription;
+
+use Rockapps\RkLaravel\Api\RequestBase;
+
+/**
+ * @bodyParam iap_receipt_id required string,
+ */
+class SubscriptionIapIosRequest extends RequestBase
+{
+    public function authorize()
+    {
+        return true;
+    }
+
+    public function rules()
+    {
+        return [
+            'iap_receipt_id' => 'required|string',
+        ];
+    }
+}

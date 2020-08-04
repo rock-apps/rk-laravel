@@ -92,6 +92,8 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     use SubscriptionServiceTrait;
 
     const GATEWAY_PAGARME = 'PAGARME';
+    const GATEWAY_APPLE = 'APPLE';
+    const GATEWAY_GOOGLE = 'GOOGLE';
     const GATEWAY_MANUAL = 'MANUAL';
     const GATEWAY_BALANCE = 'BALANCE';
 
@@ -99,6 +101,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const PAYMENT_METHOD_BOLETO = 'BOLETO';
     const PAYMENT_METHOD_FREE = 'FREE';
     const PAYMENT_METHOD_BALANCE = 'BALANCE'; // reutilização de pontos ou saldo acumulado
+    const PAYMENT_METHOD_IAP = 'IAP';
 
     const STATUS_NOT_STARTED = 'NOT_STARTED';
     const STATUS_ACTIVE_MANUAL = 'ACTIVE_MANUAL';
@@ -144,9 +147,9 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     ];
     protected $rules = [
         'status' => 'required',
-        'payment_method' => 'required|in:CREDIT_CARD,BOLETO,FREE,BALANCE',
+        'payment_method' => 'required|in:CREDIT_CARD,BOLETO,FREE,BALANCE,IAP',
         'mode' => 'required',
-        'gateway' => 'required|in:PAGARME,MANUAL,BALANCE',
+        'gateway' => 'required|in:PAGARME,MANUAL,BALANCE,APPLE,GOOGLE',
         'comments_operator' => 'nullable|string',
         'plan_id' => 'required|numeric|exists:plans,id',
         'subscriber_type' => 'required|string',
@@ -204,6 +207,13 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             if ($this->payment_method !== self::PAYMENT_METHOD_BALANCE) {
                 throw new ResourceException('Para assinaturas internas, só é permitido o método pagamento interno (ex: saldo).');
             }
+        } else if ($this->gateway === self::GATEWAY_APPLE ||$this->gateway === self::GATEWAY_GOOGLE) {
+            if ($this->payment_method !== self::PAYMENT_METHOD_IAP) {
+                throw new ResourceException('Para assinaturas IAP, só é permitido o método pagamento IAP.');
+            }
+            if (!$this->iap_receipt_id) {
+                throw new ResourceException('O código IAP Receipt ID é obrigatório.');
+            }
         }
 
         if ($this->payment_method === self::PAYMENT_METHOD_CREDIT_CARD) {
@@ -218,7 +228,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             $rules['current_period_start'] = 'required|date';
             $rules['current_period_end'] = 'required|date';
         } elseif ($this->mode === self::MODE_RECURRENT) {
-            if (!in_array($this->payment_method, [self::PAYMENT_METHOD_CREDIT_CARD, self::PAYMENT_METHOD_BOLETO])) {
+            if (!in_array($this->payment_method, [self::PAYMENT_METHOD_CREDIT_CARD, self::PAYMENT_METHOD_BOLETO, self::PAYMENT_METHOD_IAP])) {
                 throw new ResourceException('Para o modo recorrente, é necessário um tipo de pagamento não gratuito.');
             }
         }
@@ -257,6 +267,9 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         if (\in_array($this->status, [self::STATUS_TRIALING, self::STATUS_PAID])) {
             if ($this->current_period_end >= now()) {
                 return true;
+            }else{
+                $this->apply(self::STATUS_ENDED);
+                $this->save();
             }
         }
         return false;
