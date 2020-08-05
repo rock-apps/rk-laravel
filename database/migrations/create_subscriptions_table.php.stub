@@ -21,6 +21,7 @@ class CreateSubscriptionsTable extends Migration
             $table->string('payment_method');
             $table->string('pgm_subscription_id')->nullable();
             $table->text('iap_receipt_id')->nullable();
+            $table->text('apple_transaction_id')->nullable();
 
             $table->string('comments_operator')->nullable();
 

@@ -86,6 +86,8 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  * @property-read int|null $audits_count
  * @property string|null $iap_receipt_id
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereIapReceiptId($value)
+ * @property string|null $apple_transaction_id
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereAppleTransactionId($value)
  */
 class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
