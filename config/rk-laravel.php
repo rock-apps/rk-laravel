@@ -59,11 +59,7 @@ return [
         'transformer' => \Rockapps\RkLaravel\Transformers\RatingTransformer::class
     ],
     'push_notification' => [
-        'destination' => [
-            'ALL' => function () {
-                return User::all();
-            },
-        ],
+        'service' => \Rockapps\RkLaravel\Helpers\PushNotificationService::class,
         'remove_device_on_error' => true,
         'send_to_sentry_on_error' => false,
     ]

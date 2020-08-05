@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\PushNotificationService;
 use Rockapps\RkLaravel\Models\PushMessage;
 use Rockapps\RkLaravel\Models\PushNotification;
 use Rockapps\RkLaravel\Models\User;
@@ -33,15 +34,11 @@ class PushNotificationSending implements ShouldBroadcast, ShouldQueue
     {
         $this->pushNotification = $pushNotification;
 
-        $available_destinations = config('rk-laravel.push_notification.destination');
-
-        if (!array_key_exists($pushNotification->destination, $available_destinations)) {
-            throw new ResourceException('O grupo de destinarios não foi configurado.');
-        }
+        /** @var PushNotificationService $service */
+        $service = config('rk-laravel.push_notification.service');
 
         /** @var User[] $users */
-        $users_closure = $available_destinations[$pushNotification->destination];
-        $users = $users_closure();
+        $users = $service->findUsersByKey($pushNotification->destination);
 
         foreach ($users as $user) {
             foreach ($user->devices as $device) {
