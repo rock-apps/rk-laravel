@@ -161,63 +161,15 @@ class SubscriptionController extends ControllerBase
      * @queryParam Subscription required The id of the Subscription.
      * @param SubscriptionIapIosRequest $request
      * @return \Illuminate\Http\JsonResponse
-     * @throws Exception
+     * @throws Exception|\GuzzleHttp\Exception\GuzzleException
+     * @noinspection PhpUndefinedClassInspection
      */
     public function subscribeIapIos(SubscriptionIapIosRequest $request)
     {
         $user = \Auth::getUser();
-        \DB::beginTransaction();
-        $sharedSecret = env('APPLE_IAP_SECRET');
-        if (!$sharedSecret) {
-            throw new \Rockapps\RkLaravel\Exceptions\ResourceException('APPLE_IAP_SECRET não definido');
-        }
 
-        $sandbox = env('APPLE_IAP_SANDBOX', true);
+        $subscription = Subscription::createIapIos($request->get('iap_receipt_id'), $user, $user);
 
-        if ($sandbox) {
-            $validator = new \ReceiptValidator\iTunes\Validator(\ReceiptValidator\iTunes\Validator::ENDPOINT_SANDBOX);
-        } else {
-            $validator = new \ReceiptValidator\iTunes\Validator(\ReceiptValidator\iTunes\Validator::ENDPOINT_PRODUCTION);
-        }
-
-        $receiptBase64Data = $request->get('iap_receipt_id');
-
-        try {
-            $response = $validator->setSharedSecret($sharedSecret)->setReceiptData($receiptBase64Data)->validate(); // use setSharedSecret() if for recurring subscriptions
-        } catch (Exception $e) {
-            throw new \Rockapps\RkLaravel\Exceptions\ResourceException('Erro ao confirmar dados na Apple. ' . $e->getMessage());
-        }
-
-        if (!$response->isValid()) {
-            throw new \Rockapps\RkLaravel\Exceptions\ResourceException("O código do recibo IAP iOS não é válido. Código " . $response->getResultCode() . ".");
-        }
-
-        $purchases = $response->getPurchases();
-        $last_purchase = $purchases[count($purchases) - 1];
-
-
-        /** @var Plan $plan */
-        $plan = Plan::filter()->whereAppleProductId($last_purchase->getProductId())->firstOrFail();
-//            dd($purchase->getProductId(), $purchase->getTransactionId(), $purchase->getPurchaseDate()->format('Y-m-d H:i:s'));
-
-        $subscription = new Subscription();
-        $subscription->plan_id = $plan->id;
-        $subscription->payment_method = Subscription::PAYMENT_METHOD_IAP;
-        $subscription->iap_receipt_id = $receiptBase64Data;
-        $subscription->mode = Subscription::MODE_RECURRENT;
-        $subscription->gateway = Subscription::GATEWAY_APPLE;
-        $subscription->payer_type = config('rk-laravel.user.model', User::class);
-        $subscription->payer_id = $user->id;
-        $subscription->subscriber_type = config('rk-laravel.user.model', User::class);
-        $subscription->subscriber_id = $user->id;
-        $subscription->current_period_start = $last_purchase->getPurchaseDate()->subHours(3)->format('Y-m-d H:i:s');
-        $subscription->current_period_end = $last_purchase->getExpiresDate()->subHours(3)->format('Y-m-d H:i:s');
-        $subscription->save();
-
-        $subscription->apply(Subscription::STATUS_PAID);
-        $subscription->save();
-
-        \DB::commit();
         $subscription->refresh();
         return $this->showOne($subscription, 201, SubscriptionTransformer::class);
     }
