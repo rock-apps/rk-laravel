@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
 use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
+use Rockapps\RkLaravel\Api\Contact\ContactController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\Media\MediaController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
@@ -220,6 +221,11 @@ class Api
     {
         $api->post('subscriptions', $class . '@store');
         $api->put('subscriptions/{id}', $class . '@update');
+    }
+
+    public static function contact(Router $api, $class = ContactController::class)
+    {
+        $api->post('contact/send-mail', $class . '@sendMail');
     }
 
     public static function users(Router $api, $class = UserController::class)
