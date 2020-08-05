@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\Iap\IosSubscription;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\ModelFilters\SubscriptionFilter;
 use Rockapps\RkLaravel\Traits\HasPayer;
@@ -279,7 +280,12 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 
     public function syncWithGateway()
     {
-        return PagarMeSubscription::sync($this);
+        if($this->gateway === self::GATEWAY_PAGARME) {
+            return PagarMeSubscription::sync($this);
+        }else if($this->gateway === self::GATEWAY_APPLE) {
+            return IosSubscription::sync($this);
+        }
+        return $this;
     }
 
     /**

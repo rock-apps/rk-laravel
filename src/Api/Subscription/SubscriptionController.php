@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Api\Subscription;
 
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Helpers\Iap\IosSubscription;
 use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Models\Subscription;
@@ -168,7 +169,7 @@ class SubscriptionController extends ControllerBase
     {
         $user = \Auth::getUser();
 
-        $subscription = Subscription::createIapIos($request->get('iap_receipt_id'), $user, $user);
+        $subscription = IosSubscription::create($request->get('iap_receipt_id'), $user, $user);
 
         $subscription->refresh();
         return $this->showOne($subscription, 201, SubscriptionTransformer::class);
