@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Api\Contact;
 
 use Exception;
+use Illuminate\Mail\Message;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Models\Parameter;
@@ -26,11 +27,33 @@ class ContactController extends ControllerBase
     {
         $emails = Parameter::getByKey(Constants::CONTACT_MAIL_TO);
 
-        $emails->value;
-        $request->get('type');// => 'required|string',
-        $request->get('comments');// => 'required|string',
-        $request->get('data');// => 'nullable|array',
+        $user = \Auth::getUser();
+        $type = $request->get('type');// => 'required|string',
+        $comments = $request->get('comments');// => 'required|string',
+        $data = $request->get('data');// => 'nullable|array',
+        $data_line = "<ul>";
+        foreach ($data as $k => $item) {
+            $data_line .= "<li>$k: $item</li>";
+        }
+        $data_line .= "</ul>";
 
+        foreach (explode(' ', $emails->value) as $email) {
+
+            $html = "Usuário: $user->name\n
+            Usuário E-mail: $user->email
+            Assunto: $type\n
+            Comentários: $comments\n
+            Dados Extras: $data_line\n
+            ";
+
+            \Mail::raw('Novo Contato', function (Message $message) use ($email, $html) {
+                $message->to($email)
+                    ->subject('Novo Contato')
+//                  ->from(..)
+                    ->setBody($html, 'text/html');
+            });
+
+        }
         return $this->successResponse(['data' => 'ok']);
 
     }

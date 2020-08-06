@@ -103,6 +103,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_bank_recipients_table',
             'create_vouchers_table',
             'create_user_social_accounts_table',
+            'create_posts_table',
         ];
 
         $publish = [];

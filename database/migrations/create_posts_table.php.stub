@@ -16,10 +16,33 @@ class CreatePostsTable extends Migration
             $table->increments('id');
 
             $table->string('title');
-            $table->string('body');
-            $table->date('posted_at');
+            $table->string('heading')->nullable();
+            $table->string('slug');
+
+            $table->string('status');
+
+            $table->morphs('owner');
+
+            $table->string('visibility');
+
+            $table->dateTime('posted_at');
+            $table->dateTime('approved_at');
 
             $table->softDeletes();
+            $table->timestamps();
+        });
+
+        Schema::create('post_blocks', function (Blueprint $table) {
+            $table->increments('id');
+
+            $table->longText('content')->nullable();
+            $table->string('type')->nullable();
+            $table->integer('sequence');
+
+
+            $table->integer('post_id')->unsigned()->index();
+            $table->foreign('post_id')->references('id')->on('posts');
+
             $table->timestamps();
         });
     }
@@ -32,5 +55,6 @@ class CreatePostsTable extends Migration
     public function down()
     {
         Schema::dropIfExists('posts');
+        Schema::dropIfExists('post_blocks');
     }
 }
