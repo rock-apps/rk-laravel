@@ -19,6 +19,11 @@ class PostBlockTransformer extends TransformerAbstract
             'type' => (string)$block->type,
             'sequence' => (integer)$block->sequence,
             'post_id' => (integer)$block->post_id,
+            'text_size' => (integer)$block->text_size,
+            'bold' => (boolean)$block->bold,
+            'italic' => (boolean)$block->italic,
+            'color' => (string)$block->color,
+            'style' => $block->style,
             'created_at' => (string)$block->created_at,
             'updated_at' => (string)$block->updated_at,
         ];

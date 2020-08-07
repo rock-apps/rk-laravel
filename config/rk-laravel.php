@@ -48,6 +48,11 @@ return [
         'pgm_receiver_transfer_day' => 5,
         'transformer' => \Rockapps\RkLaravel\Transformers\BankTransferTransformer::class,
     ],
+    'configuration' => [
+        'default' => [
+            'key' => 'valor'
+        ]
+    ],
     'address' => [
         'decode_lat_lng' => false,
     ],

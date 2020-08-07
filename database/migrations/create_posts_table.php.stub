@@ -38,6 +38,11 @@ class CreatePostsTable extends Migration
             $table->longText('content')->nullable();
             $table->string('type')->nullable();
             $table->integer('sequence');
+            $table->integer('text_size')->nullable();
+            $table->boolean('bold')->default(false);
+            $table->boolean('italic')->default(false);
+            $table->string('color')->nullable();
+            $table->string('style')->nullable();
 
 
             $table->integer('post_id')->unsigned()->index();

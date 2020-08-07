@@ -17,10 +17,9 @@ class ConfigurationTransformer extends TransformerAbstract
     {
         return [
             'id' => (int)$configuration->id,
-            'data' => (array)$configuration->data,
+            'configs' => (array)$configuration->configs,
             'created_at' => (string)$configuration->created_at,
             'updated_at' => (string)$configuration->updated_at,
-            'deleted_at' => isset($configuration->deleted_at) ? (string)$configuration->deleted_at : null,
         ];
     }
 }

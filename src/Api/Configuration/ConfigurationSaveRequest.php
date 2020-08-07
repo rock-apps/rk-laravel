@@ -29,7 +29,7 @@ class ConfigurationSaveRequest extends RequestBase
     public function rules()
     {
         return [
-            'data' => 'required|array',
+            'configs' => 'required|array',
         ];
     }
 }

@@ -29,13 +29,12 @@ class ConfigurationController extends ControllerBase
         $configuration = Configuration::filter()->get()->first();
         if (!$configuration) {
             $configuration = new Configuration();
-            $configuration->data = [];
             $configuration->configurable_id = \Auth::getUser()->id;
-            $configuration->configurable_type = config('rk-laravel.user.model',User::class);
+            $configuration->configurable_type = config('rk-laravel.user.model', User::class);
             $configuration->save();
         }
 
-        return $this->showAll($configuration, 200, ConfigurationTransformer::class);
+        return $this->showOne($configuration, 200, ConfigurationTransformer::class);
     }
 
     /**
@@ -55,10 +54,10 @@ class ConfigurationController extends ControllerBase
         if (!$configuration) {
             $configuration = new Configuration();
             $configuration->configurable_id = \Auth::getUser()->id;
-            $configuration->configurable_type = config('rk-laravel.user.model',User::class);
+            $configuration->configurable_type = config('rk-laravel.user.model', User::class);
+            $configuration->save();
         }
-
-        $configuration->data = array_merge($configuration->data, $request->get('data'));
+        $configuration->configs = array_merge($configuration->configs, $request->get('configs'));
         $configuration->save();
 
         return $this->showOne($configuration, 201, ConfigurationTransformer::class);
@@ -78,9 +77,10 @@ class ConfigurationController extends ControllerBase
         if (!$configuration) {
             $configuration = new Configuration();
             $configuration->configurable_id = \Auth::getUser()->id;
-            $configuration->configurable_type = config('rk-laravel.user.model',User::class);
+            $configuration->configurable_type = config('rk-laravel.user.model', User::class);
+            $configuration->save();
         }
-        $configuration->data = array_merge($configuration->data, $request->get('data'));
+        $configuration->configs = array_merge($configuration->configs, $request->get('configs'));
         $configuration->save();
 
         return $this->showOne($configuration, 200, ConfigurationTransformer::class);

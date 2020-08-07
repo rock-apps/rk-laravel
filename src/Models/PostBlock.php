@@ -37,6 +37,16 @@ use Spatie\MediaLibrary\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PostBlock whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PostBlock whereUpdatedAt($value)
  * @property-read \Rockapps\RkLaravel\Models\Post|null $post
+ * @property int|null $text_size
+ * @property bool $bold
+ * @property bool $italic
+ * @property string|null $color
+ * @property array|null $style
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PostBlock whereBold($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PostBlock whereColor($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PostBlock whereItalic($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PostBlock whereStyle($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PostBlock whereTextSize($value)
  */
 class PostBlock extends ModelBase implements HasMedia
 {
@@ -48,17 +58,20 @@ class PostBlock extends ModelBase implements HasMedia
     const TYPE_IMAGE = 'IMAGE';
     const TYPE_LINK = 'LINK';
     const TYPE_YOUTUBE = 'YOUTUBE';
-    const TYPE_LI = 'LI';
+    const TYPE_UL = 'UL';
     const TYPE_OL = 'OL';
 
     public $transformer = PostBlockTransformer::class;
-
 
     protected $guarded = [];
     protected $dates = [];
     protected $casts = [
         'post_id' => 'int',
         'sequence' => 'int',
+        'text_size' => 'int',
+        'bold' => 'boolean',
+        'italic' => 'boolean',
+        'style' => 'array',
     ];
 
     protected $fillable = [
@@ -66,11 +79,16 @@ class PostBlock extends ModelBase implements HasMedia
         'type',
         'sequence',
         'post_id',
+        'text_size',
+        'bold',
+        'italic',
+        'color',
+        'style',
     ];
 
     protected $rules = [
         'content' => 'nullable|string',
-        'type' => 'required|string|in:TEXT,IMAGE,LINK,YOUTUBE,LI,OL',
+        'type' => 'required|string|in:TEXT,IMAGE,LINK,YOUTUBE,UL,OL',
         'sequence' => 'required|numeric',
         'post_id' => 'required|numeric|exists:posts,id',
     ];

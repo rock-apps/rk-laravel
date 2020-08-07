@@ -58,16 +58,22 @@ class Configuration extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
 {
     use Auditable;
 
-    // Disable Laravel's mass assignment protection
     public $transformer = ConfigurationTransformer::class;
     protected $guarded = [];
     protected $casts = [
-        'data' => 'array'
+        'configs' => 'array'
     ];
 
-    protected $attributes = [
-        'data' => []
-    ];
+    public static function boot()
+    {
+        parent::boot();
+        self::creating(function (Configuration $config) {
+
+            if(!$config->configs) {
+                $config->configs = config('rk-laravel.configuration.default');
+            }
+        });
+    }
 
     public function configurable()
     {
