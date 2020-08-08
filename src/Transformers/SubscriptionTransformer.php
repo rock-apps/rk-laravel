@@ -25,6 +25,7 @@ class SubscriptionTransformer extends TransformerAbstract
 
             'plan_id' => (int)$subscription->plan_id,
             'plan' => $subscription->plan ? $subscription->plan->transform(PlanTransformer::class) : null,
+            'pgm_subscription_id' => (string)$subscription->pgm_subscription_id,
             'subscriber_type' => (string)$subscription->subscriber_type,
             'subscriber_id' => (int)$subscription->subscriber_id,
             'subscriber' => $subscription->subscriber ? [
