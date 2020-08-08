@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Helpers;
 
 use Illuminate\Support\Str;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 
@@ -24,7 +23,7 @@ class Image
      */
     public static function storeMediable($data64, HasMedia $object, $collection = 'default', $extension = null, $name = null)
     {
-        if(!$data64) return false;
+        if (!$data64) return false;
         if (!$extension) $extension = self::extractExtension($data64);
 
 //        $object_name = ClassManipulation::extractClassSlugName($object);
@@ -48,8 +47,8 @@ class Image
             $extension = explode(';', $extension[1]);
             return '.' . $extension[0];
         }
-
-        throw new ResourceException('O arquivo enviado não está no formato base64');
+        Sentry::capture('Não foi possível extrair a extensão do arquivo.', ['data' => $data64]);
+        return null;
     }
 
 }

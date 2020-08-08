@@ -31,8 +31,8 @@ class ConfigurationUnitTest extends UnitTestCase
             'configurable_id' => $user->id,
         ]);
 
-        $this->assertIsArray($user->configuration->data);
-        $this->assertEquals(2, count($user->configuration->data));
+        $this->assertIsArray($user->configuration->configs);
+        $this->assertEquals(2, count($user->configuration->configs));
 
     }
 }

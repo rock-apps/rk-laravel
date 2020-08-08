@@ -72,9 +72,6 @@ class GeographicalUnitTest extends UnitTestCase
         $this->assertEquals(-23.0004635,$geo->getLat());
         $this->assertEquals(-43.3625835,$geo->getLong());
 
-        $geo->geoDecode('Barrashopping',null,null,null,null);
-        $this->assertEquals(-22.9976583,$geo->getLat());
-        $this->assertEquals(-43.3581268,$geo->getLong());
     }
 
 }

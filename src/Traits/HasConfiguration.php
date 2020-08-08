@@ -16,24 +16,24 @@ trait HasConfiguration
         return $this->morphOne(Configuration::class,'configurable');
     }
 
-    public function saveConfiguration($data, $overwrite = false)
+    public function saveConfiguration($data= [], $overwrite = false)
     {
-        $config = $this->configuration()->first();
-        if ($config) {
+        $configuration = $this->configuration()->first();
+        if ($configuration) {
             if ($overwrite) {
-                $config->data = $data;
+                $configuration->configs = $data;
             } else {
-                $config->data = \array_merge($config->data, $data);
+                $configuration->configs = \array_merge($configuration->configs, $data);
             }
-            $config->save();
+            $configuration->save();
         } else {
-            $config = new Configuration();
-            $config->configurable_type = \get_class($this);
-            $config->configurable_id = $this->id;
-            $config->data = $data;
-            $config->save();
+            $configuration = new Configuration();
+            $configuration->configurable_type = \get_class($this);
+            $configuration->configurable_id = $this->id;
+            $configuration->configs = $data;
+            $configuration->save();
         }
 
-        return $config;
+        return $configuration;
     }
 }

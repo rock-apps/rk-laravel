@@ -6,7 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Models\Category;
 use Rockapps\RkLaravel\Models\User;
-use Rockapps\RkLaravel\Tests\Models\Post;
+use Rockapps\RkLaravel\Models\Post;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
 class CategoryUnitTest extends UnitTestCase

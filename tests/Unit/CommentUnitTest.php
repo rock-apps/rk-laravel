@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Tests\Models\Customer;
-use Rockapps\RkLaravel\Tests\Models\Post;
+use Rockapps\RkLaravel\Models\Post;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
 class CommentUnitTest extends UnitTestCase
