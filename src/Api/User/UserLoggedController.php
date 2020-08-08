@@ -97,6 +97,9 @@ class UserLoggedController extends ControllerBase
         /** @var User $user */
         $user = Auth::getUser();
         $user->fill($request->except(['suspended', 'name', 'birth_date', 'document']));
+        if(!$user->birth_date && $request->get('birth_date')) $user->birth_date = $request->get('birth_date');
+        if(!$user->document && $request->get('document')) $user->document = $request->get('document');
+
         if ($request->get('photo_upload')) {
             $path = Image::storeMediable($request->get('photo_upload'), $user);
             if ($path) $user->photo = $path->getUrl();
