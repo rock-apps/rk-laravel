@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
 use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
+use Rockapps\RkLaravel\Api\Configuration\ConfigurationController;
 use Rockapps\RkLaravel\Api\Contact\ContactController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\Media\MediaController;
@@ -79,6 +80,13 @@ class Api
 //        $api->get('bank-accounts/{id}',$class. '@show');
         $api->post('bank-accounts', $class . '@store');
         $api->delete('bank-accounts/{id}', $class . '@destroy');
+    }
+
+    public static function configuration(Router $api, $class = ConfigurationController::class)
+    {
+        $api->get('configurations', $class . '@index');
+        $api->post('configurations', $class . '@store');
+        $api->put('configurations', $class . '@update');
     }
 
     public static function bankTransfers(Router $api, $class = BankTransferController::class)
