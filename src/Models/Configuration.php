@@ -53,6 +53,8 @@ use Rockapps\RkLaravel\Transformers\ConfigurationTransformer;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
  * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
+ * @property array|null $configs
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Configuration whereConfigs($value)
  */
 class Configuration extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

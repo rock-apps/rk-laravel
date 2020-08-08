@@ -25,7 +25,8 @@ class ContactController extends ControllerBase
      */
     public function sendMail(ContactSendRequest $request)
     {
-        $emails = Parameter::getByKey(Constants::CONTACT_MAIL_TO);
+        $emails = Parameter::getByKey(Constants::CONTACT_MAIL_TO)->value;
+        $subject = Parameter::getByKey(Constants::CONTACT_MAIL_SUBJECT)->value;
 
         $user = \Auth::getUser();
         $type = $request->get('type');// => 'required|string',
@@ -37,18 +38,19 @@ class ContactController extends ControllerBase
         }
         $data_line .= "</ul>";
 
-        foreach (explode(' ', $emails->value) as $email) {
-
-            $html = "Usuário: $user->name\n
+        $html = "Usuário: $user->name\n
             Usuário E-mail: $user->email
             Assunto: $type\n
             Comentários: $comments\n
             Dados Extras: $data_line\n
             ";
 
-            \Mail::raw('Novo Contato', function (Message $message) use ($email, $html) {
+        foreach (explode(' ', $emails) as $email) {
+
+
+            \Mail::raw($subject, function (Message $message) use ($email, $html, $subject) {
                 $message->to($email)
-                    ->subject('Novo Contato')
+                    ->subject($subject)
 //                  ->from(..)
                     ->setBody($html, 'text/html');
             });

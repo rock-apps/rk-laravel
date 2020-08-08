@@ -123,6 +123,7 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     // Disable Laravel's mass assignment protection
     const GATEWAY_MANUAL = 'MANUAL';
     const GATEWAY_PAGARME = 'PAGARME';
+    const GATEWAY_IAP = 'IAP';
 
     protected $guarded = [];
     protected $casts = [
@@ -137,7 +138,7 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'gateway' => self::GATEWAY_MANUAL,
         'days' => 30,
         'trial_days' => 0,
-        'payment_method' => 'boleto,credit_card',
+        'payment_method' => 'boleto,credit_card,iap',
         'color' => '#000000',
         'charges' => null,
         'installments' => 1,
@@ -166,7 +167,7 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     protected $rules = [
         'value' => 'required|numeric',
         'name' => 'required|string',
-        'gateway' => 'required|string|in:MANUAL,PAGARME',
+        'gateway' => 'required|string|in:MANUAL,PAGARME,IAP',
         'days' => 'required|numeric',
         'trial_days' => 'required|numeric',
         'payment_method' => 'nullable|string',
