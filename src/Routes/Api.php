@@ -19,6 +19,8 @@ use Rockapps\RkLaravel\Api\Notification\NotificationController;
 use Rockapps\RkLaravel\Api\Parameter\ParameterController;
 use Rockapps\RkLaravel\Api\Payment\PaymentController;
 use Rockapps\RkLaravel\Api\Plan\PlanController;
+use Rockapps\RkLaravel\Api\Post\PostBlockController;
+use Rockapps\RkLaravel\Api\Post\PostController;
 use Rockapps\RkLaravel\Api\PushNotification\PushNotificationController;
 use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
 use Rockapps\RkLaravel\Api\System\SystemController;
@@ -80,6 +82,27 @@ class Api
 //        $api->get('bank-accounts/{id}',$class. '@show');
         $api->post('bank-accounts', $class . '@store');
         $api->delete('bank-accounts/{id}', $class . '@destroy');
+    }
+
+    public static function posts(Router $api, $class = PostController::class)
+    {
+        $api->get('posts', $class . '@index');
+        $api->get('posts/{id}',$class. '@show');
+    }
+    public static function postsAdmin(Router $api, $class = PostController::class)
+    {
+        $api->post('posts', $class . '@store');
+        $api->put('posts/{id}', $class . '@update');
+        $api->delete('posts/{id}', $class . '@destroy');
+    }
+
+    public static function postBlocksAdmin(Router $api, $class = PostBlockController::class)
+    {
+        $api->get('post-blocks', $class . '@index');
+        $api->get('post-blocks/{id}',$class. '@show');
+        $api->put('post-blocks/{id}', $class . '@update');
+        $api->post('post-blocks', $class . '@store');
+        $api->delete('post-blocks/{id}', $class . '@destroy');
     }
 
     public static function configuration(Router $api, $class = ConfigurationController::class)

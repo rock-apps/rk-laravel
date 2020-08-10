@@ -6,6 +6,7 @@ use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
+use Rockapps\RkLaravel\ModelFilters\PostFilter;
 use Rockapps\RkLaravel\Traits\Commentable;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Traits\Like\Likeable;
@@ -152,5 +153,9 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
             ->width(600)
 //            ->height(232)
             ->sharpen(10);
+    }
+    public function modelFilter()
+    {
+        return $this->provideFilter(PostFilter::class);
     }
 }

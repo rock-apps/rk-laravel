@@ -2,6 +2,8 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use EloquentFilter\Filterable;
+use Rockapps\RkLaravel\ModelFilters\PostBlockFilter;
 use Rockapps\RkLaravel\Transformers\PostBlockTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
@@ -51,8 +53,7 @@ use Spatie\MediaLibrary\Models\Media;
 class PostBlock extends ModelBase implements HasMedia
 {
     use HasMediaTrait;
-
-    protected $table = 'post_blocks';
+    use Filterable;
 
     const TYPE_TEXT = 'TEXT';
     const TYPE_IMAGE = 'IMAGE';
@@ -60,9 +61,8 @@ class PostBlock extends ModelBase implements HasMedia
     const TYPE_YOUTUBE = 'YOUTUBE';
     const TYPE_UL = 'UL';
     const TYPE_OL = 'OL';
-
     public $transformer = PostBlockTransformer::class;
-
+    protected $table = 'post_blocks';
     protected $guarded = [];
     protected $dates = [];
     protected $casts = [
@@ -104,5 +104,10 @@ class PostBlock extends ModelBase implements HasMedia
             ->width(600)
 //            ->height(232)
             ->sharpen(10);
+    }
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(PostBlockFilter::class);
     }
 }

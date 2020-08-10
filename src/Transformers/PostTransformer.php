@@ -26,7 +26,7 @@ class PostTransformer extends TransformerAbstract
             }),
             'owner_id' => (string)$post->owner_id,
             'owner_type' => (string)$post->owner_type,
-            'owner' => $post->owner ? $post->owner->transform(config('rk-laravel.user.transformer', UserTransformer::class)) : null,
+            'owner' => $post->owner ? $post->owner->transform(config('rk-laravel.user.transformer', UserSingleTransformer::class)) : null,
             'posted_at' => (string)$post->posted_at,
             'approved_at' => (string)$post->approved_at,
             'created_at' => (string)$post->created_at,
