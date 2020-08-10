@@ -32,17 +32,17 @@ class ContactController extends ControllerBase
         $type = $request->get('type');// => 'required|string',
         $comments = $request->get('comments');// => 'required|string',
         $data = $request->get('data');// => 'nullable|array',
-        $data_line = "<ul>";
+        $data_line = "\n";
         foreach ($data as $k => $item) {
-            $data_line .= "<li>$k: $item</li>";
+            $data_line .= "- $k: $item\n";
         }
-        $data_line .= "</ul>";
+        $data_line .= "\n";
 
         $html = "Usuário: $user->name\n
             Usuário E-mail: $user->email
             Assunto: $type\n
             Comentários: $comments\n
-            Dados Extras: $data_line\n
+            Dados Extras: $data_line
             ";
 
         foreach (explode(' ', $emails) as $email) {
