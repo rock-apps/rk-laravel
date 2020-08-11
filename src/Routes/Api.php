@@ -79,6 +79,7 @@ class Api
     public static function bankAccounts(Router $api, $class = BankAccountController::class)
     {
         $api->get('bank-accounts', $class . '@index');
+        $api->get('bank-accounts/list', $class . '@indexBankList');
 //        $api->get('bank-accounts/{id}',$class. '@show');
         $api->post('bank-accounts', $class . '@store');
         $api->delete('bank-accounts/{id}', $class . '@destroy');
