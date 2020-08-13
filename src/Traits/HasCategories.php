@@ -112,7 +112,7 @@ trait HasCategories
 
         $categories = $this->prepareCategoryIds($categories);
 
-        if($categories instanceof BaseCollection) {
+        if ($categories instanceof BaseCollection) {
             $categories = $categories->toArray();
         }
         // Check if category can be attached
@@ -150,17 +150,26 @@ trait HasCategories
      */
     protected function prepareCategoryIds($categories): array
     {
+        // Se for array, extrair as keys
+        if (is_array($categories) && array_key_exists('id', $categories[0])) {
+            $cats = [];
+            foreach ($categories as $category) {
+                $cats[] = $category['id'];
+            }
+            return (array)$cats;
+
+        }
         // Convert collection to plain array
         if ($categories instanceof BaseCollection && is_string($categories->first())) {
             $categories = $categories->toArray();
         }
 
-        // Find categories by their ids
+// Find categories by their ids
         if (is_numeric($categories) || (is_array($categories) && is_numeric(Arr::first($categories)))) {
             return array_map('intval', (array)$categories);
         }
 
-        // Find categories by their slugs
+// Find categories by their slugs
         if (is_string($categories) || (is_array($categories) && is_string(Arr::first($categories)))) {
             $categories = Category::whereIn('slug', (array)$categories)->get()->pluck('id');
         }
@@ -188,7 +197,8 @@ trait HasCategories
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeWithAllCategories(Builder $builder, $categories): Builder
+    public
+    function scopeWithAllCategories(Builder $builder, $categories): Builder
     {
         $categories = $this->prepareCategoryIds($categories);
 
@@ -209,7 +219,8 @@ trait HasCategories
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeWithCategories(Builder $builder, $categories): Builder
+    public
+    function scopeWithCategories(Builder $builder, $categories): Builder
     {
         return static::scopeWithAnyCategories($builder, $categories);
     }
@@ -222,7 +233,8 @@ trait HasCategories
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeWithAnyCategories(Builder $builder, $categories): Builder
+    public
+    function scopeWithAnyCategories(Builder $builder, $categories): Builder
     {
         $categories = $this->prepareCategoryIds($categories);
 
@@ -239,7 +251,8 @@ trait HasCategories
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeWithoutCategories(Builder $builder, $categories): Builder
+    public
+    function scopeWithoutCategories(Builder $builder, $categories): Builder
     {
         $categories = $this->prepareCategoryIds($categories);
 
@@ -255,7 +268,8 @@ trait HasCategories
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeWithoutAnyCategories(Builder $builder): Builder
+    public
+    function scopeWithoutAnyCategories(Builder $builder): Builder
     {
         return $builder->doesntHave('categories');
     }
@@ -267,7 +281,8 @@ trait HasCategories
      *
      * @return bool
      */
-    public function hasAnyCategories($categories): bool
+    public
+    function hasAnyCategories($categories): bool
     {
         return static::hasCategories($categories);
     }
@@ -279,7 +294,8 @@ trait HasCategories
      *
      * @return bool
      */
-    public function hasCategories($categories): bool
+    public
+    function hasCategories($categories): bool
     {
         $categories = $this->prepareCategoryIds($categories);
 
@@ -293,7 +309,8 @@ trait HasCategories
      *
      * @return bool
      */
-    public function hasAllCategories($categories): bool
+    public
+    function hasAllCategories($categories): bool
     {
         $categories = $this->prepareCategoryIds($categories);
 
@@ -307,7 +324,8 @@ trait HasCategories
      *
      * @return $this
      */
-    public function attachCategories($categories)
+    public
+    function attachCategories($categories)
     {
         return $this->syncCategories($categories, false);
     }
@@ -319,7 +337,8 @@ trait HasCategories
      *
      * @return $this
      */
-    public function detachCategories($categories = null)
+    public
+    function detachCategories($categories = null)
     {
         $categories = !is_null($categories) ? $this->prepareCategoryIds($categories) : null;
 
