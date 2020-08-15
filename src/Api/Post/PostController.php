@@ -44,6 +44,10 @@ class PostController extends ControllerBase
     public function store(PostSaveRequest $request)
     {
         $post = new Post($request->all());
+
+        if (!$request->get('owner_type')) $post->owner_type = config('rk-laravel.user.model');
+        if (!$request->get('owner_id')) $post->owner_id = \Auth::getUser()->id;
+
         $post->save();
 
         return $this->showOne($post, 201, PostTransformer::class);
