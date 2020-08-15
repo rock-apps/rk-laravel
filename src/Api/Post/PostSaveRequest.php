@@ -8,6 +8,7 @@ use Rockapps\RkLaravel\Api\RequestBase;
  * @bodyParam name string required
  * @bodyParam description string
  * @bodyParam headline string
+ * @bodyParam content string
  * @bodyParam slug string
  * @bodyParam color_front string
  * @bodyParam color_back string
@@ -29,6 +30,7 @@ class PostSaveRequest extends RequestBase
             'title' => 'required|string',
             'heading' => 'nullable|string',
             'slug' => 'required|string',
+            'content' => 'nullable|string',
             'status' => 'required|string|in:DRAFT,PENDING,APPROVED',
             'owner_id' => 'required|numeric',
             'owner_type' => 'required|string',
