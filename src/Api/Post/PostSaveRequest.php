@@ -31,6 +31,7 @@ class PostSaveRequest extends RequestBase
             'heading' => 'nullable|string',
             'slug' => 'required|string',
             'content' => 'nullable|string',
+            'type' => 'nullable|string',
             'status' => 'required|string|in:DRAFT,PENDING,APPROVED',
             'owner_id' => 'required|numeric',
             'owner_type' => 'required|string',

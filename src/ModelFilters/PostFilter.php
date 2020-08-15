@@ -8,33 +8,21 @@ use Rockapps\RkLaravel\Models\User;
 
 class PostFilter extends ModelFilter
 {
-    /**
-     * Related Models that have ModelFilters as well as the method on the ModelFilter
-     * As [relationMethod => [input_key1, input_key2]].
-     *
-     * @var array
-     */
     public $relations = [];
-
 
     public function setup()
     {
 
     }
 
-    public function isActive($value)
+    public function status($value)
     {
-        return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
+        return $this->where('status',$value);
     }
 
-    public function apple($value)
+    public function type($value)
     {
-        return $this->whereNotNull('apple_product_id');
-    }
-
-    public function google($value)
-    {
-        return $this->whereNotNull('google_product_id');
+        return $this->where('type',$value);
     }
 
 }

@@ -79,6 +79,10 @@ use Spatie\MediaLibrary\Models\Media;
  * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $owner
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\PostBlock[] $blocks
  * @property-read int|null $blocks_count
+ * @property string|null $type
+ * @property string|null $content
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereContent($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereType($value)
  */
 class Post extends ModelBase implements CommentableInterface, HasMedia
 {
@@ -109,6 +113,7 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
         'title',
         'heading',
         'slug',
+        'type',
         'content',
         'status',
         'owner_id',
@@ -123,6 +128,7 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
         'heading' => 'nullable|string',
         'slug' => 'required|string',
         'content' => 'nullable|string',
+        'type' => 'nullable|string',
         'status' => 'required|string|in:DRAFT,PENDING,APPROVED',
         'owner_id' => 'required|numeric',
         'owner_type' => 'required|string',

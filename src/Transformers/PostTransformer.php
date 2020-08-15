@@ -24,6 +24,8 @@ class PostTransformer extends TransformerAbstract
             'blocks' => $post->blocks->map(function (PostBlock $block) {
                 return $block->transform(PostBlockTransformer::class);
             }),
+            'content' => (string)$post->content,
+            'type' => (string)$post->type,
             'owner_id' => (string)$post->owner_id,
             'owner_type' => (string)$post->owner_type,
             'owner' => $post->owner ? $post->owner->transform(config('rk-laravel.user.transformer', UserSingleTransformer::class)) : null,
