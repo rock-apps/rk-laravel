@@ -16,7 +16,7 @@ class PostTransformer extends TransformerAbstract
     {
         return [
             'id' => (int)$post->id,
-            'title' => (bool)$post->title,
+            'title' => (string)$post->title,
             'heading' => (string)$post->heading,
             'slug' => (string)$post->slug,
             'status' => (string)$post->status,

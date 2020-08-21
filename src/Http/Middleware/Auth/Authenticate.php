@@ -14,6 +14,7 @@ namespace Rockapps\RkLaravel\Http\Middleware\Auth;
 
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\JWTAuth;
@@ -80,12 +81,15 @@ class Authenticate
 
         try {
             if (! $this->auth->parseToken()->authenticate()) {
-                throw new UnauthorizedHttpException('jwt-auth', 'Usuário não encontrado.');
+                throw new HttpException(403,'Usuário não encontrado.');
+//                throw new UnauthorizedHttpException('jwt-auth', 'Usuário não encontrado.');
             }
         } catch (\Tymon\JWTAuth\Exceptions\TokenExpiredException $e) {
-            throw new UnauthorizedHttpException('jwt-auth', 'Favor realizar o login novamente.');
+            throw new HttpException(403,'Favor realizar o login novamente.');
+//            throw new UnauthorizedHttpException('jwt-auth', 'Favor realizar o login novamente.');
         } catch (JWTException $e) {
-            throw new UnauthorizedHttpException('jwt-auth', $e->getMessage(), $e, $e->getCode());
+            throw new HttpException(403,'Favor realizar o login novamente.');
+//            throw new UnauthorizedHttpException('jwt-auth', $e->getMessage(), $e, $e->getCode());
         }
     }
 
