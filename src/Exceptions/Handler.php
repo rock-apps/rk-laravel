@@ -83,6 +83,9 @@ class Handler extends ExceptionHandler
 //        if ($exception instanceof JWTException) {
 //            return $this->renderError('Token Ausente.', 403);
 //        }
+        if ($exception instanceof \Carbon\Exceptions\InvalidFormatException) {
+            return $this->renderError('Formato de data inválido.', 422);
+        }
 
         return parent::render($request, $exception);
     }

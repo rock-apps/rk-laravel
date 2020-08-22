@@ -44,6 +44,9 @@ class ApiHandler extends DingoHandler
         if ($exception instanceof JWTException) {
             return $this->renderError('Token Ausente.', 403);
         }
+        if ($exception instanceof \Carbon\Exceptions\InvalidFormatException) {
+            return $this->renderError('Formato de data inválido.', 422);
+        }
 
         return parent::handle($exception);
     }
