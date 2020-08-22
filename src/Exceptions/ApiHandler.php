@@ -27,26 +27,22 @@ class ApiHandler extends DingoHandler
             }
 
             return $this->renderError($message, 404);
-        }
-
-        if ($exception instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
+        } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
             return $this->renderError('Rota não encontrada.', 404);
-        }
-        if ($exception instanceof AuthenticationException) {
+        } else if ($exception instanceof AuthenticationException) {
             return $this->renderError('Não Autenticado.', 401);
-        }
-        if ($exception instanceof TokenExpiredException) {
+        } else if ($exception instanceof TokenExpiredException) {
             return $this->renderError('Token Expirado.', 403);
-        }
-        if ($exception instanceof TokenInvalidException) {
+        } else if ($exception instanceof TokenInvalidException) {
             return $this->renderError('Token Inválido.', 403);
-        }
-        if ($exception instanceof JWTException) {
+        }else if ($exception instanceof JWTException) {
             return $this->renderError('Token Ausente.', 403);
-        }
-        if ($exception instanceof \Carbon\Exceptions\InvalidFormatException) {
+        }else if ($exception instanceof \Carbon\Exceptions\InvalidFormatException) {
             return $this->renderError('Formato de data inválido.', 422);
         }
+//        else if ($exception instanceof \Carbon\Exceptions\Exception) {
+//            return $this->renderError('Formato de data inválido.', 422);
+//        }
 
         return parent::handle($exception);
     }
