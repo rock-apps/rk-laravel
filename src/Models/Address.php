@@ -124,7 +124,8 @@ class Address extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 } elseif ($zip && strlen($zip) > 5) {
                     $address->zipcode = $zip;
                 }
-                if (!$zip || !$street || !$state || !$city || !$district || !$country) {
+                if (!$street || !$state || !$city || !$district || !$country) {
+                    // Nem sempre o $zip é encontrado por isso ele foi removido da verificação
                     throw new ResourceException('Não foi possível encontrar o endereço');
                 }
                 if ($state) $address->state = $state;
