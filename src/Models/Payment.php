@@ -305,7 +305,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
      * @return $this|Payment
      * @throws \Exception
      */
-    public function charge($item_title)
+    public function charge($item_title, $split_rules = null)
     {
         if ($this->isPaid()) {
             throw new ResourceException('Este pagamento já encontra-se pago');
@@ -323,12 +323,12 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 return $this;
 
             case Payment::GATEWAY_PAGARME_CC:
-                $transaction = new PagarMeTransaction($this);
+                $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeCC();
 
             case Payment::GATEWAY_PAGARME_BOLETO:
-                $transaction = new PagarMeTransaction($this);
+                $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeBoleto($this->boleto_expiration_date, $this->boleto_instructions);
         }

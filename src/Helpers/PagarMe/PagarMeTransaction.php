@@ -30,7 +30,7 @@ class PagarMeTransaction
      * @param Payment $payment
      * @throws Exception
      */
-    public function __construct(Payment $payment)
+    public function __construct(Payment $payment, $split_rules = null)
     {
         $this->payment = $payment;
         $this->data['metadata'] = [
@@ -40,7 +40,7 @@ class PagarMeTransaction
             'payer_id' => $payment->payer_id,
             'payer_type' => $payment->payer_type
         ];
-        $this->data['split_rules'] = $this->buildSplitRules();
+        $this->data['split_rules'] = $this->buildSplitRules($split_rules);
 
         $this->data['amount'] = $this->buildAmount();
 
@@ -78,9 +78,14 @@ class PagarMeTransaction
     /**
      *
      */
-    public function buildSplitRules()
+    public function buildSplitRules($split_rules = null)
     {
         $payment = $this->payment;
+        /**
+         * Caso o split seja enviado previamente, provavelmente pela função charge()
+         */
+        if($split_rules) return $split_rules;
+
         if ($this->payment->direction === Payment::DIRECTION_OUTCOME) {
 
             $value = (float)$payment->bankTransfers()->sum('value');
@@ -112,6 +117,11 @@ class PagarMeTransaction
                 ];
             }
             return $rules;
+
+        } elseif ($this->payment->direction === Payment::DIRECTION_INCOME) {
+
+            throw new ResourceException('Implementar na função charge() do payment.');
+
         }
         return null;
     }
