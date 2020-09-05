@@ -76,7 +76,9 @@ class PagarMeTransaction
     }
 
     /**
-     *
+     * @param null $split_rules
+     * @return array|null
+     * @throws Exception
      */
     public function buildSplitRules($split_rules = null)
     {
@@ -120,7 +122,8 @@ class PagarMeTransaction
 
         } elseif ($this->payment->direction === Payment::DIRECTION_INCOME) {
 
-            throw new ResourceException('Implementar na função charge() do payment.');
+            // Utilizar o build rules enviado no argumento da função
+            //throw new ResourceException('Implementar na função charge() do payment.');
 
         }
         return null;

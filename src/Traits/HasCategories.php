@@ -150,6 +150,11 @@ trait HasCategories
      */
     protected function prepareCategoryIds($categories): array
     {
+        // Find categories by their ids
+        if (is_numeric($categories) || (is_array($categories) && is_numeric(Arr::first($categories)))) {
+            return array_map('intval', (array)$categories);
+        }
+
         // Se for array, extrair as keys
         if (is_array($categories) && array_key_exists('id', $categories[0])) {
             $cats = [];
@@ -162,11 +167,6 @@ trait HasCategories
         // Convert collection to plain array
         if ($categories instanceof BaseCollection && is_string($categories->first())) {
             $categories = $categories->toArray();
-        }
-
-// Find categories by their ids
-        if (is_numeric($categories) || (is_array($categories) && is_numeric(Arr::first($categories)))) {
-            return array_map('intval', (array)$categories);
         }
 
 // Find categories by their slugs
