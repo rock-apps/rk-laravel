@@ -40,7 +40,7 @@ class GetUserToken extends Command
     public function handle()
     {
         /** @var User $user */
-        $user_var = $this->ask('Type user name, email or id');
+        $user_var = $this->ask('Digite o nome do usuário, email ou id. Ou ENTER para listar todos.');
         if ((int)$user_var > 0) {
             $users = User::where('id', $user_var)->get();
         } else {
@@ -50,7 +50,7 @@ class GetUserToken extends Command
                 ->get();
         }
 
-        $this->info('Users Found: ' . count($users) . "\n");
+        $this->info('Usuários Encontrados: ' . count($users) . "\n");
         foreach ($users as $user) {
 
             $this->line('User ID: ' . $user->id);
