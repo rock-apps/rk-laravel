@@ -6,6 +6,7 @@ use Auth;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Models\UserDevice;
@@ -96,6 +97,12 @@ class UserLoggedController extends ControllerBase
     {
         /** @var User $user */
         $user = Auth::getUser();
+
+        if($user->email !== $request->get('email')){
+            $user->verified = 0;
+            $send_activation_email = true;
+        }
+
         $user->fill($request->except(['suspended', 'name', 'birth_date', 'document']));
         if(!$user->birth_date && $request->get('birth_date')) $user->birth_date = $request->get('birth_date');
         if(!$user->document && $request->get('document')) $user->document = $request->get('document');
@@ -106,6 +113,40 @@ class UserLoggedController extends ControllerBase
         }
 
         $user->save();
+
+        $notification = config('rk-laravel.sign_up.user_activation_notification');
+        if ($notification && $send_activation_email) {
+            \Notification::send([$user], new $notification($user));
+        }
+
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
+
+        return $this->showOne($user, 200, $transformer);
+    }
+
+    /**
+     * Send Activation Email
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
+     * @param UserSaveRequest $request
+     * @return JsonResponse
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     * @authenticated
+     */
+    public function sendActivationEmail()
+    {
+        /** @var User $user */
+        $user = Auth::getUser();
+
+        $notification = config('rk-laravel.sign_up.user_activation_notification');
+        if ($notification && ($user->email !== $request->get('email'))) {
+            \Notification::send([$user], new $notification($user));
+        }
+
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
         return $this->showOne($user, 200, $transformer);
