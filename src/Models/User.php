@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passport\HasApiTokens;
 use OwenIt\Auditing\Auditable;
 use QCod\Gamify\Gamify;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
@@ -149,6 +150,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     use HasBankRecipient;
     use CanRedeemVouchers;
     use Payer;
+    use HasApiTokens;
 
     const GENDER_MALE = 'MALE';
     const GENDER_FEMALE = 'FEMALE';
@@ -214,7 +216,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         return $this->hasMany(UserDevice::class, 'user_id', 'id');
     }
 
-    public function socialAccounts()
+    public function linkedSocialAccounts()
     {
         return $this->hasMany(UserSocialAccount::class,'user_id','id');
     }

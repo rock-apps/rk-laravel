@@ -37,7 +37,7 @@ class SocialAccountService
                     'password' => microtime(),
                     'name' => $providerUser->getName(),
                     'email' => $providerUser->getEmail(),
-//                    'document' => 'nullable|cpf_cnpj',
+                    'photo' => $providerUser->getAvatar(),
                 ]);
             }
 

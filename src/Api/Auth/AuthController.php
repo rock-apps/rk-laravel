@@ -3,9 +3,11 @@
 namespace Rockapps\RkLaravel\Api\Auth;
 
 use Auth;
+use Dingo\Api\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\SocialUserResolver;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
@@ -93,6 +95,34 @@ class AuthController extends ControllerBase
             throw new AccessDeniedHttpException(__('auth.suspended'));
         }
 
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
+
+        return $this->successResponse([
+            'status' => 'ok',
+            'token' => $token,
+            'expires_in' => Auth::guard()->factory()->getTTL() * 60,
+            'user' => $user->transform($transformer)
+        ], 200);
+    }
+
+    /**
+     * oAuth Login/SignUp
+     *
+     * @response { "status" : "ok", "token" : "TOKEN", "expires_in" : "12345678", "user" : ["USER DATA"] }
+     * @urlParam provider required Provider name: facebook, google, github, linkedin, etc
+     */
+    public function oauth(oAuthRequest $request, $provider)
+    {
+        \DB::beginTransaction();
+        $user = (new SocialUserResolver())->resolveUserByProviderCredentials($provider, $request->get('access_token'));
+
+        if ($user->isSuspended()) {
+            throw new AccessDeniedHttpException(__('auth.suspended'));
+        }
+
+        $token = auth()->login($user);
+
+        \DB::commit();
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
         return $this->successResponse([
