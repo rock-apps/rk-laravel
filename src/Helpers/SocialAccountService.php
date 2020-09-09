@@ -18,7 +18,10 @@ class SocialAccountService
      */
     public function findOrCreate(ProviderUser $providerUser, string $provider): User
     {
-        /** @var UserSocialAccount $linkedSocialAccount */
+        /**
+         * @var UserSocialAccount $linkedSocialAccount
+         * @var User $user
+         */
         $linkedSocialAccount = UserSocialAccount::where('provider_name', $provider)
             ->where('provider_id', $providerUser->getId())
             ->first();
@@ -38,7 +41,11 @@ class SocialAccountService
                     'name' => $providerUser->getName(),
                     'email' => $providerUser->getEmail(),
                     'photo' => $providerUser->getAvatar(),
+                    'verified' => 1
                 ]);
+            }else{
+                $user->verified = 1;
+                $user->save();
             }
 
             $user->linkedSocialAccounts()->create([

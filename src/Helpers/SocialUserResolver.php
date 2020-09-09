@@ -6,6 +6,7 @@ use Coderello\SocialGrant\Resolvers\SocialUserResolverInterface;
 use Exception;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Laravel\Socialite\Facades\Socialite;
+use Rockapps\RkLaravel\Exceptions\IntegrationException;
 
 class SocialUserResolver implements SocialUserResolverInterface
 {
@@ -24,7 +25,9 @@ class SocialUserResolver implements SocialUserResolverInterface
 
         try {
             $providerUser = Socialite::driver($provider)->userFromToken($accessToken);
-        } catch (Exception $exception) {}
+        } catch (Exception $exception) {
+            throw new IntegrationException('Não foi possível autenticar com o provedor ' . $provider, null, null, $exception);
+        }
 
         if ($providerUser) {
             return (new SocialAccountService())->findOrCreate($providerUser, $provider);
