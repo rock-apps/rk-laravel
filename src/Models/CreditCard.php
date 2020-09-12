@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Carbon\Carbon;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
@@ -100,6 +101,14 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
                 $card->default = true;
             } else if ($count === 4) {
                 throw new ResourceException('Não é permitido ter mais do que 4 cartões cadastrados.');
+            }
+
+            $month = str_split($card->expiration_date, 2)[0];
+            $year = str_split($card->expiration_date, 2)[1];
+
+            $date = Carbon::create('20' . $year, $month, 1, 23, 59, 59)->endOfMonth();
+            if (now() > $date) {
+                throw new ResourceException('Este cartão está vencido.');
             }
         });
 

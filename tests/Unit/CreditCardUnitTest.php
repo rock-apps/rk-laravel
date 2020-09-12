@@ -40,6 +40,26 @@ class CreditCardUnitTest extends UnitTestCase
     }
 
     /** @test */
+    function credit_card_create_invalid()
+    {
+        /** @var Customer $customer */
+        $customer = factory(Customer::class)->state('pgm')->create();
+
+        $number = '4242424242424242';
+        $cvv = '123';
+        $exp = '1219';
+
+
+        try {
+        PagarMeCreditCard::create($customer->name, $number, $exp, $cvv, $customer);
+        } catch (ResourceException $e) {
+            $this->assertEquals('Este cartão está vencido.', $e->getMessage());
+        }
+        $this->assertEquals(0, $customer->creditCards->count());
+
+    }
+
+    /** @test */
     function credit_card_set_default()
     {
         /** @var Customer $customer */
