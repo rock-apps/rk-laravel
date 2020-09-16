@@ -3,7 +3,7 @@
 namespace Rockapps\RkLaravel\Api\Contact;
 
 use Exception;
-use Illuminate\Mail\Message;
+use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Models\Parameter;
@@ -47,12 +47,10 @@ class ContactController extends ControllerBase
 
         foreach (explode(' ', $emails) as $email) {
 
-
-            \Mail::raw($subject, function (Message $message) use ($email, $html, $subject) {
-                $message->to($email)
-                    ->subject($subject)
-//                  ->from(..)
-                    ->setBody($html, 'text/html');
+            \Mail::send([], [], function ($message) use ($type, $email, $html, $subject) {
+                $message->to($email);
+                $message->subject('[' . Str::upper($type) . '] ' . $subject);
+                $message->setBody($html, 'text/html');
             });
 
         }
