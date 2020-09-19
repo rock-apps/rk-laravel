@@ -35,7 +35,7 @@ $factory->afterCreatingState(CreditCard::class, 'pgm', function (CreditCard $car
 
 $factory->afterCreatingState(CreditCard::class, 'pgm-deny', function (CreditCard $card) {
 
-    $number = '4242424242424242';
+    $number = '4444444444444444';
     $cvv = '666';
     $exp = '1218';
 

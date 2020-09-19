@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
 
 use Dingo\Api\Exception\ResourceException;
+use Illuminate\Support\Str;
 use PagarMe\Exceptions\PagarMeException;
 use Rockapps\RkLaravel\Interfaces\HasBankAccountInterface;
 use Rockapps\RkLaravel\Models\BankAccount;
@@ -38,7 +39,7 @@ class PagarMeBankAccount
             'agencia' => $agencia,
             'conta' => $conta,
             'document_number' => $document_number,
-            'legal_name' => $legal_name,
+            'legal_name' => Str::limit($legal_name,30,''),
             'type' => $type,
         ];
 
