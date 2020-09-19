@@ -15,7 +15,7 @@ class LoginControllerTest extends UnitTestCase
         parent::setUp();
 
         $user = new User([
-            'name' => 'Test',
+            'name' => 'Testa',
             'email' => 'test@email.com',
             'password' => '123456'
         ]);

@@ -3,10 +3,10 @@
 namespace Rockapps\RkLaravel\Api\User;
 
 use Auth;
+use Dingo\Api\Http\Request;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Models\UserDevice;
@@ -98,14 +98,15 @@ class UserLoggedController extends ControllerBase
         /** @var User $user */
         $user = Auth::getUser();
 
-        if($user->email !== $request->get('email')){
+        $send_activation_email = false;
+        if ($user->email !== $request->get('email')) {
             $user->verified = 0;
             $send_activation_email = true;
         }
 
         $user->fill($request->except(['suspended', 'name', 'birth_date', 'document']));
-        if(!$user->birth_date && $request->get('birth_date')) $user->birth_date = $request->get('birth_date');
-        if(!$user->document && $request->get('document')) $user->document = $request->get('document');
+        if (!$user->birth_date && $request->get('birth_date')) $user->birth_date = $request->get('birth_date');
+        if (!$user->document && $request->get('document')) $user->document = $request->get('document');
 
         if ($request->get('photo_upload')) {
             $path = Image::storeMediable($request->get('photo_upload'), $user);
@@ -128,16 +129,11 @@ class UserLoggedController extends ControllerBase
      * Send Activation Email
      *
      * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
-     * @param UserSaveRequest $request
+     * @param Request $request
      * @return JsonResponse
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      * @authenticated
      */
-    public function sendActivationEmail()
+    public function sendActivationEmail(Request $request)
     {
         /** @var User $user */
         $user = Auth::getUser();
