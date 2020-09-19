@@ -39,6 +39,7 @@ $factory->state(\Rockapps\RkLaravel\Models\BankAccount::class, 'pgm', function (
         $faker->name,
         $faker->randomElement(\Rockapps\RkLaravel\Models\BankAccount::TYPES)
     );
+    $account->syncWithBankRecipient();
 
     $account->id = null;
 

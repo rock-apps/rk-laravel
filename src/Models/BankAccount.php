@@ -5,6 +5,9 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeRecipient;
+use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
 use Rockapps\RkLaravel\ModelFilters\BankAccountFilter;
 
 /**
@@ -129,6 +132,16 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         'owner_id' => 'required',
     ];
 
+    public function syncWithBankRecipient()
+    {
+        if(!$this->id) throw new ResourceException('A conta precisa ser criada antes de vincular no recipient');
+        return PagarMeRecipient::save($this,
+            $this->owner,
+            config('rk-laravel.bank_transfer.pgm_receiver_transfer_enabled'),
+            config('rk-laravel.bank_transfer.pgm_receiver_transfer_interval'),
+            config('rk-laravel.bank_transfer.pgm_receiver_transfer_day')
+        );
+    }
     public function validate(array $rules = array())
     {
         $rules['conta'] = ['required'
@@ -142,6 +155,9 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         return $this->provideFilter(BankAccountFilter::class);
     }
 
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\MorphTo|BankRecipientInterface
+     */
     public function owner()
     {
         return $this->morphTo('owner');

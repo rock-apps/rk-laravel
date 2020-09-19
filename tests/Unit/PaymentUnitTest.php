@@ -160,7 +160,7 @@ class PaymentUnitTest extends UnitTestCase
         ]);
         PagarMeCustomer::save($customer);
 
-        $card = PagarMeCreditCard::create($customer->name, '4242424242424242', '1219', '666', $customer);
+        $card = PagarMeCreditCard::create($customer->name, '4444444444444444', '1225', '666', $customer);
 
         $payment = new Payment([
             'value' => mt_rand(1, 100) + mt_rand(1, 99) / 100,
