@@ -138,6 +138,8 @@ use Rockapps\RkLaravel\Traits\Payer;
  * @property-read int|null $clients_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Laravel\Passport\Token[] $tokens
  * @property-read int|null $tokens_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\UserSocialAccount[] $linkedSocialAccounts
+ * @property-read int|null $linked_social_accounts_count
  */
 class Customer extends User implements PayerInterface, FavoriterInterface, CommenterInterface
 {

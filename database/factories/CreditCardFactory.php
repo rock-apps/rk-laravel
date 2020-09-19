@@ -26,7 +26,7 @@ $factory->afterCreatingState(CreditCard::class, 'pgm', function (CreditCard $car
 
     $number = '4242424242424242';
     $cvv = '123';
-    $exp = '1223';
+    $exp = '1230';
 
     $pgm_card = PagarMeCreditCard::create($card->owner->name, $number, $exp, $cvv, $card->owner);
     $card->pgm_card_id = $pgm_card->pgm_card_id;
@@ -37,7 +37,7 @@ $factory->afterCreatingState(CreditCard::class, 'pgm-deny', function (CreditCard
 
     $number = '4444444444444444';
     $cvv = '666';
-    $exp = '1218';
+    $exp = '1230';
 
     $pgm_card = PagarMeCreditCard::create($card->owner->name, $number, $exp, $cvv, $card->owner);
     $card->pgm_card_id = $pgm_card->pgm_card_id;

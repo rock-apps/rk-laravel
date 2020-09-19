@@ -82,6 +82,7 @@ trait ApiCrudTestTrait
         $json = $response->decodeResponseJson();
         if (key_exists('error', $json) && $dump_error) {
             $response->dump();
+            exit;
         }
     }
 
