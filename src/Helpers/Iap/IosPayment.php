@@ -99,7 +99,6 @@ class IosPayment
             /** @var Payment $payment_new */
             $payment_new = Payment::where('apple_transaction_id', $purchase->getTransactionId())->first();
             if (!$payment_new) {
-                dd('IosPayment:102',$purchase);
                 $payment_new = new Payment();
                 $payment_new->gateway = Payment::GATEWAY_METHOD_IAP;
                 $payment_new->iap_receipt_id = $payment->iap_receipt_id;
@@ -110,10 +109,14 @@ class IosPayment
                 $payment_new->purchaseable_type = $payment->purchaseable_type;
                 $payment_new->purchaseable_id = $payment->purchaseable_id;
                 $payment_new->value = $payment->value;
+                $payment_new->change_purchaseable_state = true;
+                $payment_new->created_at = (string)$purchase->getPurchaseDate()->subHours(3); // Atualiza datas
                 $payment_new->save();
                 $payment_new->refresh();
                 # TODO: Verificar se o pagamento está com status PAGO!
                 $payment_new->apply(Payment::STATUS_PAID);
+                $payment_new->save();
+                $payment_new->paid_at = (string)$purchase->getPurchaseDate()->subHours(3); // Atualiza datas
                 $payment_new->save();
             }
 

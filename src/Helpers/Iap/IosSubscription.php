@@ -96,10 +96,9 @@ class IosSubscription
         foreach ($response->getPurchases() as $purchase) {
 
             /** @var Plan $plan */
-            $plan = Plan::filter()->whereAppleProductId($purchase->getProductId())->firstOrFail();
-
+            $plan = Plan::filter()->whereAppleProductId($purchase->getProductId())->first();
             $subscription = Subscription::where('apple_transaction_id', $purchase->getTransactionId())->first();
-            if (!$subscription) {
+            if ($plan && !$subscription && !$purchase->getExpiresDate()) {
                 $subscription = new Subscription();
                 $subscription->plan_id = $plan->id;
                 $subscription->payment_method = Subscription::PAYMENT_METHOD_IAP;

@@ -26,6 +26,10 @@ class UserFilter extends ModelFilter
     {
         return $this->where('document', 'LIKE', "%$document%");
     }
+    public function gender($gender)
+    {
+        return $this->where('gender', 'LIKE', "%$gender%");
+    }
     public function telephone($value)
     {
         return $this->where(function($q) use ($value)

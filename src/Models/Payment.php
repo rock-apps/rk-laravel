@@ -194,7 +194,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'purchaseable_id' => 'nullable|numeric',
         'purchaseable_type' => 'nullable|string',
         'value' => 'required|numeric|gt:0',
-        'gateway' => 'required|string|in:CASH,PAGARME_CC,PAGARME_BOLETO,FATURA,BANK_TRANSFER,BALANCE',
+        'gateway' => 'required|string|in:CASH,PAGARME_CC,PAGARME_BOLETO,FATURA,BANK_TRANSFER,BALANCE,IAP',
         'comments_operator' => 'nullable|string',
         'credit_card_id' => 'nullable|numeric',
         'address_id' => 'nullable|numeric',
