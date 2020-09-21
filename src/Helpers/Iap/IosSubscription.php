@@ -92,13 +92,13 @@ class IosSubscription
         if (!$response->isValid()) {
             throw new \Rockapps\RkLaravel\Exceptions\ResourceException("O código do recibo IAP iOS não é válido. Código " . $response->getResultCode() . ".");
         }
-
+        $subscription = false;
         foreach ($response->getPurchases() as $purchase) {
 
             /** @var Plan $plan */
             $plan = Plan::filter()->whereAppleProductId($purchase->getProductId())->first();
             $subscription = Subscription::where('apple_transaction_id', $purchase->getTransactionId())->first();
-            if ($plan && !$subscription && !$purchase->getExpiresDate()) {
+            if ($plan && !$subscription && $purchase->getExpiresDate()) {
                 $subscription = new Subscription();
                 $subscription->plan_id = $plan->id;
                 $subscription->payment_method = Subscription::PAYMENT_METHOD_IAP;
@@ -120,7 +120,9 @@ class IosSubscription
         }
 
         \DB::commit();
-
+        if (!$subscription) {
+            throw new ResourceException('Ocorreu um erro ao processar sua assinatura com a Apple');
+        }
         return $subscription;
     }
 }
