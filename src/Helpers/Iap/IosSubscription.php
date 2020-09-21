@@ -68,7 +68,7 @@ class IosSubscription
     }
 
     /**
-     * @param $receiptBase64Data
+     * @param $iap_receipt_id_b64_data
      * @param PayerInterface $payer
      * @param $subscriber
      * @return Subscription
@@ -77,14 +77,14 @@ class IosSubscription
      * @throws \SM\SMException
      * @noinspection PhpUndefinedClassInspection
      */
-    public static function create($receiptBase64Data, $payer, $subscriber)
+    public static function create($iap_receipt_id_b64_data, $payer, $subscriber)
     {
         \DB::beginTransaction();
 
         $validator = self::initApi();
 
         try {
-            $response = $validator->setReceiptData($receiptBase64Data)->validate();
+            $response = $validator->setReceiptData($iap_receipt_id_b64_data)->validate();
         } catch (\Exception $e) {
             throw new \Rockapps\RkLaravel\Exceptions\ResourceException('Erro ao confirmar dados na Apple. ' . $e->getMessage());
         }
@@ -103,7 +103,7 @@ class IosSubscription
                 $subscription = new Subscription();
                 $subscription->plan_id = $plan->id;
                 $subscription->payment_method = Subscription::PAYMENT_METHOD_IAP;
-                $subscription->iap_receipt_id = $receiptBase64Data;
+                $subscription->iap_receipt_id = $iap_receipt_id_b64_data;
                 $subscription->apple_transaction_id = $purchase->getTransactionId();
                 $subscription->mode = Subscription::MODE_RECURRENT;
                 $subscription->gateway = Subscription::GATEWAY_APPLE;

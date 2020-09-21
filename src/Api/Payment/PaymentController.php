@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\Iap\IosPayment;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Parameter;
@@ -88,7 +89,7 @@ class PaymentController extends ControllerBase
      * @authenticated
      * @param PaymentCreateRequest $request
      * @return \Illuminate\Http\JsonResponse
-     * @throws Exception
+     * @throws Exception|\GuzzleHttp\Exception\GuzzleException
      */
     public function store(PaymentCreateRequest $request)
     {
@@ -141,12 +142,41 @@ class PaymentController extends ControllerBase
     }
 
     /**
+     * Payment Purchase IAP iOS
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
+     * @queryParam Subscription required The id of the Subscription.
+     * @param PaymentIapIosRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     * @throws \GuzzleHttp\Exception\GuzzleException
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \SM\SMException
+     */
+    public function paymentIapIos(PaymentIapIosRequest $request)
+    {
+        $user = \Auth::getUser();
+
+        $payment = new Payment();
+        $payment->payer_type = get_class($user);
+        $payment->payer_id = $user->id;
+        $payment->purchaseable_id = $request->get('purchaseable_id');
+        $payment->purchaseable_type = $request->get('purchaseable_type');
+        $payment->purchaseable_type = $request->get('purchaseable_type');
+        $payment->iap_receipt_id = $request->get('iap_receipt_id');
+
+        $payment = IosPayment::create($payment);
+
+        $payment->refresh();
+        return $this->showOne($payment, 201, PaymentTransformer::class);
+    }
+
+    /**
      * Create new Payment Provision
      *
      * @transformer \Rockapps\RkLaravel\Transformers\PaymentTransformer
      * @authenticated
      * @return \Illuminate\Http\JsonResponse
-     * @throws Exception
+     * @throws Exception|\GuzzleHttp\Exception\GuzzleException
      */
     public function storeProvisionPayment()
     {
@@ -206,7 +236,7 @@ class PaymentController extends ControllerBase
      * @authenticated
      * @param PaymentProvisionUpdateRequest $request
      * @return \Illuminate\Http\JsonResponse
-     * @throws Exception
+     * @throws Exception|\GuzzleHttp\Exception\GuzzleException
      */
     public function updateProvisionPayment(PaymentProvisionUpdateRequest $request)
     {

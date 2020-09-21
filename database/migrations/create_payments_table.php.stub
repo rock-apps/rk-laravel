@@ -32,6 +32,10 @@ class CreatePaymentsTable extends Migration
             $table->text('boleto_barcode')->nullable();
             $table->text('boleto_instructions')->nullable();
 
+            $table->text('iap_receipt_id')->nullable();
+            $table->text('iap_product_id')->nullable();
+            $table->text('apple_transaction_id')->nullable();
+
             $table->integer('credit_card_id')->unsigned()->index()->nullable();
             $table->foreign('credit_card_id')->references('id')->on('credit_cards');
 

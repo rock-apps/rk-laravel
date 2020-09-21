@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\Iap\IosPayment;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeTransaction;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
@@ -94,6 +95,12 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  * @property-read int|null $bank_transfers_count
  * @property int $change_purchaseable_state
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Payment whereChangePurchaseableState($value)
+ * @property string|null $iap_receipt_id
+ * @property string|null $apple_transaction_id
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment whereAppleTransactionId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment whereIapReceiptId($value)
+ * @property string|null $iap_product_id
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment whereIapProductId($value)
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -126,6 +133,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     const GATEWAY_FATURA = 'FATURA';
     const GATEWAY_BANK_TRANSFER = 'BANK_TRANSFER'; // Não será cadastrado!
     const GATEWAY_BALANCE = 'BALANCE'; // Não será cadastrado!
+    const GATEWAY_METHOD_IAP = 'IAP';
     const GATEWAYS = [
         self::GATEWAY_PAGARME_CC,
         self::GATEWAY_PAGARME_BOLETO,
@@ -133,6 +141,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::GATEWAY_CASH,
         self::GATEWAY_BANK_TRANSFER,
         self::GATEWAY_BALANCE,
+        self::GATEWAY_METHOD_IAP,
     ];
 
     const DIRECTION_INCOME = 'INCOME';
@@ -189,6 +198,8 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'comments_operator' => 'nullable|string',
         'credit_card_id' => 'nullable|numeric',
         'address_id' => 'nullable|numeric',
+        'iap_receipt_id' => 'nullable|string',
+        'apple_transaction_id' => 'nullable|string',
     ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar o pagamento.',
@@ -234,9 +245,19 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO && !$payer->can_pay_with_boleto) {
             throw new ResourceException('O cliente não pode realizar pagamentos com boleto.');
         }
+        if ($this->gateway === Payment::GATEWAY_METHOD_IAP) {
+
+            if (!$this->iap_receipt_id) {
+                throw new ResourceException('O código IAP Receipt ID é obrigatório.');
+            }
+            if (!$this->apple_transaction_id) { // || goole_transaction_id quando tive!!!
+                throw new ResourceException('O código IAP Apple Transaction ID é obrigatório.');
+            }
+        }
         if (!\in_array($this->gateway, self::GATEWAYS)) {
             throw new ResourceException('Tipo de pagamento inválido.');
         }
+
 
         if ($this->gateway === Payment::GATEWAY_PAGARME_CC && !$this->creditCard) {
             throw new ResourceException('É necessário selecionar um cartão de crédito.');
@@ -302,8 +323,10 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     /**
      * @param $item_title
+     * @param null $split_rules
      * @return $this|Payment
      * @throws \Exception
+     * @throws \GuzzleHttp\Exception\GuzzleException
      */
     public function charge($item_title, $split_rules = null)
     {
@@ -321,6 +344,10 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 // No modo fatura, não é criado um pagamento
                 $this->changePurchaseableStatus(true);
                 return $this;
+
+            case Payment::GATEWAY_METHOD_IAP:
+                # TODO: Criar evento
+                return IosPayment::create($this);
 
             case Payment::GATEWAY_PAGARME_CC:
                 $transaction = new PagarMeTransaction($this, $split_rules);

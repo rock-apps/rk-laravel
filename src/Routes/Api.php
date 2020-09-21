@@ -189,6 +189,7 @@ class Api
     {
         $api->get('payments', $class . '@index');
         $api->get('payments/{id}', $class . '@show');
+        $api->post('payments/payment-iap-ios', $class . '@paymentIapIos');
     }
 
     public static function paymentsAdmin(Router $api, $class = PaymentController::class)
