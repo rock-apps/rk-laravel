@@ -100,7 +100,7 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     protected $rules = [
         'name' => 'required|string',
-        'slug' => 'required|string',
+        'slug' => 'required|string|unique:categories',
         'description' => 'nullable|string',
         'headline' => 'nullable|string',
         'color_front' => 'nullable|string',
@@ -112,8 +112,8 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     ];
 
     protected $validationMessages = [
-        'error.save' => 'Erro ao salvar a mídia.',
-        'error.not_found' => 'Mídia não encontrada.',
+        'error.save' => 'Erro ao salvar a categoria.',
+        'error.not_found' => 'Categoria não encontrada.',
     ];
 
     public function validate(array $rules = array())
