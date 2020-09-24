@@ -18,7 +18,7 @@ class SubscriptionUnitTest extends UnitTestCase
         $subscription = factory(Subscription::class)->states('free-lifetime-active')->create();
         $this->assertDatabaseHas('subscriptions', $subscription->getAttributes());
         $this->assertDatabaseHas('plans', $subscription->plan->getAttributes());
-        $this->assertDatabaseHas('companies', $subscription->subscriber->getAttributes());
+        $this->assertDatabaseHas('users', $subscription->subscriber->getAttributes());
         $this->assertDatabaseHas('users', $subscription->payer->getAttributes());
 //        $this->assertEquals(Subscription::STATUS_NOT_STARTED, $subscription->status);
 //        $this->assertFalse($subscription->isActive());
@@ -38,7 +38,7 @@ class SubscriptionUnitTest extends UnitTestCase
         $subscription = factory(Subscription::class)->states('pgm-credit-card')->create();
         $this->assertDatabaseHas('subscriptions', $subscription->getAttributes());
         $this->assertDatabaseHas('plans', $subscription->plan->getAttributes());
-        $this->assertDatabaseHas('companies', $subscription->subscriber->getAttributes());
+        $this->assertDatabaseHas('users', $subscription->subscriber->getAttributes());
         $this->assertDatabaseHas('users', $subscription->payer->getAttributes());
         $this->assertEquals(Subscription::STATUS_PAID, $subscription->status);
         $this->assertTrue($subscription->isActive());
@@ -72,7 +72,7 @@ class SubscriptionUnitTest extends UnitTestCase
         $subscription = factory(Subscription::class)->states('pgm-boleto')->create();
         $this->assertDatabaseHas('subscriptions', $subscription->getAttributes());
         $this->assertDatabaseHas('plans', $subscription->plan->getAttributes());
-        $this->assertDatabaseHas('companies', $subscription->subscriber->getAttributes());
+        $this->assertDatabaseHas('users', $subscription->subscriber->getAttributes());
         $this->assertDatabaseHas('users', $subscription->payer->getAttributes());
         $this->assertEquals(Subscription::STATUS_UNPAID, $subscription->status);
         $this->assertFalse($subscription->isActive());
