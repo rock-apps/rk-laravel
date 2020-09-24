@@ -16,7 +16,7 @@ use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Tests\Models\Company;
-use Rockapps\RkLaravel\Tests\Models\Customer;
+use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
 class BankingUnitTest extends UnitTestCase
@@ -114,11 +114,11 @@ class BankingUnitTest extends UnitTestCase
         (new Parameter(['key' => Constants::PGM_BOLETO_FEE, 'value_float' => 3.80, 'type' => Parameter::TYPE_FLOAT]))->save();
         (new Parameter(['key' => Constants::PGM_DEFAULT_RECIPIENT_ID, 'value' => 're_ck0jyujt603rh5y6ejz593wv2', 'type' => Parameter::TYPE_STRING]))->save();
 
-        /** @var Customer $customer_main */
+        /** @var User $user_main */
         /** @var Address $address_main */
-        $customer_main = factory(Customer::class)->state('pgm')->create(['can_pay_with_boleto' => true]);
-        $address_main = factory(Address::class)->create(['related_type' => Customer::class, 'related_id' => $customer_main->id]);
-        PagarMeCustomer::save($customer_main);
+        $user_main = factory(User::class)->state('pgm')->create(['can_pay_with_boleto' => true]);
+        $address_main = factory(Address::class)->create(['related_type' => User::class, 'related_id' => $user_main->id]);
+        PagarMeCustomer::save($user_main);
 
         /*
          * Boletão de provisionamento
@@ -127,8 +127,8 @@ class BankingUnitTest extends UnitTestCase
             'value' => 1,
             'gateway' => Payment::GATEWAY_PAGARME_BOLETO,
             'direction' => Payment::DIRECTION_OUTCOME,
-            'payer_id' => $customer_main->id,
-            'payer_type' => Customer::class,
+            'payer_id' => $user_main->id,
+            'payer_type' => User::class,
             'address_id' => $address_main->id,
             'async' => false,
             'boleto_instructions' => 'Teste Teste',

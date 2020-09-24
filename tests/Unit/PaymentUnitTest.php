@@ -11,7 +11,7 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
 use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
-use Rockapps\RkLaravel\Tests\Models\Customer;
+use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 use function mt_rand;
 
@@ -64,14 +64,14 @@ class PaymentUnitTest extends UnitTestCase
     /** @test */
     function payment_method_bank_not_allowed()
     {
-        $customer = factory(Customer::class)->create([
+        $user = factory(User::class)->create([
             'can_pay_with_bank' => false,
         ]);
 
         try {
             factory(Payment::class)->state('bank')->create([
-                'payer_id' => $customer->id,
-                'payer_type' => Customer::class,
+                'payer_id' => $user->id,
+                'payer_type' => User::class,
             ]);
         } catch (ResourceException $exception) {
             $this->assertEquals('O cliente não pode realizar pagamentos com transferência.', $exception->getMessage());
@@ -81,27 +81,27 @@ class PaymentUnitTest extends UnitTestCase
     /** @test */
     function payment_create_credit_card_in_pagar_me_success_sync()
     {
-        $customer = factory(Customer::class)->state('pgm')->create();
+        $user = factory(User::class)->state('pgm')->create();
         $address = factory(Address::class)->create([
-            'related_type' => Customer::class,
-            'related_id' => $customer->id
+            'related_type' => User::class,
+            'related_id' => $user->id
         ]);
-        PagarMeCustomer::save($customer);
+        PagarMeCustomer::save($user);
 
-        $card = PagarMeCreditCard::create($customer->name, '4242424242424242', '1223', '123', $customer);
+        $card = PagarMeCreditCard::create($user->name, '4242424242424242', '1223', '123', $user);
 
         $payment = new Payment([
             'value' => 150.50,
             'gateway' => Payment::GATEWAY_PAGARME_CC,
-            'payer_id' => $customer->id,
-            'payer_type' => Customer::class,
+            'payer_id' => $user->id,
+            'payer_type' => User::class,
             'credit_card_id' => $card->id,
             'address_id' => $address->id,
             'async' => false,
         ]);
         $payment->charge("PEDIDO-TESTE");
 
-        $this->assertEquals($customer->payments()->first()->id, $payment->id);
+        $this->assertEquals($user->payments()->first()->id, $payment->id);
         $this->assertNotNull($payment->id);
         $this->assertNotNull($payment->pgm_transaction_id);
         $this->assertTrue($payment->isPaid());
@@ -111,20 +111,20 @@ class PaymentUnitTest extends UnitTestCase
     /** @test */
     function payment_create_credit_card_in_pagar_me_success_async()
     {
-        $customer = factory(Customer::class)->state('pgm')->create();
+        $user = factory(User::class)->state('pgm')->create();
         $address = factory(Address::class)->create([
-            'related_type' => Customer::class,
-            'related_id' => $customer->id
+            'related_type' => User::class,
+            'related_id' => $user->id
         ]);
-        PagarMeCustomer::save($customer);
+        PagarMeCustomer::save($user);
 
-        $card = PagarMeCreditCard::create($customer->name, '4242424242424242', '1223', '123', $customer);
+        $card = PagarMeCreditCard::create($user->name, '4242424242424242', '1223', '123', $user);
 
         $payment = new Payment([
             'value' => 150.50,
             'gateway' => Payment::GATEWAY_PAGARME_CC,
-            'payer_id' => $customer->id,
-            'payer_type' => Customer::class,
+            'payer_id' => $user->id,
+            'payer_type' => User::class,
             'credit_card_id' => $card->id,
             'address_id' => $address->id,
             'async' => true,
@@ -132,7 +132,7 @@ class PaymentUnitTest extends UnitTestCase
         $payment->charge("PEDIDO-TESTE");
 
 
-        $this->assertEquals($customer->payments()->first()->id, $payment->id);
+        $this->assertEquals($user->payments()->first()->id, $payment->id);
         $this->assertNotNull($payment->id);
         $this->assertNotNull($payment->pgm_transaction_id);
         $this->assertFalse($payment->isPaid());
@@ -153,20 +153,20 @@ class PaymentUnitTest extends UnitTestCase
     /** @test */
     function payment_create_credit_card_in_pagar_me_reject()
     {
-        $customer = factory(Customer::class)->state('pgm')->create();
+        $user = factory(User::class)->state('pgm')->create();
         $address = factory(Address::class)->create([
-            'related_type' => Customer::class,
-            'related_id' => $customer->id
+            'related_type' => User::class,
+            'related_id' => $user->id
         ]);
-        PagarMeCustomer::save($customer);
+        PagarMeCustomer::save($user);
 
-        $card = PagarMeCreditCard::create($customer->name, '4444444444444444', '1225', '666', $customer);
+        $card = PagarMeCreditCard::create($user->name, '4444444444444444', '1225', '666', $user);
 
         $payment = new Payment([
             'value' => mt_rand(1, 100) + mt_rand(1, 99) / 100,
             'gateway' => Payment::GATEWAY_PAGARME_CC,
-            'payer_id' => $customer->id,
-            'payer_type' => Customer::class,
+            'payer_id' => $user->id,
+            'payer_type' => User::class,
             'credit_card_id' => $card->id,
             'address_id' => $address->id,
             'async' => false,
@@ -186,20 +186,20 @@ class PaymentUnitTest extends UnitTestCase
     /** @test */
     function payment_create_boleto_in_pagar_me_success()
     {
-        $customer = factory(Customer::class)->state('pgm')->create([
+        $user = factory(User::class)->state('pgm')->create([
             'can_pay_with_boleto' => true
         ]);
         $address = factory(Address::class)->create([
-            'related_type' => Customer::class,
-            'related_id' => $customer->id
+            'related_type' => User::class,
+            'related_id' => $user->id
         ]);
-        PagarMeCustomer::save($customer);
+        PagarMeCustomer::save($user);
 
         $payment = new Payment([
             'value' => mt_rand(100, 1000) + mt_rand(1, 99) / 100,
             'gateway' => Payment::GATEWAY_PAGARME_BOLETO,
-            'payer_id' => $customer->id,
-            'payer_type' => Customer::class,
+            'payer_id' => $user->id,
+            'payer_type' => User::class,
             'address_id' => $address->id,
             'async' => false,
 //            'relateable_id' => $request->get('relateable_id'),

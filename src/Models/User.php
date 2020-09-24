@@ -11,16 +11,25 @@ use QCod\Gamify\Gamify;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
+use Rockapps\RkLaravel\Interfaces\CommentableInterface;
+use Rockapps\RkLaravel\Interfaces\CommenterInterface;
+use Rockapps\RkLaravel\Interfaces\FavoriterInterface;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\ModelFilters\UserFilter;
 use Rockapps\RkLaravel\Notifications\UserResetPassword;
 use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
 use Rockapps\RkLaravel\Traits\CanRedeemVouchers;
+use Rockapps\RkLaravel\Traits\Commenter;
+use Rockapps\RkLaravel\Traits\Favoriter;
+use Rockapps\RkLaravel\Traits\Geographical;
 use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasBankRecipient;
 use Rockapps\RkLaravel\Traits\HasConfiguration;
+use Rockapps\RkLaravel\Traits\Like\CanLike;
 use Rockapps\RkLaravel\Traits\Payer;
+use Rockapps\RkLaravel\Traits\Rate\CanRate;
+use Rockapps\RkLaravel\Traits\Vote\CanVote;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Sentry\Severity;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
@@ -142,7 +151,7 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-read \Illuminate\Database\Eloquent\Collection|\Laravel\Passport\Token[] $tokens
  * @property-read int|null $tokens_count
  */
-class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable
+class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
 {
     use Auditable;
     use ValidatingTrait;
@@ -155,8 +164,12 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     use HasMediaTrait;
     use HasBankRecipient;
     use CanRedeemVouchers;
-    use Payer;
     use HasApiTokens;
+    use Payer;
+    use Favoriter;
+    use CanRate, CanVote, CanLike;
+    use Commenter;
+    use Geographical;
 
     const GENDER_MALE = 'MALE';
     const GENDER_FEMALE = 'FEMALE';
@@ -209,6 +222,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
 
     public function getBalance()
     {
+        return 0;
         throw new ResourceException('getBalance Não implementado');
     }
 
@@ -224,7 +238,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
 
     public function linkedSocialAccounts()
     {
-        return $this->hasMany(UserSocialAccount::class,'user_id','id');
+        return $this->hasMany(UserSocialAccount::class, 'user_id', 'id');
     }
 
     public function sendPasswordResetNotification($token)

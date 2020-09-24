@@ -56,8 +56,4 @@ class Company extends ModelBase implements HasBankAccountInterface, FavoritableI
     // Disable Laravel's mass assignment protection
     protected $guarded = [];
 
-    public function customers()
-    {
-        $this->hasMany(Customer::class, 'company_id', 'id');
-    }
 }

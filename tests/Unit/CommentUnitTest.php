@@ -3,7 +3,7 @@
 namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Rockapps\RkLaravel\Tests\Models\Customer;
+use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Models\Post;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
@@ -14,47 +14,47 @@ class CommentUnitTest extends UnitTestCase
     /** @test */
     function comment_create()
     {
-        /** @var Customer $customer */
-        /** @var Customer $customer2 */
+        /** @var User $user */
+        /** @var User $user2 */
         /** @var Post $post */
-        $customer = \factory(Customer::class)->create();
-        $customer2 = \factory(Customer::class)->create();
+        $user = \factory(User::class)->create();
+        $user2 = \factory(User::class)->create();
         $post = \factory(Post::class)->create();
 
-        $comment = $customer->comment($post, 'Bom post');
+        $comment = $user->comment($post, 'Bom post');
         $this->assertDatabaseHas('comments', [
             'commentable_type' => \get_class($post),
             'commentable_id' => $post->id,
-            'commenter_type' => \get_class($customer),
-            'commenter_id' => $customer->id,
+            'commenter_type' => \get_class($user),
+            'commenter_id' => $user->id,
         ]);
-        $customer->comment($post, 'Bom post 2');
-        $this->assertEquals(2, $customer->comments()->count());
+        $user->comment($post, 'Bom post 2');
+        $this->assertEquals(2, $user->comments()->count());
 
 
         $this->assertEquals($comment->commentable->id, $post->id);
-        $this->assertEquals($comment->commenter->id, $customer->id);
+        $this->assertEquals($comment->commenter->id, $user->id);
 
-        $this->assertTrue($post->isCommentedBy($customer));
-        $this->assertFalse($post->isCommentedBy($customer2));
+        $this->assertTrue($post->isCommentedBy($user));
+        $this->assertFalse($post->isCommentedBy($user2));
     }
     /** @test */
     function comment_create_on_comments()
     {
-        /** @var Customer $customer */
-        /** @var Customer $customer2 */
+        /** @var User $user */
+        /** @var User $user2 */
         /** @var Post $post */
-        $customer = \factory(Customer::class)->create();
-        $customer2 = \factory(Customer::class)->create();
+        $user = \factory(User::class)->create();
+        $user2 = \factory(User::class)->create();
         $post = \factory(Post::class)->create();
 
-        $comment = $customer->comment($post, 'Bom post');
+        $comment = $user->comment($post, 'Bom post');
 
-        $comment2 = $customer2->comment($comment, 'Réplica!');
-        $comment3 = $customer->comment($comment2, 'Tréplica!');
+        $comment2 = $user2->comment($comment, 'Réplica!');
+        $comment3 = $user->comment($comment2, 'Tréplica!');
 
-        $this->assertEquals(2,$customer->comments()->count());
-        $this->assertEquals(1,$customer2->comments()->count());
+        $this->assertEquals(2,$user->comments()->count());
+        $this->assertEquals(1,$user2->comments()->count());
 
 
     }
@@ -63,13 +63,13 @@ class CommentUnitTest extends UnitTestCase
     {
         /** @var Post $post */
         $post = \factory(Post::class)->create();
-        /** @var Customer $customer */
-        $customer = \factory(Customer::class)->create();
+        /** @var User $user */
+        $user = \factory(User::class)->create();
 
-        $comment = $customer->comment($post, 'Bom post');
+        $comment = $user->comment($post, 'Bom post');
 
         $this->assertEquals(0, $comment->likesCount());
-        $customer->like($comment);
+        $user->like($comment);
         $this->assertEquals(1, $comment->likesCount());
 
     }

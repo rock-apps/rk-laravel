@@ -5,7 +5,7 @@ namespace Rockapps\RkLaravel\Tests\Unit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Helpers\GoogleMapsDistanceMatrix;
 use Rockapps\RkLaravel\Helpers\GoogleMapsGeoDecode;
-use Rockapps\RkLaravel\Tests\Models\Customer;
+use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
 class GeographicalUnitTest extends UnitTestCase
@@ -14,28 +14,28 @@ class GeographicalUnitTest extends UnitTestCase
 
     function geo_radius()
     {
-        /** @var Customer $customer */
-        $customer = \factory(Customer::class)->create();
-        $customer->latitude = -22.999375;
-        $customer->longitude = -43.351161;
-        $customer->save();
+        /** @var User $user */
+        $user = \factory(User::class)->create();
+        $user->latitude = -22.999375;
+        $user->longitude = -43.351161;
+        $user->save();
 
         $downtown_lat = -23.005063;
         $downtown_lng = -43.318374;
 
         /* Não funciona pois o SQLite não suporta as funções internas */
-//        $customer_in_radius = Customer::geofence($downtown_lat, $downtown_lng, 3, 5)->get();
-//        $this->assertEquals(1, $customer_in_radius->count());
+//        $user_in_radius = User::geofence($downtown_lat, $downtown_lng, 3, 5)->get();
+//        $this->assertEquals(1, $user_in_radius->count());
     }
 
     /** @test */
     function geo_google_maps_distancematrix()
     {
-        /** @var Customer $customer */
-        $customer = \factory(Customer::class)->create();
-        $customer->latitude = -22.999375;
-        $customer->longitude = -43.351161;
-        $customer->save();
+        /** @var User $user */
+        $user = \factory(User::class)->create();
+        $user->latitude = -22.999375;
+        $user->longitude = -43.351161;
+        $user->save();
 
         $downtown_lat = -23.005063;
         $downtown_lng = -43.318374;
@@ -44,7 +44,7 @@ class GeographicalUnitTest extends UnitTestCase
          * Precisa ativar a API Google. Pode demorar uns minutos até ativar,
          */
         $geo = new GoogleMapsDistanceMatrix();
-        $geo->addOriginByLatLong($customer->latitude, $customer->longitude);
+        $geo->addOriginByLatLong($user->latitude, $user->longitude);
         $geo->addDestinationByLatLong($downtown_lat, $downtown_lng);
         $geo->calculate();
 
@@ -58,11 +58,11 @@ class GeographicalUnitTest extends UnitTestCase
     /** @test */
     function geo_google_maps_decode()
     {
-        /** @var Customer $customer */
-        $customer = \factory(Customer::class)->create();
-        $customer->latitude = -22.999375;
-        $customer->longitude = -43.351161;
-        $customer->save();
+        /** @var User $user */
+        $user = \factory(User::class)->create();
+        $user->latitude = -22.999375;
+        $user->longitude = -43.351161;
+        $user->save();
 
         /**
          * Precisa ativar a API Google. Pode demorar uns minutos até ativar,
