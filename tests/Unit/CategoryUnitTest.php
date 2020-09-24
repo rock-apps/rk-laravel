@@ -77,8 +77,6 @@ class CategoryUnitTest extends UnitTestCase
         $post->attachCategories(collect([$category3->id]));
         $post->refresh();
         $this->assertEquals(3, $post->categories->count());
-        dump($post->categories->toArray());
-
     }
 
 }
