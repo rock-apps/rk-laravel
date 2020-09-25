@@ -6,7 +6,7 @@ use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Passport\HasApiTokens;
-use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Traits\Auditable;
 use QCod\Gamify\Gamify;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;

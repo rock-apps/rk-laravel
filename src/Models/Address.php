@@ -3,7 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
-use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\GoogleMapsGeoDecode;
 use Rockapps\RkLaravel\ModelFilters\AddressFilter;

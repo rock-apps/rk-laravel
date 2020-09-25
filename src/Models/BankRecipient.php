@@ -2,7 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
 
 /**

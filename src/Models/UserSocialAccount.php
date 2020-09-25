@@ -3,7 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
-use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Traits\Auditable;
 
 /**
  * Rockapps\RkLaravel\Models\UserSocialAccount

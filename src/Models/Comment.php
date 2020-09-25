@@ -5,7 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Rockapps\RkLaravel\Traits\Like\Likeable;
-use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\Traits\Commentable;
 

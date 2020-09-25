@@ -3,7 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 
-use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\ModelFilters\ConfigurationFilter;
 use Rockapps\RkLaravel\Transformers\ConfigurationTransformer;
 

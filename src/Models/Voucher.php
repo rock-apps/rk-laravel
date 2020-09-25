@@ -7,7 +7,7 @@ use Rockapps\RkLaravel\Transformers\VoucherTransformer;
 use BeyondCode\Vouchers\VoucherGenerator;
 use Carbon\Carbon;
 use EloquentFilter\Filterable;
-use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 

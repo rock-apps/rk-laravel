@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
 use Rockapps\RkLaravel\ModelFilters\PlanFilter;
 use Rockapps\RkLaravel\Transformers\PlanTransformer;

@@ -6,7 +6,7 @@ use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Iap\IosSubscription;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;

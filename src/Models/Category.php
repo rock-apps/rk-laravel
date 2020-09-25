@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
-use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\ModelFilters\CategoryFilter;
 use Rockapps\RkLaravel\Transformers\CategoryTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
