@@ -73,9 +73,9 @@ class UserLoggedController extends ControllerBase
         /** @var UserDevice $device */
         $device = UserDevice::whereUserId(Auth::getUser()->id)
             ->whereRegistrationId($registration_id)
-            ->firstOrFail();
+            ->first();
 
-        $device->delete();
+        if($device) $device->delete();
 
         return $this->successDelete();
     }
