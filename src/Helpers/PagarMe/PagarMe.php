@@ -129,17 +129,16 @@ class PagarMe
             } else {
                 $msg .= $gateway_message[1];
             }
+        }  elseif ($gateway_parameter === 'value') {
+            if ($gateway_message[1] === 'Value is required') {
+                $msg .= ' O valor é obrigatório.';
+            } else {
+                $msg .= $gateway_message[1];
+            }
         } else {
-            $msg .= " {$gateway_parameter} ";
+            $msg .= " [{$gateway_parameter}] {$gateway_message[1]}";
         }
 
-        if ($gateway_message[1]) {
-            if($gateway_message[1] == 'Value is required'){
-                $msg .= "O valor é obrigatório.";
-            }else {
-                $msg .= "{$gateway_message[1]}";
-            }
-        }
         throw new IntegrationException($msg, $errors, null, $e);
     }
 
