@@ -123,6 +123,12 @@ class PagarMe
             } else {
                 $msg .= ' Erro no dígito da agência. ';
             }
+        }  elseif ($gateway_parameter === 'bank_account_id') {
+            if ($gateway_message[1] === 'The new bank account should have the same document number as the previous') {
+                $msg .= ' A conta bancária precisa ter o mesmo documento (CPF ou CNPJ) do cadastro. ';
+            } else {
+                $msg .= $gateway_message[1];
+            }
         } else {
             $msg .= " {$gateway_parameter} ";
         }
