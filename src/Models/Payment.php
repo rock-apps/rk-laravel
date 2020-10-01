@@ -6,7 +6,7 @@ use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
-use Rockapps\RkLaravel\Traits\Auditable;
+use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Iap\IosPayment;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeTransaction;
@@ -358,6 +358,15 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeBoleto($this->boleto_expiration_date, $this->boleto_instructions);
+
+            case Payment::GATEWAY_BALANCE:
+                if($this->payer->getBalance() >= $this->value) {
+                    $this->apply(Payment::STATUS_PAID);
+                    $this->save();
+                    return $this;
+                }else{
+                    throw new ResourceException('Saldo insuficiente');
+                }
         }
         return $this;
     }
