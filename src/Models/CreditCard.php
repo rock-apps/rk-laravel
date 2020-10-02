@@ -82,7 +82,7 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
     protected $rules = [
         'pgm_card_id' => 'required',
         'holder_name' => 'required',
-        'expiration_date' => 'required',
+        'expiration_date' => 'required|max:4',
         'brand' => 'required',
         'last_digits' => 'required',
         'default' => 'required',
@@ -103,8 +103,9 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
                 throw new ResourceException('Não é permitido ter mais do que 4 cartões cadastrados.');
             }
 
-            $month = str_split($card->expiration_date, 2)[0];
-            $year = str_split($card->expiration_date, 2)[1];
+            $split = str_split($card->expiration_date, 2);
+            $month = $split[0];
+            $year = $split[1];
 
             $date = Carbon::create('20' . $year, $month, 1, 23, 59, 59)->endOfMonth();
             if (now() > $date) {
@@ -147,6 +148,7 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
     {
         return $this->provideFilter(CreditCardFilter::class);
     }
+
     public function owner()
     {
         return $this->morphTo('owner');

@@ -23,7 +23,7 @@ class PagarMeCreditCard
     {
         $card = null;
         if(!$payer->pgm_customer_id) {
-            throw new ResourceException('O pagador não foi criado no gateway');
+            throw new ResourceException('Seu perfil não está concluído. Verifique o preenchimento do documento e data de nascimento.');
         }
         $data = [
             'holder_name' => trim($holder_name),

@@ -35,7 +35,7 @@ class CreditCardSaveRequest extends RequestBase
     {
         return [
             'holder_name' => 'required',
-            'expiration_date' => 'required',
+            'expiration_date' => 'required|max:4|string',
             'number' => 'required',
             'cvv' => 'required',
             'default' => 'nullable|bool',
