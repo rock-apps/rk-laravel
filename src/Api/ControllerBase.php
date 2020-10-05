@@ -80,6 +80,9 @@ class ControllerBase extends BaseController
     public function addMedias(ModelBase $object, $media_uploads = [])
     {
         $media_obj = [];
+
+        if (!$media_uploads || !is_array($media_uploads)) return $media_obj;
+
         foreach ($media_uploads as $media_upload) {
             $obj = Image::storeMediable($media_upload, $object);
             if ($obj) $media_obj[] = $obj;

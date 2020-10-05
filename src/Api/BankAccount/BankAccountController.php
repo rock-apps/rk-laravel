@@ -7,7 +7,6 @@ use DB;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankAccount;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeRecipient;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Transformers\BankAccountTransformer;
