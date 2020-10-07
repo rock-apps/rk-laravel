@@ -93,9 +93,10 @@ trait ApiCrudTestTrait
      * @param string $uri
      * @param null $querystring
      * @param null $expected_count
+     * @param bool $force_dump
      * @return TestResponse
      */
-    public function callIndexByUri($user = null, $status_code = 200, $uri = '', $querystring = null, $expected_count = null)
+    public function callIndexByUri($user = null, $status_code = 200, $uri = '', $querystring = null, $expected_count = null, $force_dump = false)
     {
 
         if ($querystring) $querystring = '?' . http_build_query($querystring);
@@ -103,7 +104,7 @@ trait ApiCrudTestTrait
 
         $response = $this->jsonUser('GET', $uri . $querystring, [], $user);
         $json = $response->decodeResponseJson();
-        $this->analyzeJson($response, $status_code === 200);
+        $this->analyzeJson($response, $status_code === 200 || $force_dump);
 
         $response->assertStatus($status_code);
 
@@ -198,14 +199,15 @@ trait ApiCrudTestTrait
      * @param int $status_code
      * @param string $uri
      * @param array $data
+     * @param bool $force_dump
      * @return TestResponse
      */
-    public function callStoreByUri($user = null, $status_code = 201, $uri = '', $data = [])
+    public function callStoreByUri($user = null, $status_code = 201, $uri = '', $data = [], $force_dump = false)
     {
         //parent::setUp();
         $response = $this->jsonUser('POST', $uri, $data, $user);
 
-        $this->analyzeJson($response, $status_code === 201);
+        $this->analyzeJson($response, $status_code === 201 || $force_dump);
 
         $response->assertStatus($status_code);
         return $response;
@@ -218,15 +220,16 @@ trait ApiCrudTestTrait
      * @param int $status_code
      * @param string $uri
      * @param array $data
+     * @param bool $force_dump
      * @return TestResponse
      */
-    public function callUpdateByUri($user = null, $status_code = 200, $uri = '', $data = [])
+    public function callUpdateByUri($user = null, $status_code = 200, $uri = '', $data = [], $force_dump = false)
     {
         //parent::setUp();
         $response = $this->jsonUser('PUT', $uri, $data, $user);
 
         $json = $response->decodeResponseJson();
-        $this->analyzeJson($response, $status_code === 200);
+        $this->analyzeJson($response, $status_code === 200 || $force_dump);
 
         $response->assertStatus($status_code);
         return $response;
@@ -295,13 +298,14 @@ trait ApiCrudTestTrait
      * @param User|null $user
      * @param int $status_code
      * @param string $uri
+     * @param bool $force_dump
      * @return TestResponse
      */
-    public function callDestroyByUri($user = null, $status_code = 200, $uri = '')
+    public function callDestroyByUri($user = null, $status_code = 200, $uri = '', $force_dump = false)
     {
         $response = $this->jsonUser('DELETE', $uri, [], $user);
         $json = $response->decodeResponseJson();
-        $this->analyzeJson($response, $status_code === 200);
+        $this->analyzeJson($response, $status_code === 200 || $force_dump);
 
         $response->assertStatus($status_code);
 
