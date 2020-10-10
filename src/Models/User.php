@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Passport\HasApiTokens;
 use Rockapps\RkLaravel\Traits\Auditable;
 use QCod\Gamify\Gamify;
@@ -312,6 +313,9 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
      */
     public function validate(array $rules = array())
     {
+        if(!$this->id) {
+            $this->verification_token = Str::random(32);
+        }
         // check for overrides, then remove any empty rules
         $rules = (empty($rules)) ? $this->rules : $rules;
 

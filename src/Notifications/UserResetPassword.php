@@ -39,17 +39,4 @@ class UserResetPassword extends ResetPasswordNotification
 //            ->line('Obrigado por utilizar o aplicativo Brasil Drinks!')
             ;
     }
-
-    /**
-     * Get the array representation of the notification.
-     *
-     * @param  mixed  $notifiable
-     * @return array
-     */
-    public function toArray($notifiable)
-    {
-        return [
-            //
-        ];
-    }
 }

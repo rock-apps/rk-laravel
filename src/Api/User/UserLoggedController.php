@@ -6,6 +6,7 @@ use Auth;
 use Dingo\Api\Http\Request;
 use Exception;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\User;
@@ -137,7 +138,8 @@ class UserLoggedController extends ControllerBase
     {
         /** @var User $user */
         $user = Auth::getUser();
-
+        $user->verification_token = Str::random(32);
+        $user->save();
         $notification = config('rk-laravel.sign_up.user_activation_notification');
         if ($notification && ($user->email !== $request->get('email'))) {
             \Notification::send([$user], new $notification($user));
