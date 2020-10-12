@@ -7,18 +7,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Passport\HasApiTokens;
-use Rockapps\RkLaravel\Traits\Auditable;
 use QCod\Gamify\Gamify;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
-use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\Interfaces\CommenterInterface;
 use Rockapps\RkLaravel\Interfaces\FavoriterInterface;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\ModelFilters\UserFilter;
 use Rockapps\RkLaravel\Notifications\UserResetPassword;
 use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Traits\CanRedeemVouchers;
 use Rockapps\RkLaravel\Traits\Commenter;
 use Rockapps\RkLaravel\Traits\Favoriter;
@@ -229,7 +228,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
 
     public function modelFilter()
     {
-        return $this->provideFilter(UserFilter::class);
+        return $this->provideFilter(config('rk-laravel.user.filter', UserFilter::class));
     }
 
     public function devices()
@@ -313,7 +312,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
      */
     public function validate(array $rules = array())
     {
-        if(!$this->id) {
+        if (!$this->id) {
             $this->verification_token = Str::random(32);
         }
         // check for overrides, then remove any empty rules

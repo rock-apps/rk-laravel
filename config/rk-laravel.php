@@ -58,6 +58,7 @@ return [
     ],
     'user' => [
         'model' => User::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\UserFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\UserTransformer::class,
     ],
     'rating' => [
