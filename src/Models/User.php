@@ -291,7 +291,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
                 \DB::rollBack();
             }
             if (config('rk-laravel.sentry.log_validation_messages')) {
-                Sentry::capture($this->validationMessages['error.save'], $errors, Severity::DEBUG());
+                Sentry::capture($this->validationMessages['error.save'], $this->getErrors(), Severity::DEBUG());
             }
             if (\App::environment('testing')) {
                 \var_dump($errors, $options, $this->toArray());
@@ -299,7 +299,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
             if (\App::runningInConsole()) {
                 \var_dump($errors, $options, $this->toArray());
             }
-            throw new ResourceException($this->validationMessages['error.save'], $errors);
+            throw new ResourceException($this->validationMessages['error.save'], $this->getErrors());
         }
         return true;
     }

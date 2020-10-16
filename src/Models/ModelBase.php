@@ -53,7 +53,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
                 \DB::rollBack();
             }
             if (config('rk-laravel.sentry.log_validation_messages')) {
-                Sentry::capture($this->validationMessages['error.save'], $errors, Severity::DEBUG());
+                Sentry::capture($this->validationMessages['error.save'], $this->getErrors(), Severity::DEBUG());
             }
             if (\App::environment('testing')) {
                 \var_dump($errors, $options, $this->toArray());
