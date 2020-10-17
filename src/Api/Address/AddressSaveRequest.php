@@ -6,12 +6,20 @@ use Rockapps\RkLaravel\Api\RequestBase;
 
 
 /**
- * @bodyParam holder_name string required Name of card holder
- * @bodyParam expiration_date string required Expiration date. 0822 = 08/2022
- * @bodyParam number string required Address Number
- * @bodyParam cvv string required CVV
- * @bodyParam user_id int optional User ID. If user is admin, the field can be set. Otherwise, is automatically filled.
- * @bodyParam default bool optional
+ * @bodyParam name string
+ * @bodyParam street string required
+ * @bodyParam number string required
+ * @bodyParam complement string
+ * @bodyParam district string required
+ * @bodyParam zipcode string required
+ * @bodyParam city string required
+ * @bodyParam state string required
+ * @bodyParam country string required
+ * @bodyParam lat string
+ * @bodyParam lng string
+ * @bodyParam default bool
+ * @bodyParam related_id bool Somente admins podem definir
+ * @bodyParam related_type bool Somente admins podem definir
  *
  */
 class AddressSaveRequest extends RequestBase
@@ -44,6 +52,8 @@ class AddressSaveRequest extends RequestBase
             'state' => 'required',
             'country' => 'required',
             'default' => 'nullable|bool',
+            'lat' => 'sometimes',
+            'lng' => 'sometimes',
             'related_id' => 'sometimes',
             'related_type' => 'sometimes',
         ];
