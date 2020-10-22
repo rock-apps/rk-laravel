@@ -66,6 +66,7 @@ return [
     ],
     'push_notification' => [
         'service' => \Rockapps\RkLaravel\Helpers\PushNotificationService::class,
+        'queue' => 'default',
         'remove_device_on_error' => true,
         'send_to_sentry_on_error' => false,
     ]

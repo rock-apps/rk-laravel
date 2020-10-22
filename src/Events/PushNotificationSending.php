@@ -35,7 +35,8 @@ class PushNotificationSending implements ShouldBroadcast, ShouldQueue
         $this->pushNotification = $pushNotification;
 
         /** @var PushNotificationService $service */
-        $service = config('rk-laravel.push_notification.service');
+        $service_class = config('rk-laravel.push_notification.service', PushNotificationService::class);
+        $service = new $service_class();
 
         /** @var User[] $users */
         $users = $service->findUsersByKey($pushNotification->destination);

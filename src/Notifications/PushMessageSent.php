@@ -27,6 +27,7 @@ class PushMessageSent extends Notification implements ShouldQueue
 
     public function __construct(PushMessage $pushMessage, PushNotification $pushNotification = null)
     {
+        $this->queue = config('rk-laravel.push_notification.queue', 'default');
         $this->pushMessage = $pushMessage;
         if (!$pushNotification) $pushNotification = $pushMessage->pushNotification;
         $this->pushNotification = $pushNotification;
