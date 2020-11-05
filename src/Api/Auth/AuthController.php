@@ -192,18 +192,16 @@ class AuthController extends ControllerBase
             throw new HttpException(500);
         }
 
-        if (!\Config::get('boilerplate.reset_password.release_token')) {
-            return $this->successResponse([
-                'status' => 'ok',
-            ]);
-        }
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
         $user = User::whereEmail($request->get('email'))->firstOrFail();
 
+        $token = $JWTAuth->fromUser($user);
         return $this->successResponse([
             'status' => 'ok',
-            'token' => $JWTAuth->fromUser($user)
-        ]);
+            'token' => $token,
+            'user' => $user->transform($transformer)
+        ], 200);
     }
 
     /**
@@ -283,12 +281,6 @@ class AuthController extends ControllerBase
         }
 
         \DB::commit();
-
-        if (!\Config::get('boilerplate.sign_up.release_token')) {
-            return $this->successResponse([
-                'status' => 'ok'
-            ], 201);
-        }
 
         $token = $JWTAuth->fromUser($user);
         return $this->successResponse([

@@ -14,7 +14,10 @@ class LoginRequest extends RequestBase
 {
     public function rules()
     {
-        return Config::get('boilerplate.login.validation_rules');
+        return [
+            'email' => 'required',
+            'password' => 'required'
+        ];
     }
 
     public function authorize()

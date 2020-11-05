@@ -23,21 +23,6 @@ class SignUpControllerTest extends TestCase
         ])->assertStatus(201);
     }
 
-//    public function testSignUpSuccessfullyWithTokenRelease()
-//    {
-//        Config::set('boilerplate.sign_up.release_token', true);
-//
-//        $this->post('v1/auth/signup', [
-//            'name' => 'Test User',
-//            'email' => 'test@email.com',
-//            'password' => '123456'
-//        ])->assertJsonStructure([
-//            'status', 'token'
-//        ])->assertJson([
-//            'status' => 'ok'
-//        ])->assertStatus(201);
-//    }
-
     public function testSignUpReturnsValidationError()
     {
         $this->post('v1/auth/signup/cliente', [

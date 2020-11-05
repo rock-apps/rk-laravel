@@ -15,7 +15,11 @@ class ResetPasswordRequest extends RequestBase
 {
     public function rules()
     {
-        return Config::get('boilerplate.reset_password.validation_rules');
+        return [
+            'token' => 'required',
+            'email' => 'required',
+            'password' => 'required|confirmed|min:8'
+        ];
     }
 
     public function authorize()

@@ -45,7 +45,6 @@ class ResetPasswordControllerTest extends TestCase
 
     public function testResetSuccessfullyWithTokenRelease()
     {
-        Config::set('boilerplate.reset_password.release_token', true);
 
         $this->post('v1/auth/reset', [
             'email' => 'test@email.com',

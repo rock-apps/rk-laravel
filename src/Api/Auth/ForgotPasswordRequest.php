@@ -13,7 +13,9 @@ class ForgotPasswordRequest extends RequestBase
 {
     public function rules()
     {
-        return Config::get('boilerplate.forgot_password.validation_rules');
+        return [
+            'email' => 'required'
+        ];
     }
 
     public function authorize()

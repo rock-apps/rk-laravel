@@ -6,6 +6,7 @@ use Config;
 use Illuminate\Support\Facades\Password;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tymon\JWTAuth\JWTAuth;
 
@@ -37,18 +38,16 @@ class ResetPasswordController extends ControllerBase
             throw new HttpException(500);
         }
 
-        if (!Config::get('boilerplate.reset_password.release_token')) {
-            return $this->successResponse([
-                'status' => 'ok',
-            ]);
-        }
-
         $user = User::whereEmail($request->get('email'))->firstOrFail();
 
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
+
+        $token = $JWTAuth->fromUser($user);
         return $this->successResponse([
             'status' => 'ok',
-            'token' => $JWTAuth->fromUser($user)
-        ]);
+            'token' => $token,
+            'user' => $user->transform($transformer)
+        ], 200);
     }
 
     /**
