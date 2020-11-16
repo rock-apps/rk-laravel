@@ -150,6 +150,20 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property-read int|null $linked_social_accounts_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Laravel\Passport\Token[] $tokens
  * @property-read int|null $tokens_count
+ * @property string|null $two_factor_token
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Comment[] $comments
+ * @property-read int|null $comments_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Favorite[] $favorites
+ * @property-read int|null $favorites_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $likes
+ * @property-read int|null $likes_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $ratings
+ * @property-read int|null $ratings_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $votes
+ * @property-read int|null $votes_count
+ * @method static Builder|User distance($latitude, $longitude)
+ * @method static Builder|User geofence($latitude, $longitude, $inner_radius, $outer_radius)
+ * @method static Builder|User whereTwoFactorToken($value)
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
 {
@@ -320,6 +334,10 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
 
 //        $rules['document'] = "nullable|cpf|unique:users,document,$this->id,id";
         $rules['email'] = "required|email|unique:users,email,$this->id,id";
+
+        if (config('rk-laravel.user.two_factor_enabled')) {
+            $rules['mobile'] = "required|unique:users,mobile,$this->id,id";
+        }
 
         foreach ($rules as $field => $rls) {
             if ($rls == '') {

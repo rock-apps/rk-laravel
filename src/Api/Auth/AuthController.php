@@ -106,6 +106,60 @@ class AuthController extends ControllerBase
     }
 
     /**
+     * User Request Two Factor Token
+     *
+     * @param SendTwoFactorTokenRequest $request
+     * @return JsonResponse
+     * @response { "status" : "ok"}
+     */
+    public function sendTwoFactorToken(SendTwoFactorTokenRequest $request)
+    {
+        $user_class = config('rk-laravel.user.model');
+        $user = ($user_class)::where('mobile', $request->get('mobile'))->first();
+
+        if ($user) {
+            $user->two_factor_token = mt_rand(10000, 999999);
+            $user->save();
+        }
+
+        return response()->json([
+            'status' => 'ok'
+        ], 200);
+
+    }
+
+    /**
+     * Log the user in With Two Factor Token
+     *
+     * @param LoginTwoFactorRequest $request
+     * @return JsonResponse
+     * @response { "status" : "ok"}
+     */
+    public function loginTwoFactor(LoginTwoFactorRequest $request)
+    {
+        $user_class = config('rk-laravel.user.model');
+        /** @var User $user */
+        $user = ($user_class)::where('mobile', $request->get('mobile'))
+            ->where('two_factor_token')
+            ->first();
+
+        if (!$user) {
+            throw new AccessDeniedHttpException(__('O código enviado é inválido'));
+        }
+        $transformer = config('rk-laravel.user.transformer', \Rockapps\RkLaravel\Transformers\UserTransformer::class);
+
+        $token = \Auth::tokenById($user->id);
+
+        return $this->successResponse([
+            'status' => 'ok',
+            'token' => $token,
+            'expires_in' => \Auth::guard()->factory()->getTTL() * 60,
+            'user' => $user->transform($transformer)
+        ], 200);
+
+    }
+
+    /**
      * oAuth Login/SignUp
      *
      * @response { "status" : "ok", "token" : "TOKEN", "expires_in" : "12345678", "user" : ["USER DATA"] }

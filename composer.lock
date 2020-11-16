@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9ce2b46ee96268df40f70ce66135ee0d",
+    "content-hash": "d63ac14a17a13ada09ad457893e74595",
     "packages": [
         {
             "name": "alymosul/exponent-server-sdk-php",
@@ -9490,6 +9490,47 @@
             "time": "2020-09-08T12:29:20+00:00"
         },
         {
+            "name": "vitorccsiqueira/zenvia-php",
+            "version": "v2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/vitorccs/zenvia-php.git",
+                "reference": "db84b5e48cf37629940874279c822889de735cef"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/vitorccs/zenvia-php/zipball/db84b5e48cf37629940874279c822889de735cef",
+                "reference": "db84b5e48cf37629940874279c822889de735cef",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=5.3.0"
+            },
+            "require-dev": {
+                "php": ">=5.3.0"
+            },
+            "type": "project",
+            "autoload": {
+                "psr-4": {
+                    "Zenvia\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "authors": [
+                {
+                    "name": "Zenvia",
+                    "email": "contato@zenvia.com"
+                }
+            ],
+            "description": "PHP SDK Zenvia API 2.0",
+            "homepage": "http://zenvia.com",
+            "keywords": [
+                "sms",
+                "zenvia"
+            ],
+            "time": "2018-08-10T19:53:43+00:00"
+        },
+        {
             "name": "vlucas/phpdotenv",
             "version": "v3.6.7",
             "source": {
@@ -11159,6 +11200,7 @@
             "keywords": [
                 "tokenizer"
             ],
+            "abandoned": true,
             "time": "2019-09-17T06:23:10+00:00"
         },
         {

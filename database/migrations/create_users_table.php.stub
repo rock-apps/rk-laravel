@@ -21,6 +21,7 @@ class CreateUsersTable extends Migration
             $table->string('suspended')->default(0);
             $table->string('verified')->default(0);
             $table->string('verification_token')->nullable();
+            $table->string('two_factor_token')->nullable();
             $table->text('photo')->nullable();
             $table->date('birth_date')->nullable();
             $table->string('admin_comments')->nullable();

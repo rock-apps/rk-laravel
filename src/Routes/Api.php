@@ -34,6 +34,8 @@ class Api
     {
         $api->group(['prefix' => 'auth'], function (Router $api) use ($class) {
             $api->post('login', $class . '@login');
+            $api->post('login-two-factor', $class . '@loginTwoFactor');
+            $api->post('send-two-factor-token', $class . '@sendTwoFactorToken');
             $api->post('oauth/{provider}', $class . '@oauth');
             $api->post('signup/{role}', $class . '@signUp');
             $api->post('recovery', $class . '@sendResetEmail');
@@ -48,7 +50,6 @@ class Api
         $api->get('user/me', $class . '@me');
         $api->put('user/me', $class . '@updateMe');
         $api->post('user/invite', $class . '@invite');
-        $api->post('user/send-activation-email', $class . '@sendActivationEmail');
         $api->post('user/device/{registration_id}', $class . '@addDevice');
         $api->delete('user/device/{registration_id}', $class . '@removeDevice');
     }
@@ -90,8 +91,9 @@ class Api
     public static function posts(Router $api, $class = PostController::class)
     {
         $api->get('posts', $class . '@index');
-        $api->get('posts/{id}',$class. '@show');
+        $api->get('posts/{id}', $class . '@show');
     }
+
     public static function postsAdmin(Router $api, $class = PostController::class)
     {
         $api->post('posts', $class . '@store');
@@ -102,7 +104,7 @@ class Api
     public static function postBlocksAdmin(Router $api, $class = PostBlockController::class)
     {
         $api->get('post-blocks', $class . '@index');
-        $api->get('post-blocks/{id}',$class. '@show');
+        $api->get('post-blocks/{id}', $class . '@show');
         $api->put('post-blocks/{id}', $class . '@update');
         $api->post('post-blocks', $class . '@store');
         $api->delete('post-blocks/{id}', $class . '@destroy');
