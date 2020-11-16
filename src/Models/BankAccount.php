@@ -132,6 +132,10 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         'owner_id' => 'required',
     ];
 
+    protected $validationMessages = [
+        'type.required' => 'O tipo de conta é obrigatório.',
+    ];
+
     public function syncWithBankRecipient()
     {
         if(!$this->id) throw new ResourceException('A conta precisa ser criada antes de vincular no recipient');

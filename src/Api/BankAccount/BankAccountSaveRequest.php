@@ -25,6 +25,12 @@ class BankAccountSaveRequest extends RequestBase
         return true;
     }
 
+    public function messages()
+    {
+        return [
+            'type.required' => 'O campo Tipo de Conta é obrigatório.',
+        ];
+    }
     public function rules()
     {
         return [
