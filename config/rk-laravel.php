@@ -53,7 +53,10 @@ return [
     'configuration' => [
         'default' => [
             'key' => 'valor'
-        ]
+        ],
+        'errors' => [
+            '500' => 'Ocorreu um erro no servidor. Já estamos trabalhando na resolução do problema',
+        ],
     ],
     'address' => [
         'decode_lat_lng' => false,

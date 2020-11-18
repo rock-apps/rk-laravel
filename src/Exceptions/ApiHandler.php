@@ -28,6 +28,7 @@ class ApiHandler extends DingoHandler
 
             return $this->renderError($message, 404);
         } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
+            parent::handle($exception);
             return $this->renderError('Rota não encontrada.', 404);
         } else if ($exception instanceof AuthenticationException) {
             return $this->renderError('Não Autenticado.', 401);
@@ -35,16 +36,16 @@ class ApiHandler extends DingoHandler
             return $this->renderError('Token Expirado.', 403);
         } else if ($exception instanceof TokenInvalidException) {
             return $this->renderError('Token Inválido.', 403);
-        }else if ($exception instanceof JWTException) {
+        } else if ($exception instanceof JWTException) {
             return $this->renderError('Token Ausente.', 403);
-        }else if ($exception instanceof \Carbon\Exceptions\InvalidFormatException) {
+        } else if ($exception instanceof \Carbon\Exceptions\InvalidFormatException) {
+            parent::handle($exception);
             return $this->renderError('Formato de data inválido.', 422);
         }
-//        else if ($exception instanceof \Carbon\Exceptions\Exception) {
-//            return $this->renderError('Formato de data inválido.', 422);
-//        }
 
-        return parent::handle($exception);
+        parent::handle($exception);
+        $msg_500 = config('rk-laravel.configuration.errors.500', 'Ocorreu um erro no servidor');
+        return $this->renderError($msg_500, 500);
     }
 
     public function renderError($message = 'Error', $status_code = 400)
