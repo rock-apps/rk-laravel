@@ -2,14 +2,15 @@
 
 namespace Rockapps\RkLaravel\Api\Auth;
 
+use App\Api\V1\Auth\LoginTwoFactorRequest;
 use Auth;
-use Dingo\Api\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\SocialUserResolver;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Notifications\TwoFactorToken;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -38,10 +39,6 @@ class AuthController extends ControllerBase
         $user = User::where('email', '=', $request->get('email'))->first();
 
         if (!$user) {
-
-//            return response()->json([
-//                'status' => 'ok'
-//            ], 200);
             throw new ResourceException('E-mail não encontrado');
         }
 
@@ -52,9 +49,7 @@ class AuthController extends ControllerBase
             throw new HttpException(500);
         }
 
-        return response()->json([
-            'status' => 'ok'
-        ], 200);
+        return $this->successResponseOk();
     }
 
     /**
@@ -114,7 +109,7 @@ class AuthController extends ControllerBase
      */
     public function sendTwoFactorToken(SendTwoFactorTokenRequest $request)
     {
-        $user_class = config('rk-laravel.user.model');
+        $user_class = config('rk-laravel.user.model', User::class);
         $user = ($user_class)::where('mobile', $request->get('mobile'))->first();
 
         if ($user) {
@@ -122,10 +117,12 @@ class AuthController extends ControllerBase
             $user->save();
         }
 
-        return response()->json([
-            'status' => 'ok'
-        ], 200);
+        $notification = config('rk-laravel.sign_up.two_factor_notification', TwoFactorToken::class);
+        if ($notification) {
+            \Notification::send([$user], new $notification($user));
+        }
 
+        return $this->successResponseOk();
     }
 
     /**
@@ -164,10 +161,14 @@ class AuthController extends ControllerBase
      *
      * @response { "status" : "ok", "token" : "TOKEN", "expires_in" : "12345678", "user" : ["USER DATA"] }
      * @urlParam provider required Provider name: facebook, google, github, linkedin, etc
+     * @param oAuthRequest $request
+     * @param $provider
+     * @return JsonResponse
      */
     public function oauth(oAuthRequest $request, $provider)
     {
         \DB::beginTransaction();
+        /** @var User $user */
         $user = (new SocialUserResolver())->resolveUserByProviderCredentials($provider, $request->get('access_token'));
 
         if ($user->isSuspended()) {

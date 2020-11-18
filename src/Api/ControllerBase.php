@@ -104,6 +104,11 @@ class ControllerBase extends BaseController
         return response()->json($data, $code);
     }
 
+    protected function successResponseOk()
+    {
+        return response()->json(['status' => 'ok'], 200);
+    }
+
     /**
      * @param Collection $collection
      * @param int $code
