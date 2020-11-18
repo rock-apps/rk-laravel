@@ -141,7 +141,7 @@ class AuthController extends ControllerBase
      */
     public function loginTwoFactor(LoginTwoFactorRequest $request)
     {
-        $user_class = config('rk-laravel.user.model');
+        $user_class = config('rk-laravel.user.model', User::class);
         $mobile = str_replace(['+', '-'], '', filter_var($request->get('mobile'), FILTER_SANITIZE_NUMBER_INT));
         /** @var User $user */
         $user = ($user_class)::where('mobile', $mobile)
