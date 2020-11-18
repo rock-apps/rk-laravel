@@ -110,16 +110,23 @@ class AuthController extends ControllerBase
     public function sendTwoFactorToken(SendTwoFactorTokenRequest $request)
     {
         $user_class = config('rk-laravel.user.model', User::class);
-        $user = ($user_class)::where('mobile', $request->get('mobile'))->first();
+        $mobile = str_replace(['+', '-'], '', filter_var($request->get('mobile'), FILTER_SANITIZE_NUMBER_INT));
+
+        $user = ($user_class)::where('mobile', $request->get('mobile'))
+            ->orWhere('telephone', $mobile)
+            ->first();
 
         if ($user) {
             $user->two_factor_token = mt_rand(10000, 999999);
             $user->save();
+        } else {
+            throw new ResourceException('Telefone não encontrado');
         }
 
         $notification = config('rk-laravel.sign_up.two_factor_notification', TwoFactorToken::class);
+
         if ($notification) {
-            \Notification::send([$user], new $notification($user));
+            \Notification::send([$user], new $notification());
         }
 
         return $this->successResponseOk();
@@ -135,14 +142,19 @@ class AuthController extends ControllerBase
     public function loginTwoFactor(LoginTwoFactorRequest $request)
     {
         $user_class = config('rk-laravel.user.model');
+        $mobile = str_replace(['+', '-'], '', filter_var($request->get('mobile'), FILTER_SANITIZE_NUMBER_INT));
         /** @var User $user */
-        $user = ($user_class)::where('mobile', $request->get('mobile'))
+        $user = ($user_class)::where('mobile', $mobile)
+            ->orWhere('telephone', $mobile)
             ->where('two_factor_token')
             ->first();
 
         if (!$user) {
             throw new AccessDeniedHttpException(__('O código enviado é inválido'));
         }
+
+        $user->two_factor_token = null;
+        $user->save();
         $transformer = config('rk-laravel.user.transformer', \Rockapps\RkLaravel\Transformers\UserTransformer::class);
 
         $token = \Auth::tokenById($user->id);

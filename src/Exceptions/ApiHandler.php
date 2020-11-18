@@ -41,11 +41,22 @@ class ApiHandler extends DingoHandler
         } else if ($exception instanceof \Carbon\Exceptions\InvalidFormatException) {
             parent::handle($exception);
             return $this->renderError('Formato de data inválido.', 422);
+        } else if ($exception instanceof \Rockapps\RkLaravel\Exceptions\RequestValidationException) {
+            return parent::handle($exception);
+        } else if ($exception instanceof \Rockapps\RkLaravel\Exceptions\ResourceException) {
+            return parent::handle($exception);
+        } else if ($exception instanceof \Rockapps\RkLaravel\Exceptions\IntegrationException) {
+            return parent::handle($exception);
+        } else if ($exception instanceof \Rockapps\RkLaravel\Exceptions\AccessDeniedException) {
+            return parent::handle($exception);
         }
 
-        parent::handle($exception);
-        $msg_500 = config('rk-laravel.configuration.errors.500', 'Ocorreu um erro no servidor');
-        return $this->renderError($msg_500, 500);
+        if (!config('rk-laravel.configuration.errors.hide_dev_errors', true)) {
+            parent::handle($exception);
+            $msg_500 = config('rk-laravel.configuration.errors.500', 'Ocorreu um erro no servidor');
+            return $this->renderError($msg_500, 500);
+        }
+        return parent::handle($exception);
     }
 
     public function renderError($message = 'Error', $status_code = 400)
