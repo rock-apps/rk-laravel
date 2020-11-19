@@ -23,7 +23,7 @@ class PagarMeCreditCard
     {
         $card = null;
         if(!$payer->pgm_customer_id) {
-            throw new ResourceException('Seu perfil não está concluído. Verifique o preenchimento do documento e data de nascimento.');
+            throw new ResourceException('Seu perfil não está concluído. Verifique o preenchimento do documento, data de nascimento e telefone.');
         }
         $data = [
             'holder_name' => trim($holder_name),

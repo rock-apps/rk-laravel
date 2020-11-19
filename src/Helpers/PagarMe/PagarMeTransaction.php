@@ -86,7 +86,7 @@ class PagarMeTransaction
         /**
          * Caso o split seja enviado previamente, provavelmente pela função charge()
          */
-        if($split_rules) return $split_rules;
+        if ($split_rules) return $split_rules;
 
         if ($this->payment->direction === Payment::DIRECTION_OUTCOME) {
 
@@ -292,8 +292,14 @@ class PagarMeTransaction
             $payment->pgm_transaction_id = $pgm_transaction->id;
             $payment->apply(Str::upper($pgm_transaction->status));
             $payment->save();
+
+            if (config('rk-laravel.payment.commit_on_failed_payment', true)) {
+                \DB::commit();
+            }
+
             if (!$payment->async) {
                 if (!$payment->isPaid()) {
+
                     throw new ResourceException('O pagamento não foi aceito.');
                 }
             }
