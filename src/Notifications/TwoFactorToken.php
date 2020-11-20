@@ -5,7 +5,8 @@ namespace Rockapps\RkLaravel\Notifications;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
-use Rockapps\RkLaravel\Helpers\SmsDev\SmsDev;
+use Rockapps\RkLaravel\Exceptions\IntegrationException;
+use Rockapps\RkLaravel\Helpers\FacilitaMovel\FacilitaMovel;
 use Rockapps\RkLaravel\Models\User;
 
 class TwoFactorToken extends Notification implements ShouldQueue
@@ -29,7 +30,8 @@ class TwoFactorToken extends Notification implements ShouldQueue
     public function toSms($notifiable)
     {
         /** @var User $notifiable */
-        return SmsDev::sendSms($notifiable->mobile, 'Utilize o código ' . $notifiable->two_factor_token . ' para acessar.');
+        throw new IntegrationException('Implementar o SMS Token');
+//        return FacilitaMovel::sendSms($notifiable->mobile, 'Utilize o código ' . $notifiable->two_factor_token . ' para acessar.');
     }
 
     /**
