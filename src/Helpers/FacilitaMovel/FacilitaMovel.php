@@ -21,9 +21,20 @@ class FacilitaMovel
         $to = preg_replace('/[^0-9]/', '', $to);
         $msgEncoded = urlencode($msg);
         $urlChamada = "https://www.facilitamovel.com.br/api/simpleSend.ft?user=" . $user . "&password=" . $pw . "&destinatario=" . $to . "&msg=" . $msgEncoded;
-        return file_get_contents($urlChamada);
+        $return = explode(";", file_get_contents($urlChamada));
 
-//        throw new IntegrationException('Erro ao enviar o SMS.', $api->getResult());
+        if (in_array($return[0], [5, 6])) {
+            return true;
+        }
+
+        if (in_array($return[0], [3])) {
+            throw new IntegrationException('Número Inválido.', $return);
+        }
+
+        if (in_array($return[0], [1, 2, 4])) {
+            throw new IntegrationException('Erro interno ao enviar o SMS.', $return);
+        }
+        throw new IntegrationException('Erro interno ao enviar o SMS.', $return);
     }
 
     /**

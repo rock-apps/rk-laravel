@@ -29,8 +29,8 @@ class TwoFactorToken extends Notification implements ShouldQueue
      */
     public function toSms($notifiable)
     {
-        /** @var User $notifiable */
-        throw new IntegrationException('Implementar o SMS Token');
+//        /** @var User $notifiable */
+//        throw new IntegrationException('Implementar o SMS Token');
 //        return FacilitaMovel::sendSms($notifiable->mobile, 'Utilize o código ' . $notifiable->two_factor_token . ' para acessar.');
     }
 
