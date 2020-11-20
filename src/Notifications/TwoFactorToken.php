@@ -5,7 +5,7 @@ namespace Rockapps\RkLaravel\Notifications;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
-use Rockapps\RkLaravel\Helpers\Zenvia\Zenvia;
+use Rockapps\RkLaravel\Helpers\SmsDev\SmsDev;
 use Rockapps\RkLaravel\Models\User;
 
 class TwoFactorToken extends Notification implements ShouldQueue
@@ -25,13 +25,11 @@ class TwoFactorToken extends Notification implements ShouldQueue
 
     /**
      * @param mixed $notifiable
-     * @return \Zenvia\Model\SmsResponse
      */
     public function toSms($notifiable)
     {
         /** @var User $notifiable */
-        var_dump($notifiable->two_factor_token);
-        return Zenvia::sendSms($notifiable->mobile, 'Utilize o código ' . $notifiable->two_factor_token . ' para acessar.');
+        return SmsDev::sendSms($notifiable->mobile, 'Utilize o código ' . $notifiable->two_factor_token . ' para acessar.');
     }
 
     /**

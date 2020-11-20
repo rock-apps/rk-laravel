@@ -25,6 +25,7 @@
         "beyondcode/laravel-vouchers": "^1.2",
         "coderello/laravel-passport-social-grant": "2.2.0",
         "dingo/api": "^2.1",
+        "enricodias/smsdev": "^0.2.0",
         "geekcom/validator-docs": "^3.4",
         "google/apiclient": "^2.0",
         "iben12/laravel-statable": "1.0",
@@ -47,7 +48,6 @@
         "spatie/laravel-tags": "^2.6",
         "tucker-eric/eloquentfilter": "^2.2",
         "tymon/jwt-auth": "dev-develop",
-        "vitorccsiqueira/zenvia-php": "^2.1",
         "watson/validating": "3.3",
         "zizaco/entrust": "^1.9"
     },

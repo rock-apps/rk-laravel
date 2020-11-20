@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Channels;
 
 use Illuminate\Notifications\Notification;
 
-class ZenviaChannel
+class SmsDevChannel
 {
     /**
      * Send the given notification.
@@ -15,7 +15,7 @@ class ZenviaChannel
      */
     public function send($notifiable, Notification $notification)
     {
-        $message = $notification->toZenvia($notifiable);
+        $message = $notification->toExpo($notifiable);
 
         // Send notification to the $notifiable instance...
     }
