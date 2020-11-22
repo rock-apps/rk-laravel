@@ -21,7 +21,7 @@ class Image
      * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
      * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      */
-    public static function storeMediable($data64, HasMedia $object, $collection = 'default', $extension = null, $name = null)
+    public static function storeMediable($data64, HasMedia $object, $collection = 'default', $extension = null, $name = null, $width = null, $height = null, $sharpen = null)
     {
         if (!$data64) return false;
         if (!$extension) $extension = self::extractExtension($data64);
@@ -29,11 +29,16 @@ class Image
 //        $object_name = ClassManipulation::extractClassSlugName($object);
         $imageName = date('Ymdhis') . '-' . (string)Str::orderedUuid() . $extension;
 
-        return $object
+        $media = $object
             ->addMediaFromBase64($data64)
             ->usingFileName($imageName)
-            ->setName($name ?: $imageName)
-            ->toMediaCollection($collection);
+            ->setName($name ?: $imageName);
+
+        if ($width) $media->width($width);
+        if ($height) $media->height($height);
+        if ($sharpen) $media->sharpen($sharpen);
+
+        return $media->toMediaCollection($collection);
     }
 
     /**
