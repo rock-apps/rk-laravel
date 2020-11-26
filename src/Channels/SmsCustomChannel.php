@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Channels;
 
 use Illuminate\Notifications\Notification;
 
-class SmsDevChannel
+class SmsCustomChannel
 {
     /**
      * Send the given notification.
@@ -15,7 +15,7 @@ class SmsDevChannel
      */
     public function send($notifiable, Notification $notification)
     {
-        $message = $notification->toExpo($notifiable);
+        $message = $notification->toSmsCustom($notifiable);
 
         // Send notification to the $notifiable instance...
     }
