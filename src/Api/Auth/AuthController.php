@@ -2,7 +2,6 @@
 
 namespace Rockapps\RkLaravel\Api\Auth;
 
-use App\Api\V1\Auth\LoginTwoFactorRequest;
 use Auth;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
