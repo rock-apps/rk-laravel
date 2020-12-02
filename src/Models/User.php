@@ -335,7 +335,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
 //        $rules['document'] = "nullable|cpf|unique:users,document,$this->id,id";
         $rules['email'] = "required|email|unique:users,email,$this->id,id";
 
-        if (config('rk-laravel.user.two_factor_enabled')) {
+        if (config('rk-laravel.sign_up.two_factor_enabled')) {
             $rules['mobile'] = "required|unique:users,mobile,$this->id,id";
         }
 
