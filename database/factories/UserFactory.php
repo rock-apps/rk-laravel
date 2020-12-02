@@ -15,8 +15,8 @@ $factory->define(User::class, function (Faker $faker) {
         'password' => '12345678',
         'document' => $faker->cpf,
         'birth_date' => '1990-01-01',
-        'telephone' => '21999998888',
-        'mobile' => '21999998888',
+        'mobile' => $faker->numerify('###########'),
+        'telephone' => $faker->numerify('###########'),
         'gender' => $faker->randomElement([User::GENDER_MALE,User::GENDER_MALE]),
     ];
 });
