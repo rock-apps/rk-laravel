@@ -39,7 +39,7 @@ class ContactController extends ControllerBase
         $data_line .= "\n";
 
         $html = "Usuário: $user->name\n
-            Usuário E-mail: $user->email
+            Usuário E-mail: $user->email\n
             Assunto: $type\n
             Comentários: $comments\n
             Dados Extras: $data_line
