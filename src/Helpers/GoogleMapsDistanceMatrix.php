@@ -34,6 +34,7 @@ class GoogleMapsDistanceMatrix
     const ERROR_ZERO_RESULTS = 'Não foi possível encontrar uma rota para os endereços solicitados.';
     const ERROR_MAX_WAYPOINTS_EXCEEDED = 'A rota ultrapassou a quantidade de checkpoints permitidos.';
     const ERROR_MAX_ROUTE_LENGTH_EXCEEDED = 'A rota ultrapassou o tamanho permitido.';
+    const ERROR_MAX_DIMENSIONS_EXCEEDED = 'Dimensões máximas atingidas.';
     const ERROR_INVALID_REQUEST = 'Requisição inválida. Verifique os parâmetros utilizados';
     const ERROR_OVER_QUERY_LIMIT = 'O limite de solicitações de rota foi atingido.';
     const ERROR_REQUEST_DENIED = 'A requisição não foi autorizada pelo Google Maps.';
@@ -157,7 +158,7 @@ class GoogleMapsDistanceMatrix
         }
 
         if(config('rk-laravel.geo.trigger_sentry_debug')) {
-            Sentry::capture('Chamada no Google Maps API', array_merge($this->toArray(), [
+            Sentry::capture('Chamada no Google Matrix API', array_merge($this->toArray(), [
                 'result' => $this->result,
             ]));
         }
@@ -171,6 +172,8 @@ class GoogleMapsDistanceMatrix
                         $this->throwException(self::ERROR_ZERO_RESULTS);
                     } else if ($element->status === 'MAX_ROUTE_LENGTH_EXCEEDED') {
                         $this->throwException(self::ERROR_MAX_ROUTE_LENGTH_EXCEEDED);
+                    } else if ($element->status === 'MAX_DIMENSIONS_EXCEEDED') {
+                        $this->throwException(self::ERROR_MAX_DIMENSIONS_EXCEEDED);
                     } else {
                         $this->throwException(self::ERROR_UNKNOWN_ERROR);
                     }
