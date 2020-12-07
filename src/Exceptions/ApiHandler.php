@@ -49,6 +49,9 @@ class ApiHandler extends DingoHandler
             return parent::handle($exception);
         } else if ($exception instanceof \Rockapps\RkLaravel\Exceptions\AccessDeniedException) {
             return parent::handle($exception);
+        } else if ($exception instanceof \Dingo\Api\Exception\RateLimitExceededException) {
+            parent::handle($exception);
+            return $this->renderError('Você ultrapassou o limite de requisições. Aguarde alguns instantes e tente novamente.', 422);
         }
 
         if (!config('rk-laravel.configuration.errors.hide_dev_errors', true)) {
