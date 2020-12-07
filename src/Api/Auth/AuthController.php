@@ -111,7 +111,7 @@ class AuthController extends ControllerBase
         $user_class = config('rk-laravel.user.model', User::class);
         $mobile = str_replace(['+', '-'], '', filter_var($request->get('mobile'), FILTER_SANITIZE_NUMBER_INT));
 
-        $user = ($user_class)::where('mobile', $request->get('mobile'))
+        $user = ($user_class)::where('mobile', $mobile)
             ->orWhere('telephone', $mobile)
             ->first();
 
