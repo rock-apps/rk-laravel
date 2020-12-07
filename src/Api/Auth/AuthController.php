@@ -116,7 +116,7 @@ class AuthController extends ControllerBase
             ->first();
 
         if ($user) {
-            $user->two_factor_token = mt_rand(10000, 999999);
+            $user->two_factor_token = mt_rand(100000, 999999);
             $user->save();
         } else {
             throw new ResourceException('Telefone não encontrado');
