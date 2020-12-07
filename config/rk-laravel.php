@@ -13,6 +13,8 @@ return [
     'sentry' => [
         'log_validation_messages' => true,
         'log_pagarme_webhook' => true,
+        'log_all_request' => false,
+        'log_user_token' => false,
     ],
 
     'cache' => [
