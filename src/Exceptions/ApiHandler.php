@@ -54,7 +54,7 @@ class ApiHandler extends DingoHandler
             return $this->renderError('Você ultrapassou o limite de requisições. Aguarde alguns instantes e tente novamente.', 422);
         }
 
-        if (!config('rk-laravel.configuration.errors.hide_dev_errors', true)) {
+        if (config('rk-laravel.configuration.errors.hide_dev_errors', true)) {
             parent::handle($exception);
             $msg_500 = config('rk-laravel.configuration.errors.500', 'Ocorreu um erro no servidor');
             return $this->renderError($msg_500, 500);

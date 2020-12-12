@@ -58,6 +58,7 @@ return [
             'key' => 'valor'
         ],
         'errors' => [
+            'hide_dev_errors' => true,
             '500' => 'Ocorreu um erro no servidor. Já estamos trabalhando na resolução do problema',
         ],
     ],
