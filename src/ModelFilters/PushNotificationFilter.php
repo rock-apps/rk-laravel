@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use EloquentFilter\ModelFilter;
+
 use Rockapps\RkLaravel\Models\User;
 
-class PushNotificationFilter extends ModelFilter
+class PushNotificationFilter extends BaseModelFilter
 {
     public $relations = [];
 

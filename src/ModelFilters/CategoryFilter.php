@@ -2,9 +2,9 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use EloquentFilter\ModelFilter;
 
-class CategoryFilter extends ModelFilter
+
+class CategoryFilter extends BaseModelFilter
 {
     public $relations = [];
     public $blacklist = [];

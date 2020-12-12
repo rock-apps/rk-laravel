@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
+
 use EloquentFilter\ModelFilter;
 use Rockapps\RkLaravel\Exceptions\RequestValidationException;
 

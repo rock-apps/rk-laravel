@@ -2,9 +2,9 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use EloquentFilter\ModelFilter;
 
-class CommentFilter extends ModelFilter
+
+class CommentFilter extends BaseModelFilter
 {
     /**
      * Related Models that have ModelFilters as well as the method on the ModelFilter

@@ -2,11 +2,8 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use EloquentFilter\ModelFilter;
-use Rockapps\RkLaravel\Models\Plan;
-use Rockapps\RkLaravel\Models\User;
 
-class PostFilter extends ModelFilter
+class PostFilter extends BaseModelFilter
 {
     public $relations = [];
 
@@ -17,12 +14,12 @@ class PostFilter extends ModelFilter
 
     public function status($value)
     {
-        return $this->where('status',$value);
+        return $this->where('status', $value);
     }
 
     public function type($value)
     {
-        return $this->where('type',$value);
+        return $this->where('type', $value);
     }
 
 }

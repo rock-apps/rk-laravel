@@ -2,9 +2,9 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use EloquentFilter\ModelFilter;
 
-class VoucherFilter extends ModelFilter
+
+class VoucherFilter extends BaseModelFilter
 {
     public $relations = [];
     public $blacklist = [];

@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use EloquentFilter\ModelFilter;
+
 use Rockapps\RkLaravel\Models\User;
 
-class AddressFilter extends ModelFilter
+class AddressFilter extends BaseModelFilter
 {
     public $relations = [];
 

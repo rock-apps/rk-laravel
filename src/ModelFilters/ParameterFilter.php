@@ -2,9 +2,9 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use EloquentFilter\ModelFilter;
 
-class ParameterFilter extends ModelFilter
+
+class ParameterFilter extends BaseModelFilter
 {
     public function name($value)
     {

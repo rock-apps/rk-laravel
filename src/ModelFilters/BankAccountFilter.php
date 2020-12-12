@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use EloquentFilter\ModelFilter;
+
 use Rockapps\RkLaravel\Models\User;
 
-class BankAccountFilter extends ModelFilter
+class BankAccountFilter extends BaseModelFilter
 {
     /**
      * Related Models that have ModelFilters as well as the method on the ModelFilter
