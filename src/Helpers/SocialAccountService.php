@@ -35,15 +35,15 @@ class SocialAccountService
                 $user = User::where('email', $email)->first();
             }
 
-            if (! $user) {
+            if (!$user) {
                 $user = User::create([
                     'password' => microtime(),
-                    'name' => $providerUser->getName(),
+                    'name' => $providerUser->getName() ? $providerUser->getName() : explode('@', $providerUser->getEmail())[0],
                     'email' => $providerUser->getEmail(),
                     'photo' => $providerUser->getAvatar(),
                     'verified' => 1
                 ]);
-            }else{
+            } else {
                 $user->verified = 1;
                 $user->save();
             }
