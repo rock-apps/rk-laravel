@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\Models\ModelBase;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Exceptions\TokenExpiredException;
 use Tymon\JWTAuth\Exceptions\TokenInvalidException;
+use function Sentry\captureException;
 
 class ApiHandler extends DingoHandler
 {
@@ -28,7 +29,7 @@ class ApiHandler extends DingoHandler
 
             return $this->renderError($message, 404);
         } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
-            parent::handle($exception);
+            $this->processException($exception);
             return $this->renderError('Rota não encontrada.', 404);
         } else if ($exception instanceof AuthenticationException) {
             return $this->renderError('Não Autenticado.', 401);
@@ -39,23 +40,20 @@ class ApiHandler extends DingoHandler
         } else if ($exception instanceof JWTException) {
             return $this->renderError('Token Ausente.', 403);
         } else if ($exception instanceof \Carbon\Exceptions\InvalidFormatException) {
-            parent::handle($exception);
+            $this->processException($exception);
             return $this->renderError('Formato de data inválido.', 422);
-        } else if ($exception instanceof \Rockapps\RkLaravel\Exceptions\RequestValidationException) {
-            return parent::handle($exception);
-        } else if ($exception instanceof \Rockapps\RkLaravel\Exceptions\ResourceException) {
-            return parent::handle($exception);
-        } else if ($exception instanceof \Rockapps\RkLaravel\Exceptions\IntegrationException) {
-            return parent::handle($exception);
-        } else if ($exception instanceof \Rockapps\RkLaravel\Exceptions\AccessDeniedException) {
+        } else if ($exception instanceof \Rockapps\RkLaravel\Exceptions\RequestValidationException
+            || $exception instanceof \Rockapps\RkLaravel\Exceptions\ResourceException
+            || $exception instanceof \Rockapps\RkLaravel\Exceptions\IntegrationException
+            || $exception instanceof \Rockapps\RkLaravel\Exceptions\AccessDeniedException) {
             return parent::handle($exception);
         } else if ($exception instanceof \Dingo\Api\Exception\RateLimitExceededException) {
-            parent::handle($exception);
+            $this->processException($exception);
             return $this->renderError('Você ultrapassou o limite de requisições. Aguarde alguns instantes e tente novamente.', 422);
         }
 
         if (config('rk-laravel.configuration.errors.hide_dev_errors', true)) {
-            parent::handle($exception);
+            $this->processException($exception);
             $msg_500 = config('rk-laravel.configuration.errors.500', 'Ocorreu um erro no servidor');
             return $this->renderError($msg_500, 500);
         }
@@ -69,6 +67,12 @@ class ApiHandler extends DingoHandler
                 'message' => $message
             ]
         ], $status_code);
+    }
+
+    private function processException($exception)
+    {
+        parent::handle($exception);
+        captureException($exception);
     }
 
 }
