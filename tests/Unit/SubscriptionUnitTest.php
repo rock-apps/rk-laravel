@@ -117,5 +117,10 @@ class SubscriptionUnitTest extends UnitTestCase
 
     }
 
+    function setUp(): void
+    {
+        parent::setUp();
+        (new \RkRoleTableSeeder())->run();
+    }
 
 }

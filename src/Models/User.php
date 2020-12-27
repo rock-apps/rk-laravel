@@ -164,6 +164,13 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @method static Builder|User distance($latitude, $longitude)
  * @method static Builder|User geofence($latitude, $longitude, $inner_radius, $outer_radius)
  * @method static Builder|User whereTwoFactorToken($value)
+ * @property-read \Rockapps\RkLaravel\Models\Company|null $company
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Order[] $orders
+ * @property-read int|null $orders_count
+ * @property string|null $handcap
+ * @property string|null $education
+ * @method static Builder|User whereEducation($value)
+ * @method static Builder|User whereHandcap($value)
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
 {
@@ -187,6 +194,32 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
 
     const GENDER_MALE = 'MALE';
     const GENDER_FEMALE = 'FEMALE';
+
+
+    const DEFICIENCIA_VISUAL = 'VISUAL';
+    const DEFICIENCIA_AUDITIVA = 'AUDITIVA';
+    const DEFICIENCIA_FISICA = 'FISICA';
+    const DEFICIENCIA_INTELECTUAL = 'INTELECTUAL';
+
+    const ESCOLARIDADE_NAO_INFORMADO_PELO_CLIENTE = 'NAO_INFORMADO_PELO_CLIENTE';
+    const ESCOLARIDADE_ANALFABETO = 'ANALFABETO';
+    const ESCOLARIDADE_ATE_O_5_ANO_INCOMPLETO_DO_ENSINO_FUNDAMENTAL = 'ATE_O_5_ANO_INCOMPLETO_DO_ENSINO_FUNDAMENTAL';
+    const ESCOLARIDADE_ATE_5_ANO_COMPLETO_DO_ENSINO_FUNDAMENTAL = 'ATE_5_ANO_COMPLETO_DO_ENSINO_FUNDAMENTAL';
+    const ESCOLARIDADE_DO_6_AO_9_ANO_DO_ENSINO_FUNDAMENTAL = 'DO_6_AO_9_ANO_DO_ENSINO_FUNDAMENTAL';
+    const ESCOLARIDADE_ENSINO_FUNDAMENTAL_COMPLETO = 'ENSINO_FUNDAMENTAL_COMPLETO';
+    const ESCOLARIDADE_ENSINO_MEDIO_INCOMPLETO = 'ENSINO_MEDIO_INCOMPLETO';
+    const ESCOLARIDADE_ENSINO_MEDIO_COMPLETO = 'ENSINO_MEDIO_COMPLETO';
+    const ESCOLARIDADE_EDUCACAO_SUPERIOR_INCOMPLETO = 'EDUCACAO_SUPERIOR_INCOMPLETO';
+    const ESCOLARIDADE_EDUCACAO_SUPERIOR_COMPLETO = 'EDUCACAO_SUPERIOR_COMPLETO';
+    const ESCOLARIDADE_POS_GRADUACAO_INCOMPLETO = 'POS_GRADUACAO_INCOMPLETO';
+    const ESCOLARIDADE_POS_GRADUACAO_COMPLETO = 'POS_GRADUACAO_COMPLETO';
+    const ESCOLARIDADE_MESTRADO_INCOMPLETO = 'MESTRADO_INCOMPLETO';
+    const ESCOLARIDADE_MESTRADO_COMPLETO = 'MESTRADO_COMPLETO';
+    const ESCOLARIDADE_DOUTORADO_INCOMPLETO = 'DOUTORADO_INCOMPLETO';
+    const ESCOLARIDADE_DOUTORADO_COMPLETO = 'DOUTORADO_COMPLETO';
+    const ESCOLARIDADE_POS_DOUTORADO_INCOMPLETO = 'POS_DOUTORADO_INCOMPLETO';
+    const ESCOLARIDADE_POS_DOUTORADO_COMPLETO = 'POS_DOUTORADO_COMPLETO';
+
     public $fillable_admin = [
         'admin_comments',
         'can_pay_with_bank',
@@ -219,6 +252,8 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'can_pay_with_boleto',
         'can_pay_with_cash',
         'can_pay_with_cc',
+        'education',
+        'handcap',
         'suspended',
     ];
     protected $guarded = [];
@@ -237,7 +272,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     public function getBalance()
     {
         return 0;
-        throw new ResourceException('getBalance Não implementado');
+//        throw new ResourceException('getBalance Não implementado');
     }
 
     public function modelFilter()
@@ -401,6 +436,15 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         }
     }
 
+    public function company()
+    {
+        return $this->hasOne(Company::class, 'responsible_id', 'id');
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class, 'user_id', 'id');
+    }
 
     /**
      * Scope a query to only include users of a given role.

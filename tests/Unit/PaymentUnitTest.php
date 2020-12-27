@@ -28,6 +28,8 @@ class PaymentUnitTest extends UnitTestCase
             'value' => 'RK',
             'type' => Parameter::TYPE_STRING,
         ]))->save();
+
+        (new \RkRoleTableSeeder())->run();
     }
 
     /** @test */

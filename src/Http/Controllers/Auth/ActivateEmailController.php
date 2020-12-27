@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\User;
+namespace Rockapps\RkLaravel\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -21,20 +21,17 @@ class ActivateEmailController extends Controller
      * Show the profile for the given user.
      *
      * @param $token
-     * @return View
+     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
     public function index($token)
     {
-        $id = explode('-', $token)[1] - 100;
-        /** @var User $user */
-        $user = User::query()
-            ->where('id', $id)
-            ->first();
 
-        if ($user) {
-            $user->verified = 1;
-            $user->save();
-        }
+        /** @var User $user */
+        $user = User::where('verification_token', $token)
+            ->firstOrFail();
+
+        $user->verified = 1;
+        $user->save();
         return view('user.activateEmail', ['user' => $user]);
     }
 }

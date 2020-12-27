@@ -1,0 +1,123 @@
+<?php
+
+namespace Rockapps\RkLaravel\Models;
+
+use EloquentFilter\Filterable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Models\ModelBase;
+use Rockapps\RkLaravel\Traits\HasCategories;
+use Spatie\MediaLibrary\HasMedia\HasMedia;
+use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\Models\Media;
+
+/**
+ * Rockapps\RkLaravel\Models\Product
+ *
+ * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
+ * @property-read \Rockapps\RkLaravel\Models\Category $category
+ * @property-read \Rockapps\RkLaravel\Models\Company $company
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Order[] $orders
+ * @property-read int|null $orders_count
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase filter($input = [], $filter = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product newQuery()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Product onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product query()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereEndsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Product withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Product withoutTrashed()
+ * @mixin \Eloquent
+ * @property int $id
+ * @property string $name
+ * @property string|null $image
+ * @property string|null $comments
+ * @property bool $active
+ * @property float $unit_value
+ * @property int|null $company_id
+ * @property int|null $category_id
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereCategoryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereImage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereUnitValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereUpdatedAt($value)
+ * @property \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Category[] $categories
+ * @property-read int|null $categories_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
+ * @property-read int|null $media_count
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product withAllCategories($categories)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product withAnyCategories($categories)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product withCategories($categories)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product withoutAnyCategories()
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product withoutCategories($categories)
+ */
+class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
+{
+    use Filterable;
+    use SoftDeletes, Auditable;
+    use HasMediaTrait;
+    use HasCategories;
+
+    protected $casts = [
+        'unit_value' => 'float',
+        'active' => 'bool',
+        'company_id' => 'int',
+    ];
+
+    protected $fillable = [
+        'name',
+        'comments',
+        'unit_value',
+        'active',
+    ];
+
+    protected $rules = [
+        'name' => 'required|string',//|min:5',
+        'comments' => 'nullable',
+        'unit_value' => 'required|numeric',
+        'active' => 'required|boolean',
+        'company_id' => 'required|exists:companies,id',
+    ];
+
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar o produto.',
+        'error.not_found' => 'Produto não encontrado.',
+    ];
+
+    public function company()
+    {
+        return $this->belongsTo(\Rockapps\RkLaravel\Models\Company::class, 'company_id', 'id');
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(\Rockapps\RkLaravel\Models\Order::class, 'id', 'product_id');
+    }
+
+    /**
+     * @param Media|null $media
+     * @throws \Spatie\Image\Exceptions\InvalidManipulation
+     */
+    public function registerMediaConversions(Media $media = null)
+    {
+        $this->addMediaConversion('thumb')
+            ->keepOriginalImageFormat()
+            ->width(600)
+//            ->height(232)
+            ->sharpen(10);
+    }
+}

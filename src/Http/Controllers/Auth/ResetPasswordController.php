@@ -1,14 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Auth;
+namespace Rockapps\RkLaravel\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use Illuminate\Foundation\Auth\ResetsPasswords;
-
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Foundation\Auth\ResetsPasswords;
+use Illuminate\Support\Str;
+use Rockapps\RkLaravel\Models\User;
 
 class ResetPasswordController extends Controller
 {
@@ -45,8 +43,8 @@ class ResetPasswordController extends Controller
     /**
      * Reset the given user's password.
      *
-     * @param  \Illuminate\Contracts\Auth\CanResetPassword|User  $user
-     * @param  string  $password
+     * @param \Illuminate\Contracts\Auth\CanResetPassword|User $user
+     * @param string $password
      * @return void
      */
     protected function resetPassword($user, $password)

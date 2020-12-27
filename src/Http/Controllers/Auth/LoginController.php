@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Auth;
+namespace Rockapps\RkLaravel\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
+use Rockapps\RkLaravel\Models\User;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class LoginController extends Controller
@@ -38,6 +38,7 @@ class LoginController extends Controller
         if (!$token) {
             return false;
         }
+        /** @var User $user */
         $user = User::where('email', $credentials['email'])->first();
 
         if ($user->isSuspended()) {

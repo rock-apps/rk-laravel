@@ -4,7 +4,10 @@
 
 use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
+use Rockapps\RkLaravel\Models\Company;
+use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 
 $factory->define(User::class, function (Faker $faker) {
@@ -17,7 +20,7 @@ $factory->define(User::class, function (Faker $faker) {
         'birth_date' => '1990-01-01',
         'mobile' => $faker->numerify('###########'),
         'telephone' => $faker->numerify('###########'),
-        'gender' => $faker->randomElement([User::GENDER_MALE,User::GENDER_MALE]),
+        'gender' => $faker->randomElement([User::GENDER_MALE, User::GENDER_MALE]),
     ];
 });
 
@@ -25,8 +28,9 @@ $factory->state(User::class, 'pgm', [
     'birth_date' => '1980-01-01',// Se ativar, o user será integrado no Pagarme (verificar o boot no model)
     'document' => '57566542087'
 ]);
-$factory->afterCreatingState(User::class, 'pgm', function(User $user) {
+$factory->afterCreatingState(User::class, 'pgm', function (User $user) {
 
+    $user->attachRole(\Rockapps\RkLaravel\Models\Role::findOrFailByName(Constants::ROLE_CUSTOMER));
     if (!$user->pgm_customer_id && $user->document && $user->birth_date) {
         PagarMeCustomer::save($user);
     }
@@ -48,3 +52,36 @@ $factory->state(User::class, 'balance', [
 $factory->state(User::class, 'cc', [
     'can_pay_with_cc' => true,
 ]);
+
+
+$factory->state(User::class, Constants::ROLE_ADMIN, [
+    'password' => Constants::ROLE_ADMIN
+]);
+$factory->state(User::class, Constants::ROLE_USER, [
+    'password' => Constants::ROLE_USER
+]);
+$factory->state(User::class, Constants::ROLE_CUSTOMER, [
+    'password' => Constants::ROLE_CUSTOMER
+]);
+$factory->state(User::class, Constants::ROLE_COMPANY, [
+    'password' => Constants::ROLE_COMPANY
+]);
+
+
+$factory->afterCreatingState(User::class, Constants::ROLE_ADMIN, function (User $user) {
+    $user->attachRole(Role::findOrFailByName(Constants::ROLE_ADMIN));
+});
+$factory->afterCreatingState(User::class, Constants::ROLE_COMPANY, function (User $user) {
+    $user->attachRole(Role::findOrFailByName(Constants::ROLE_COMPANY));
+    factory(Company::class, 1)->create([
+        'responsible_id' => $user->id
+    ]);
+});
+$factory->afterCreatingState(User::class, 'with-bank', function (User $user) {
+    /** @var \Rockapps\RkLaravel\Models\BankAccount $bank */
+    $bank = factory(\Rockapps\RkLaravel\Models\BankAccount::class)->state('pgm')->create([
+        'owner_id' => $user->id,
+        'owner_type' => get_class($user),
+    ]);
+    $bank->syncWithBankRecipient();
+});

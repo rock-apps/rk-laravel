@@ -22,7 +22,7 @@ Route::get('/logout', function () {
     Auth::guard('web')->logout();
     return redirect('/');
 });
-Route::get('/passwordChanged', 'Auth\PasswordChangedController@index')->name('passwordChanged');
-Route::get('/activation/email/{token}', 'User\ActivateEmailController@index');
-Route::get('/home', 'HomeController@index')->name('home');
+Route::get('/passwordChanged', \Rockapps\RkLaravel\Http\Controllers\Auth\PasswordChangedController::class . '@index')->name('passwordChanged');
+Route::get('/activation/email/{token}', \Rockapps\RkLaravel\Http\Controllers\Auth\ActivateEmailController::class . '@index');
+Route::get('/home', \Rockapps\RkLaravel\Http\Controllers\HomeController::class . '@index')->name('home');
 Auth::routes();

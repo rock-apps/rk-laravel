@@ -66,9 +66,10 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/create_bank_recipients_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_vouchers_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_user_social_accounts_table.php.stub';
-
-
-        // Modelos auxiliares para teste - Não fazem parte do pacote
+        include_once __DIR__ . '/../database/migrations/create_companies_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_orders_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/create_products_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/alter_table_users_add_handcap_education.php.stub';
         include_once __DIR__ . '/../database/migrations/create_orders_table.php.stub';
         include_once __DIR__ . '/../database/migrations/create_companies_table.php.stub';
         include_once __DIR__ . '/../database/migrations/alter_table_users_add_pagarme.php.stub';
@@ -101,20 +102,21 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         (new \CreateRatingsTable)->up();
         (new \CreateGamifyTables)->up();
         (new \AddReputationFieldOnUserTable)->up();
+        (new \CreateNotificationsTable)->up();
         (new \CreatePushNotificationsTable)->up();
         (new \CreatePushMessagesTable)->up();
         (new \CreateFailedJobsTable)->up();
         (new \CreateBankRecipientsTable)->up();
         (new \CreateVouchersTable)->up();
         (new \CreateUserSocialAccountsTable)->up();
-
-        // Modelos auxiliares para teste - Não fazem parte do pacote
+        (new \AlterTableUsersAddHandcapEducation())->up();
         (new \CreateCompaniesTable)->up();
+        (new \CreateOrdersTable)->up();
         (new \AlterTableCustomersAddCompany)->up();
         (new \AlterTableUsersAddPagarme)->up();
         (new \AlterTableUsersAddGeo)->up();
-        (new \CreateOrdersTable)->up();
         (new \CreatePostsTable)->up();
+        (new \CreateProductsTable)->up();
 
     }
 

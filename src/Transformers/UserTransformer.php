@@ -38,6 +38,8 @@ class UserTransformer extends TransformerAbstract
             'can_pay_with_bank' => (int)$user->can_pay_with_bank,
             'can_pay_with_cash' => (int)$user->can_pay_with_cash,
             'can_pay_with_cc' => (int)$user->can_pay_with_cc,
+            'education' => (string)$user->education,
+            'handcap' => (string)$user->handcap,
             'created_at' => (string)$user->created_at,
             'updated_at' => (string)$user->updated_at,
             'deleted_at' => isset($user->deleted_at) ? (string)$user->deleted_at : null,

@@ -15,7 +15,7 @@ use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
-use Rockapps\RkLaravel\Tests\Models\Company;
+use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
@@ -209,5 +209,12 @@ class BankingUnitTest extends UnitTestCase
             $this->assertEquals(0, $bankTransfer->transfered->bankRecipient->getPgmBalance());
         }
 
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        (new \RkRoleTableSeeder())->run();
+//        (new \ParameterSeeder())->run();
     }
 }

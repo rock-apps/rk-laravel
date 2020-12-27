@@ -70,6 +70,26 @@ return [
         'filter' => \Rockapps\RkLaravel\ModelFilters\UserFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\UserTransformer::class,
     ],
+    'company' => [
+        'model' => \Rockapps\RkLaravel\Models\Company::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\CompanyFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\CompanyTransformer::class,
+    ],
+    'product' => [
+        'model' => \Rockapps\RkLaravel\Models\Product::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\ProductFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\ProductTransformer::class,
+    ],
+    'order' => [
+        'model' => \Rockapps\RkLaravel\Models\Order::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\OrderFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\OrderTransformer::class,
+    ],
+    'order_item' => [
+        'model' => \Rockapps\RkLaravel\Models\OrderItem::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\OrderItemFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\OrderItemTransformer::class,
+    ],
     'rating' => [
         'transformer' => \Rockapps\RkLaravel\Transformers\RatingTransformer::class
     ],

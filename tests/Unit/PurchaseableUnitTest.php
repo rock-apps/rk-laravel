@@ -4,10 +4,10 @@ namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Models\Order;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\User;
-use Rockapps\RkLaravel\Tests\Models\Order;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
 class PurchaseableUnitTest extends UnitTestCase
@@ -23,16 +23,22 @@ class PurchaseableUnitTest extends UnitTestCase
             'value' => 'RK',
             'type' => Parameter::TYPE_STRING,
         ]))->save();
+
+        (new \RkRoleTableSeeder())->run();
     }
 
     /** @test */
     function purchaseable_create()
     {
         /** @var Order $order */
-        $order = factory(Order::class)->create();
+        $order = factory(Order::class)->states(['company-with-bank', 'with-items'])->create();
+        $order->refresh();
         $this->assertDatabaseHas('orders', $order->getAttributes());
-        $this->assertGreaterThan(0, $order->value);
+        $this->assertGreaterThan(0, $order->total_value);
         $this->assertFalse($order->isConfirmed());
+        $this->assertEquals(Order::STATUS_DRAFT, $order->status);
+        $order->apply(Order::STATUS_PENDING_PURCHASE);
+        $order->save();
         $this->assertEquals(Order::STATUS_PENDING_PURCHASE, $order->status);
         $order->apply(Order::STATUS_CONFIRMED_PURCHASE);
         $order->save();
@@ -47,11 +53,11 @@ class PurchaseableUnitTest extends UnitTestCase
 //        $order = factory(Order::class)->create();
 
         /** @var Order $order */
-        $order = factory(Order::class)->create([
-            'value' => 150.5,
+        $order = factory(Order::class)->states(['company-with-bank', 'with-items'])->create([
             'owner_id' => $user->id,
             'owner_type' => User::class,
         ]);
+        $order->refresh();
         $payment = new Payment([
             'value' => 150.50,
             'gateway' => Payment::GATEWAY_CASH,

@@ -42,6 +42,7 @@
         <env name="DO_CDN_BUCKET" value=""/>
 
 
+        <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_CONNECTION" value="testing"/>
         <server name="APP_ENV" value="testing"/>
         <server name="BCRYPT_ROUNDS" value="4"/>

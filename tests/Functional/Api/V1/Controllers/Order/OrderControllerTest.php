@@ -3,7 +3,7 @@
 namespace App\Functional\Api\V1\Controllers\User;
 
 use App\Models\Category;
-use App\Models\Order;
+use Rockapps\RkLaravel\Models\Order;
 use App\Models\User;
 use App\TestCase;
 use Rockapps\RkLaravel\Models\Role;

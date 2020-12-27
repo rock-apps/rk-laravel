@@ -58,12 +58,20 @@ class GoogleMapsGeoDecode
 
     public function getLat()
     {
-        return $this->result->results[0]->geometry->location->lat;
+        try {
+            return $this->result->results[0]->geometry->location->lat;
+        } catch (Exception $exception) {
+            throw new IntegrationException('Não foi possível obter a localização de latitude');
+        }
     }
 
     public function getLong()
     {
-        return $this->result->results[0]->geometry->location->lng;
+        try {
+            return $this->result->results[0]->geometry->location->lng;
+        } catch (Exception $exception) {
+            throw new IntegrationException('Não foi possível obter a localização de longitude');
+        }
     }
 
     public function getZipcode()
@@ -134,7 +142,7 @@ class GoogleMapsGeoDecode
 
         $address = urlencode(implode(',', [$address, $number, $city, $state, $country]));
 
-        $this->uri = 'https://maps.googleapis.com/maps/api/geocode/json?key=' . $this->key . '&address=' . $address.'&language=pt-BR';
+        $this->uri = 'https://maps.googleapis.com/maps/api/geocode/json?key=' . $this->key . '&address=' . $address . '&language=pt-BR';
 
         try {
             $return = file_get_contents($this->uri);

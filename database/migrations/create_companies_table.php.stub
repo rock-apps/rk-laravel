@@ -1,8 +1,7 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Migrations\Migration;
 
 class CreateCompaniesTable extends Migration
 {
@@ -13,13 +12,56 @@ class CreateCompaniesTable extends Migration
      */
     public function up()
     {
-        Schema::create('companies', function (Blueprint $table) {
+        \Schema::create('companies', function (Blueprint $table) {
             $table->increments('id');
-            $table->string('name');
 
-            $table->string('pgm_recipient_id')->nullable();
+            $table->string('name')->nullable();
+            $table->string('headline')->nullable();
+            $table->text('about')->nullable();
+            $table->boolean('active')->default(true);
+            $table->boolean('suspended')->default(false);
+            $table->decimal('deliver_value')->default(0);
+            $table->integer('deliver_estimate_time')->nullable();
+            $table->integer('deliver_max_range')->nullable();
+            $table->string('mobile')->nullable();
+            $table->string('telephone')->nullable();
 
+            $table->decimal('long', 10, 7)->nullable();
+            $table->decimal('lat', 10, 7)->nullable();
+
+            $table->string('recipient_id')->nullable();
+            $table->string('bank_account_id')->nullable();
+
+            $table->integer('address_id')->nullable();
+
+            $table->integer('responsible_id')->unsigned()->index()->nullable();
+
+            $table->string('email')->nullable();
+            $table->string('cnpj')->nullable();
+            $table->string('cnaes')->nullable();
+            $table->string('cnae_main')->nullable();
+            $table->date('date_opening')->nullable();
+            $table->string('situation')->nullable();
+            $table->string('segment')->nullable();
+            $table->string('size')->nullable(); //
+            $table->string('business')->nullable();
+            $table->string('website')->nullable();
+
+            $table->softDeletes();
             $table->timestamps();
+        });
+
+        // Create table for associating objectives to users (Many-to-Many)
+        \Schema::create('company_user', function (Blueprint $table) {
+            $table->integer('user_id')->unsigned();
+            $table->integer('company_id')->unsigned();
+
+            $table->foreign('user_id')->references('id')->on('users')
+                ->onUpdate('cascade')->onDelete('cascade');
+            $table->foreign('company_id')->references('id')->on('companies')
+                ->onUpdate('cascade')->onDelete('cascade');
+
+            $table->primary(['user_id', 'company_id']);
         });
     }
 
@@ -30,6 +72,7 @@ class CreateCompaniesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('companies');
+        \Schema::dropIfExists('company_user');
+        \Schema::dropIfExists('companies');
     }
 }

@@ -2,9 +2,12 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-
+use Carbon\Carbon;
 use EloquentFilter\ModelFilter;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\RequestValidationException;
+use Rockapps\RkLaravel\Models\User;
 
 class BaseModelFilter extends ModelFilter
 {
@@ -28,5 +31,73 @@ class BaseModelFilter extends ModelFilter
         }
         return $this;
 
+    }
+
+//    public function length($value)
+    public function limit($value)
+    {
+        $value = filter_var($value, FILTER_VALIDATE_INT);
+        if($value > 0) {
+            return parent::limit($value);
+        }
+        return $this;
+    }
+
+    public function category($value)
+    {
+        if(!method_exists($this->getModel(),'categories')) throw new RequestValidationException('Este recurso não possui categorias');
+
+        return $this->whereHas('categories', function (Builder $query) use ($value) {
+            $query->where('category_id', $value);
+        });
+    }
+
+    public function favorites($value)
+    {
+        if(!method_exists($this->getModel(),'favorites')) throw new RequestValidationException('Este recurso não é favoritável');
+
+        $class = get_class($this->getModel());
+        $parts = explode(Str::lower($class), '\\');
+
+        if (filter_var($value, FILTER_VALIDATE_BOOLEAN)) {
+            $this->whereHas('favorites', function (Builder $query) use ($class, $parts) {
+                return $query->where('favoritable_type', config("rk-laravel.$parts[0].model", $class))
+                    ->where('favoriter_type', config('rk-laravel.user.model', User::class))
+                    ->where('favoriter_id', \Auth::getUser()->id);
+            });
+        }
+        return $this;
+    }
+
+    public function createdAtStart($value)
+    {
+        $date = Carbon::parse($value);
+        if (!$date->isValid()) throw new RequestValidationException('Data Inválida (created_at)');
+
+        return $this->where('created_at', '>=', $value);
+    }
+
+    public function createdAtEnd($value)
+    {
+        $date = Carbon::parse($value);
+        if (!$date->isValid()) throw new RequestValidationException('Data Inválida (created_at)');
+
+        return $this->where('created_at', '<=', $value);
+    }
+
+    public function includeTrashed($value)
+    {
+        if (filter_var($value, FILTER_VALIDATE_BOOLEAN) && method_exists($this, 'withTrashed')) {
+            return $this->withTrashed();
+        }
+        return $this;
+    }
+
+    public function onlyTrashed($value)
+    {
+        if (filter_var($value, FILTER_VALIDATE_BOOLEAN) && method_exists($this, 'withTrashed')) {
+            return $this->whereNotNull('deleted_at');
+        }
+        return $this;
     }
 }

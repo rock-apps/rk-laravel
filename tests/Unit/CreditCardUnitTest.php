@@ -96,4 +96,11 @@ class CreditCardUnitTest extends UnitTestCase
         $this->assertEquals(1, $user->creditCards()->whereDefault(1)->count());
 
     }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        (new \RkRoleTableSeeder())->run();
+//        (new \ParameterSeeder())->run();
+    }
 }

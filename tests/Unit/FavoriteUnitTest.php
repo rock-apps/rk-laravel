@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Models\Favorite;
-use Rockapps\RkLaravel\Tests\Models\Company;
+use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
@@ -65,5 +65,12 @@ class FavoriteUnitTest extends UnitTestCase
         $this->assertTrue($user2->hasFavorited($company2));
         $this->assertTrue($company2->isFavoritedBy($user2));
 
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        (new \RkRoleTableSeeder())->run();
+//        (new \ParameterSeeder())->run();
     }
 }
