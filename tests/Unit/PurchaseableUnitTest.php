@@ -50,12 +50,10 @@ class PurchaseableUnitTest extends UnitTestCase
     {
         /** @var User $user */
         $user = factory(User::class)->state('cash')->create();
-//        $order = factory(Order::class)->create();
 
         /** @var Order $order */
         $order = factory(Order::class)->states(['company-with-bank', 'with-items'])->create([
-            'owner_id' => $user->id,
-            'owner_type' => User::class,
+            'user_id'=>$user->id
         ]);
         $order->refresh();
         $payment = new Payment([
@@ -71,7 +69,7 @@ class PurchaseableUnitTest extends UnitTestCase
         $this->assertFalse($payment->isPaid());
         $this->assertDatabaseHas('orders', $order->getAttributes());
         $this->assertFalse($order->isConfirmed());
-        $this->assertEquals(Order::STATUS_PENDING_PURCHASE, $order->status);
+        $this->assertEquals(Order::STATUS_DRAFT, $order->status);
 
         $this->assertEquals(0, $user->getBalance());
 

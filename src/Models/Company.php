@@ -118,6 +118,13 @@ use Spatie\MediaLibrary\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder|Company whereWebsite($value)
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Address[] $addresses
  * @property-read int|null $addresses_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankAccount[] $bankAccounts
+ * @property-read int|null $bank_accounts_count
+ * @property-read \Rockapps\RkLaravel\Models\BankRecipient|null $bankRecipient
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankTransfer[] $bankTransfers
+ * @property-read int|null $bank_transfers_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Subscription[] $subscriptions
+ * @property-read int|null $subscriptions_count
  */
 class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia, FavoritableInterface, HasBankAccountInterface, BankRecipientInterface
 {

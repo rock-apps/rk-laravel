@@ -126,6 +126,8 @@ use Rockapps\RkLaravel\Traits\States\OrderStateTrait;
  * @mixin \Eloquent
  * @property string|null $min_value_to_free_deliver
  * @method static \Illuminate\Database\Eloquent\Builder|Order whereMinValueToFreeDeliver($value)
+ * @property-read \Rockapps\RkLaravel\Models\Address|null $address
+ * @property-read \Rockapps\RkLaravel\Models\Payment|null $payment
  */
 class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, PurchaseableInterface
 {
@@ -418,6 +420,11 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
     public function items()
     {
         return $this->hasMany(config('rk-laravel.order_item.model', \Rockapps\RkLaravel\Models\OrderItem::class), 'order_id', 'id');
+    }
+
+    public function conditions()
+    {
+        return $this->hasMany(config('rk-laravel.order_condition.model', \Rockapps\RkLaravel\Models\OrderCondition::class), 'order_id', 'id');
     }
 
     public function conversation()

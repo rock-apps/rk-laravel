@@ -90,6 +90,11 @@ return [
         'filter' => \Rockapps\RkLaravel\ModelFilters\OrderItemFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\OrderItemTransformer::class,
     ],
+    'order_condition' => [
+        'model' => \Rockapps\RkLaravel\Models\OrderCondition::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\OrderConditionFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\OrderConditionTransformer::class,
+    ],
     'rating' => [
         'transformer' => \Rockapps\RkLaravel\Transformers\RatingTransformer::class
     ],

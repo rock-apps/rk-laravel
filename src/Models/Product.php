@@ -5,8 +5,9 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
-use Rockapps\RkLaravel\Models\ModelBase;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Traits\HasCategories;
+use Rockapps\RkLaravel\Traits\Rate\Rateable;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 use Spatie\MediaLibrary\Models\Media;
@@ -71,6 +72,15 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     use SoftDeletes, Auditable;
     use HasMediaTrait;
     use HasCategories;
+    use Rateable;
+
+    const TYPE_SERVICE_PRESENTIAL = 'SERVICE_PRESENTIAL';
+    const TYPE_SERVICE_REMOTE = 'SERVICE_REMOTE';
+    const TYPE_PRODUCT_VIRTUAL = 'PRODUCT_VIRTUAL';
+    const TYPE_PRODUCT_PHYSICAL = 'PRODUCT_PHYSICAL';
+
+    const INSTANCE_MAIN = 'MAIN';
+    const INSTANCE_VARIATION = 'VARIATION';
 
     protected $casts = [
         'unit_value' => 'float',
@@ -83,6 +93,19 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         'comments',
         'unit_value',
         'active',
+        'type',
+        'weight',
+        'dimension_height',
+        'dimension_width',
+        'dimension_depth',
+        'variation_property',
+        'variation_value',
+        'main_product_id',
+    ];
+
+    protected $attributes = [
+        'type' => Product::TYPE_PRODUCT_PHYSICAL,
+        'instance' => Product::INSTANCE_MAIN,
     ];
 
     protected $rules = [
@@ -98,9 +121,21 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         'error.not_found' => 'Produto não encontrado.',
     ];
 
+
     public function company()
     {
         return $this->belongsTo(\Rockapps\RkLaravel\Models\Company::class, 'company_id', 'id');
+    }
+
+    public function mainProduct()
+    {
+        return $this->belongsTo(\Rockapps\RkLaravel\Models\Product::class, 'main_product_id', 'id');
+    }
+
+
+    public function productsVariations()
+    {
+        return $this->hasMany(\Rockapps\RkLaravel\Models\Product::class, 'main_product_id', 'id');
     }
 
     public function orders()
@@ -116,8 +151,13 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     {
         $this->addMediaConversion('thumb')
             ->keepOriginalImageFormat()
-            ->width(600)
+            ->width(640)
 //            ->height(232)
+            ->sharpen(10);
+
+        $this->addMediaConversion('cover')
+            ->keepOriginalImageFormat()
+            ->width(1280)
             ->sharpen(10);
     }
 }

@@ -14,7 +14,7 @@ use SM\Event\TransitionEvent;
 trait OrderStateTrait
 {
     public static $state_machine = [
-        'class' => self::class,
+        'class' => Order::class,
         'graph' => 'order',
         'property_path' => 'status',
         'states' => [
@@ -44,7 +44,7 @@ trait OrderStateTrait
                 'to' => PurchaseableInterface::STATUS_BLOCKED_PURCHASE,
             ],
 
-            Order::STATUS_DRAFT => [
+            PurchaseableInterface::STATUS_DRAFT => [
                 'from' => [Order::STATUS_PENDENTE],
                 'to' => Order::STATUS_DRAFT,
             ],
