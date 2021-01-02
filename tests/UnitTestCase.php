@@ -76,6 +76,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         include_once __DIR__ . '/../database/migrations/alter_table_customers_add_company.php.stub';
         include_once __DIR__ . '/../database/migrations/alter_table_users_add_geo.php.stub';
         include_once __DIR__ . '/../database/migrations/create_posts_table.php.stub';
+        include_once __DIR__ . '/../database/migrations/alter_table_categories_add_parent_category.php.stub';
 
 
         // run the up() method of that migration class
@@ -117,6 +118,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         (new \AlterTableUsersAddGeo)->up();
         (new \CreatePostsTable)->up();
         (new \CreateProductsTable)->up();
+        (new \AlterTableCategoriesAddParentCategory)->up();
 
     }
 

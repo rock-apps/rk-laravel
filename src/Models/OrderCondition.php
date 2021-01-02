@@ -47,6 +47,8 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
  * @method static \Illuminate\Database\Query\Builder|OrderCondition withTrashed()
  * @method static \Illuminate\Database\Query\Builder|OrderCondition withoutTrashed()
  * @mixin \Eloquent
+ * @property string|null $comments
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderCondition whereComments($value)
  */
 class OrderCondition extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

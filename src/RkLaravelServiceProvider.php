@@ -108,6 +108,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_orders_table',
             'create_products_table',
             'alter_table_users_add_handcap_education',
+            'alter_table_categories_add_parent_category',
         ];
 
         $publish = [];

@@ -128,6 +128,8 @@ use Rockapps\RkLaravel\Traits\States\OrderStateTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|Order whereMinValueToFreeDeliver($value)
  * @property-read \Rockapps\RkLaravel\Models\Address|null $address
  * @property-read \Rockapps\RkLaravel\Models\Payment|null $payment
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\OrderCondition[] $conditions
+ * @property-read int|null $conditions_count
  */
 class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, PurchaseableInterface
 {

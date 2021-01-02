@@ -65,6 +65,29 @@ use Spatie\MediaLibrary\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product withCategories($categories)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product withoutAnyCategories()
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product withoutCategories($categories)
+ * @property string $type
+ * @property string $instance
+ * @property string|null $variation_property
+ * @property string|null $variation_value
+ * @property string|null $weight
+ * @property string|null $dimension_height
+ * @property string|null $dimension_width
+ * @property string|null $dimension_depth
+ * @property int|null $main_product_id
+ * @property-read Product|null $mainProduct
+ * @property-read \Illuminate\Database\Eloquent\Collection|Product[] $productsVariations
+ * @property-read int|null $products_variations_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $ratings
+ * @property-read int|null $ratings_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereDimensionDepth($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereDimensionHeight($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereDimensionWidth($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereInstance($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereMainProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereVariationProperty($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereVariationValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereWeight($value)
  */
 class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
