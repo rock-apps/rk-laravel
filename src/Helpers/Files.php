@@ -39,7 +39,7 @@ class Files
 
         if (file_put_contents($file_path, $file)) {
             return $file_path;
-        };
+        }
 
         throw new ResourceException('Não foi possível gravar o arquivo no servidor.');
 
@@ -58,11 +58,15 @@ class Files
         $file = explode(',', $data64) [1];
         $file = base64_decode($file); //decoding the base64 string
 
+        if (!self::mime2ext($meta_type)) {
+            throw new ResourceException('O arquivo não é suportado (' . $meta_type . ')');
+        }
+
         $file_path = sys_get_temp_dir(). 'tmp_file_' . date('Ymdhis') . '.' . self::mime2ext($meta_type);
 
         if (file_put_contents($file_path, $file)) {
             return $file_path;
-        };
+        }
 
         throw new ResourceException('Não foi possível gravar o arquivo no servidor.');
 
@@ -165,6 +169,7 @@ class Files
             'application/vnd.mif' => 'mif',
             'video/quicktime' => 'mov',
             'video/x-sgi-movie' => 'movie',
+            '@file/mpeg' => 'mp3',
             'audio/mpeg' => 'mp3',
             'audio/mpg' => 'mp3',
             'audio/mpeg3' => 'mp3',
@@ -172,6 +177,7 @@ class Files
             'video/mp4' => 'mp4',
             'video/mpeg' => 'mpeg',
             'application/oda' => 'oda',
+            '@file/ogg' => 'ogg',
             'audio/ogg' => 'ogg',
             'video/ogg' => 'ogg',
             'application/ogg' => 'ogg',
