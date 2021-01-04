@@ -62,7 +62,7 @@ class Files
             throw new ResourceException('O arquivo não é suportado (' . $meta_type . ')');
         }
 
-        $file_path = sys_get_temp_dir(). 'tmp_file_' . date('Ymdhis') . '.' . self::mime2ext($meta_type);
+        $file_path = sys_get_temp_dir(). '/tmp_file_' . date('Ymdhis') . '.' . self::mime2ext($meta_type);
 
         if (file_put_contents($file_path, $file)) {
             return $file_path;
