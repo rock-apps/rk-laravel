@@ -110,4 +110,16 @@ class Role extends EntrustRole
             return $data['data'];
         }
     }
+
+    /**
+     * Get the custom validation messages being used by the model.
+     *
+     * Não conseguimos utilizar o ValidatingTrait aqui
+     *
+     * @return array
+     */
+    public function getValidationMessages()
+    {
+        return isset($this->validationMessages) ? $this->validationMessages : [];
+    }
 }
