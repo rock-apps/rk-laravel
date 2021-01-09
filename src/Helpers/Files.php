@@ -44,44 +44,10 @@ class Files
         throw new ResourceException('Não foi possível gravar o arquivo no servidor.');
 
     }
-    /**
-     * @param $data64
-     * @return bool|string
-     */
-    public static function storeB64Temp($data64)
-    {
-        if (!$data64) return false;
-
-        $meta_type = explode(',', $data64) [0]; //getting the meta type of the file
-        $meta_type = str_replace('data:', '', $meta_type);
-        $meta_type = str_replace(';base64', '', $meta_type);
-        $file = explode(',', $data64) [1];
-        $file = base64_decode($file); //decoding the base64 string
-
-        if (!self::mime2ext($meta_type)) {
-            throw new ResourceException('O arquivo não é suportado (' . $meta_type . ')');
-        }
-
-        $file_path = sys_get_temp_dir(). '/tmp_file_' . date('Ymdhis') . '.' . self::mime2ext($meta_type);
-
-        if (file_put_contents($file_path, $file)) {
-            return $file_path;
-        }
-
-        throw new ResourceException('Não foi possível gravar o arquivo no servidor.');
-
-    }
-//
-//    public static function removeFromStorage($name)
-//    {
-//        $arr = explode('/', $name);
-//        $name = $arr[count($arr) - 1];
-//        return \Storage::delete("upload/images/$name");
-//    }
 
     public static function mime2ext($mime)
     {
-        $mime_map = [
+        $mime_map = config('rk-laravel.files_upload.mime_types', [
             'video/3gpp2' => '3g2',
             'video/3gp' => '3gp',
             'video/3gpp' => '3gp',
@@ -262,9 +228,44 @@ class Files
             'application/s-compressed' => 'zip',
             'multipart/x-zip' => 'zip',
             'text/x-scriptzsh' => 'zsh',
-        ];
+        ]);
 
         return isset($mime_map[$mime]) === true ? $mime_map[$mime] : false;
+    }
+//
+//    public static function removeFromStorage($name)
+//    {
+//        $arr = explode('/', $name);
+//        $name = $arr[count($arr) - 1];
+//        return \Storage::delete("upload/images/$name");
+//    }
+
+    /**
+     * @param $data64
+     * @return bool|string
+     */
+    public static function storeB64Temp($data64)
+    {
+        if (!$data64) return false;
+
+        $meta_type = explode(',', $data64) [0]; //getting the meta type of the file
+        $meta_type = str_replace('data:', '', $meta_type);
+        $meta_type = str_replace(';base64', '', $meta_type);
+        $file = explode(',', $data64) [1];
+        $file = base64_decode($file); //decoding the base64 string
+
+        if (!self::mime2ext($meta_type)) {
+            throw new ResourceException('O arquivo não é suportado (' . $meta_type . ')');
+        }
+
+        $file_path = sys_get_temp_dir() . '/tmp_file_' . date('Ymdhis') . '.' . self::mime2ext($meta_type);
+
+        if (file_put_contents($file_path, $file)) {
+            return $file_path;
+        }
+
+        throw new ResourceException('Não foi possível gravar o arquivo no servidor.');
+
     }
 
 }
