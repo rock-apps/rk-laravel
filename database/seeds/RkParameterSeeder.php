@@ -3,7 +3,7 @@
 use \Rockapps\RkLaravel\Models\Parameter;
 use Illuminate\Database\Seeder;
 
-class ParameterSeeder extends Seeder
+class RkParameterSeeder extends Seeder
 {
     /**
      * Run the database seeds.

@@ -184,7 +184,7 @@ class LoginTest extends \Rockapps\RkLaravel\Tests\HttpTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        (new \RoleTableSeeder())->run();
-        (new \ParameterSeeder())->run();
+        (new \RkRoleTableSeeder())->run();
+        (new \RkParameterSeeder())->run();
     }
 }

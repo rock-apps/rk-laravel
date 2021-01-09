@@ -101,6 +101,6 @@ class CreditCardUnitTest extends UnitTestCase
     {
         parent::setUp();
         (new \RkRoleTableSeeder())->run();
-//        (new \ParameterSeeder())->run();
+//        (new \RkParameterSeeder())->run();
     }
 }
