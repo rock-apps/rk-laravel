@@ -36,10 +36,10 @@
         <env name="PAGARME_WEBHOOK" value="https://hookb.in/03qbawLL01CR7zmw0Xbw"/>
         <env name="GOOGLE_MAPS_KEY" value=""/>
 
-        <env name="DO_CDN_KEY" value=""/>
-        <env name="DO_CDN_SECRET" value=""/>
-        <env name="DO_CDN_REGION" value=""/>
-        <env name="DO_CDN_BUCKET" value=""/>
+        <env name="S3_CDN_KEY" value=""/>
+        <env name="S3_CDN_SECRET" value=""/>
+        <env name="S3_CDN_REGION" value=""/>
+        <env name="S3_CDN_BUCKET" value=""/>
 
 
         <env name="DB_CONNECTION" value="sqlite"/>

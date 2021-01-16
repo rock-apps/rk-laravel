@@ -29,7 +29,7 @@ return [
          * The domain that should be prepended when generating urls.
          */
 //        'domain' => 'https://rk-cdn.nyc3.digitaloceanspaces.com',
-        'domain' => 'https://'.env('DO_CDN_BUCKET').'.'.env('DO_CDN_REGION'),
+        'domain' => env('S3_CDN_ENDPOINT').env('S3_CDN_BUCKET'),
     ],
 
     'remote' => [
