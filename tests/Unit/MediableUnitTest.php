@@ -21,7 +21,6 @@ class MediableUnitTest extends UnitTestCase
         $this->assertEquals(0, $post->getMedia()->count());
 
         $url = Image::storeMediable(self::LOGO_RK_B64, $post)->getFullUrl();
-        dd($url);
         $this->assertStringContainsString('https://', $url);
 
         $post->refresh();
