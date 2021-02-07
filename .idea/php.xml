@@ -119,7 +119,6 @@
       <path value="$PROJECT_DIR$/vendor/intervention/image" />
       <path value="$PROJECT_DIR$/vendor/pagarme/pagarme-php" />
       <path value="$PROJECT_DIR$/vendor/tucker-eric/eloquentfilter" />
-      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-util" />
       <path value="$PROJECT_DIR$/vendor/league/fractal" />
       <path value="$PROJECT_DIR$/vendor/league/flysystem-aws-s3-v3" />
       <path value="$PROJECT_DIR$/vendor/tymon/jwt-auth" />
@@ -156,7 +155,6 @@
       <path value="$PROJECT_DIR$/vendor/mpociot/laravel-apidoc-generator" />
       <path value="$PROJECT_DIR$/vendor/mpociot/reflection-docblock" />
       <path value="$PROJECT_DIR$/vendor/symfony/yaml" />
-      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-php56" />
       <path value="$PROJECT_DIR$/vendor/musonza/chat" />
       <path value="$PROJECT_DIR$/vendor/watson/validating" />
       <path value="$PROJECT_DIR$/vendor/qcod/laravel-gamify" />
@@ -183,7 +181,6 @@
       <path value="$PROJECT_DIR$/vendor/phpseclib/bcmath_compat" />
       <path value="$PROJECT_DIR$/vendor/moontoast/math" />
       <path value="$PROJECT_DIR$/vendor/beyondcode/laravel-vouchers" />
-      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-php70" />
       <path value="$PROJECT_DIR$/vendor/aporat/store-receipt-validator" />
       <path value="$PROJECT_DIR$/vendor/robrichards/xmlseclibs" />
       <path value="$PROJECT_DIR$/vendor/league/oauth1-client" />
@@ -223,6 +220,7 @@
       <path value="$PROJECT_DIR$/vendor/cboden/ratchet" />
       <path value="$PROJECT_DIR$/vendor/facade/ignition-contracts" />
       <path value="$PROJECT_DIR$/vendor/evenement/evenement" />
+      <path value="$PROJECT_DIR$/vendor/thiagocfn/inscricaoestadual" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="7.2" />

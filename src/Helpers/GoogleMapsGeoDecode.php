@@ -85,13 +85,17 @@ class GoogleMapsGeoDecode
 
     private function findComponent($key, $name = 'long_name')
     {
-        $components = $this->result->results[0]->address_components;
-        foreach ($components as $i => $item) {
-            foreach ($item->types as $k => $props) {
-                if ($props === $key) {
-                    return $components[$i]->$name;
+        try {
+            $components = $this->result->results[0]->address_components;
+            foreach ($components as $i => $item) {
+                foreach ($item->types as $k => $props) {
+                    if ($props === $key) {
+                        return $components[$i]->$name;
+                    }
                 }
             }
+        } catch (\Exception $e) {
+            throw new IntegrationException('Ocorreu um erro ao decodificar o endereço.');
         }
         return null;
     }
@@ -154,8 +158,14 @@ class GoogleMapsGeoDecode
 //            Sentry::capture(self::ERROR_GOOGLE_COMM_ERROR, $data_sentry);
             throw new ResourceException(self::ERROR_GOOGLE_COMM_ERROR, $data_sentry, $exception->getPrevious());
         }
+        $json = json_decode($return);
+        if (property_exists($json, 'error_message') && $json->error_message) {
+            $msg = self::ERROR_GOOGLE_COMM_ERROR . ' (' . $json->status . ')';
+            Sentry::capture($msg, $json);
+            throw new ResourceException($msg);
+        }
 
-        $this->result = json_decode($return);
+        $this->result = $json;
 
         Sentry::capture('Chamada no Google Maps API', array_merge($this->toArray(), [
             'result' => $this->result,
