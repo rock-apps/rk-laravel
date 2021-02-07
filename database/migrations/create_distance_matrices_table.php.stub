@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class CreateDistanceMatricesTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        \Schema::create('distance_matrices', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->decimal('origin_lat', 10, 7);
+            $table->decimal('origin_long', 10, 7);
+            $table->decimal('destination_lat', 10, 7);
+            $table->decimal('destination_long', 10, 7);
+            $table->decimal('distance', 10, 2);
+            $table->string('mode');
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        \Schema::dropIfExists('distance_matrices');
+    }
+}

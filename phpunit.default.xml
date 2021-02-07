@@ -50,5 +50,6 @@
         <server name="MAIL_DRIVER" value="array"/>
         <server name="QUEUE_CONNECTION" value="sync"/>
         <server name="SESSION_DRIVER" value="array"/>
+        <env name="RK_LARAVEL_ERROS_HIDE_DEV_ERRORS" value="false"/>
     </php>
 </phpunit>

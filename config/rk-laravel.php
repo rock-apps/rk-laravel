@@ -58,12 +58,13 @@ return [
             'key' => 'valor'
         ],
         'errors' => [
-            'hide_dev_errors' => true,
+            'hide_dev_errors' => env('RK_LARAVEL_ERROS_HIDE_DEV_ERRORS', true),
             '500' => 'Ocorreu um erro no servidor. Já estamos trabalhando na resolução do problema',
         ],
     ],
     'address' => [
         'decode_lat_lng' => false,
+        'distance_matrix_street_factor' => env('RK_LARAVEL_ADDRESS_DISTANCE_MATRIX_STREET_FACTOR', 1.6),
     ],
     'user' => [
         'model' => User::class,
