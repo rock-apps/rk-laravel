@@ -55,10 +55,11 @@
         "zizaco/entrust": "^1.9"
     },
     "require-dev": {
-        "orchestra/testbench": "3.8.*",
+        "brianium/paratest": "^4",
         "mpociot/laravel-apidoc-generator": "^4.0",
-        "reliese/laravel": "^0.0.13",
-        "phpunit/phpunit": "^8.0"
+        "orchestra/testbench": "3.8.*",
+        "phpunit/phpunit": "^8.0",
+        "reliese/laravel": "^0.0.13"
     },
     "autoload": {
         "classmap": [
