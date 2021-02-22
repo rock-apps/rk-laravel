@@ -171,6 +171,8 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property string|null $education
  * @method static Builder|User whereEducation($value)
  * @method static Builder|User whereHandcap($value)
+ * @property int $is_support
+ * @method static Builder|User whereIsSupport($value)
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
 {
@@ -231,9 +233,9 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     ];
     public $transformer = UserTransformer::class;
 
-    // Disable Laravel's mass assignment protection
     protected $casts = [
-        'is_biker_active' => 'int',
+        'is_support' => 'bool',
+        'suspended' => 'bool',
     ];
 
     protected $fillable = [
@@ -343,10 +345,10 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
                 Sentry::capture($this->validationMessages['error.save'], $this->getErrors(), Severity::DEBUG());
             }
             if (\App::environment('testing')) {
-                \var_dump($errors, $options, $this->toArray());
+                \var_dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
             }
             if (\App::runningInConsole()) {
-                \var_dump($errors, $options, $this->toArray());
+                \var_dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
             }
             throw new ResourceException($this->validationMessages['error.save'], $this->getErrors());
         }

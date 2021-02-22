@@ -110,6 +110,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'alter_table_users_add_handcap_education',
             'alter_table_categories_add_parent_category',
             'create_distance_matrices_table',
+            'add_is_support_to_users_table',
         ];
 
         $publish = [];

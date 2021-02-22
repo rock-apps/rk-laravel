@@ -36,7 +36,7 @@ trait OrderStateTrait
                 'to' => PurchaseableInterface::STATUS_PENDING_PURCHASE,
             ],
             PurchaseableInterface::STATUS_CONFIRMED_PURCHASE => [
-                'from' => [PurchaseableInterface::STATUS_PENDING_PURCHASE, PurchaseableInterface::STATUS_BLOCKED_PURCHASE],
+                'from' => [PurchaseableInterface::STATUS_PENDING_PURCHASE, PurchaseableInterface::STATUS_BLOCKED_PURCHASE, Order::STATUS_DRAFT],
                 'to' => PurchaseableInterface::STATUS_CONFIRMED_PURCHASE,
             ],
             PurchaseableInterface::STATUS_BLOCKED_PURCHASE => [
@@ -137,18 +137,23 @@ trait OrderStateTrait
 
 //    protected function getGraph();
 
-    public function isConfirmed() {
+    public function isConfirmed()
+    {
         return $this->status === self::STATUS_CONFIRMED_PURCHASE;
     }
 
-    public function DRAFT(){
+    public function DRAFT()
+    {
 
     }
-    public function CONFIRMED_PURCHASE(){
+
+    public function CONFIRMED_PURCHASE()
+    {
 
     }
 
-    public function PENDING_PURCHASE(){
+    public function PENDING_PURCHASE()
+    {
 
     }
 

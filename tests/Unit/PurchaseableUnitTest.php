@@ -63,6 +63,7 @@ class PurchaseableUnitTest extends UnitTestCase
             'payer_type' => User::class,
             'purchaseable_type' => Order::class,
             'purchaseable_id' => $order->id,
+            'change_purchaseable_state' => true,
         ]);
         $payment->charge('TEST_CASH');
         $this->assertDatabaseHas('payments', $payment->getAttributes());

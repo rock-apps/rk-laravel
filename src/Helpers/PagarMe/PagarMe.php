@@ -81,10 +81,10 @@ class PagarMe
     }
 
     /**
-     * @param PagarMeException $e
+     * @param PagarMeException|\Exception $e
      * @param $data
      */
-    public static function processException(PagarMeException $e, $data)
+    public static function processException($e, $data)
     {
         $errors['error'] = [
             'type' => $e->getType(),

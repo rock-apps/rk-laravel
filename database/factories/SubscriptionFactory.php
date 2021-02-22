@@ -38,7 +38,7 @@ $factory->state(Subscription::class, 'free-lifetime-active', function (Faker $fa
 
 $factory->state(Subscription::class, 'pgm-credit-card', function (Faker $faker) {
 
-    $user = factory(User::class)->states('pgm', 'cc', 'boleto')->create();
+    $user = factory(User::class)->states('pgm', 'cc', 'boleto', 'with-address')->create();
 
     $card = factory(CreditCard::class)->state('pgm')->create([
         'owner_id' => $user->id,
@@ -60,14 +60,14 @@ $factory->state(Subscription::class, 'pgm-credit-card', function (Faker $faker) 
 
 $factory->state(Subscription::class, 'pgm-trial', function (Faker $faker) {
 
-    $user = factory(User::class)->states('pgm', 'cc', 'boleto')->create();
+    $user = factory(User::class)->states('pgm', 'cc', 'boleto', 'with-address')->create();
 
     $card = factory(CreditCard::class)->state('pgm')->create([
         'owner_id' => $user->id,
         'owner_type' => User::class,
     ]);
 
-    $plan = factory(Plan::class)->states('pgm','trial')->create();
+    $plan = factory(Plan::class)->states('pgm', 'trial')->create();
     return [
         'plan_id' => $plan->id,
         'status' => Subscription::STATUS_NOT_STARTED,
@@ -83,7 +83,7 @@ $factory->state(Subscription::class, 'pgm-trial', function (Faker $faker) {
 
 $factory->state(Subscription::class, 'pgm-boleto', function (Faker $faker) {
 
-    $user = factory(User::class)->states('pgm', 'cc', 'boleto')->create();
+    $user = factory(User::class)->states('pgm', 'cc', 'boleto', 'with-address')->create();
 
     $plan = factory(Plan::class)->state('pgm')->create();
     return [

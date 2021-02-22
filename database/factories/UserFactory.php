@@ -85,3 +85,11 @@ $factory->afterCreatingState(User::class, 'with-bank', function (User $user) {
     ]);
     $bank->syncWithBankRecipient();
 });
+
+$factory->afterCreatingState(User::class, 'with-address', function (User $user) {
+
+    factory(\Rockapps\RkLaravel\Models\Address::class)->create([
+        'related_id' => $user->id,
+        'related_type' => get_class($user),
+    ]);
+});

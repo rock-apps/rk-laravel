@@ -75,6 +75,20 @@ class UpdateOngoingSubscription extends Command
             }
         }
         DB::commit();
+        /** @var Subscription[] $subscriptions */
+        $subscriptions = Subscription::query()
+            ->whereIn('status', [Subscription::STATUS_ACTIVE_MANUAL])
+            ->whereIn('gateway', [Subscription::GATEWAY_MANUAL,])
+            ->get();
+
+        DB::beginTransaction();
+        foreach ($subscriptions as $subscription) {
+                if($subscription->isExpired()) {
+                    $subscription->apply(Subscription::STATUS_ENDED);
+                    $subscription->save();
+                }
+        }
+        DB::commit();
 
     }
 

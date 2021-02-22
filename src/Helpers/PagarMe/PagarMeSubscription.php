@@ -10,12 +10,15 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\Subscription;
+use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
 
 class PagarMeSubscription
 {
     /**
      * @param Subscription $subscription
      * @return bool|Subscription
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \SM\SMException
      */
     public static function save(Subscription $subscription)
     {
@@ -28,12 +31,14 @@ class PagarMeSubscription
         if (!\in_array($subscription->payment_method, [Subscription::PAYMENT_METHOD_CREDIT_CARD, Subscription::PAYMENT_METHOD_BOLETO])) {
             throw new ResourceException('Método de pagamento inválido para o gateway Pagar.Me');
         }
+        $data = [];
         try {
             $data = self::buildCreateData($subscription);
             $pgm_subscription = PagarMe::initApi()->subscriptions()->create($data);
             return self::saveData($pgm_subscription, $subscription);
 
         } catch (PagarMeException $e) {
+            dump($data);
             PagarMe::processException($e, $data);
         }
         return false;
@@ -47,36 +52,16 @@ class PagarMeSubscription
         /** @var PayerInterface $payer */
         $payer = $subscription->payer;
 
+        /*
+         * A API do PagarMe não aceitou a documentação cadastrada no cliente como na transaction.
+         * Precisou ser enviada novamente na requisição como um novo customer.
+         */
         $data = [
             'plan_id' => $subscription->plan->pgm_plan_id,
             'payment_method' => Str::lower($subscription->payment_method),
             'postback_url' => env('PAGARME_WEBHOOK'),
-
-            /*
-             * A API do PagarMe não aceitou a documentação cadastrada no cliente. Precisou ser enviada novamente na requisição
-             * Precisamos acompanhar e verificar se os demais dados serão necessário para aprovação
-             */
             'customer_id' => $payer->pgm_customer_id,
-            'customer' => [
-                'document_type' => strlen($payer->document) === 11 ? 'cpf' : 'cnpj',
-                'document_number' => (string)$payer->document,
-                'email' => $payer->email,
-                'name' => $payer->name,
-//                'address' => [
-//                    'street' => 'Rua de Teste',
-//                    'street_number' => '100',
-//                    'complementary' => 'Apto 666',
-//                    'neighborhood' => 'Bairro de Teste',
-//                    'zipcode' => '22775033'
-//                ],
-//                'phone' => [
-//                    'ddd' => '01',
-//                    'number' => '923456780'
-//                ],
-//                'sex' => 'other',
-//                'born_at' => '1970-01-01',
-            ],
-
+            'customer' => PagarMeCustomer::buildCreateDataToSubscription($payer, $subscription->address),
             'metadata' => [
                 'plan_id' => $subscription->plan_id,
                 'subscription_id' => $subscription->id,
@@ -125,7 +110,7 @@ class PagarMeSubscription
     }
 
     /**
-     * @param Subscription $subscription
+     * @param Subscription|SubscriptionStateTrait $subscription
      * @return bool|Subscription
      * @throws \Illuminate\Container\EntryNotFoundException
      * @throws \SM\SMException
@@ -152,7 +137,7 @@ class PagarMeSubscription
     {
         $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id' => $subscription->pgm_subscription_id]);
 
-        self::saveData($pgm_subscription,$subscription);
+        self::saveData($pgm_subscription, $subscription);
 
         return $subscription;
     }

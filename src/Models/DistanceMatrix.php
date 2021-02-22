@@ -46,6 +46,8 @@ use Rockapps\RkLaravel\Models\ModelBase;
  * @method static \Illuminate\Database\Query\Builder|DistanceMatrix withTrashed()
  * @method static \Illuminate\Database\Query\Builder|DistanceMatrix withoutTrashed()
  * @mixin \Eloquent
+ * @property string $mode
+ * @method static \Illuminate\Database\Eloquent\Builder|DistanceMatrix whereMode($value)
  */
 class DistanceMatrix extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

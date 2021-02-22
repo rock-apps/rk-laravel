@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="vendor/bin/paratest" type="PhpLocalRunConfigurationType" factoryName="PHP Console" path="$PROJECT_DIR$/vendor/bin/paratest" scriptParameters="-p8 -c phpunit.local.xml">
+    <method v="2" />
+  </configuration>
+</component>

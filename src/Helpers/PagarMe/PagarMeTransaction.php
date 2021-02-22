@@ -11,7 +11,6 @@ use Rockapps\RkLaravel\Exceptions\IntegrationException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
-use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Traits\Payer;
@@ -47,20 +46,10 @@ class PagarMeTransaction
         /** @var PayerInterface $payer */
         $payer = $payment->payer;
         $this->payer = $payer;
-        $address = $payment->address;
-        self::addressValid($address);
 
         $this->data['billing'] = [
             'name' => $payer->name,
-            'address' => [
-                'country' => 'br',
-                'street' => $address->street,
-                'street_number' => join(', ', [$address->number, $address->complement]),
-                'state' => $address->state,
-                'city' => $address->city,
-                'neighborhood' => $address->district,
-                'zipcode' => $address->zipcode,
-            ]
+            'address' => PagarMeAddress::processAddress($payment->address)
         ];
         $this->data['customer'] = ['id' => PagarMeCustomer::save($payer)->pgm_customer_id];
 
@@ -68,10 +57,9 @@ class PagarMeTransaction
 
         if ($this->gateway === Payment::GATEWAY_PAGARME_CC) {
             $this->data['payment_method'] = 'credit_card';
-        } else
-            if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO) {
-                $this->data['payment_method'] = 'boleto';
-            }
+        } else if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO) {
+            $this->data['payment_method'] = 'boleto';
+        }
         $this->data['soft_descriptor'] = Parameter::getByKey(Constants::PGM_SOFT_DESCRIPTOR)->value;
     }
 
@@ -142,22 +130,6 @@ class PagarMeTransaction
             $value = $payment->value;
         }
         return number_format($value, 2, '', '');
-    }
-
-    /**
-     * @param PayerInterface|Address $address
-     * @return bool
-     */
-    public static function addressValid(Address $address)
-    {
-        if (!$address->street) throw new ResourceException('O endereço é obrigatório');
-        if (!$address->number) throw new ResourceException('O número do endereço é obrigatório');
-        if (!$address->state) throw new ResourceException('O estado do endereço é obrigatório');
-        if (!$address->city) throw new ResourceException('A cidade do endereço é obrigatória');
-        if (!$address->district) throw new ResourceException('O bairro do endereço é obrigatório');
-        if (!$address->zipcode) throw new ResourceException('O CEP do endereço é obrigatório');
-
-        return true;
     }
 
     /**

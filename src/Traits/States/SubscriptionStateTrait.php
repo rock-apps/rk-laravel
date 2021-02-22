@@ -67,6 +67,7 @@ trait SubscriptionStateTrait
                 'from' => [
                     subscription::STATUS_TRIALING,
                     subscription::STATUS_PAID,
+                    Subscription::STATUS_ACTIVE_MANUAL,
                 ],
                 'to' => Subscription::STATUS_ENDED,
             ],
@@ -114,12 +115,13 @@ trait SubscriptionStateTrait
         }
 
         if (!$this->current_period_end) $this->current_period_end = now();
-
+        $this->expired_at = now();
     }
 
     public function ENDED()
     {
         $this->expired_at = now();
+        $this->current_period_end = now();
     }
 
 

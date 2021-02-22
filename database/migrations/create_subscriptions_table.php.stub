@@ -31,6 +31,9 @@ class CreateSubscriptionsTable extends Migration
             $table->integer('credit_card_id')->unsigned()->index()->nullable();
             $table->foreign('credit_card_id')->references('id')->on('credit_cards');
 
+            $table->integer('address_id')->unsigned()->index()->nullable();
+            $table->foreign('address_id')->references('id')->on('addresses');
+
             $table->morphs('subscriber');
             $table->morphs('payer');
 

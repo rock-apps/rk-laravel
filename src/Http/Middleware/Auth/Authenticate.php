@@ -79,17 +79,9 @@ class Authenticate
     {
         $this->checkForToken($request);
 
-        try {
-            if (! $this->auth->parseToken()->authenticate()) {
-                throw new HttpException(403,'Usuário não encontrado.');
+        if (! $this->auth->parseToken()->authenticate()) {
+            throw new HttpException(403,'Usuário não encontrado.');
 //                throw new UnauthorizedHttpException('jwt-auth', 'Usuário não encontrado.');
-            }
-        } catch (\Tymon\JWTAuth\Exceptions\TokenExpiredException $e) {
-            throw new HttpException(403,'Favor realizar o login novamente.');
-//            throw new UnauthorizedHttpException('jwt-auth', 'Favor realizar o login novamente.');
-        } catch (JWTException $e) {
-            throw new HttpException(403,'Favor realizar o login novamente.');
-//            throw new UnauthorizedHttpException('jwt-auth', $e->getMessage(), $e, $e->getCode());
         }
     }
 

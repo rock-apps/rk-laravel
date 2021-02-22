@@ -31,16 +31,22 @@ class ApiHandler extends DingoHandler
         } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
             $this->processException($exception);
             return $this->renderError('Rota não encontrada.', 404);
+
+
         } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException) {
             return $this->renderError($exception->getMessage(), 403);
+        } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException) {
+            return $this->renderError($exception->getMessage(), 403);
+        } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\HttpException) {
+            return $this->renderError($exception->getMessage(), 422);
         } else if ($exception instanceof AuthenticationException) {
             return $this->renderError('Não Autenticado.', 401);
         } else if ($exception instanceof TokenExpiredException) {
-            return $this->renderError('Token Expirado.', 403);
+            return $this->renderError('Token Expirado. Realize o login novamente.', 403);
         } else if ($exception instanceof TokenInvalidException) {
-            return $this->renderError('Token Inválido.', 403);
+            return $this->renderError('Token Inválido. Realize o login novamente.', 403);
         } else if ($exception instanceof JWTException) {
-            return $this->renderError('Token Ausente.', 403);
+            return $this->renderError('Token Ausente. Realize o login novamente.', 403);
         } else if ($exception instanceof \Carbon\Exceptions\InvalidFormatException) {
             $this->processException($exception);
             return $this->renderError('Formato de data inválido.', 422);

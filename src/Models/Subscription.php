@@ -6,11 +6,11 @@ use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Iap\IosSubscription;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\ModelFilters\SubscriptionFilter;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Traits\HasPayer;
 use Rockapps\RkLaravel\Traits\Services\SubscriptionServiceTrait;
 use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
@@ -88,6 +88,9 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereIapReceiptId($value)
  * @property string|null $apple_transaction_id
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Subscription whereAppleTransactionId($value)
+ * @property int|null $address_id
+ * @method static Builder|Subscription whereAddressId($value)
+ * @property-read \Rockapps\RkLaravel\Models\Address|null $address
  */
 class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -143,6 +146,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'payment_method',
         'comments_operator',
         'plan_id',
+        'address_id',
         'subscriber_type',
         'subscriber_id',
         'subscribed_at',
@@ -157,6 +161,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'gateway' => 'required|in:PAGARME,MANUAL,BALANCE,APPLE,GOOGLE',
         'comments_operator' => 'nullable|string',
         'plan_id' => 'required|numeric|exists:plans,id',
+        'address_id' => 'nullable|numeric|exists:plans,id',
         'subscriber_type' => 'required|string',
         'subscriber_id' => 'required|numeric',
         'subscribed_at' => 'nullable|date',
@@ -204,6 +209,15 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
                 throw new ResourceException('Este modo não é permitido para este gateway.');
             }
 
+            $address = Address::whereRelatedType($this->payer_type)
+                ->whereRelatedId($this->payer_id)
+                ->first();
+            if ($address) {
+                $this->address_id = $address->id;
+            } else {
+                throw new ResourceException('É necessário que o cliente tenha ao menos um endereço cadastrado');
+            }
+
         } else if ($this->gateway === self::GATEWAY_MANUAL) {
             if ($this->payment_method !== self::PAYMENT_METHOD_FREE) {
                 throw new ResourceException('Para assinaturas manuais, só é permitido o método pagamento gratuito.');
@@ -212,7 +226,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             if ($this->payment_method !== self::PAYMENT_METHOD_BALANCE) {
                 throw new ResourceException('Para assinaturas internas, só é permitido o método pagamento interno (ex: saldo).');
             }
-        } else if ($this->gateway === self::GATEWAY_APPLE ||$this->gateway === self::GATEWAY_GOOGLE) {
+        } else if ($this->gateway === self::GATEWAY_APPLE || $this->gateway === self::GATEWAY_GOOGLE) {
             if ($this->payment_method !== self::PAYMENT_METHOD_IAP) {
                 throw new ResourceException('Para assinaturas IAP, só é permitido o método pagamento IAP.');
             }
@@ -265,14 +279,19 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return $this->morphTo('subscriber');
     }
 
+    public function address()
+    {
+        return $this->hasOne(Address::class, 'id', 'address_id')->withTrashed();
+    }
+
     public function isActive()
     {
         if ($this->status === self::STATUS_ACTIVE_MANUAL) return true;
 
         if (\in_array($this->status, [self::STATUS_TRIALING, self::STATUS_PAID])) {
-            if ($this->current_period_end >= now()) {
+            if ($this->current_period_end->isFuture()) {
                 return true;
-            }else{
+            } else {
                 $this->apply(self::STATUS_ENDED);
                 $this->save();
             }
@@ -282,12 +301,17 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 
     public function syncWithGateway()
     {
-        if($this->gateway === self::GATEWAY_PAGARME) {
+        if ($this->gateway === self::GATEWAY_PAGARME) {
             return PagarMeSubscription::sync($this);
-        }else if($this->gateway === self::GATEWAY_APPLE) {
+        } else if ($this->gateway === self::GATEWAY_APPLE) {
             return IosSubscription::sync($this);
         }
         return $this;
+    }
+
+    public function isExpired()
+    {
+        return $this->current_period_end && $this->current_period_end->isPast();
     }
 
     /**

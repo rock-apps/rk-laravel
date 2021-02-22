@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Dingo\Api\Exception\ResourceException;
 use PagarMe\Exceptions\PagarMeException;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
+use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\User;
 
 class PagarMeCustomer
@@ -59,9 +60,7 @@ class PagarMeCustomer
         }
         if (!count($phone_numbers)) {
             throw new \Rockapps\RkLaravel\Exceptions\ResourceException('É necessário ao menos um telefone de contato');
-//            $phone_numbers[] = '+5521000000000';
         }
-
 
         return [
             'external_id' => $payer->id . '',
@@ -78,6 +77,21 @@ class PagarMeCustomer
             'phone_numbers' => $phone_numbers,
             'birthday' => Carbon::parse($payer->birth_date)->format('Y-m-d')
         ];
+
+    }
+
+    /**
+     * @param PayerInterface $payer
+     * @param Address $address
+     * @return array
+     */
+    public static function buildCreateDataToSubscription($payer, $address)
+    {
+        $data = self::buildCreateData($payer);
+        unset($data['documents']);
+        $data['document_number'] = (string)$payer->document;
+        $data['address'] = PagarMeAddress::processAddress($address);
+        return $data;
 
     }
 

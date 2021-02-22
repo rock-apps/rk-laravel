@@ -97,7 +97,7 @@ trait HasCategories
      *
      * @return void
      */
-    abstract public static function saved($callback);
+//    abstract public static function saved($callback);
 
     /**
      * Sync model categories.

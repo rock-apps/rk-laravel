@@ -23,6 +23,7 @@ class UserTransformer extends TransformerAbstract
             'name' => (string)$user->name,
             'email' => (string)$user->email,
             'birth_date' => (string)$user->birth_date,
+            'is_support' => (bool)$user->is_support,
             'photo' => (string)$user->photo,
             'document' => (string)$user->document,
             'gender' => (string)$user->gender,

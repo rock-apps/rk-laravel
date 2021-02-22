@@ -56,10 +56,10 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
                 Sentry::capture($this->validationMessages['error.save'], $this->getErrors(), Severity::DEBUG());
             }
             if (\App::environment('testing')) {
-                \var_dump($errors, $options, $this->toArray());
+                \var_dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
             }
             if (\App::runningInConsole()) {
-                \var_dump($errors, $options, $this->toArray());
+                \var_dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
             }
             throw new StoreResourceException($this->validationMessages['error.save'], $this->getErrors());
         }
