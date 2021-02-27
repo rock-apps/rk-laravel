@@ -2,12 +2,6 @@
 
 namespace App\Providers;
 
-use App\Models\Combat;
-use App\Models\Tournament;
-use App\Models\TournamentRegistration;
-use App\Observers\CombatObserver;
-use App\Observers\TournamentObserver;
-use App\Observers\TournamentRegistrationObserver;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider

@@ -33,7 +33,7 @@ class UserControllerTest extends TestCase
      */
     public function testUpdateUser()
     {
-        $user = factory(User::class)->create();
+        $user = factory(\Rockapps\RkLaravel\Models\User::class)->create();
 
         $data = [
             'name' => 'User Teste',

@@ -269,6 +269,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar.',
         'error.not_found' => 'Registro não encontrado.',
+        'email.unique' => 'Este e-mail já foi registrado anteriormente.',
     ];
 
     public function getBalance()

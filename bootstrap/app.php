@@ -39,6 +39,7 @@ require __DIR__.'/environment.php';
 $app->singleton(
     Illuminate\Contracts\Http\Kernel::class,
     App\Http\Kernel::class
+//    \Orchestra\Testbench\Http\Kernel::class
 );
 
 $app->singleton(
@@ -48,7 +49,7 @@ $app->singleton(
 
 $app->singleton(
     Illuminate\Contracts\Debug\ExceptionHandler::class,
-    App\Exceptions\Handler::class
+    \Rockapps\RkLaravel\Exceptions\Handler::class
 );
 
 /*

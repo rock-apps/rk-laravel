@@ -102,7 +102,9 @@ trait ApiCrudTestTrait
         if ($querystring) $querystring = '?' . http_build_query($querystring);
         //parent::setUp();
 
+        /** @var \Illuminate\Foundation\Testing\TestResponse $response */
         $response = $this->jsonUser('GET', $uri . $querystring, [], $user);
+
         $json = $response->decodeResponseJson();
         $this->analyzeJson($response, $status_code === 200 || $force_dump);
 

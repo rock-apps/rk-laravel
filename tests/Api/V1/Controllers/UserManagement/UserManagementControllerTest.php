@@ -25,7 +25,7 @@ class UserManagementControllerTest extends TestCase
 
         $response = $this->get('v1/users', $this->createAuthHeader($this->user_admin));
         $json = $response->assertStatus(200)->decodeResponseJson();
-        $this->assertEquals(User::all()->count(), count($json['data']));;
+        $this->assertEquals(User::all()->count(), count($json['data']));
 
         $response = $this->get('v1/users', $this->createAuthHeader($this->user_regular));
         $json = $response->assertStatus(403)->decodeResponseJson();
@@ -114,7 +114,7 @@ class UserManagementControllerTest extends TestCase
         $response = $this->get('v1/user/roles', $this->createAuthHeader($this->user_admin));
         $json = $response->decodeResponseJson();
         $response->assertStatus(200);
-        $this->assertEquals(Role::all()->count(), count($json['data']));;
+        $this->assertEquals(Role::all()->count(), count($json['data']));
     }
 
     /**

@@ -1,5 +1,6 @@
 <?php namespace Rockapps\RkLaravel\Models;
 
+use Rockapps\RkLaravel\Traits\ModelBaseSave;
 use Rockapps\RkLaravel\Transformers\RoleTransformer;
 use Symfony\Component\Console\Exception\LogicException;
 use Zizaco\Entrust\EntrustRole;
@@ -30,8 +31,13 @@ use Zizaco\Entrust\EntrustRole;
  */
 class Role extends EntrustRole
 {
+    use ModelBaseSave;
 
     public $transformer = RoleTransformer::class;
+
+    protected $rules = [
+        'name' => 'required',
+    ];
 
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar a função.',
@@ -85,7 +91,6 @@ class Role extends EntrustRole
      */
     public static function findOrFailByName($name)
     {
-
         $role = Role::query()->where('name', '=', $name)->get()->first();
         if (!$role) {
 

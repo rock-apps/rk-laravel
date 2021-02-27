@@ -5,6 +5,15 @@ namespace App\Http;
 //use Tymon\JWTAuth\Middleware\RefreshToken;
 //use Tymon\JWTAuth\Middleware\GetUserFromToken;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use Rockapps\RkLaravel\Http\Middleware\Auth\Authenticate;
+use Rockapps\RkLaravel\Http\Middleware\Auth\Permission;
+use Rockapps\RkLaravel\Http\Middleware\Auth\RefreshToken;
+use Rockapps\RkLaravel\Http\Middleware\Auth\Role;
+use Rockapps\RkLaravel\Http\Middleware\EncryptCookies;
+use Rockapps\RkLaravel\Http\Middleware\RedirectIfAuthenticated;
+use Rockapps\RkLaravel\Http\Middleware\SentryContext;
+use Rockapps\RkLaravel\Http\Middleware\UserSuspended;
+use Rockapps\RkLaravel\Http\Middleware\VerifyCsrfToken;
 
 class Kernel extends HttpKernel
 {
@@ -20,7 +29,7 @@ class Kernel extends HttpKernel
         \Illuminate\Foundation\Http\Middleware\CheckForMaintenanceMode::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
         \Illuminate\Foundation\Http\Middleware\TrimStrings::class,
-        \App\Http\Middleware\SentryContext::class,
+        \Rockapps\RkLaravel\Http\Middleware\SentryContext::class,
     ];
 
     /**
@@ -30,11 +39,11 @@ class Kernel extends HttpKernel
      */
     protected $middlewareGroups = [
         'web' => [
-            \App\Http\Middleware\EncryptCookies::class,
+            EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-            \App\Http\Middleware\VerifyCsrfToken::class,
+            VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ],
 
@@ -56,7 +65,7 @@ class Kernel extends HttpKernel
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'bindings' => \Illuminate\Routing\Middleware\SubstituteBindings::class,
         'can' => \Illuminate\Auth\Middleware\Authorize::class,
-        'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
+        'guest' => RedirectIfAuthenticated::class,
         'throttle' => \Dingo\Api\Http\RateLimit\Throttle\Throttle::class,
 
         'jwt.auth' => \Tymon\JWTAuth\Http\Middleware\Authenticate::class,
@@ -64,16 +73,12 @@ class Kernel extends HttpKernel
 //        'jwt.auth' => GetUserFromToken::class,
 //        'jwt.refresh' => RefreshToken::class,
         'jwt.refresh' => 'Tymon\JWTAuth\Middleware\RefreshToken',
-
-        'sentry' => \App\Http\Middleware\SentryContext::class,
-
-        'rk.auth' => \App\Http\Middleware\Auth\Authenticate::class,
-        'rk.refresh' => \App\Http\Middleware\Auth\RefreshToken::class,
-        'user.suspended' => \App\Http\Middleware\UserSuspended::class,
-        'role' => \App\Http\Middleware\Auth\Role::class,
-//        'role' => \Zizaco\Entrust\Middleware\EntrustRole::class,
-        'permission' => \App\Http\Middleware\Auth\Permission::class,
-//        'permission' => \Zizaco\Entrust\Middleware\EntrustPermission::class,
+        'sentry' => \Rockapps\RkLaravel\Http\Middleware\SentryContext::class,
+        'rk.auth' => \Rockapps\RkLaravel\Http\Middleware\Auth\Authenticate::class,
+        'rk.refresh' => \Rockapps\RkLaravel\Http\Middleware\Auth\RefreshToken::class,
+        'user.suspended' => \Rockapps\RkLaravel\Http\Middleware\UserSuspended::class,
+        'role' => \Rockapps\RkLaravel\Http\Middleware\Auth\Role::class,
+        'permission' => \Rockapps\RkLaravel\Http\Middleware\Auth\Permission::class,
         'ability' => \Zizaco\Entrust\Middleware\EntrustAbility::class,
     ];
 }

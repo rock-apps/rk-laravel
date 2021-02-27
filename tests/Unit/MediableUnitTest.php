@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\Post;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
@@ -20,7 +21,7 @@ class MediableUnitTest extends UnitTestCase
 
         $this->assertEquals(0, $post->getMedia()->count());
 
-        $url = Image::storeMediable(self::LOGO_RK_B64, $post)->getFullUrl();
+        $url = Image::storeMediable(Constants::LOGO_RK_B64, $post)->getFullUrl();
         $this->assertStringContainsString('https://', $url);
 
         $post->refresh();

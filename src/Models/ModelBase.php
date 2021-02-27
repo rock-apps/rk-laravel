@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\Exceptions\StoreResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
+use Rockapps\RkLaravel\Traits\ModelBaseSave;
 use Sentry\Severity;
 use Watson\Validating\ValidatingTrait;
 
@@ -24,8 +25,8 @@ use Watson\Validating\ValidatingTrait;
  */
 class ModelBase extends \Illuminate\Database\Eloquent\Model
 {
-    use ValidatingTrait;
     use Filterable;
+    use ModelBaseSave;
 
     protected $rules = [];
     protected $validationMessages = [
