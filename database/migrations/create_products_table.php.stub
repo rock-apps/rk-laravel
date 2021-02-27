@@ -33,8 +33,11 @@ class CreateProductsTable extends Migration
 
             $table->decimal('unit_value')->default(0);
 
+            $table->string('apple_product_id')->nullable();
+            $table->string('google_product_id')->nullable();
+
             $table->integer('company_id')->unsigned()->index()->nullable();
-            $table->foreign('company_id')->references('id')->on('companies');
+//            $table->foreign('company_id')->references('id')->on('companies');
 
             $table->integer('category_id')->unsigned()->index()->nullable();
             $table->foreign('category_id')->references('id')->on('categories');

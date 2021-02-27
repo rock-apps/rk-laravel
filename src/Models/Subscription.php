@@ -161,7 +161,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'gateway' => 'required|in:PAGARME,MANUAL,BALANCE,APPLE,GOOGLE',
         'comments_operator' => 'nullable|string',
         'plan_id' => 'required|numeric|exists:plans,id',
-        'address_id' => 'nullable|numeric|exists:plans,id',
+        'address_id' => 'nullable|numeric|exists:addresses,id',
         'subscriber_type' => 'required|string',
         'subscriber_id' => 'required|numeric',
         'subscribed_at' => 'nullable|date',

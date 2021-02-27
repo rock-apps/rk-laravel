@@ -75,8 +75,6 @@ class SubscriptionController extends ControllerBase
      *
      * @param SubscriptionSaveRequest $request
      * @return \Illuminate\Http\JsonResponse
-     * @throws \Illuminate\Container\EntryNotFoundException
-     * @throws \SM\SMException
      * @transformer \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
      */
     public function store(SubscriptionSaveRequest $request)
@@ -147,6 +145,7 @@ class SubscriptionController extends ControllerBase
         $subscription->credit_card_id = $card->id;
         $subscription->subscriber_type = config('rk-laravel.user.model', User::class);
         $subscription->subscriber_id = $user->id;
+        $subscription->address_id =  $user->address ? $user->address->id : null;
         $subscription->save();
 
         \DB::commit();
