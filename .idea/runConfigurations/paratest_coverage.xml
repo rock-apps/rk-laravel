@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="paratest" type="BatchConfigurationType" factoryName="Batch">
+  <configuration default="false" name="paratest coverage" type="BatchConfigurationType" factoryName="Batch">
     <module name="rk-laravel" />
     <option name="INTERPRETER_OPTIONS" value="" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />

@@ -88,6 +88,10 @@ use Spatie\MediaLibrary\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereVariationProperty($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereVariationValue($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereWeight($value)
+ * @property string|null $apple_product_id
+ * @property string|null $google_product_id
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereAppleProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereGoogleProductId($value)
  */
 class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
