@@ -17,6 +17,7 @@ $api->version('v1', function (Router $api) {
             Api::userLogged($api);
             Api::users($api);
             Api::addresses($api);
+            Api::categories($api);
 
             $api->get('refresh', ['middleware' => 'rk.refresh', response()->json(['message' => 'Refreshed.'])]);
         });
