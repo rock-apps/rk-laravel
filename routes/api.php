@@ -19,6 +19,7 @@ $api->version('v1', function (Router $api) {
             Api::addresses($api);
             Api::categories($api);
             Api::bankAccounts($api);
+            Api::configuration($api);
 
             $api->get('refresh', ['middleware' => 'rk.refresh', response()->json(['message' => 'Refreshed.'])]);
         });
