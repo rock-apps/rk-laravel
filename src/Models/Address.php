@@ -3,10 +3,10 @@
 namespace Rockapps\RkLaravel\Models;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\GoogleMapsGeoDecode;
 use Rockapps\RkLaravel\ModelFilters\AddressFilter;
+use Rockapps\RkLaravel\Traits\Auditable;
 
 /**
  * Rockapps\RkLaravel\Models\Address
@@ -154,13 +154,12 @@ class Address extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     public function setDefault()
     {
-        $addresses = Address::whereRelatedId($this->related_id)
+        Address::whereRelatedId($this->related_id)
             ->whereRelatedType($this->related_type)
-            ->get();
-        foreach ($addresses as $address) {
-            $address->default = false;
-            $address->save();
-        }
+            ->update([
+                'default' => false
+            ]);
+
         $this->default = true;
         return $this->save();
     }

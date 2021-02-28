@@ -55,7 +55,7 @@ class AddressController extends ControllerBase
                 $address->related_type = $request->get('related_type');
             } else {
                 $address->related_id = $user->id;
-                $address->related_type = config('rk-laravel.user.model',User::class);
+                $address->related_type = config('rk-laravel.user.model', User::class);
             }
         }
         $address->save();
@@ -130,17 +130,18 @@ class AddressController extends ControllerBase
     /**
      * Set default address
      *
-     * Cliente define o cartão de crédito parão para transações
+     * Cliente define o endereço parão para transações
      *
      * @authenticated
      * @transformer \Rockapps\RkLaravel\Transformers\AddressTransformer
-     * @queryParam id required The id of the order.
+     * @queryParam id required The id of the address.
      * @param int $id
      * @return \Illuminate\Http\JsonResponse
      * @throws Exception
      */
     public function setDefault($id)
     {
+        /** @var Address $address */
         $address = Address::filter()->where('id', $id)->firstOrFail();
         $address->setDefault();
 
