@@ -1,20 +1,34 @@
 <?php
 
 use Dingo\Api\Routing\Router;
+use Rockapps\RkLaravel\Routes\Api;
+
 /** @var Router $api */
 $api = app(Router::class);
-
 
 $api->version('v1', function (Router $api) {
 
     $api->group(['middleware' => ['sentry', 'user.suspended']], function (Router $api) {
 
-        \Rockapps\RkLaravel\Routes\Api::auth($api);
+        Api::auth($api);
 
         $api->group(['middleware' => ['rk.auth']], function (Router $api) {
 
+            Api::userLogged($api);
+            Api::users($api);
+
             $api->get('refresh', ['middleware' => 'rk.refresh', response()->json(['message' => 'Refreshed.'])]);
         });
+
+
+        $api->group(['middleware' => ['role:admin']], function (Router $api) {
+            Api::categoriesAdmin($api);
+            Api::parametersAdmin($api);
+            Api::usersAdmin($api);
+            Api::paymentsAdmin($api);
+            Api::mediasAdmin($api);
+        });
+
     });
     $api->get('lab', function () {
         dd(123);

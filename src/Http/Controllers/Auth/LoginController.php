@@ -2,13 +2,13 @@
 
 namespace Rockapps\RkLaravel\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
+use Rockapps\RkLaravel\Http\Controllers\BaseController;
 use Rockapps\RkLaravel\Models\User;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
-class LoginController extends Controller
+class LoginController extends BaseController
 {
     /*
     |--------------------------------------------------------------------------

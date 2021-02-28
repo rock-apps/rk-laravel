@@ -2,17 +2,9 @@
 
 namespace App\Http;
 
-//use Tymon\JWTAuth\Middleware\RefreshToken;
-//use Tymon\JWTAuth\Middleware\GetUserFromToken;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
-use Rockapps\RkLaravel\Http\Middleware\Auth\Authenticate;
-use Rockapps\RkLaravel\Http\Middleware\Auth\Permission;
-use Rockapps\RkLaravel\Http\Middleware\Auth\RefreshToken;
-use Rockapps\RkLaravel\Http\Middleware\Auth\Role;
 use Rockapps\RkLaravel\Http\Middleware\EncryptCookies;
 use Rockapps\RkLaravel\Http\Middleware\RedirectIfAuthenticated;
-use Rockapps\RkLaravel\Http\Middleware\SentryContext;
-use Rockapps\RkLaravel\Http\Middleware\UserSuspended;
 use Rockapps\RkLaravel\Http\Middleware\VerifyCsrfToken;
 
 class Kernel extends HttpKernel
@@ -69,10 +61,7 @@ class Kernel extends HttpKernel
         'throttle' => \Dingo\Api\Http\RateLimit\Throttle\Throttle::class,
 
         'jwt.auth' => \Tymon\JWTAuth\Http\Middleware\Authenticate::class,
-//        'jwt.auth' => 'Tymon\JWTAuth\Middleware\GetUserFromToken',
-//        'jwt.auth' => GetUserFromToken::class,
-//        'jwt.refresh' => RefreshToken::class,
-        'jwt.refresh' => 'Tymon\JWTAuth\Middleware\RefreshToken',
+        'jwt.refresh' => \Tymon\JWTAuth\Http\Middleware\RefreshToken::class,
         'sentry' => \Rockapps\RkLaravel\Http\Middleware\SentryContext::class,
         'rk.auth' => \Rockapps\RkLaravel\Http\Middleware\Auth\Authenticate::class,
         'rk.refresh' => \Rockapps\RkLaravel\Http\Middleware\Auth\RefreshToken::class,

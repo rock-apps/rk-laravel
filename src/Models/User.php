@@ -235,6 +235,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
 
     protected $casts = [
         'is_support' => 'bool',
+        'verified' => 'bool',
         'suspended' => 'bool',
     ];
 

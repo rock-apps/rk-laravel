@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
+use Rockapps\RkLaravel\Http\Controllers\BaseController;
 
-class ForgotPasswordController extends Controller
+class ForgotPasswordController extends BaseController
 {
     /*
     |--------------------------------------------------------------------------

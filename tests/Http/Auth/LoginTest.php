@@ -1,14 +1,32 @@
 <?php
 
-namespace Rockapps\RkLaravel\Tests\Http;
+namespace Rockapps\RkLaravel\Tests\Http\Auth;
 
+use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
+use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Auth;
+use Rockapps\RkLaravel\Tests\RequestTestCase;
 
-class LoginTest extends \Rockapps\RkLaravel\Tests\HttpTestCase
+class LoginTest extends RequestTestCase
 {
     use RefreshDatabase;
+    use ApiCrudTestTrait;
+    use MigrationTestTrait;
+
+    /* @var \Illuminate\Database\Eloquent\Model|User */
+    public $user;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->setupMigration('/../..');
+
+        (new \RkRoleTableSeeder())->run();
+        (new \RkParameterSeeder())->run();
+
+        $this->user = factory(User::class)->create(['email' => 'test@email.com', 'password' => '123456']);
+    }
 
     public function testUserCanViewALoginForm()
     {
@@ -77,7 +95,7 @@ class LoginTest extends \Rockapps\RkLaravel\Tests\HttpTestCase
         $user = $user->fresh();
 
         $response->assertRedirect($this->successfulLoginRoute());
-        $response->assertCookie(Auth::guard('web')->getRecallerName(), vsprintf('%s|%s|%s', [
+        $response->assertCookie(\Auth::guard('web')->getRecallerName(), vsprintf('%s|%s|%s', [
             $user->id,
             $user->getRememberToken(),
             $user->password,
@@ -181,10 +199,4 @@ class LoginTest extends \Rockapps\RkLaravel\Tests\HttpTestCase
         return sprintf('/^%s$/', str_replace('\:seconds', '\d+', preg_quote(__('auth.throttle'), '/')));
     }
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        (new \RkRoleTableSeeder())->run();
-        (new \RkParameterSeeder())->run();
-    }
 }

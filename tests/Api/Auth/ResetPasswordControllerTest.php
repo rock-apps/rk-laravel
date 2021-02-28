@@ -1,27 +1,35 @@
 <?php
 
-namespace App\Functional\Api\V1\Controllers\Auth;
+namespace Rockapps\RkLaravel\Tests\Api\Auth;
 
-use App\Models\User;
-use App\TestCase;
 use Carbon\Carbon;
-use Config;
 use DB;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
+use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
+use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Tests\RequestTestCase;
 
-class ResetPasswordControllerTest extends TestCase
+class ResetPasswordControllerTest extends RequestTestCase
 {
-    use DatabaseMigrations;
+    use RefreshDatabase;
+    use ApiCrudTestTrait;
+    use MigrationTestTrait;
 
     public function setUp(): void
     {
         parent::setUp();
+        $this->setupMigration('/../..');
+
+        (new \RkRoleTableSeeder())->run();
 
         $user = new User([
-            'name' => 'Test User',
+            'name' => 'Testa',
             'email' => 'test@email.com',
             'password' => '123456'
         ]);
+
         $user->save();
 
         DB::table('password_resets')->insert([

@@ -1,10 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace Rockapps\RkLaravel\Http\Controllers;
 
-use Illuminate\Http\Request;
 
-class HomeController extends Controller
+class HomeBaseController extends BaseController
 {
     /**
      * Create a new controller instance.

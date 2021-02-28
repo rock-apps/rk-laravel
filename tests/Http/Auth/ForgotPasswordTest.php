@@ -1,14 +1,33 @@
 <?php
 
-namespace Rockapps\RkLaravel\Tests\Http;
+namespace Rockapps\RkLaravel\Tests\Http\Auth;
 
+use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
+use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Notifications\UserResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Tests\RequestTestCase;
 
-class ForgotPasswordTest extends \Rockapps\RkLaravel\Tests\HttpTestCase
+class ForgotPasswordTest extends RequestTestCase
 {
+
     use RefreshDatabase;
+    use ApiCrudTestTrait;
+    use MigrationTestTrait;
+
+    /* @var \Illuminate\Database\Eloquent\Model|User */
+    public $user;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->setupMigration('/../..');
+
+        (new \RkRoleTableSeeder())->run();
+
+        $this->user = factory(User::class)->create(['email' => 'test@email.com', 'password' => '123456']);
+    }
 
     protected function passwordRequestRoute()
     {
@@ -32,6 +51,7 @@ class ForgotPasswordTest extends \Rockapps\RkLaravel\Tests\HttpTestCase
 
     public function testUserCanViewAnEmailPasswordForm()
     {
+
         $response = $this->get($this->passwordRequestRoute());
 
         $response->assertSuccessful();

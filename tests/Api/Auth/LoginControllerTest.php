@@ -1,64 +1,62 @@
 <?php
 
-namespace Rockapps\RkLaravel\Tests\Functional\Api\V1\Controllers\Auth;
+namespace Rockapps\RkLaravel\Tests\Api\Auth;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
+use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\User;
-use Rockapps\RkLaravel\Tests\UnitTestCase;
+use Rockapps\RkLaravel\Tests\RequestTestCase;
 
-class LoginControllerTest extends UnitTestCase
+class LoginControllerTest extends RequestTestCase
 {
     use RefreshDatabase;
+    use ApiCrudTestTrait;
+    use MigrationTestTrait;
 
-    public function setUp() : void
+    /* @var \Illuminate\Database\Eloquent\Model|User */
+    public $user;
+
+    public function setUp(): void
     {
         parent::setUp();
+        $this->setupMigration('/../..');
 
-        $user = new User([
-            'name' => 'Testa',
-            'email' => 'test@email.com',
-            'password' => '123456'
-        ]);
+        (new \RkRoleTableSeeder())->run();
 
-        $user->save();
+        $this->user = factory(User::class)->create(['email' => 'test@email.com', 'password' => '123456']);
     }
 
     public function testLoginSuccessfully()
     {
-        $response = $this->post('v1/auth/login', [
+        $this->callStoreByUri($this->user,200,'v1/auth/login', [
             'email' => 'test@email.com',
             'password' => '123456'
-        ]);
-
-        $json = $response->decodeResponseJson();
-
-        $response->assertJson([
+        ])->assertJson([
             'status' => 'ok'
         ])->assertJsonStructure([
             'status',
             'token',
+            'user',
             'expires_in'
         ])->isOk();
     }
 
     public function testLoginSuspendedError()
     {
-        $data = [
+        factory(User::class)->create([
             'name' => $this->faker->name,
-            'email' => $this->faker->unique()->safeEmail,
+            'email' => 'a@a.com',
             'password' => '123456',
-            'suspended' => User::SUSPENDED_USER
-        ];
-
-        $user = new User($data);
-        $user->save();
-
-        $request = $this->post('v1/auth/login', [
-            'email' => $data['email'],
-            'password' => $data['password'],
+            'suspended' => 1
         ]);
-        $json = $request->decodeResponseJson();
-        $request->assertStatus(403);
+
+        $this->post('v1/auth/login', [
+            'email' => 'a@a.com',
+            'password' => '123456',
+        ])
+            ->assertJsonFragment(['message'=>'User is suspended. Please, contact our support.'])
+            ->assertStatus(403);
     }
 
     public function testLoginWithReturnsWrongCredentialsError()

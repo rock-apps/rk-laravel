@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
-use App\Models\User;
+use Rockapps\RkLaravel\Http\Controllers\BaseController;
+use Rockapps\RkLaravel\Models\User;
 
-class ActivateEmailController extends Controller
+class ActivateEmailController extends BaseController
 {
     /**
      * Create a new controller instance.

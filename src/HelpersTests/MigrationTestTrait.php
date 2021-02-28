@@ -65,6 +65,7 @@ trait MigrationTestTrait
         (new \CreateParametersTable)->up();
         (new \CreateStateHistoryTable)->up();
         (new \CreateUsersTable)->up();
+        (new \CreatePasswordResetsTable)->up();
         (new \EntrustSetupTables)->up();
         (new \CreateCreditCardsTable)->up();
         (new \CreateBankAccountsTable)->up();

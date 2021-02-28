@@ -53,11 +53,12 @@ class UserController extends ControllerBase
         $user = new User($request->all());
         $user->save();
 
-        foreach ($request->get('roles') as $role => $has_role) {
+        foreach ($request->get('roles',[]) as $role => $has_role) {
             if (!$has_role) continue;
             $role = Role::findOrFailByName($role);
             $user->attachRole($role);
         }
+        $user->refresh();
 
         $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 201, $transformer);
@@ -106,7 +107,7 @@ class UserController extends ControllerBase
 
         $user->save();
 
-        foreach ($request->get('roles') as $role => $add_role) {
+        foreach ($request->get('roles',[]) as $role => $add_role) {
             $role = Role::findOrFailByName($role);
             $user->detachRole($role);
             if ($add_role) {
@@ -164,7 +165,7 @@ class UserController extends ControllerBase
         }
 
         if (!$user->hasRole($role->name)) {
-            $user->attachRole($role);
+            $user->attachRole($role->id);
         }
 
         $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
@@ -197,6 +198,7 @@ class UserController extends ControllerBase
         $user->detachRole($role);
 
         $user->save();
+        $user->refresh();
 
         $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 200, $transformer);

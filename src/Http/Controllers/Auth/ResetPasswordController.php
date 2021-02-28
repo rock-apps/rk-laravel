@@ -2,13 +2,13 @@
 
 namespace Rockapps\RkLaravel\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Foundation\Auth\ResetsPasswords;
 use Illuminate\Support\Str;
+use Rockapps\RkLaravel\Http\Controllers\BaseController;
 use Rockapps\RkLaravel\Models\User;
 
-class ResetPasswordController extends Controller
+class ResetPasswordController extends BaseController
 {
     /*
     |--------------------------------------------------------------------------

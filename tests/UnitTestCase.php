@@ -2,11 +2,13 @@
 
 namespace Rockapps\RkLaravel\Tests;
 
+use Illuminate\Foundation\Testing\WithFaker;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\RkLaravelServiceProvider;
 
 class UnitTestCase extends \Orchestra\Testbench\TestCase
 {
+    use WithFaker;
     use MigrationTestTrait;
 
     public function getEnvironmentSetUp($app)

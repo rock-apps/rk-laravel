@@ -2,10 +2,9 @@
 
 namespace Rockapps\RkLaravel\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use Rockapps\RkLaravel\Http\Controllers\BaseController;
 
-class PasswordChangedController extends Controller
+class PasswordChangedController extends BaseController
 {
     /**
      * Create a new controller instance.

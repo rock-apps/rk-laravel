@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\WithFaker;
 use Rockapps\RkLaravel\HelpersTests\ApiTestCase as RkApiTestCase;
 use Throwable;
 
-abstract class ApiTestCase extends RkApiTestCase
+abstract class RequestTestCase extends RkApiTestCase
 {
     use WithFaker;
 

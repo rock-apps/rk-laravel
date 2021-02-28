@@ -175,6 +175,7 @@ class AuthController extends ControllerBase
      * @param oAuthRequest $request
      * @param $provider
      * @return JsonResponse
+     * @throws \Exception
      */
     public function oauth(oAuthRequest $request, $provider)
     {
@@ -333,13 +334,6 @@ class AuthController extends ControllerBase
         } else {
             throw new ResourceException("Não é permitido se cadastrar com esse perfil ($role)");
         }
-
-//        /** @var User $refereer */
-//        $refereer = User::where('invitation_code', Str::upper($request->get('refereer_code')))->first();
-//        if ($refereer) {
-//            $user->refereer_id = $refereer->id;
-//            $user->save();
-//        }
 
         $notification = config('rk-laravel.sign_up.user_activation_notification');
         if ($notification) {

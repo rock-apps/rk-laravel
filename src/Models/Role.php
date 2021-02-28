@@ -1,5 +1,6 @@
 <?php namespace Rockapps\RkLaravel\Models;
 
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Traits\ModelBaseSave;
 use Rockapps\RkLaravel\Transformers\RoleTransformer;
 use Symfony\Component\Console\Exception\LogicException;
@@ -31,10 +32,10 @@ use Zizaco\Entrust\EntrustRole;
  */
 class Role extends EntrustRole
 {
-    use ModelBaseSave;
+//    use ModelBaseSave;
 
     public $transformer = RoleTransformer::class;
-
+    protected $table = 'roles';
     protected $rules = [
         'name' => 'required',
     ];
@@ -43,6 +44,7 @@ class Role extends EntrustRole
         'error.save' => 'Erro ao salvar a função.',
         'error.not_found' => 'Função não encontrada.',
     ];
+
 
     /**
      * @param $name
@@ -91,9 +93,8 @@ class Role extends EntrustRole
      */
     public static function findOrFailByName($name)
     {
-        $role = Role::query()->where('name', '=', $name)->get()->first();
+        $role = Role::whereName($name)->first();
         if (!$role) {
-
             throw (new \Illuminate\Database\Eloquent\ModelNotFoundException)->setModel(
                 get_class(new Role()), $name
             );
@@ -101,19 +102,18 @@ class Role extends EntrustRole
         return $role;
     }
 
-    public function transform($transformer = null, $keep_data_index = false)
-    {
-        if (!$transformer) {
-            $transformer = $this->transformer;
-        }
 
-        $transformation = fractal($this, new $transformer);
-        $data = $transformation->toArray();
-        if ($keep_data_index) {
-            return $data;
-        } else {
-            return $data['data'];
-        }
+    public static function boot()
+    {
+        parent::boot();
+        self::creating(function (Role $role) {
+            $role_exist = Role::where('user_id', $role->user_id)
+                ->where('role_id', $role->role_id)
+                ->count();
+            if ($role_exist) {
+                throw new ResourceException('Este usuário já possui este perfil de acesso');
+            }
+        });
     }
 
     /**

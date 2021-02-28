@@ -27,6 +27,9 @@ trait ModelBaseSave
         }
 
         if (!$validated || $errors->isNotEmpty() || $this->isInvalid() || !$parent_save) {
+
+            dd($validated , $errors->getMessages() , $this->isInvalid() , !$parent_save);
+
             if (\DB::transactionLevel()) {
                 \DB::rollBack();
             }
@@ -34,10 +37,10 @@ trait ModelBaseSave
                 Sentry::capture($this->validationMessages['error.save'], $this->getErrors(), Severity::DEBUG());
             }
             if (\App::environment('testing')) {
-                \var_dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
+                dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
             }
             if (\App::runningInConsole()) {
-                \var_dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
+                dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
             }
             throw new StoreResourceException($this->validationMessages['error.save'], $this->getErrors());
         }

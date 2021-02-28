@@ -5,12 +5,28 @@ namespace Rockapps\RkLaravel\Tests\Http;
 use Rockapps\RkLaravel\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Tests\RequestTestCase;
 
-class ResetPasswordTest extends \Rockapps\RkLaravel\Tests\HttpTestCase
-
+class ResetPasswordTest extends RequestTestCase
 {
-    use RefreshDatabase;
 
+    use RefreshDatabase;
+    use \Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
+    use \Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
+
+    /* @var \Illuminate\Database\Eloquent\Model|User */
+    public $user;
+
+    public function setUp(): void
+{
+    parent::setUp();
+    $this->setupMigration('/../..');
+
+    (new \RkRoleTableSeeder())->run();
+    (new \RkParameterSeeder())->run();
+
+    $this->user = factory(User::class)->create(['email' => 'test@email.com', 'password' => '123456']);
+}
     protected function getValidToken($user)
     {
         return \Password::broker()->createToken($user);
