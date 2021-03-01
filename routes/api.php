@@ -20,12 +20,15 @@ $api->version('v1', function (Router $api) {
             Api::categories($api);
             Api::bankAccounts($api);
             Api::configuration($api);
+            Api::comments($api);
+            Api::chats($api);
 
             $api->get('refresh', ['middleware' => 'rk.refresh', response()->json(['message' => 'Refreshed.'])]);
         });
 
 
         $api->group(['middleware' => ['role:admin']], function (Router $api) {
+            Api::commentsAdmin($api);
             Api::categoriesAdmin($api);
             Api::parametersAdmin($api);
             Api::usersAdmin($api);

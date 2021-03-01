@@ -8,6 +8,7 @@ use Musonza\Chat\Models\Message;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Chat;
+use Rockapps\RkLaravel\Transformers\ChatConversationTransformer;
 
 /**
  * @group Chat
@@ -102,9 +103,10 @@ class ChatController extends ControllerBase
     public function index()
     {
         $user = Auth::getUser();
-        $conversations = \Chat::conversations()->setUser($user)->get();
+        /** @var \Illuminate\Pagination\LengthAwarePaginator $conversations */
+        $conversations =collect(\Chat::conversations()->setUser($user)->get()->items());
 
-        return $this->showAll($conversations, 200, config('rk-laravel.chat.chat_conversation_transformer'));
+        return $this->showAll($conversations, 200, config('rk-laravel.chat.chat_conversation_transformer', ChatConversationTransformer::class));
     }
 
 }

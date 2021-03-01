@@ -27,7 +27,7 @@ return [
         'two_factor_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,
     ],
     'chat' => [
-        'trigger_events' => false,
+        'trigger_events' => true,
         'user_model' => User::class,
         'event_chat_message_sent' => ChatMessageSent::class,
         'chat_message_transformer' => ChatMessageTransformer::class,

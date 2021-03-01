@@ -9,12 +9,13 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Musonza\Chat\Models\Message;
 use Musonza\Chat\Models\MessageNotification;
+use Rockapps\RkLaravel\Transformers\ChatMessageTransformer;
 
 class ChatMessageSent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    private $message;
+    public $message;
 
     public function __construct(Message $message)
     {
@@ -38,7 +39,7 @@ class ChatMessageSent implements ShouldBroadcast
      */
     public function broadcastWith()
     {
-        $transformer = config('rk-laravel.chat.chat_message_transformer');
+        $transformer = config('rk-laravel.chat.chat_message_transformer', ChatMessageTransformer::class);
         return fractal($this->message, new $transformer())->toArray()['data'];
     }
 

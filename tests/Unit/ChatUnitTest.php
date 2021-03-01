@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Events\ChatMessageSent;
 use Rockapps\RkLaravel\Helpers\Chat;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
@@ -16,6 +17,11 @@ class ChatUnitTest extends UnitTestCase
     {
         $user1 = \factory(User::class)->create();
         $user2 = \factory(User::class)->create();
+
+        app()['config']->set('rk-laravel.chat.trigger_events', true);
+        app()['config']->set('musonza_chat.broadcasts', true);
+        // O musonsa executaessa função de replace
+        $this->expectsEvents(str_replace('\\', '.', \Rockapps\RkLaravel\Events\ChatMessageSent::class));
 
         $room = Chat::createConversation("CANAL1", "Chat Canal 1", null, [$user1]);
         $this->assertDatabaseHas('mc_conversations', ['id' => $room->id]);

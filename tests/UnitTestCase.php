@@ -19,6 +19,8 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
 
     public function setupConfig($app)
     {
+        $app['config']->set('rk-laravel', include(__DIR__ . '/../config/rk-laravel.php'));
+
         $state_machine = [];
         foreach (glob(__DIR__ . '/../src/Traits/States/*.php') as $file) {
             $class = basename($file, '.php');
