@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Notifications\UserSignUpToken;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
 class UserMeControllerTest extends RequestTestCase
@@ -49,10 +50,37 @@ class UserMeControllerTest extends RequestTestCase
         $this->callUpdateByUri($this->user, 200, 'v1/user/me', array_merge($data, ['password' => 'secretnovo']))
             ->assertJson(['data' => $data]);
 
-        $response = $this->post('v1/auth/login', [
+        $this->post('v1/auth/login', [
             'email' => 'user@emailupdate.com',
             'password' => 'secretnovo'
         ]);
+
+    }
+
+
+    public function testSignUpToken()
+    {
+        $user = $this->user;
+
+        $this->expectsNotification($user, UserSignUpToken::class);
+
+        $this->callStoreByUri($user, 200, 'v1/user/send-signup-token-email')
+            ->assertOk();
+
+        $this->callUpdateByUri($user, 422, 'v1/user/validate-signup-token', [
+            'signup_token' => 12345
+        ])
+            ->assertJsonFragment(['message' => 'Código de verificação incorreto']);
+
+        $user->refresh();
+
+        $this->callUpdateByUri($user, 200, 'v1/user/validate-signup-token', [
+            'signup_token' => $user->signup_token
+        ])
+            ->assertOk();
+
+        $user->refresh();
+        $this->assertNull($user->signup_token);
 
     }
 }

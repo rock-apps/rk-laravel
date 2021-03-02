@@ -173,6 +173,8 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @method static Builder|User whereHandcap($value)
  * @property int $is_support
  * @method static Builder|User whereIsSupport($value)
+ * @property string|null $signup_token
+ * @method static Builder|User whereSignupToken($value)
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
 {
@@ -367,6 +369,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     {
         if (!$this->id) {
             $this->verification_token = Str::random(32);
+            $this->signup_token = mt_rand(1000, 9999);
         }
         // check for overrides, then remove any empty rules
         $rules = (empty($rules)) ? $this->rules : $rules;

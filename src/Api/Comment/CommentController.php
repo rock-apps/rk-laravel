@@ -99,8 +99,8 @@ class CommentController extends ControllerBase
     public function store(CommentSaveRequest $request)
     {
         $comment = new Comment($request->all());
-        if (!$request->get('commenter_id')) $comment->commenter_id = $request->get('commenter_id');
-        if (!$request->get('commenter_type')) $comment->commenter_type = $request->get('commenter_type');
+        $comment->commenter_id = \Auth::getUser()->id;
+        $comment->commenter_type = get_class(\Auth::getUser());
         $comment->save();
 
         return $this->showOne($comment, 201, CommentTransformer::class);

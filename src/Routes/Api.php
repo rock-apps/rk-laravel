@@ -52,6 +52,9 @@ class Api
         $api->post('user/invite', $class . '@invite');
         $api->post('user/device/{registration_id}', $class . '@addDevice');
         $api->delete('user/device/{registration_id}', $class . '@removeDevice');
+        $api->put('user/validate-signup-token', $class . '@validateSignUpToken');
+        $api->post('user/send-signup-token-email', $class . '@sendSignUpTokenEmail');
+        $api->post('user/send-activation-email', $class . '@sendActivationEmail');
     }
 
     public static function system(Router $api, $class = SystemController::class)

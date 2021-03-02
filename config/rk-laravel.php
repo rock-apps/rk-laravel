@@ -23,6 +23,7 @@ return [
     'sign_up' => [
         'allowed_roles' => ['customer'],
         'user_activation_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,
+        'user_signup_token_notification' => \Rockapps\RkLaravel\Notifications\UserSignUpToken::class,
         'two_factor_enabled' => false,
         'two_factor_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,
     ],

@@ -8,10 +8,13 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Models\UserDevice;
+use Rockapps\RkLaravel\Notifications\UserEmailActivation;
 use Rockapps\RkLaravel\Notifications\UserInvite;
+use Rockapps\RkLaravel\Notifications\UserSignUpToken;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Throwable;
 
@@ -23,6 +26,29 @@ use Throwable;
  */
 class UserLoggedController extends ControllerBase
 {
+    /**
+     * Validate user's SignUp token
+     *
+     * @param ValidateSignUpTokenRequest $request
+     * @return JsonResponse
+     */
+    public function validateSignUpToken(ValidateSignUpTokenRequest $request)
+    {
+        $user = Auth::getUser();
+
+        if ($user->signup_token !== (string)$request->get('signup_token')) {
+            throw new ResourceException(__('Código de verificação incorreto'));
+        }
+
+        $user->signup_token = null;
+        $user->save();
+
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
+
+        return $this->showOne($user, 200, $transformer);
+
+    }
+
     /**
      * Add user device
      *
@@ -76,7 +102,7 @@ class UserLoggedController extends ControllerBase
             ->whereRegistrationId($registration_id)
             ->first();
 
-        if($device) $device->delete();
+        if ($device) $device->delete();
 
         return $this->successDelete();
     }
@@ -118,7 +144,7 @@ class UserLoggedController extends ControllerBase
 
         $notification = config('rk-laravel.sign_up.user_activation_notification');
         if ($notification && $send_activation_email) {
-            \Notification::send([$user], new $notification($user));
+            $user->notify(new $notification($user));
         }
 
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
@@ -140,9 +166,35 @@ class UserLoggedController extends ControllerBase
         $user = Auth::getUser();
         $user->verification_token = Str::random(32);
         $user->save();
-        $notification = config('rk-laravel.sign_up.user_activation_notification');
-        if ($notification && ($user->email !== $request->get('email'))) {
-            \Notification::send([$user], new $notification($user));
+        $notification = config('rk-laravel.sign_up.user_activation_notification', UserEmailActivation::class);
+        if ($notification) {
+            $user->notify(new $notification($user));
+        }
+
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
+
+        return $this->showOne($user, 200, $transformer);
+    }
+
+    /**
+     * Send SignUp Token Email
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
+     * @param Request $request
+     * @return JsonResponse
+     * @authenticated
+     */
+    public function sendSignUpTokenEmail(Request $request)
+    {
+        /** @var User $user */
+        $user = Auth::getUser();
+        if (!$user->signup_token) {
+            $user->signup_token = mt_rand(1000, 9999);
+            $user->save();
+        }
+        $notification = config('rk-laravel.sign_up.user_signup_token_notification', UserSignUpToken::class);
+        if ($notification) {
+            $user->notify(new $notification($user));
         }
 
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);

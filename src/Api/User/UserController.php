@@ -163,10 +163,12 @@ class UserController extends ControllerBase
         if (!$role) {
             $role = Role::findOrFailByName($role_id);
         }
-
         if (!$user->hasRole($role->name)) {
             $user->attachRole($role->id);
         }
+
+        # O pacote Entrust cria cache em cima das roles. É necessário limpar.
+        \Artisan::call('cache:clear');
 
         $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 201, $transformer);
@@ -198,6 +200,9 @@ class UserController extends ControllerBase
         $user->detachRole($role);
 
         $user->save();
+        # O pacote Entrust cria cache em cima das roles. É necessário limpar.
+        \Artisan::call('cache:clear');
+
         $user->refresh();
 
         $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;

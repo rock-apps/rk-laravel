@@ -111,6 +111,7 @@ class AuthController extends ControllerBase
         $user_class = config('rk-laravel.user.model', User::class);
         $mobile = str_replace(['+', '-'], '', filter_var($request->get('mobile'), FILTER_SANITIZE_NUMBER_INT));
 
+        /** @var User $user */
         $user = ($user_class)::where('mobile', $mobile)
             ->orWhere('telephone', $mobile)
             ->first();
@@ -125,7 +126,7 @@ class AuthController extends ControllerBase
         $notification = config('rk-laravel.sign_up.two_factor_notification', TwoFactorToken::class);
 
         if ($notification) {
-            \Notification::send([$user], new $notification());
+            $user->notify(new $notification());
         }
 
         return $this->successResponseOk();
@@ -155,6 +156,10 @@ class AuthController extends ControllerBase
         $user->two_factor_token = null;
         $user->save();
         $transformer = config('rk-laravel.user.transformer', \Rockapps\RkLaravel\Transformers\UserTransformer::class);
+
+        $user->verification_token = null;
+        $user->signup_token = null;
+        $user->save();
 
         $token = \Auth::tokenById($user->id);
 
@@ -337,16 +342,18 @@ class AuthController extends ControllerBase
 
         $notification = config('rk-laravel.sign_up.user_activation_notification');
         if ($notification) {
-            \Notification::send([$user], new $notification($user));
+            $user->notify(new $notification($user));
         }
 
         \DB::commit();
+
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
         $token = $JWTAuth->fromUser($user);
         return $this->successResponse([
             'status' => 'ok',
             'token' => $token,
-            'user' => $user->transform()
+            'user' => $user->transform($transformer)
         ], 201);
     }
 }
