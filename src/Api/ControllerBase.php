@@ -12,6 +12,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\Validator;
 use JWTAuth;
 use Rockapps\RkLaravel\Exceptions\RequestValidationException;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Models\User;
@@ -180,6 +181,9 @@ class ControllerBase extends BaseController
             if ($elements[1] === 'Models') {
                 $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
             } else {
+                if(!is_object($data->first())){
+                    throw new ResourceException('Página inválida');
+                }
                 $elements = explode('\\', get_class($data->first()));
                 $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
             }
