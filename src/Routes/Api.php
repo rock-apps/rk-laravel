@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Routes;
 
 use Dingo\Api\Routing\Router;
 use Rockapps\RkLaravel\Api\Address\AddressController;
+use Rockapps\RkLaravel\Api\Audit\AuditController;
 use Rockapps\RkLaravel\Api\Auth\AuthController;
 use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
 use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
@@ -61,6 +62,12 @@ class Api
     {
         $api->get('system/roles', $class . '@roleGetAll');
         $api->get('system/permissions', $class . '@permissionGetAll');
+    }
+
+    public static function auditsAdmin(Router $api, $class = AuditController::class)
+    {
+        $api->get('audits', $class . '@index');
+        $api->get('audits/{id}', $class . '@show');
     }
 
     public static function notifications(Router $api, $class = NotificationController::class)

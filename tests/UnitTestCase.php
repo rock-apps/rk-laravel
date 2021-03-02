@@ -32,6 +32,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
         $app['config']->set('musonza_chat', include(__DIR__ . '/../config/musonza_chat.php'));
         $app['config']->set('filesystems', include(__DIR__ . '/../config/filesystems.php'));
         $app['config']->set('mediable', include(__DIR__ . '/../config/medialibrary.php'));
+        $app['config']->set('audit', include(__DIR__ . '/../config/audit.php'));
     }
 
     protected function getPackageProviders($app)

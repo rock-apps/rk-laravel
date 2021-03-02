@@ -10,6 +10,11 @@ trait Auditable
     public static function isAuditingEnabled(): bool
     {
         if (php_sapi_name() === 'cli' || php_sapi_name() === 'phpdbg' || getenv('APP_ENV') === 'testing') {
+
+            // Usado somente nos testes audit
+            if (config('audit.force_in_test')) {
+                return true;
+            }
             return false;
         }
 

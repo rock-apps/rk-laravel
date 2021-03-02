@@ -155,4 +155,9 @@ return [
     */
 
     'console' => false,
+
+    /**
+     * Usado somente nos testes
+     */
+    'force_in_test' => true,
 ];

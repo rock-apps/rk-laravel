@@ -28,6 +28,7 @@ $api->version('v1', function (Router $api) {
 
 
         $api->group(['middleware' => ['role:admin']], function (Router $api) {
+            Api::auditsAdmin($api);
             Api::commentsAdmin($api);
             Api::categoriesAdmin($api);
             Api::parametersAdmin($api);
