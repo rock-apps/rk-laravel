@@ -159,5 +159,5 @@ return [
     /**
      * Usado somente nos testes
      */
-    'force_in_test' => true,
+    'force_in_test' => false,
 ];

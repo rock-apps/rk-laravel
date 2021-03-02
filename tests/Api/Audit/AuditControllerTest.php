@@ -24,6 +24,7 @@ class AuditControllerTest extends RequestTestCase
     public function setUp(): void
     {
         parent::setUp();
+        config()->set('audit.force_in_test', true);
         $this->setupMigration('/../..');
 
         (new \RkRoleTableSeeder())->run();
@@ -36,8 +37,6 @@ class AuditControllerTest extends RequestTestCase
 
     public function testGetAudits()
     {
-        app()['config']->set('audit.force_in_test', true);
-
         $data = [
             'email' => 'user@emailupdate.com',
             'mobile' => '21988885555',
