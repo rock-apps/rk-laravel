@@ -133,6 +133,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     const GATEWAY_FATURA = 'FATURA';
     const GATEWAY_BANK_TRANSFER = 'BANK_TRANSFER'; // Não será cadastrado!
     const GATEWAY_BALANCE = 'BALANCE'; // Não será cadastrado!
+    const GATEWAY_MANUAL = 'MANUAL'; // Não será cadastrado!
     const GATEWAY_METHOD_IAP = 'IAP';
     const GATEWAYS = [
         self::GATEWAY_PAGARME_CC,
@@ -142,6 +143,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::GATEWAY_BANK_TRANSFER,
         self::GATEWAY_BALANCE,
         self::GATEWAY_METHOD_IAP,
+        self::GATEWAY_MANUAL,
     ];
 
     const DIRECTION_INCOME = 'INCOME';
