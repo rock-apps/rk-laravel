@@ -103,19 +103,6 @@ class Role extends EntrustRole
     }
 
 
-    public static function boot()
-    {
-        parent::boot();
-        self::creating(function (Role $role) {
-            $role_exist = Role::where('user_id', $role->user_id)
-                ->where('role_id', $role->role_id)
-                ->count();
-            if ($role_exist) {
-                throw new ResourceException('Este usuário já possui este perfil de acesso');
-            }
-        });
-    }
-
     /**
      * Get the custom validation messages being used by the model.
      *
