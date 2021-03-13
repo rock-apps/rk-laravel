@@ -70,7 +70,12 @@ class BankAccountControllerTest extends RequestTestCase
             'conta_dv' => 1,
             'document_number' => Gerador::CPF(),
             'legal_name' => $this->faker->name,
-            'type' => $this->faker->randomElement(\Rockapps\RkLaravel\Models\BankAccount::TYPES),
+            'type' => $this->faker->randomElement([
+                BankAccount::TYPE_CONTA_CORRENTE,
+                BankAccount::TYPE_CONTA_POUPANCA,
+                BankAccount::TYPE_CONTA_CORRENTE_CONJUNTA,
+                BankAccount::TYPE_CONTA_POUPANCA_CONJUNTA
+            ]),
         ])
             ->assertJsonFragment([
                 'bank_code' => '1',
@@ -80,6 +85,26 @@ class BankAccountControllerTest extends RequestTestCase
         $this->assertDatabaseHas('bank_accounts', [
             'bank_code' => 1,
             'agencia' => 1234,
+        ]);
+    }
+
+    public function testCreateBankAccountPix()
+    {
+        $this->callStoreByUri($this->user, 201, 'v1/bank-accounts', [
+            'pix_key' => '21987654321',
+            'type' => \Rockapps\RkLaravel\Models\BankAccount::TYPE_PIX,
+            'gateway' => \Rockapps\RkLaravel\Models\BankAccount::GATEWAY_MANUAL,
+        ])
+            ->assertJsonFragment([
+                'pix_key' => '21987654321',
+                'type' => \Rockapps\RkLaravel\Models\BankAccount::TYPE_PIX,
+                'gateway' => \Rockapps\RkLaravel\Models\BankAccount::GATEWAY_MANUAL,
+            ]);
+
+        $this->assertDatabaseHas('bank_accounts', [
+            'pix_key' => '21987654321',
+            'type' => \Rockapps\RkLaravel\Models\BankAccount::TYPE_PIX,
+            'gateway' => \Rockapps\RkLaravel\Models\BankAccount::GATEWAY_MANUAL,
         ]);
     }
 

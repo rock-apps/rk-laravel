@@ -6,6 +6,7 @@ use Auth;
 use DB;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankAccount;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\User;
@@ -38,7 +39,7 @@ class BankAccountController extends ControllerBase
     /**
      * Create new BankAccount
      *
-     * Create a new BankAccount description
+     * Create a new BankAccount
      *
      * @transformer \Rockapps\RkLaravel\Transformers\BankAccountTransformer
      * @authenticated
@@ -49,7 +50,6 @@ class BankAccountController extends ControllerBase
     public function store(BankAccountSaveRequest $request)
     {
         DB::beginTransaction();
-        $data = $request->all(['bank_code', 'agencia', 'agencia_dv', 'conta', 'conta_dv', 'document_number', 'legal_name', 'type']);
 
         $user = Auth::getUser();
         $user_class = config('rk-laravel.user.model', User::class);
@@ -57,21 +57,37 @@ class BankAccountController extends ControllerBase
         if ($user->hasRole('admin')) {
             $user = $user_class::whereId($request->get('owner_id'))->firstOrFail();
         }
-        $account = PagarMeBankAccount::create($user,
-            $data['bank_code'],
-            $data['agencia'],
-            $data['agencia_dv'],
-            $data['conta'],
-            $data['conta_dv'],
-            $data['document_number'],
-            $data['legal_name'],
-            $data['type']
-        );
-        $recipient = $account->syncWithBankRecipient();
+
+        $gateway = $request->get('gateway', config('rk-laravel.bank_transfer.bank_account_default_gateway'));
+
+        if ($gateway === BankAccount::GATEWAY_PGM) {
+            $data = $request->all(['bank_code', 'agencia', 'agencia_dv', 'conta', 'conta_dv', 'document_number', 'legal_name', 'type', 'gateway']);
+            $account = PagarMeBankAccount::create($user,
+                $data['bank_code'],
+                $data['agencia'],
+                $data['agencia_dv'],
+                $data['conta'],
+                $data['conta_dv'],
+                $data['document_number'],
+                $data['legal_name'],
+                $data['type']
+            );
+            $recipient = $account->syncWithBankRecipient();
+            $account = $recipient->bankAccount;
+        } else if ($gateway === BankAccount::GATEWAY_MANUAL) {
+            $data = $request->all(['bank_code', 'agencia', 'agencia_dv', 'conta', 'conta_dv', 'document_number', 'legal_name', 'type', 'gateway', 'pix_key']);
+            $account = new BankAccount();
+            $account->fill($data);
+            $account->owner_type = $user_class;
+            $account->owner_id = $user->id;
+            $account->save();
+        } else {
+            throw new ResourceException('Gateway inválido');
+        }
 
         DB::commit();
 
-        return $this->showOne($recipient->bankAccount, 201, BankAccountTransformer::class);
+        return $this->showOne($account, 201, BankAccountTransformer::class);
     }
 
     /**

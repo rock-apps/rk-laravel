@@ -23,6 +23,8 @@ class BankAccountTransformer extends TransformerAbstract
             'conta' => (string)$bankAccount->conta,
             'conta_dv' => (string)$bankAccount->conta_dv,
             'document_number' => (string)$bankAccount->document_number,
+            'pix_key' => (string)$bankAccount->pix_key,
+            'gateway' => (string)$bankAccount->gateway,
             'legal_name' => (string)$bankAccount->legal_name,
             'type' => (string)$bankAccount->type,
             'charge_transfer_fees' => (bool)$bankAccount->charge_transfer_fees,

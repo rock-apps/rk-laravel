@@ -33,6 +33,9 @@ class PagarMeBankAccount
         if (!$document_number) throw new ResourceException('Preencha o número do documento CPF/CNPJ');
         if (!$legal_name) throw new ResourceException('Preencha o nome ou razão social');
         if (!$type) throw new ResourceException('Preencha o tipo de conta bancária');
+        if ($type === BankAccount::TYPE_PIX) {
+            throw new ResourceException('Não é permitido criar conta bancária PIX no gateway PagarMe');
+        }
 
         $data = [
             'bank_code' => $bank_code,

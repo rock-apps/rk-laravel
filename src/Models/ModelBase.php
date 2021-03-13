@@ -53,16 +53,19 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
             if (\DB::transactionLevel()) {
                 \DB::rollBack();
             }
+
+            $msg = array_key_exists('error.save',$this->validationMessages) ? $this->validationMessages['error.save'] : 'Erro ao salvar objeto '.get_class($this);
+
             if (config('rk-laravel.sentry.log_validation_messages')) {
-                Sentry::capture($this->validationMessages['error.save'], $this->getErrors(), Severity::DEBUG());
+                Sentry::capture($msg, $this->getErrors(), Severity::DEBUG());
             }
             if (\App::environment('testing')) {
-                \var_dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
+                \var_dump($msg, $this->getErrors(), $options, $this->toArray());
             }
             if (\App::runningInConsole()) {
-                \var_dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
+                \var_dump($msg, $this->getErrors(), $options, $this->toArray());
             }
-            throw new StoreResourceException($this->validationMessages['error.save'], $this->getErrors());
+            throw new StoreResourceException($msg, $this->getErrors());
         }
         return true;
     }

@@ -111,6 +111,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'alter_table_categories_add_parent_category',
             'create_distance_matrices_table',
             'add_is_support_to_users_table',
+            'add_pix_code_on_bank_accounts_table',
         ];
 
         $publish = [];

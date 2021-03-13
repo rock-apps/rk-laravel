@@ -4,11 +4,12 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Rockapps\RkLaravel\Traits\Auditable;
+use Illuminate\Validation\Rule;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeRecipient;
 use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
 use Rockapps\RkLaravel\ModelFilters\BankAccountFilter;
+use Rockapps\RkLaravel\Traits\Auditable;
 
 /**
  * Rockapps\RkLaravel\Models\BankAccount
@@ -80,21 +81,34 @@ use Rockapps\RkLaravel\ModelFilters\BankAccountFilter;
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\BankAccount withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\BankAccount withoutTrashed()
  * @mixin \Eloquent
+ * @property string|null $pix_key
+ * @property string|null $gateway
+ * @method static \Illuminate\Database\Eloquent\Builder|BankAccount whereGateway($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|BankAccount wherePixKey($value)
  */
 class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
     use SoftDeletes, Auditable, Filterable;
 
+    const GATEWAY_PGM = 'PGM';
+    const GATEWAY_MANUAL = 'MANUAL';
+
+    const TYPE_PIX = 'pix';
     const TYPE_CONTA_CORRENTE = 'conta_corrente';
     const TYPE_CONTA_POUPANCA = 'conta_poupanca';
     const TYPE_CONTA_CORRENTE_CONJUNTA = 'conta_corrente_conjunta';
     const TYPE_CONTA_POUPANCA_CONJUNTA = 'conta_poupanca_conjunta';
 
     const TYPES = [
+        self::TYPE_PIX,
         self::TYPE_CONTA_CORRENTE,
         self::TYPE_CONTA_POUPANCA,
         self::TYPE_CONTA_CORRENTE_CONJUNTA,
         self::TYPE_CONTA_POUPANCA_CONJUNTA
+    ];
+
+    protected $attributes = [
+        'gateway' => self::GATEWAY_PGM
     ];
 
     protected $casts = [
@@ -103,7 +117,9 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         'default' => 'bool',
         'charge_transfer_fees' => 'bool',
     ];
+
     protected $fillable = [
+        'gateway',
         'pgm_bank_id',
         'bank_code',
         'agencia',
@@ -115,30 +131,30 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         'type',
         'owner_type',
         'owner_id',
+        'pix_key',
     ];
 
     protected $rules = [
-        'pgm_bank_id' => 'required',
-        'bank_code' => 'required',
-        'agencia' => 'required',
-//        'agencia_dv',
-//        'conta' => 'required|in:conta_corrente,conta_poupanca,conta_corrente_conjunta,conta_poupanca_conjunta',
-        'conta' => 'required',
-//        'conta_dv',
-        'document_number' => 'required',
-        'legal_name' => 'required',
+//        'pgm_bank_id' => 'required',
+//        'bank_code' => 'required',
+//        'agencia' => 'required',
+//        'conta' => 'required',
+//        'document_number' => 'required',
+//        'legal_name' => 'required',
         'type' => 'required',
         'owner_type' => 'required',
         'owner_id' => 'required',
+        'gateway' => 'required',
     ];
 
     protected $validationMessages = [
+//        'error.save' => 'Erro ao salbar conta bancária.',
         'type.required' => 'O tipo de conta é obrigatório.',
     ];
 
     public function syncWithBankRecipient()
     {
-        if(!$this->id) throw new ResourceException('A conta precisa ser criada antes de vincular no recipient');
+        if (!$this->id) throw new ResourceException('A conta precisa ser criada antes de vincular no recipient');
         return PagarMeRecipient::save($this,
             $this->owner,
             config('rk-laravel.bank_transfer.pgm_receiver_transfer_enabled'),
@@ -146,11 +162,31 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
             config('rk-laravel.bank_transfer.pgm_receiver_transfer_day')
         );
     }
+
     public function validate(array $rules = array())
     {
-        $rules['conta'] = ['required'
-//            , Rule::in(self::TYPES) // Não está funcionando. Os testes estão falhando
-        ];
+        $rules['type'] = ['required', Rule::in(self::TYPES)];
+        $rules['gateway'] = ['required'];
+        if (!$this->gateway) {
+            $this->gateway = config('rk-laravel.bank_transfer.bank_account_default_gateway', self::GATEWAY_PGM);
+        }
+
+        if (in_array($this->type, [
+            self::TYPE_CONTA_CORRENTE,
+            self::TYPE_CONTA_POUPANCA,
+            self::TYPE_CONTA_CORRENTE_CONJUNTA,
+            self::TYPE_CONTA_POUPANCA_CONJUNTA
+        ])) {
+            $rules['pgm_bank_id'] = ['required'];
+            $rules['bank_code'] = ['required'];
+            $rules['agencia'] = ['required'];
+            $rules['conta'] = ['required'];
+            $rules['document_number'] = ['required'];
+            $rules['legal_name'] = ['required'];
+        } else if ($this->type === self::TYPE_PIX) {
+            $rules['pix_key'] = ['required'];
+        }
+
         return parent::validate($rules); // TODO: Change the autogenerated stub
     }
 

@@ -44,6 +44,7 @@ return [
     ],
     'bank_transfer' => [
         'trigger_events' => false,
+        'bank_account_default_gateway' => \Rockapps\RkLaravel\Models\BankAccount::GATEWAY_PGM,
         'event_bank_transfer_pending_transfer' => PaymentPaid::class,
         'event_bank_transfer_transferred' => \Rockapps\RkLaravel\Events\BankTransferTransferred::class,
         'event_bank_transfer_failed' => PaymentPaid::class,

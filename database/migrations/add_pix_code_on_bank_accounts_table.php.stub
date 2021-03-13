@@ -1,0 +1,54 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class AddPixCodeOnBankAccountsTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        \Schema::table('bank_accounts', function (Blueprint $table) {
+
+
+            $table->string('pgm_bank_id')->nullable()->change();
+            $table->string('bank_code')->nullable()->change();
+            $table->string('agencia')->nullable()->change();
+//            $table->string('agencia_dv')->nullable();
+            $table->string('conta')->nullable()->change();
+//            $table->string('conta_dv')->nullable();
+            $table->string('document_number')->nullable()->change();
+            $table->string('legal_name')->nullable()->change();
+//            $table->string('type');
+
+            $table->string('pix_key')->nullable();
+            $table->string('gateway')->nullable();
+
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        \Schema::table('bank_accounts', function (Blueprint $table) {
+
+            $table->string('pgm_bank_id')->nullable(false)->change();
+            $table->string('bank_code')->nullable(false)->change();
+            $table->string('agencia')->nullable(false)->change();
+            $table->string('conta')->nullable(false)->change();
+            $table->string('document_number')->nullable(false)->change();
+            $table->string('legal_name')->nullable(false)->change();
+
+            $table->dropColumn('pix_key');
+        });
+    }
+}
