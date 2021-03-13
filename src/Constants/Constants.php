@@ -21,6 +21,9 @@ class Constants
     const ROLE_CUSTOMER = 'cliente';
     const ROLE_COMPANY = 'empresa';
 
+    const URL_PRIVACY_TERMS = 'URL_PRIVACY_TERMS';
+    const URL_USE_TERMS = 'URL_USE_TERMS';
+
     const CACHE_TTL = 50 * 1000;
 
     const PGM_DEFAULT_RECIPIENT_ID = 'PGM_DEFAULT_RECIPIENT_ID';
