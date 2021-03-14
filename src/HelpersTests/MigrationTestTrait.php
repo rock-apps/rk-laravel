@@ -60,6 +60,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/create_distance_matrices_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_is_support_to_users_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_pix_code_on_bank_accounts_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_protected_on_acl_tables.php.stub';
 
 
         // run the up() method of that migration class
@@ -106,6 +107,7 @@ trait MigrationTestTrait
         (new \CreateDistanceMatricesTable)->up();
         (new \AddIsSupportToUsersTable)->up();
         (new \AddPixCodeOnBankAccountsTable)->up();
+        (new \AddProtectedOnAclTables)->up();
 
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Rockapps\RkLaravel\Tests\Api\Roles;
+namespace Rockapps\RkLaravel\Tests\Api\ACL;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
@@ -10,7 +10,7 @@ use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
-class RoleControllerTest extends RequestTestCase
+class ACLControllerTest extends RequestTestCase
 {
     use RefreshDatabase;
     use ApiCrudTestTrait;
@@ -55,6 +55,5 @@ class RoleControllerTest extends RequestTestCase
         $this->assertFalse($this->user_user->hasRole(Constants::ROLE_ADMIN));
 
     }
-
 
 }

@@ -24,6 +24,8 @@ use Rockapps\RkLaravel\Api\Post\PostBlockController;
 use Rockapps\RkLaravel\Api\Post\PostController;
 use Rockapps\RkLaravel\Api\PushNotification\PushNotificationController;
 use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
+use Rockapps\RkLaravel\Api\System\PermissionController;
+use Rockapps\RkLaravel\Api\System\RoleController;
 use Rockapps\RkLaravel\Api\System\SystemController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
@@ -56,6 +58,35 @@ class Api
         $api->put('user/validate-signup-token', $class . '@validateSignUpToken');
         $api->post('user/send-signup-token-email', $class . '@sendSignUpTokenEmail');
         $api->post('user/send-activation-email', $class . '@sendActivationEmail');
+    }
+
+    public static function roles(Router $api, $class = RoleController::class)
+    {
+        $api->get('roles', $class . '@index');
+        $api->get('roles/{id}', $class . '@show');
+    }
+
+    public static function rolesAdmin(Router $api, $class = RoleController::class)
+    {
+        $api->post('roles', $class . '@store');
+        $api->post('roles/{role_id}/permission/{permission_id}', $class . '@attachPermission');
+        $api->put('roles/{id}', $class . '@update');
+        $api->delete('roles/{id}', $class . '@destroy');
+        $api->delete('roles/{role_id}/permission/{permission_id}', $class . '@dettachPermission');
+    }
+
+
+    public static function permissions(Router $api, $class = PermissionController::class)
+    {
+        $api->get('permissions', $class . '@index');
+        $api->get('permissions/{id}', $class . '@show');
+    }
+
+    public static function permissionsAdmin(Router $api, $class = PermissionController::class)
+    {
+        $api->post('permissions', $class . '@store');
+        $api->put('permissions/{id}', $class . '@update');
+        $api->delete('permissions/{id}', $class . '@destroy');
     }
 
     public static function system(Router $api, $class = SystemController::class)

@@ -1,0 +1,43 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class AddProtectedOnAclTables extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        \Schema::table('roles', function (Blueprint $table) {
+            $table->boolean('system')->default(true);
+        });
+        \Schema::table('permissions', function (Blueprint $table) {
+            $table->boolean('system')->default(true);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        \Schema::table('bank_accounts', function (Blueprint $table) {
+
+            $table->string('pgm_bank_id')->nullable(false)->change();
+            $table->string('bank_code')->nullable(false)->change();
+            $table->string('agencia')->nullable(false)->change();
+            $table->string('conta')->nullable(false)->change();
+            $table->string('document_number')->nullable(false)->change();
+            $table->string('legal_name')->nullable(false)->change();
+
+            $table->dropColumn('pix_key');
+        });
+    }
+}

@@ -1,6 +1,8 @@
 <?php namespace Rockapps\RkLaravel\Models;
 
+use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\ModelFilters\RoleFilter;
 use Rockapps\RkLaravel\Traits\ModelBaseSave;
 use Rockapps\RkLaravel\Transformers\RoleTransformer;
 use Symfony\Component\Console\Exception\LogicException;
@@ -29,15 +31,34 @@ use Zizaco\Entrust\EntrustRole;
  * @method static \Illuminate\Database\Eloquent\Builder|Role whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Role whereUpdatedAt($value)
  * @mixin \Eloquent
+ * @property int $system
+ * @method static \Illuminate\Database\Eloquent\Builder|Role whereSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Role filter($input = [], $filter = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|Role paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|Role simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|Role whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|Role whereEndsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|Role whereLike($column, $value, $boolean = 'and')
  */
 class Role extends EntrustRole
 {
 //    use ModelBaseSave;
+    use Filterable;
+    use ModelBaseSave;
 
     public $transformer = RoleTransformer::class;
     protected $table = 'roles';
+    protected $casts = [
+        'system' => 'boolean'
+    ];
     protected $rules = [
         'name' => 'required',
+    ];
+    protected $fillable = [
+        'name',
+        'system',
+        'display_name',
+        'description',
     ];
 
     protected $validationMessages = [
@@ -45,6 +66,35 @@ class Role extends EntrustRole
         'error.not_found' => 'Função não encontrada.',
     ];
 
+
+    /**
+     * Boot the role model
+     * Attach event listener to remove the many-to-many records when trying to delete
+     * Will NOT delete any records if the role model uses soft deletes.
+     *
+     * @return void|bool
+     */
+    public static function boot()
+    {
+        parent::boot();
+
+        static::updating(function (Role $role) {
+            if ($role->system) {
+                throw new ResourceException('Esta função é protegida');
+            }
+        });
+        static::deleting(function (Role $role) {
+            if ($role->system) {
+                throw new ResourceException('Esta função é protegida');
+            }
+            if (!method_exists(\Config::get('entrust.role'), 'bootSoftDeletes')) {
+                $role->users()->sync([]);
+                $role->perms()->sync([]);
+            }
+
+            return true;
+        });
+    }
 
     /**
      * @param $name
@@ -113,5 +163,10 @@ class Role extends EntrustRole
     public function getValidationMessages()
     {
         return isset($this->validationMessages) ? $this->validationMessages : [];
+    }
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(RoleFilter::class);
     }
 }

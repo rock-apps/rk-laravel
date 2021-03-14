@@ -1,7 +1,7 @@
 <?php
 
-use Rockapps\RkLaravel\Constants\Constants;
 use Illuminate\Database\Seeder;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Models\Permission;
 use Rockapps\RkLaravel\Models\Role;
 
@@ -9,7 +9,7 @@ class RkRoleTableSeeder extends Seeder
 {
     public function run()
     {
-        if(env('DB_CONNECTION') !== 'sqlite') {
+        if (env('DB_CONNECTION') !== 'sqlite') {
 //            \DB::statement('SET FOREIGN_KEY_CHECKS = 0');
         }
         Eloquent::unguard();
@@ -20,10 +20,23 @@ class RkRoleTableSeeder extends Seeder
         $editCompany->save();
 
 
-        Role::firstOrCreate([
+        $admin = Role::firstOrCreate([
             'name' => Constants::ROLE_ADMIN,
             'display_name' => "Administrador",
         ]);
+
+        $createObject = Permission::firstOrCreate([
+            'name' => 'create-object',
+            'display_name' => 'Criar Objeto',
+            'description' => 'Permite Criar Objeto',
+        ]);
+        $admin->attachPermission($createObject);
+        $updateObject = Permission::firstOrCreate([
+            'name' => 'update-object',
+            'display_name' => 'Atualizar Objeto',
+            'description' => 'Permite Atualizar Objeto',
+        ]);
+        $admin->attachPermission($updateObject);
 
         Role::firstOrCreate([
             'name' => Constants::ROLE_CUSTOMER,

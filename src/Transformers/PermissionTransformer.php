@@ -18,6 +18,7 @@ class PermissionTransformer extends TransformerAbstract
         $return = [
             'id' => (int)$permission->id,
             'name' => (string)$permission->name,
+            'system' => (bool)$permission->system,
             'display_name' => (string)$permission->display_name,
             'description' => (string)$permission->description,
         ];

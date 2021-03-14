@@ -9,7 +9,6 @@ use Rockapps\RkLaravel\Transformers\ChatMessageTransformer;
 use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 
 return [
-
     'sentry' => [
         'log_validation_messages' => true,
         'log_pagarme_webhook' => true,

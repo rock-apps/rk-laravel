@@ -112,6 +112,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_distance_matrices_table',
             'add_is_support_to_users_table',
             'add_pix_code_on_bank_accounts_table',
+            'add_protected_on_acl_tables',
         ];
 
         $publish = [];
