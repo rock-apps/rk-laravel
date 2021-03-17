@@ -113,6 +113,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_is_support_to_users_table',
             'add_pix_code_on_bank_accounts_table',
             'add_protected_on_acl_tables',
+            'add_signup_token_to_users_table',
         ];
 
         $publish = [];
