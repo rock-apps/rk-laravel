@@ -6,7 +6,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
+use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\Category;
+use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
@@ -52,6 +54,20 @@ class CategoryControllerTest extends RequestTestCase
 
         $this->assertCount(2, $json['data']);
         $this->assertCount(5, Category::all());
+    }
+
+    public function testGetCategoriesTypes()
+    {
+        factory(Category::class)->create(['model_type' => User::class]);
+        factory(Category::class)->create(['model_type' => BankAccount::class]);
+        factory(Category::class)->create(['model_type' => Plan::class]);
+
+        $response = $this->callIndexByUri($this->user, 200, 'v1/categories/types')
+        ;
+
+        $json = $response->decodeResponseJson();
+
+        $this->assertCount(3, $json['data']);
     }
 
     public function testGetSpecificCategory()

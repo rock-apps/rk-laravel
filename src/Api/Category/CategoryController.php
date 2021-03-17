@@ -33,6 +33,25 @@ class CategoryController extends ControllerBase
     }
 
     /**
+     * Get All Categories Types
+     *
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\CategoryTransformer
+     * @return JsonResponse
+     * @authenticated
+     */
+    public function indexTypes()
+    {
+        $data = collect();
+
+        Category::select('model_type')->distinct()->get()->each(function (Category $category) use($data) {
+            $data[] = $category->model_type;
+        });
+
+
+        return $this->showData($data, 200);
+    }
+
+    /**
      * Create new Category
      *
      * @transformer \Rockapps\RkLaravel\Transformers\CategoryTransformer

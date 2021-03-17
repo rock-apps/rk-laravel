@@ -175,6 +175,7 @@ class Api
     public static function categories(Router $api, $class = CategoryController::class)
     {
         $api->get('categories', $class . '@index');
+        $api->get('categories/types', $class . '@indexTypes');
         $api->get('categories/{id}', $class . '@show');
     }
 
