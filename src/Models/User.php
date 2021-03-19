@@ -359,6 +359,21 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         return true;
     }
 
+    public static function generateVerificationToken()
+    {
+        return Str::random(32);
+    }
+
+    public static function generateSignUpToken()
+    {
+        return mt_rand(1000, 9999);
+    }
+
+    public static function generateTwoFactorToken()
+    {
+        return mt_rand(1000, 9999);
+    }
+
     /**
      * Validate the model instance
      *
@@ -368,8 +383,8 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     public function validate(array $rules = array())
     {
         if (!$this->id) {
-            $this->verification_token = Str::random(32);
-            $this->signup_token = mt_rand(1000, 9999);
+            $this->verification_token = self::generateVerificationToken();
+            $this->signup_token = self::generateSignUpToken();
         }
         // check for overrides, then remove any empty rules
         $rules = (empty($rules)) ? $this->rules : $rules;

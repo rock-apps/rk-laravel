@@ -38,7 +38,9 @@ class Api
         $api->group(['prefix' => 'auth'], function (Router $api) use ($class) {
             $api->post('login', $class . '@login');
             $api->post('login-two-factor', $class . '@loginTwoFactor');
+            $api->post('login-email-token', $class . '@loginWithEmailToken');
             $api->post('send-two-factor-token', $class . '@sendTwoFactorToken');
+            $api->post('send-email-token', $class . '@sendEmailToken');
             $api->post('oauth/{provider}', $class . '@oauth');
             $api->post('signup/{role}', $class . '@signUp');
             $api->post('recovery', $class . '@sendResetEmail');

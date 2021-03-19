@@ -29,7 +29,7 @@ class LoginControllerTest extends RequestTestCase
 
     public function testLoginSuccessfully()
     {
-        $this->callStoreByUri($this->user,200,'v1/auth/login', [
+        $this->callStoreByUri($this->user, 200, 'v1/auth/login', [
             'email' => 'test@email.com',
             'password' => '123456'
         ])->assertJson([
@@ -55,7 +55,7 @@ class LoginControllerTest extends RequestTestCase
             'email' => 'a@a.com',
             'password' => '123456',
         ])
-            ->assertJsonFragment(['message'=>'User is suspended. Please, contact our support.'])
+            ->assertJsonFragment(['message' => 'User is suspended. Please, contact our support.'])
             ->assertStatus(403);
     }
 
@@ -76,5 +76,22 @@ class LoginControllerTest extends RequestTestCase
         ])->assertJsonStructure([
             'error'
         ])->assertStatus(422);
+    }
+
+    public function testLoginWithEmail()
+    {
+        $this->post('v1/auth/send-email-token', ['email' => 'test@email.com'])
+            ->assertJsonFragment(['status' => 'ok'])->assertStatus(200);
+        $this->user->refresh();
+
+        $this->assertNotNull($this->user->signup_token);
+        $this->post('v1/auth/login-email-token', [
+            'email' => 'test@email.com',
+            'signup_token' => $this->user->signup_token
+        ])
+            ->assertJsonStructure(['user', 'token'])->assertStatus(200);
+
+        $this->user->refresh();
+        $this->assertNull($this->user->signup_token);
     }
 }

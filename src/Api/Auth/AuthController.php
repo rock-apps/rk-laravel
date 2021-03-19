@@ -10,6 +10,7 @@ use Rockapps\RkLaravel\Helpers\SocialUserResolver;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Notifications\TwoFactorToken;
+use Rockapps\RkLaravel\Notifications\UserLoginWithToken;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -133,6 +134,38 @@ class AuthController extends ControllerBase
     }
 
     /**
+     * User Request Email Token
+     *
+     * @param SendEmailTokenRequest $request
+     * @return JsonResponse
+     * @response { "status" : "ok"}
+     */
+    public function sendEmailToken(SendEmailTokenRequest $request)
+    {
+        /** @var User $user_class */
+        $user_class = config('rk-laravel.user.model', User::class);
+
+        /** @var User $user */
+        $user = ($user_class)::where('email', $request->get('email'))
+            ->first();
+
+        if ($user) {
+            $user->signup_token = $user_class::generateSignUpToken();
+            $user->save();
+        } else {
+            throw new ResourceException('Usuário não encontrado');
+        }
+
+        $notification = config('rk-laravel.sign_up.user_login_with_email_token_notification', UserLoginWithToken::class);
+
+        if ($notification) {
+            $user->notify(new $notification($user));
+        }
+
+        return $this->successResponseOk();
+    }
+
+    /**
      * Log the user in With Two Factor Token
      *
      * @param LoginTwoFactorRequest $request
@@ -161,11 +194,41 @@ class AuthController extends ControllerBase
         $user->signup_token = null;
         $user->save();
 
-        $token = \Auth::tokenById($user->id);
+        return $this->successResponse([
+            'status' => 'ok',
+            'token' => \Auth::tokenById($user->id),
+            'expires_in' => \Auth::guard()->factory()->getTTL() * 60,
+            'user' => $user->transform($transformer)
+        ], 200);
+
+    }
+
+    /**
+     * Log the user in With Email Token Token
+     *
+     * @param LoginWithEmailTokenRequest $request
+     * @return JsonResponse
+     * @response { "status" : "ok"}
+     */
+    public function loginWithEmailToken(LoginWithEmailTokenRequest $request)
+    {
+        $user_class = config('rk-laravel.user.model', User::class);
+        /** @var User $user */
+        $user = ($user_class)::where('email', $request->get('email'))
+            ->where('signup_token',$request->get('signup_token'))
+            ->first();
+
+        if (!$user) {
+            throw new AccessDeniedHttpException(__('O código enviado é inválido'));
+        }
+
+        $user->signup_token = null;
+        $user->save();
+        $transformer = config('rk-laravel.user.transformer', \Rockapps\RkLaravel\Transformers\UserTransformer::class);
 
         return $this->successResponse([
             'status' => 'ok',
-            'token' => $token,
+            'token' => \Auth::tokenById($user->id),
             'expires_in' => \Auth::guard()->factory()->getTTL() * 60,
             'user' => $user->transform($transformer)
         ], 200);
