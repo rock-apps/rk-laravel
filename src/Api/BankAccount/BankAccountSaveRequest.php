@@ -2,8 +2,8 @@
 
 namespace Rockapps\RkLaravel\Api\BankAccount;
 
-use Illuminate\Validation\Rule;
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Models\BankAccount;
 
 
@@ -37,19 +37,28 @@ class BankAccountSaveRequest extends RequestBase
 
     public function rules()
     {
-        return [
-            'bank_code' => 'nullable', //req
-            'agencia' => 'nullable', //req
-            'agencia_dv' => 'nullable',
-            'conta' => 'nullable', //req
-            'conta_dv' => 'nullable',
-            'document_number' => 'nullable', //req
-            'legal_name' => 'nullable|string|max:30', //req
+        if (in_array($this->get('type'), [
+            BankAccount::TYPE_CONTA_CORRENTE,
+            BankAccount::TYPE_CONTA_POUPANCA,
+            BankAccount::TYPE_CONTA_CORRENTE_CONJUNTA,
+            BankAccount::TYPE_CONTA_POUPANCA_CONJUNTA
+        ])) {
+            return [
+                'type' => 'required',
+                'bank_code' => 'required',
+                'agencia' => 'required',
+                'conta' => 'required',
+                'document_number' => 'required',
+                'legal_name' => 'required|string|max:30'
+            ];
+        } else if ($this->get('type') === BankAccount::TYPE_PIX) {
+            return [
+                'type' => 'required',
+                'pix_key' => 'required'
+            ];
+        } else {
+            throw new ResourceException('Tipo de conta inválido' . $this->type);
+        }
 
-            'pix_key' => 'nullable',
-            'type' => ['required', Rule::in(BankAccount::TYPES)],
-            'owner_type' => 'nullable',
-            'owner_id' => 'nullable',
-        ];
     }
 }

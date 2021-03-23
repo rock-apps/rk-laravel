@@ -148,7 +148,7 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
     ];
 
     protected $validationMessages = [
-//        'error.save' => 'Erro ao salbar conta bancária.',
+        'error.save' => 'Erro ao salvar conta bancária.',
         'type.required' => 'O tipo de conta é obrigatório.',
     ];
 
