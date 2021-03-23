@@ -25,6 +25,7 @@ $api->version('v1', function (Router $api) {
             Api::chats($api);
             Api::roles($api);
             Api::permissions($api);
+            Api::subscriptions($api);
 
             $api->get('refresh', ['middleware' => 'rk.refresh', response()->json(['message' => 'Refreshed.'])]);
         });
