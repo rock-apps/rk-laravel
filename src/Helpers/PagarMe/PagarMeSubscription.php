@@ -38,7 +38,6 @@ class PagarMeSubscription
             return self::saveData($pgm_subscription, $subscription);
 
         } catch (PagarMeException $e) {
-            dump($data);
             PagarMe::processException($e, $data);
         }
         return false;

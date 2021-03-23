@@ -30,7 +30,11 @@ $factory->state(User::class, 'pgm', [
 ]);
 $factory->afterCreatingState(User::class, 'pgm', function (User $user) {
 
-    $user->attachRole(\Rockapps\RkLaravel\Models\Role::findOrFailByName(Constants::ROLE_CUSTOMER));
+    \Artisan::call('cache:clear');
+    $role = \Rockapps\RkLaravel\Models\Role::findOrFailByName(Constants::ROLE_CUSTOMER);
+    if(!$user->hasRole(Constants::ROLE_CUSTOMER)) {
+        $user->attachRole($role);
+    }
     if (!$user->pgm_customer_id && $user->document && $user->birth_date) {
         PagarMeCustomer::save($user);
     }

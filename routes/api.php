@@ -18,6 +18,7 @@ $api->version('v1', function (Router $api) {
             Api::users($api);
             Api::addresses($api);
             Api::categories($api);
+            Api::creditCards($api);
             Api::bankAccounts($api);
             Api::configuration($api);
             Api::comments($api);
