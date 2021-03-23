@@ -28,33 +28,40 @@ class ApiHandler extends DingoHandler
             }
 
             return $this->renderError($message, 404);
+
         } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
             $this->processException($exception);
             return $this->renderError('Rota não encontrada.', 404);
 
+        } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException
+            || $exception instanceof \Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException
+            || $exception instanceof \Rockapps\RkLaravel\Exceptions\AccessDeniedException
+        ) {
+            return $this->renderError($exception->getMessage(), 403);
 
-        } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException) {
-            return $this->renderError($exception->getMessage(), 403);
-        } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException) {
-            return $this->renderError($exception->getMessage(), 403);
-        } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\HttpException) {
-            return $this->renderError($exception->getMessage(), 422);
         } else if ($exception instanceof AuthenticationException) {
             return $this->renderError('Não Autenticado.', 401);
+
         } else if ($exception instanceof TokenExpiredException) {
-            return $this->renderError('Token Expirado. Realize o login novamente.', 403);
+            return $this->renderError('Token Expirado. Realize o login novamente.', 401);
+
         } else if ($exception instanceof TokenInvalidException) {
-            return $this->renderError('Token Inválido. Realize o login novamente.', 403);
+            return $this->renderError('Token Inválido. Realize o login novamente.', 401);
+
         } else if ($exception instanceof JWTException) {
-            return $this->renderError('Token Ausente. Realize o login novamente.', 403);
+            return $this->renderError('Token Ausente. Realize o login novamente.', 401);
+
         } else if ($exception instanceof \Carbon\Exceptions\InvalidFormatException) {
             $this->processException($exception);
             return $this->renderError('Formato de data inválido.', 422);
+
         } else if ($exception instanceof \Rockapps\RkLaravel\Exceptions\RequestValidationException
+            || $exception instanceof \Symfony\Component\HttpKernel\Exception\HttpException
             || $exception instanceof \Rockapps\RkLaravel\Exceptions\ResourceException
             || $exception instanceof \Rockapps\RkLaravel\Exceptions\IntegrationException
             || $exception instanceof \Rockapps\RkLaravel\Exceptions\AccessDeniedException) {
             return parent::handle($exception);
+
         } else if ($exception instanceof \Dingo\Api\Exception\RateLimitExceededException) {
             $this->processException($exception);
             return $this->renderError('Você ultrapassou o limite de requisições. Aguarde alguns instantes e tente novamente.', 422);
@@ -65,6 +72,7 @@ class ApiHandler extends DingoHandler
             $msg_500 = config('rk-laravel.configuration.errors.500', 'Ocorreu um erro no servidor');
             return $this->renderError($msg_500, 500);
         }
+
         return parent::handle($exception);
     }
 
