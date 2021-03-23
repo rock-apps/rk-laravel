@@ -65,5 +65,12 @@ class SubscriptionControllerTest extends RequestTestCase
         $this->assertEquals(Subscription::STATUS_PAID, $subscription->status);
     }
 
+    public function testSubscribeWithBalance()
+    {
+        $this->callStoreByUri($this->user, 422, 'v1/subscriptions/subscribe-balance', [
+            'plan_id' => $this->plan->id
+        ])->assertJsonFragment(['message' => 'Saldo suficiente para assinar este plano']);
+
+    }
 
 }

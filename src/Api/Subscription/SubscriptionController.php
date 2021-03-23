@@ -76,6 +76,7 @@ class SubscriptionController extends ControllerBase
      * @param SubscriptionSaveRequest $request
      * @return \Illuminate\Http\JsonResponse
      * @transformer \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
+     * @throws Exception
      */
     public function store(SubscriptionSaveRequest $request)
     {
