@@ -71,13 +71,14 @@ class IosSubscription
      * @param $iap_receipt_id_b64_data
      * @param PayerInterface $payer
      * @param $subscriber
+     * @param $apple_transaction_id
      * @return Subscription
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Illuminate\Container\EntryNotFoundException
      * @throws \SM\SMException
      * @noinspection PhpUndefinedClassInspection
      */
-    public static function create($iap_receipt_id_b64_data, $payer, $subscriber)
+    public static function create($iap_receipt_id_b64_data, $payer, $subscriber, $apple_transaction_id)
     {
         \DB::beginTransaction();
 
@@ -92,7 +93,7 @@ class IosSubscription
         if (!$response->isValid()) {
             throw new \Rockapps\RkLaravel\Exceptions\ResourceException("O código do recibo IAP iOS não é válido. Código " . $response->getResultCode() . ".");
         }
-        $subscription = false;
+
         foreach ($response->getPurchases() as $purchase) {
 
             /** @var Plan $plan */
@@ -119,10 +120,14 @@ class IosSubscription
 
         }
 
-        \DB::commit();
+        $subscription = Subscription::whereAppleTransactionId($apple_transaction_id)->first();
+
         if (!$subscription) {
             throw new ResourceException('Ocorreu um erro ao processar sua assinatura com a Apple');
         }
+
+        \DB::commit();
+
         return $subscription;
     }
 }

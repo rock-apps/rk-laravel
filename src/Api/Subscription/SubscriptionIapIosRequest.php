@@ -6,6 +6,7 @@ use Rockapps\RkLaravel\Api\RequestBase;
 
 /**
  * @bodyParam iap_receipt_id required string,
+ * @bodyParam apple_transaction_id required string,
  */
 class SubscriptionIapIosRequest extends RequestBase
 {
@@ -18,6 +19,7 @@ class SubscriptionIapIosRequest extends RequestBase
     {
         return [
             'iap_receipt_id' => 'required|string',
+            'apple_transaction_id' => 'required',
         ];
     }
 }

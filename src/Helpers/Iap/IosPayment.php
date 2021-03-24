@@ -68,11 +68,7 @@ class IosPayment
     }
 
     /**
-     * @param $iap_receipt_id_b64_data
-     * @param $payer_id
-     * @param $payer_type
-     * @param null $purchaseable_id
-     * @param null $purchaseable_type
+     * @param Payment $payment
      * @return Payment
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Illuminate\Container\EntryNotFoundException
@@ -110,20 +106,26 @@ class IosPayment
                 $payment_new->purchaseable_id = $payment->purchaseable_id;
                 $payment_new->value = $payment->value;
                 $payment_new->change_purchaseable_state = true;
-                $payment_new->created_at = (string)$purchase->getPurchaseDate()->subHours(3); // Atualiza datas
+                $payment_new->created_at = (string)$purchase->getPurchaseDate()->subHours(3)->format('Y-m-d H:i:s'); // Atualiza datas
                 $payment_new->save();
                 $payment_new->refresh();
                 # TODO: Verificar se o pagamento está com status PAGO!
                 $payment_new->apply(Payment::STATUS_PAID);
                 $payment_new->save();
-                $payment_new->paid_at = (string)$purchase->getPurchaseDate()->subHours(3); // Atualiza datas
+                $payment_new->paid_at = (string)$purchase->getPurchaseDate()->subHours(3)->format('Y-m-d H:i:s'); // Atualiza datas
                 $payment_new->save();
             }
 
         }
 
+        $payment = Payment::whereAppleTransactionId($payment->apple_transaction_id)->first();
+
+        if (!$payment) {
+            throw new ResourceException('Ocorreu um erro ao processar seu pagamento com a Apple');
+        }
+
         \DB::commit();
 
-        return $payment_new;
+        return $payment;
     }
 }
