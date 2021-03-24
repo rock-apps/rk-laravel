@@ -140,6 +140,11 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'payment_id' => 'nullable|numeric|exists:payments,id',
     ];
 
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar a transferência.',
+        'error.not_found' => 'Transferência não encontrada.',
+    ];
+
     public function payment()
     {
         return $this->belongsTo(Payment::class)->withTrashed();

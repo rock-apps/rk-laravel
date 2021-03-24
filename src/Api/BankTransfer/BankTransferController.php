@@ -78,20 +78,27 @@ class BankTransferController extends ControllerBase
         if ($user->hasRole('admin')) {
             $bankTransfer->fill($request->all());
         } else {
-            #TODO converter os parâmetros de transferência para valores configuráveis
-            $bankAccountObject = BankAccount::whereOwnerType(get_class($user))
-                ->whereOwnerId($user->id)
-                ->where('default', 1)
-                ->first();
 
-            $bankAccountObject = PagarMeRecipient::save($bankAccountObject, $user,true);
+            if ($request->has('bank_account_id')) {
+                $bankAccountObject = BankAccount::filter()->findOrFail($request->get('bank_account_id'));
+            } else {
+                $bankAccountObject = BankAccount::whereOwnerType(get_class($user))
+                    ->whereOwnerId($user->id)
+                    ->where('default', 1)
+                    ->firstOrFail();
+            }
+
+            if (in_array($request->get('gateway'), [BankTransfer::GATEWAY_PAGARME_TRANSFER, BankTransfer::GATEWAY_PAGARME_PAYMENT_SPLIT])) {
+                $bankAccountObject = PagarMeRecipient::save($bankAccountObject, $user, true);
+            }
 
             $bankTransfer->transfered_type = get_class($user);
             $bankTransfer->transfered_id = $user->id;
             $bankTransfer->status = BankTransfer::STATUS_REQUESTED;
             $bankTransfer->bank_account_id = $bankAccountObject->id;
-            $bankTransfer->gateway = BankTransfer::GATEWAY_PAGARME_PAYMENT_SPLIT;
+            $bankTransfer->gateway = $request->get('gateway');
             $bankTransfer->fee = 0;
+            $bankTransfer->type = BankTransfer::TYPE_NEW;
             $bankTransfer->value = $request->get('value');
         }
 

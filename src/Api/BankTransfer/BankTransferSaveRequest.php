@@ -2,7 +2,9 @@
 
 namespace Rockapps\RkLaravel\Api\BankTransfer;
 
+use Illuminate\Validation\Rule;
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Models\BankTransfer;
 
 
 /**
@@ -25,9 +27,9 @@ class BankTransferSaveRequest extends RequestBase
     public function rules()
     {
         return [
-
-            'gateway' => 'nullable',
-            'bank_account_id' => 'nullable',
+            'gateway' => ['required', Rule::in(BankTransfer::GATEWAYS)],
+            'bank_account_id' => 'nullable|exists:bank_accounts,id',
+//            'bank_account_id' => 'nullable',
             'transfered_id' => 'nullable',
             'transfered_type' => 'nullable',
             'status' => 'nullable',

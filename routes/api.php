@@ -20,6 +20,7 @@ $api->version('v1', function (Router $api) {
             Api::categories($api);
             Api::creditCards($api);
             Api::bankAccounts($api);
+            Api::bankTransfers($api);
             Api::configuration($api);
             Api::comments($api);
             Api::chats($api);

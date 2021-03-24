@@ -16,7 +16,7 @@ class ApiHandler extends DingoHandler
     public function handle(Exception $exception)
     {
         if ($exception instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
-
+//dd(1);
             /** @var ModelBase $model */
             $model = ($exception->getModel());
             $model = new $model;

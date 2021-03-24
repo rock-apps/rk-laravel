@@ -90,6 +90,12 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
         'owner_id' => 'required',
     ];
 
+
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar o cartão.',
+        'error.not_found' => 'Cartão não encontrado.',
+    ];
+
     public static function boot()
     {
         parent::boot();

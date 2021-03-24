@@ -72,37 +72,5 @@ class SubscriptionControllerTest extends RequestTestCase
         ])->assertJsonFragment(['message' => 'Saldo suficiente para assinar este plano']);
     }
 
-    public function testSubscribeWithAppleIAP()
-    {
-        Plan::create([
-            'gateway' => Plan::GATEWAY_IAP,
-            'name' => 'Plano Platinum',
-            'code' => 'PLAT',
-            'value' => 22.99,
-            'days' => 30,
-            'trial_days' => 0,
-            'apple_product_id' => 'br.com.rk.laravel',
-            'payment_method' => 'boleto,credit_card',
-            'color' => '#000000',
-            'charges' => null,
-            'installments' => 1,
-            'active' => true,
-            'invoice_reminder' => 4,
-        ]);
-
-        $iap_receipt_id_subscription = 'AAAAA';
-
-        $this->callStoreByUri($this->user, 422, 'v1/subscriptions/subscribe-iap-ios', [
-            'iap_receipt_id' => $iap_receipt_id_subscription
-        ])->assertJsonFragment(['message' => 'APPLE_IAP_SECRET não definido']);
-
-//        $json = $this->callStoreByUri($this->user, 201, 'v1/subscriptions/subscribe-iap-ios', [
-//            'iap_receipt_id' => $iap_receipt_id_subscription
-//            'plan_id' => $plan->id // não precisa passar pois a compra já está vinculada ao 'apple_product_id'
-//        ])->decodeResponseJson();
-
-//        $subscription = Subscription::findOrFail($json['data']['id']);
-//        $this->assertEquals(Subscription::STATUS_PAID, $subscription->status);
-    }
 
 }
