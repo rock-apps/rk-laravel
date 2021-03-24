@@ -55,7 +55,7 @@ class LoginControllerTest extends RequestTestCase
             'email' => 'a@a.com',
             'password' => '123456',
         ])
-            ->assertJsonFragment(['message' => 'User is suspended. Please, contact our support.'])
+            ->assertJsonFragment(['message' => 'O usuário está em análise. Entre em contato com nosso suporte.'])
             ->assertStatus(403);
     }
 
