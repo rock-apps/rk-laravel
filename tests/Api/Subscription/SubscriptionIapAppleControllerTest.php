@@ -12,7 +12,7 @@ use Rockapps\RkLaravel\Models\Subscription;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
-class SubscriptionControllerTest extends RequestTestCase
+class SubscriptionIapAppleControllerTest extends RequestTestCase
 {
     use RefreshDatabase;
     use ApiCrudTestTrait;
