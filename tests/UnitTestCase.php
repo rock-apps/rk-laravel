@@ -60,4 +60,16 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
             'sentry' => \Sentry\Laravel\Facade::class,
         ];
     }
+
+    /**
+     * @throws \Throwable
+     */
+    public function tearDown(): void
+    {
+        $this->beforeApplicationDestroyed(function () {
+            \DB::disconnect();
+        });
+        parent::tearDown();
+    }
+
 }

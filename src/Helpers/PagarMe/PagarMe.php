@@ -72,12 +72,16 @@ class PagarMe
         $sandbox = filter_var(env('PAGARME_SANDBOX'), FILTER_VALIDATE_BOOLEAN);
 
         if ($sandbox) {
-            $pagarme = new Client(env('PAGARME_API_KEY_DEV'));
+            $api_key = env('PAGARME_API_KEY_DEV');
+            if(!$api_key) throw new IntegrationException('PAGARME_API_KEY_DEV não configurada');
         } else {
-            $pagarme = new Client(env('PAGARME_API_KEY_PROD'));
+            $api_key = env('PAGARME_API_KEY_PROD');
+            if(!$api_key) throw new IntegrationException('PAGARME_API_KEY_PROD não configurada');
         }
 
-        return $pagarme;
+
+
+        return new Client($api_key);
     }
 
     /**
