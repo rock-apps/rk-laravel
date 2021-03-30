@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Api\BankAccount;
 
 use Auth;
 use DB;
+use Dingo\Api\Http\Request;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
@@ -113,14 +114,14 @@ class BankAccountController extends ControllerBase
     /**
      * Get All Bank List
      *
+     * @param Request $request
      * @return \Illuminate\Http\JsonResponse
+     * @queryParam label string
      * @authenticated
      */
-    public function indexBankList()
+    public function indexBankList(Request $request)
     {
         $list = collect([
-
-
             ['value' => 1, 'label' => 'Banco do Brasil S.A.', 'label_short' => 'BCO DO BRASIL S.A.'],
             ['value' => 3, 'label' => 'BANCO DA AMAZONIA S.A.', 'label_short' => 'BCO DA AMAZONIA S.A.'],
             ['value' => 4, 'label' => 'Banco do Nordeste do Brasil S.A.', 'label_short' => 'BCO DO NORDESTE DO BRASIL S.A.'],
@@ -378,8 +379,11 @@ class BankAccountController extends ControllerBase
             ['value' => 755, 'label' => 'Bank of America Merrill Lynch Banco Múltiplo S.A.', 'label_short' => 'BOFA MERRILL LYNCH BM S.A.'],
             ['value' => 756, 'label' => 'BANCO COOPERATIVO DO BRASIL S.A. - BANCOOB', 'label_short' => 'BANCOOB'],
             ['value' => 757, 'label' => 'BANCO KEB HANA DO BRASIL S.A.', 'label_short' => 'BCO KEB HANA DO BRASIL S.A.'],
-
         ]);
+
+        $list = $list->filter(function ($item) use ($request) {
+            return false !== stristr($item['label'], $request->get('label'));
+        });
 
         return $this->showData($list, 200);
     }
