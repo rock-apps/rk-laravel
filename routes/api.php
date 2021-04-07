@@ -26,6 +26,7 @@ $api->version('v1', function (Router $api) {
             Api::chats($api);
             Api::roles($api);
             Api::permissions($api);
+            Api::payments($api);
             Api::subscriptions($api);
 
             $api->get('refresh', ['middleware' => 'rk.refresh', response()->json(['message' => 'Refreshed.'])]);
@@ -42,6 +43,7 @@ $api->version('v1', function (Router $api) {
             Api::mediasAdmin($api);
             Api::rolesAdmin($api);
             Api::permissionsAdmin($api);
+            Api::paymentsAdmin($api);
         });
 
     });

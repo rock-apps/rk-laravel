@@ -272,4 +272,19 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertEquals(Payment::STATUS_REFUNDED, $payment->status);
         $this->assertFalse($payment->isPaid());
     }
+
+    /** @test */
+    function payment_bank_transfer_manual()
+    {
+        /** @var Payment $payment */
+        $payment = factory(Payment::class)->state('bank')->create();
+        $payment->charge('Teste Bank');
+        $this->assertFalse($payment->isPaid());
+        $this->assertEquals(Payment::STATUS_NOT_STARTED, $payment->status);
+
+        $payment->apply(Payment::STATUS_PAID);
+        $payment->save();
+
+        $this->assertTrue($payment->isPaid());
+    }
 }
