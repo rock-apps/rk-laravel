@@ -27,7 +27,7 @@ class CategoryTransformer extends TransformerBase
             'medias' => $this->transformMedias($category),
             'active' => (bool)$category->active,
             'sequence' => (int)$category->sequence,
-            'model' => (string)$category->model_type,
+            'model_type' => (string)$category->model_type,
             'created_at' => (string)$category->created_at,
             'updated_at' => (string)$category->updated_at,
             'deleted_at' => isset($category->deleted_at) ? (string)$category->deleted_at : null,
