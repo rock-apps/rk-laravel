@@ -153,6 +153,52 @@ class PaymentUnitTest extends UnitTestCase
 
 
     /** @test */
+    function payment_create_pix_in_pagar_me_success_async()
+    {
+        $user = factory(User::class)->states(['pgm','pix'])->create();
+        $address = factory(Address::class)->create([
+            'related_type' => User::class,
+            'related_id' => $user->id
+        ]);
+        PagarMeCustomer::save($user);
+
+        $payment = new Payment([
+            'value' => 150.50,
+            'gateway' => Payment::GATEWAY_PAGARME_PIX,
+            'payer_id' => $user->id,
+            'payer_type' => User::class,
+//            'credit_card_id' => $card->id,
+            'address_id' => $address->id,
+            'pix_expiration_date' => now()->addDays(1),
+            'async' => true,
+        ]);
+        $payment->charge("PEDIDO-TESTE");
+
+        $this->assertEquals($user->payments()->first()->id, $payment->id);
+        $this->assertNotNull($payment->id);
+        $this->assertNotNull($payment->pgm_transaction_id);
+        $this->assertNotNull($payment->pix_qr_code);
+        $this->assertFalse($payment->isPaid());
+        $this->assertEquals(Payment::STATUS_WAITING_PAYMENT, $payment->status);
+        sleep(3);
+        PagarMe::initApi()->transactions()->simulateStatus([
+            'id' => $payment->pgm_transaction_id,
+            'status' => 'paid'
+        ]);
+
+        PagarMe::webhook([
+            'id' => $payment->pgm_transaction_id,
+            'object' => 'transaction'
+        ], true);
+
+        $new_p = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
+        $this->assertEquals(Payment::STATUS_PAID, $new_p->status);
+        $this->assertTrue($new_p->isPaid());
+
+    }
+
+
+    /** @test */
     function payment_create_credit_card_in_pagar_me_reject()
     {
         $user = factory(User::class)->state('pgm')->create();

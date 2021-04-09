@@ -39,6 +39,7 @@ class UserTransformer extends TransformerAbstract
             'can_pay_with_bank' => (int)$user->can_pay_with_bank,
             'can_pay_with_cash' => (int)$user->can_pay_with_cash,
             'can_pay_with_cc' => (int)$user->can_pay_with_cc,
+            'can_pay_with_pix' => (int)$user->can_pay_with_pix,
             'education' => (string)$user->education,
             'handcap' => (string)$user->handcap,
             'created_at' => (string)$user->created_at,

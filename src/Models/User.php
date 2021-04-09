@@ -175,6 +175,8 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @method static Builder|User whereIsSupport($value)
  * @property string|null $signup_token
  * @method static Builder|User whereSignupToken($value)
+ * @property int $can_pay_with_pix
+ * @method static Builder|User whereCanPayWithPix($value)
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
 {

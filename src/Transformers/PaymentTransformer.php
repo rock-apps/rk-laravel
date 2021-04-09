@@ -29,6 +29,8 @@ class PaymentTransformer extends TransformerAbstract
             'boleto_barcode' => (string)$payment->boleto_barcode,
             'boleto_expiration_date' => (string)$payment->boleto_expiration_date,
             'boleto_instructions' => (string)$payment->boleto_instructions,
+            'pix_expiration_date' => (string)$payment->pix_expiration_date,
+            'pix_qr_code' => (string)$payment->pix_qr_code,
             'boleto_url' => (string)$payment->boleto_url,
             'purchaseable_id' => (int)$payment->purchaseable_id,
             'purchaseable_type' => (string)$payment->purchaseable_type,

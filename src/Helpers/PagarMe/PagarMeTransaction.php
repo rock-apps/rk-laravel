@@ -27,6 +27,7 @@ class PagarMeTransaction
     /**
      * PagarMeTransaction constructor.
      * @param Payment $payment
+     * @param null $split_rules
      * @throws Exception
      */
     public function __construct(Payment $payment, $split_rules = null)
@@ -59,6 +60,8 @@ class PagarMeTransaction
             $this->data['payment_method'] = 'credit_card';
         } else if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO) {
             $this->data['payment_method'] = 'boleto';
+        } else if ($this->gateway === Payment::GATEWAY_PAGARME_PIX) {
+            $this->data['payment_method'] = 'pix';
         }
         $this->data['soft_descriptor'] = Parameter::getByKey(Constants::PGM_SOFT_DESCRIPTOR)->value;
     }
@@ -272,6 +275,49 @@ class PagarMeTransaction
             if (!$payment->async) {
                 if (!$payment->isPaid()) {
 
+                    throw new ResourceException('O pagamento não foi aceito.');
+                }
+            }
+        } catch (PagarMeException $e) {
+            PagarMe::processException($e, $this->data);
+        }
+        return $payment;
+    }
+
+    public function chargePix($pix_expiration_date = null)
+    {
+        $payment = $this->payment;
+        $payer = $this->payer;
+
+        if ($this->gateway !== Payment::GATEWAY_PAGARME_PIX) {
+            throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
+        }
+        if (!$payer->can_pay_with_pix) {
+            throw new ResourceException('O cliente não pode realizar pagamentos por PIX.');
+        }
+
+        if ($pix_expiration_date) $this->data['pix_expiration_date'] = Carbon::parse($pix_expiration_date)->format('Y-m-d');
+
+        $this->data['async'] = $payment->async;
+
+        if ($payment->async) {
+            $this->setWebhook();
+        }
+
+        try {
+            $pgm_transaction = PagarMe::initApi()->transactions()->create($this->data);
+            $payment = $this->payment;
+            $payment->pgm_transaction_id = $pgm_transaction->id;
+            $payment->pix_qr_code = $pgm_transaction->pix_qr_code;
+            $payment->apply(Str::upper($pgm_transaction->status));
+            $payment->save();
+
+            if (config('rk-laravel.payment.commit_on_failed_payment', true)) {
+                \DB::commit();
+            }
+
+            if (!$payment->async) {
+                if (!$payment->isPaid()) {
                     throw new ResourceException('O pagamento não foi aceito.');
                 }
             }

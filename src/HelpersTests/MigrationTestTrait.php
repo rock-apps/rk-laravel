@@ -62,6 +62,8 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_pix_code_on_bank_accounts_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_protected_on_acl_tables.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_signup_token_to_users_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_can_pay_with_pix_on_users_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_pix_on_payments_table.php.stub';
 
 
         // run the up() method of that migration class
@@ -110,6 +112,8 @@ trait MigrationTestTrait
         (new \AddPixCodeOnBankAccountsTable)->up();
         (new \AddProtectedOnAclTables)->up();
         (new \AddSignUpTokenToUsersTable)->up();
+        (new \AddCanPayWithPixOnUsersTable)->up();
+        (new \AddPixOnPaymentsTable)->up();
 
     }
 }

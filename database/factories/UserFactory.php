@@ -56,6 +56,9 @@ $factory->state(User::class, 'balance', [
 $factory->state(User::class, 'cc', [
     'can_pay_with_cc' => true,
 ]);
+$factory->state(User::class, 'pix', [
+    'can_pay_with_pix' => true,
+]);
 
 
 $factory->state(User::class, Constants::ROLE_ADMIN, [

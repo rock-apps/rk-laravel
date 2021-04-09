@@ -6,6 +6,7 @@ use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Validation\Rule;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Iap\IosPayment;
@@ -101,6 +102,10 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|Payment whereIapReceiptId($value)
  * @property string|null $iap_product_id
  * @method static \Illuminate\Database\Eloquent\Builder|Payment whereIapProductId($value)
+ * @property \Illuminate\Support\Carbon|null $pix_expiration_date
+ * @property string|null $pix_qr_code
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePixExpirationDate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePixQrCode($value)
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -130,6 +135,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     const GATEWAY_CASH = 'CASH';
     const GATEWAY_PAGARME_CC = 'PAGARME_CC';
     const GATEWAY_PAGARME_BOLETO = 'PAGARME_BOLETO';
+    const GATEWAY_PAGARME_PIX = 'PAGARME_PIX';
     const GATEWAY_FATURA = 'FATURA';
     const GATEWAY_BANK_TRANSFER = 'BANK_TRANSFER'; // Não será cadastrado!
     const GATEWAY_BALANCE = 'BALANCE'; // Não será cadastrado!
@@ -138,6 +144,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     const GATEWAYS = [
         self::GATEWAY_PAGARME_CC,
         self::GATEWAY_PAGARME_BOLETO,
+        self::GATEWAY_PAGARME_PIX,
         self::GATEWAY_FATURA,
         self::GATEWAY_CASH,
         self::GATEWAY_BANK_TRANSFER,
@@ -164,6 +171,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     protected $dates = [
         'paid_at',
         'boleto_expiration_date',
+        'pix_expiration_date',
     ];
     protected $attributes = [
         'status' => self::STATUS_NOT_STARTED,
@@ -178,6 +186,8 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'boleto_instructions',
         'boleto_expiration_date',
         'boleto_barcode',
+        'pix_expiration_date',
+        'pix_qr_code',
         'value',
         'direction',
         'status',
@@ -196,7 +206,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'purchaseable_id' => 'nullable|numeric',
         'purchaseable_type' => 'nullable|string',
         'value' => 'required|numeric|gt:0',
-        'gateway' => 'required|string|in:CASH,PAGARME_CC,PAGARME_BOLETO,FATURA,BANK_TRANSFER,BALANCE,IAP',
+        'gateway' => 'required|string',
         'comments_operator' => 'nullable|string',
         'credit_card_id' => 'nullable|numeric',
         'address_id' => 'nullable|numeric',
@@ -219,6 +229,8 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public function validate($rules = [])
     {
         # TODO Verificar se o Parameters permite que o sistema aceite pagamento nos meios.
+
+        $rules['gateway'] =['required', 'string', Rule::in(self::GATEWAYS)];
 
         if ($this->creditCard && $this->creditCard->owner->id !== $this->payer->id) {
             $this->validationErrors->add('not_owner', 'Este cartão não pertence a este pagador.');
@@ -246,6 +258,9 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         }
         if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO && !$payer->can_pay_with_boleto) {
             throw new ResourceException('O cliente não pode realizar pagamentos com boleto.');
+        }
+        if ($this->gateway === Payment::GATEWAY_PAGARME_PIX && !$payer->can_pay_with_pix) {
+            throw new ResourceException('O cliente não pode realizar pagamentos com PIX.');
         }
         if ($this->gateway === Payment::GATEWAY_METHOD_IAP) {
 
@@ -361,6 +376,11 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeBoleto($this->boleto_expiration_date, $this->boleto_instructions);
 
+                case Payment::GATEWAY_PAGARME_PIX:
+                $transaction = new PagarMeTransaction($this, $split_rules);
+                $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
+                return $transaction->chargePix($this->pix_expiration_date);
+
             case Payment::GATEWAY_BALANCE:
                 if($this->payer->getBalance() >= $this->value) {
                     $this->apply(Payment::STATUS_PAID);
@@ -369,6 +389,8 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 }else{
                     throw new ResourceException('Saldo insuficiente');
                 }
+            default:
+                throw new ResourceException('Gateway inválido');
         }
         return $this;
     }

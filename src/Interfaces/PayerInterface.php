@@ -12,6 +12,7 @@ use Carbon\Carbon;
  * @property bool $can_pay_with_cc
  * @property bool $can_pay_with_bank
  * @property bool $can_pay_with_cash
+ * @property bool $can_pay_with_pix
  * @property string|null $pgm_customer_id
  * @property string $document
  * @property Carbon $birth_date
