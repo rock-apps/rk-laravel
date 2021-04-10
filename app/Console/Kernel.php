@@ -27,8 +27,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        $schedule->command('horizon:snapshot')->everyFiveMinutes();
-        $schedule->command('telescope:prune --hours=24')->daily();
+//        $schedule->command('horizon:snapshot')->everyFiveMinutes();
+//        $schedule->command('telescope:prune --hours=24')->daily();
 
         if (App::environment('production')) {
             $schedule->command('backup:clean')->cron('0 3,9,15,21 * * *');

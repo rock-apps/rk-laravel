@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "011ed1ca6ddb22b5c74ed0c493b89c46",
+    "content-hash": "53d2d170fe6c325abce581772235e94a",
     "packages": [
         {
             "name": "alymosul/exponent-server-sdk-php",
@@ -15402,7 +15402,8 @@
     "prefer-lowest": false,
     "platform": {
         "php": "^7.2",
-        "ext-json": "*"
+        "ext-json": "*",
+        "ext-curl": "*"
     },
     "platform-dev": [],
     "plugin-api-version": "2.0.0"

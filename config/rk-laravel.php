@@ -15,7 +15,6 @@ return [
         'log_all_request' => false,
         'log_user_token' => false,
     ],
-
     'cache' => [
         'parameters' => ['ttl' => 60]
     ],

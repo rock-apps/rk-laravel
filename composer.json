@@ -53,7 +53,8 @@
         "tucker-eric/eloquentfilter": "^2.2",
         "tymon/jwt-auth": "dev-develop",
         "watson/validating": "3.3",
-        "zizaco/entrust": "^1.9"
+        "zizaco/entrust": "^1.9",
+        "ext-curl": "*"
     },
     "require-dev": {
         "brianium/paratest": "^4",
