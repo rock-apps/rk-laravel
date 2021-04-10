@@ -48,7 +48,7 @@ $api->version('v1', function (Router $api) {
 
     });
     $api->get('lab', function () {
-        dd(123);
+        dd('lab');
     });
 
 });
