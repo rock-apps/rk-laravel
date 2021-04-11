@@ -47,8 +47,8 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/create_vouchers_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_user_social_accounts_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_companies_table.php.stub';
-        include_once __DIR__ . $prefix . '/database/migrations/create_orders_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_products_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_orders_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/alter_table_users_add_handcap_education.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_orders_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_companies_table.php.stub';
@@ -100,12 +100,12 @@ trait MigrationTestTrait
         (new \CreateUserSocialAccountsTable)->up();
         (new \AlterTableUsersAddHandcapEducation())->up();
         (new \CreateCompaniesTable)->up();
+        (new \CreateProductsTable)->up();
         (new \CreateOrdersTable)->up();
         (new \AlterTableCustomersAddCompany)->up();
         (new \AlterTableUsersAddPagarme)->up();
         (new \AlterTableUsersAddGeo)->up();
         (new \CreatePostsTable)->up();
-        (new \CreateProductsTable)->up();
         (new \AlterTableCategoriesAddParentCategory)->up();
         (new \CreateDistanceMatricesTable)->up();
         (new \AddIsSupportToUsersTable)->up();
