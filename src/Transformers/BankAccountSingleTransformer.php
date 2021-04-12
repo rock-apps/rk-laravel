@@ -15,8 +15,9 @@ class BankAccountSingleTransformer extends TransformerAbstract
      */
     public function transform(BankAccount $bankAccount)
     {
-        $return =  [
+        $return = [
             'id' => (int)$bankAccount->id,
+            'bank' => BankAccount::bankFind($bankAccount->bank_code),
             'bank_code' => (string)$bankAccount->bank_code,
             'agencia' => (string)$bankAccount->agencia,
             'agencia_dv' => (string)$bankAccount->agencia_dv,
@@ -28,7 +29,7 @@ class BankAccountSingleTransformer extends TransformerAbstract
         ];
 
         $user = \Auth::getUser();
-        if($user && $user->hasRole('admin')) {
+        if ($user && $user->hasRole('admin')) {
             $return['pgm_recipient_id'] = $bankAccount->pgm_recipient_id;
         }
 

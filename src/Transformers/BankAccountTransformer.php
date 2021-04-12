@@ -17,6 +17,7 @@ class BankAccountTransformer extends TransformerAbstract
     {
         $return =  [
             'id' => (int)$bankAccount->id,
+            'bank' => BankAccount::bankFind($bankAccount->bank_code),
             'bank_code' => (string)$bankAccount->bank_code,
             'agencia' => (string)$bankAccount->agencia,
             'agencia_dv' => (string)$bankAccount->agencia_dv,
