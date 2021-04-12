@@ -21,6 +21,7 @@ $api->version('v1', function (Router $api) {
             Api::creditCards($api);
             Api::bankAccounts($api);
             Api::bankTransfers($api);
+            Api::banners($api);
             Api::configuration($api);
             Api::comments($api);
             Api::chats($api);
@@ -35,6 +36,7 @@ $api->version('v1', function (Router $api) {
 
         $api->group(['middleware' => ['role:admin']], function (Router $api) {
             Api::auditsAdmin($api);
+            Api::bannersAdmin($api);
             Api::commentsAdmin($api);
             Api::categoriesAdmin($api);
             Api::parametersAdmin($api);

@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\Api\Audit\AuditController;
 use Rockapps\RkLaravel\Api\Auth\AuthController;
 use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
 use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
+use Rockapps\RkLaravel\Api\Banner\BannerController;
 use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
@@ -142,6 +143,18 @@ class Api
         $api->post('posts', $class . '@store');
         $api->put('posts/{id}', $class . '@update');
         $api->delete('posts/{id}', $class . '@destroy');
+    }
+    public static function banners(Router $api, $class = BannerController::class)
+    {
+        $api->get('banners', $class . '@index');
+        $api->get('banners/{id}', $class . '@show');
+    }
+
+    public static function bannersAdmin(Router $api, $class = BannerController::class)
+    {
+        $api->post('banners', $class . '@store');
+        $api->put('banners/{id}', $class . '@update');
+        $api->delete('banners/{id}', $class . '@destroy');
     }
 
     public static function postBlocksAdmin(Router $api, $class = PostBlockController::class)

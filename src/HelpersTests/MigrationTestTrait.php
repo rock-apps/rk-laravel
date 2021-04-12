@@ -51,7 +51,6 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/create_orders_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/alter_table_users_add_handcap_education.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_orders_table.php.stub';
-        include_once __DIR__ . $prefix . '/database/migrations/create_companies_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/alter_table_users_add_pagarme.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/alter_table_customers_add_company.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/alter_table_users_add_geo.php.stub';
@@ -64,6 +63,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_signup_token_to_users_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_can_pay_with_pix_on_users_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_pix_on_payments_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_banners_table.php.stub';
 
 
         // run the up() method of that migration class
@@ -114,6 +114,7 @@ trait MigrationTestTrait
         (new \AddSignUpTokenToUsersTable)->up();
         (new \AddCanPayWithPixOnUsersTable)->up();
         (new \AddPixOnPaymentsTable)->up();
+        (new \CreateBannersTable)->up();
 
     }
 }

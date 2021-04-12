@@ -116,6 +116,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_signup_token_to_users_table',
             'add_can_pay_with_pix_on_users_table',
             'add_pix_on_payments_table',
+            'create_banners_table',
         ];
 
         $publish = [];

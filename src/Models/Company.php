@@ -125,6 +125,46 @@ use Spatie\MediaLibrary\Models\Media;
  * @property-read int|null $bank_transfers_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Subscription[] $subscriptions
  * @property-read int|null $subscriptions_count
+ * @property string|null $short_name
+ * @property string|null $fantasy_name
+ * @property string|null $document
+ * @property string|null $description
+ * @property string $priority
+ * @property int $ready_to_search
+ * @property string|null $contact_telephone
+ * @property string|null $contact_telephone_description
+ * @property string|null $contact_mobile
+ * @property string|null $contact_mobile_description
+ * @property string|null $contact_email
+ * @property string|null $contact_email_description
+ * @property string|null $contact_whatsapp
+ * @property string|null $contact_instagram
+ * @property string|null $contact_facebook
+ * @property string|null $primary_color
+ * @property string|null $secondary_color
+ * @property string|null $third_color
+ * @property string|null $logo
+ * @property string|null $subdomain
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereContactEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereContactEmailDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereContactFacebook($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereContactInstagram($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereContactMobile($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereContactMobileDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereContactTelephone($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereContactTelephoneDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereContactWhatsapp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereDocument($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereFantasyName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereLogo($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company wherePrimaryColor($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company wherePriority($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereReadyToSearch($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereSecondaryColor($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereShortName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereSubdomain($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Company whereThirdColor($value)
  */
 class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia, FavoritableInterface, HasBankAccountInterface, BankRecipientInterface
 {
@@ -144,6 +184,9 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     const TIPO_PJ_EMPRESA = 'empresa';
     const TIPO_PJ_ARTESAO = 'artesao';
     const TIPO_PJ_PRODUTOR_RURAL = 'produtor_rural';
+    const PRIORITY_HIGH = 'HIGH';
+    const PRIORITY_NORMAL = 'NORMAL';
+    const PRIORITY_LOW = 'LOW';
     const PORTE_ME = 1;
     const PORTE_EPP = 2;
     const PORTE_MEDIA = 3;
@@ -165,17 +208,50 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     ];
     protected $fillable = [
         'name',
+        'short_name',
+        'fantasy_name',
+        'document',
+        'description',
+        'priority',
         'headline',
-        'about',
+        'ready_to_search',
         'active',
-        'mobile',
-        'telephone',
-        'responsible_id',
+        'suspended',
+        'contact_telephone',
+        'contact_telephone_description',
+        'contact_mobile',
+        'contact_mobile_description',
+        'contact_email',
+        'contact_email_description',
+        'contact_whatsapp',
+        'contact_instagram',
+        'contact_facebook',
+        'primary_color',
+        'secondary_color',
+        'third_color',
+        'logo',
+        'subdomain',
         'deliver_value',
-        'min_value_to_free_deliver',
         'deliver_estimate_time',
         'deliver_max_range',
+        'mobile',
+        'telephone',
+        'long',
+        'lat',
+        'recipient_id',
+        'bank_account_id',
         'address_id',
+        'responsible_id',
+        'email',
+        'cnpj',
+        'cnaes',
+        'cnae_main',
+        'date_opening',
+        'situation',
+        'segment',
+        'size',
+        'business',
+        'website',
     ];
 
     protected $attributes = [

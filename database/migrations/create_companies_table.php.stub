@@ -16,10 +16,34 @@ class CreateCompaniesTable extends Migration
             $table->increments('id');
 
             $table->string('name')->nullable();
+            $table->string('short_name')->nullable();
+            $table->string('fantasy_name')->nullable();
+            $table->string('document')->nullable();
+            $table->string('description')->nullable();
+            $table->string('priority')->default(\Rockapps\RkLaravel\Models\Company::PRIORITY_LOW);
+
             $table->string('headline')->nullable();
-            $table->text('about')->nullable();
+            $table->boolean('ready_to_search')->default(false);
             $table->boolean('active')->default(true);
             $table->boolean('suspended')->default(false);
+
+            $table->string('contact_telephone')->nullable();
+            $table->string('contact_telephone_description')->nullable();
+            $table->string('contact_mobile')->nullable();
+            $table->string('contact_mobile_description')->nullable();
+            $table->string('contact_email')->nullable();
+            $table->string('contact_email_description')->nullable();
+            $table->string('contact_whatsapp')->nullable();
+            $table->string('contact_instagram')->nullable();
+            $table->string('contact_facebook')->nullable();
+
+            $table->string('primary_color')->nullable();
+            $table->string('secondary_color')->nullable();
+            $table->string('third_color')->nullable();
+
+            $table->string('logo')->nullable();
+            $table->string('subdomain')->nullable();
+
             $table->decimal('deliver_value')->default(0);
             $table->integer('deliver_estimate_time')->nullable();
             $table->integer('deliver_max_range')->nullable();

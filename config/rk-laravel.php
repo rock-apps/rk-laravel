@@ -67,6 +67,11 @@ return [
         'decode_lat_lng' => false,
         'distance_matrix_street_factor' => env('RK_LARAVEL_ADDRESS_DISTANCE_MATRIX_STREET_FACTOR', 1.6),
     ],
+    'banner' => [
+        'model' => \Rockapps\RkLaravel\Models\Banner::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\BannerFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\BannerTransformer::class,
+    ],
     'user' => [
         'model' => User::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\UserFilter::class,

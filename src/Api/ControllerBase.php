@@ -81,6 +81,7 @@ class ControllerBase extends BaseController
     public function addMedias(ModelBase $object, $media_uploads = [])
     {
         $media_obj = [];
+        if(!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
 
         if (!$media_uploads || !is_array($media_uploads)) return $media_obj;
 
@@ -90,6 +91,26 @@ class ControllerBase extends BaseController
         }
 
         return $media_obj;
+    }
+
+    /**
+     * @param ModelBase|HasMediaTrait|HasMedia $object
+     * @param $media_upload
+     * @return string
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     */
+    public function addMedia(ModelBase $object, $media_upload)
+    {
+        if ($media_upload) {
+            if(!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
+            $path = Image::storeMediable($media_upload, $object);
+            if ($path) return $path->getUrl();
+        }
+        return null;
     }
 
     protected function successDelete($data = '', $code = 200)
