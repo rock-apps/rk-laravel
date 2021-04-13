@@ -155,15 +155,13 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
 
     public static function bankFind($bank_code)
     {
-        if(!$bank_code) return [];
+        if (!$bank_code) return [];
 
-        $selected = self::bankList()->filter(function ($item) use ($bank_code) {
-            return $item['value'] === (int)$bank_code;
-        });
-
-        if ($selected->count() === 1) {
-            return $selected[0];
+        $selected = [];
+        foreach (self::bankList() as $bank_item) {
+            return $bank_item;
         }
+
         return [];
     }
 
