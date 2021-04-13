@@ -10,7 +10,7 @@ use Rockapps\RkLaravel\Models\User;
 $factory->define(\Rockapps\RkLaravel\Models\BankAccount::class, function (Faker $faker) {
     return [
         'pgm_bank_id' => $faker->numberBetween(100000, 999999),
-        'bank_code' => $faker->numberBetween(2, 300),
+        'bank_code' => \Rockapps\RkLaravel\Models\BankAccount::bankList()->random(1)->first()['value'],
         'agencia' => $faker->numberBetween(1000, 9999),
         'agencia_dv' => $faker->randomElement([$faker->numberBetween(0, 9), null]),
         'conta' => $faker->numberBetween(1000, 9999),

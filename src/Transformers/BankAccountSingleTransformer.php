@@ -18,12 +18,14 @@ class BankAccountSingleTransformer extends TransformerAbstract
         $return = [
             'id' => (int)$bankAccount->id,
             'bank' => BankAccount::bankFind($bankAccount->bank_code),
-            'bank_code' => (string)$bankAccount->bank_code,
-            'agencia' => (string)$bankAccount->agencia,
+            'bank_code' => (int)$bankAccount->bank_code,
+            'agencia' => (int)$bankAccount->agencia,
             'agencia_dv' => (string)$bankAccount->agencia_dv,
-            'conta' => (string)$bankAccount->conta,
-            'conta_dv' => (string)$bankAccount->conta_dv,
+            'conta' => (int)$bankAccount->conta,
+            'conta_dv' => $bankAccount->conta_dv,
             'document_number' => (string)$bankAccount->document_number,
+            'pix_key' => (string)$bankAccount->pix_key,
+            'gateway' => (string)$bankAccount->gateway,
             'legal_name' => (string)$bankAccount->legal_name,
             'type' => (string)$bankAccount->type,
         ];

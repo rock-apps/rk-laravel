@@ -39,7 +39,7 @@ class BankAccountControllerTest extends RequestTestCase
         ]);
 
         $this->callStoreByUri($bank->owner, 201, 'v1/bank-accounts', [
-            'bank_code' => 1,
+            'bank_code' => \Rockapps\RkLaravel\Models\BankAccount::bankList()->random()['value'],
             'agencia' => 1234,
             'agencia_dv' => 1,
             'conta' => 1234,
@@ -62,8 +62,9 @@ class BankAccountControllerTest extends RequestTestCase
 
     public function testCreateBankAccount()
     {
+        $code = 237; // Bradesco
         $this->callStoreByUri($this->user, 201, 'v1/bank-accounts', [
-            'bank_code' => 1,
+            'bank_code' => $code,
             'agencia' => 1234,
             'agencia_dv' => 1,
             'conta' => 1234,
@@ -78,12 +79,17 @@ class BankAccountControllerTest extends RequestTestCase
             ]),
         ])
             ->assertJsonFragment([
-                'bank_code' => '1',
-                'agencia' => '1234',
-            ]);
+                'bank_code' => 237,
+                'agencia' => 1234,
+                'bank' => [
+                    'value' => 237,
+                    'label' => 'Banco Bradesco S.A.',
+                    'label_short' => 'BCO BRADESCO S.A.'
+                ]
+            ])->decodeResponseJson();
 
         $this->assertDatabaseHas('bank_accounts', [
-            'bank_code' => 1,
+            'bank_code' => $code,
             'agencia' => 1234,
         ]);
     }

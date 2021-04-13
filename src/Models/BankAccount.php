@@ -116,6 +116,11 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         'valid' => 'bool',
         'default' => 'bool',
         'charge_transfer_fees' => 'bool',
+        'bank_code' => 'int',
+        'agencia' => 'int',
+//        'agencia_dv' => 'int',
+        'conta' => 'int',
+//        'conta_dv' => 'int',
     ];
 
     protected $fillable = [
@@ -157,9 +162,8 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
     {
         if (!$bank_code) return [];
 
-        $selected = [];
         foreach (self::bankList() as $bank_item) {
-            return $bank_item;
+            if($bank_item['value'] === (int)$bank_code) return $bank_item;
         }
 
         return [];
