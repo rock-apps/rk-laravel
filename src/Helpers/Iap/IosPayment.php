@@ -96,7 +96,7 @@ class IosPayment
             $payment_new = Payment::where('apple_transaction_id', $purchase->getTransactionId())->first();
             if (!$payment_new) {
                 $payment_new = new Payment();
-                $payment_new->gateway = Payment::GATEWAY_METHOD_IAP;
+                $payment_new->gateway = Payment::GATEWAY_METHOD_IAP_APPLE;
                 $payment_new->iap_receipt_id = $payment->iap_receipt_id;
                 $payment_new->iap_product_id = $purchase->getProductId();
                 $payment_new->apple_transaction_id = $purchase->getTransactionId();

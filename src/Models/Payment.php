@@ -140,7 +140,8 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     const GATEWAY_BANK_TRANSFER = 'BANK_TRANSFER'; // Não será cadastrado!
     const GATEWAY_BALANCE = 'BALANCE'; // Não será cadastrado!
     const GATEWAY_MANUAL = 'MANUAL'; // Não será cadastrado!
-    const GATEWAY_METHOD_IAP = 'IAP';
+    const GATEWAY_METHOD_IAP_APPLE = 'IAP_APPLE';
+    const GATEWAY_METHOD_IAP_GOOGLE = 'IAP_GOOGLE';
     const GATEWAYS = [
         self::GATEWAY_PAGARME_CC,
         self::GATEWAY_PAGARME_BOLETO,
@@ -149,7 +150,8 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::GATEWAY_CASH,
         self::GATEWAY_BANK_TRANSFER,
         self::GATEWAY_BALANCE,
-        self::GATEWAY_METHOD_IAP,
+        self::GATEWAY_METHOD_IAP_APPLE,
+        self::GATEWAY_METHOD_IAP_GOOGLE,
         self::GATEWAY_MANUAL,
     ];
 
@@ -262,7 +264,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         if ($this->gateway === Payment::GATEWAY_PAGARME_PIX && !$payer->can_pay_with_pix) {
             throw new ResourceException('O cliente não pode realizar pagamentos com PIX.');
         }
-        if ($this->gateway === Payment::GATEWAY_METHOD_IAP) {
+        if ($this->gateway === Payment::GATEWAY_METHOD_IAP_APPLE) {
 
             if (!$this->iap_receipt_id) {
                 throw new ResourceException('O código IAP Receipt ID é obrigatório.');
@@ -362,7 +364,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 $this->changePurchaseableStatus(true);
                 return $this;
 
-            case Payment::GATEWAY_METHOD_IAP:
+            case Payment::GATEWAY_METHOD_IAP_APPLE:
                 # TODO: Criar evento
                 return IosPayment::create($this);
 
