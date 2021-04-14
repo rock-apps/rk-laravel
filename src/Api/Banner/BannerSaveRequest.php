@@ -10,6 +10,7 @@ use Rockapps\RkLaravel\Api\RequestBase;
  * @bodyParam active boolean required Título do banner
  * @bodyParam object_id integer
  * @bodyParam object_type string
+ * @bodyParam position string
  * @bodyParam image_upload file Arquivo de imagem do banner
  * @bodyParam medias_upload file Arquivos de imagem do banner
 
@@ -28,6 +29,7 @@ class BannerSaveRequest extends RequestBase
             'active' => 'required|boolean',
             'object_id' => 'required|numeric',
             'object_type' => 'required|string',
+            'position' => 'nullable|string',
             'image_upload' => 'nullable',
             'medias_upload' => 'nullable'
         ];

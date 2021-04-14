@@ -19,6 +19,7 @@ class CreateBannersTable extends Migration
             $table->boolean('active')->default(true);
             $table->string('link_url')->nullable();
             $table->string('image')->nullable();
+            $table->string('position')->nullable();
             $table->nullableMorphs('object');
             $table->softDeletes();
             $table->timestamps();

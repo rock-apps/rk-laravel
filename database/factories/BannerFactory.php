@@ -14,6 +14,7 @@ $factory->define(Banner::class, function (Faker $faker) {
         'link_url' => $faker->url,
         'object_id' => $user->id,
         'object_type' => get_class($user),
+        'position' => $faker->lexify('????'),
         'active' => true,
     ];
 });

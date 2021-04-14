@@ -34,4 +34,9 @@ class BannerFilter extends ModelFilter
     {
         return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
     }
+
+    public function position($value)
+    {
+        return $this->where('position', '=', $value);
+    }
 }

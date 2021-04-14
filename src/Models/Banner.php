@@ -51,6 +51,8 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|Banner whereObjectType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Banner whereTitle($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Banner whereUpdatedAt($value)
+ * @property string|null $position
+ * @method static \Illuminate\Database\Eloquent\Builder|Banner wherePosition($value)
  */
 class Banner extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
@@ -68,7 +70,7 @@ class Banner extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, 
         'title',
         'active',
         'link_url',
-//        'image',
+        'position',
     ];
 
     protected $rules = [

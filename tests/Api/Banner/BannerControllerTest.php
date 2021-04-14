@@ -135,6 +135,7 @@ class BannerControllerTest extends RequestTestCase
                 'active',// => (boolean)$banner->active,
                 'link_url',// => (string)$banner->link_url,
                 'image',// => (string)$banner->image,
+                'position',// => (string)$banner->position,
                 'medias',// => $this->transformMedias($banner),
                 'created_at',// => (string)$banner->created_at,
                 'updated_at',// => (string)$banner->updated_at,
