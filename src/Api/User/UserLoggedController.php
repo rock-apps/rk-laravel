@@ -165,7 +165,7 @@ class UserLoggedController extends ControllerBase
     {
         /** @var User $user */
         $user = Auth::getUser();
-        $user->verification_token = Str::random(32);
+        $user->verification_token = $user->generateVerificationToken();
         $user->save();
         $notification = config('rk-laravel.sign_up.user_activation_notification', UserEmailActivation::class);
         if ($notification) {
@@ -194,7 +194,7 @@ class UserLoggedController extends ControllerBase
         }
 
         if (!$user->signup_token) {
-            $user->signup_token = mt_rand(1000, 9999);
+            $user->signup_token = $user->generateSignUpToken();
             $user->save();
         }
         $notification = config('rk-laravel.sign_up.user_signup_token_notification', UserSignUpToken::class);
