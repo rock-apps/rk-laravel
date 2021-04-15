@@ -41,6 +41,7 @@ class UserLoggedController extends ControllerBase
         }
 
         $user->signup_token = null;
+        $user->verified = true;
         $user->save();
 
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
