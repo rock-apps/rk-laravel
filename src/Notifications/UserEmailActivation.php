@@ -35,9 +35,8 @@ class UserEmailActivation extends ResetPasswordNotification
             ->subject('Ativação de E-mail')
             ->line('Você está recebendo este e-mail pois se cadastrou! Clique no botão abaixo para confirmar seu e-mail')
             ->action('Confirmar E-mail', url('activation/email', $code))
-//            ->line('Caso você não tenha solicitado uma nova senha, entre o contato com o suporte.')
-//            ->line('Obrigado por utilizar o aplicativo Brasil Drinks!')
-            ;
+            ->line('Caso você não tenha solicitado uma nova senha, entre o contato com o suporte.')
+            ->salutation(config('rk-laravel.email.salutation'));
     }
 
     /**

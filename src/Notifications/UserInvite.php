@@ -43,8 +43,8 @@ class UserInvite extends Notification
             ->subject('Convite')
             ->greeting('Olá ' . $this->name . ',')
             ->line("Você está recebendo este e-mail pois foi convidado pelo {$notifiable->name}. Utilize o código abaixo ao se cadastrar.")
-            ->line("## $notifiable->invitation_code")//            ->line('Obrigado por utilizar ' . env('MAIL_TEXT_APPNAME', 'ENV.MAIL_TEXT_APPNAME') . '!')
-            ;
+            ->line("## $notifiable->invitation_code")
+            ->salutation(config('rk-laravel.email.salutation'));
     }
 
     /**

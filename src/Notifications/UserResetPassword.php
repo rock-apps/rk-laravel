@@ -36,6 +36,6 @@ class UserResetPassword extends ResetPasswordNotification
             ->line('Você está recebendo este e-mail pois solicitou um reset de senha na sua conta. Clique no botão abaixo para criar uma nova senha')
             ->action('Reiniciar Senha',  url($url))
             ->line('Caso você não tenha solicitado uma nova senha, entre o contato com o suporte.')
-            ;
+            ->salutation(config('rk-laravel.email.salutation'));
     }
 }

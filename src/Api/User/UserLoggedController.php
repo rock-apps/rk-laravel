@@ -189,6 +189,10 @@ class UserLoggedController extends ControllerBase
     {
         /** @var User $user */
         $user = Auth::getUser();
+        if($user->verified) {
+            throw new ResourceException('Seu cadastro já está validado!');
+        }
+
         if (!$user->signup_token) {
             $user->signup_token = mt_rand(1000, 9999);
             $user->save();

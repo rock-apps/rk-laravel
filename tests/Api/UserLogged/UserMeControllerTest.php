@@ -81,6 +81,7 @@ class UserMeControllerTest extends RequestTestCase
 
         $user->refresh();
         $this->assertNull($user->signup_token);
+        $this->assertTrue($user->verified);
 
     }
 }

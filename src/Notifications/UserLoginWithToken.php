@@ -35,7 +35,7 @@ class UserLoginWithToken extends ResetPasswordNotification
             ->line('Utilize o código abaixo para acessar o aplicativo')
             ->line($notifiable->signup_token)
             ->line('Obrigado!')
-            ;
+            ->salutation(config('rk-laravel.email.salutation'));
     }
 
     /**

@@ -90,6 +90,6 @@ class OrderPending extends Notification implements ShouldQueue
             ->greeting('Olá ' . $notifiable->getFirstName() . ',')
             ->line('Olá! Você recebeu um novo pedido no Aplicativo Vizinhança!')
             ->line('Para ver, por favor acesse o Aplicativo, em Pedidos, e na aba de Pendente.  Abra o pedido e aprove ou recuse.')
-            ;
+            ->salutation(config('rk-laravel.email.salutation'));
     }
 }
