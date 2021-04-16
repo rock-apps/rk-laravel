@@ -11,7 +11,7 @@ use Rockapps\RkLaravel\Models\User;
 $factory->define(Order::class, function (Faker $faker) {
     return [
         'status' => Order::STATUS_DRAFT,
-        'user_id' => factory(User::class)->state(\Rockapps\RkLaravel\Constants\Constants::ROLE_CUSTOMER)->create()->id,
+        'user_id' => factory(User::class)->state(\Rockapps\RkLaravel\Constants\Constants::ROLE_USER)->create()->id,
         'company_id' => factory(\Rockapps\RkLaravel\Models\Company::class)->state('with-products')->create()->id,
         'description' => $faker->paragraph(1),
     ];
@@ -24,7 +24,7 @@ $factory->state(Order::class, 'company-with-bank', function (Faker $faker) {
 
     return [
         'status' => Order::STATUS_DRAFT,
-        'user_id' => factory(User::class)->state(\Rockapps\RkLaravel\Constants\Constants::ROLE_CUSTOMER)->create()->id,
+        'user_id' => factory(User::class)->state(\Rockapps\RkLaravel\Constants\Constants::ROLE_USER)->create()->id,
         'company_id' => $company->id,
         'description' => $faker->paragraph(1),
     ];

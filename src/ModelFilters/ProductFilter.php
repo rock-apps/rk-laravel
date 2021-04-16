@@ -2,32 +2,35 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use EloquentFilter\ModelFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Rockapps\RkLaravel\Constants\Constants;
 
 class ProductFilter extends BaseModelFilter
 {
     public $relations = [];
+    public $blacklist = ['active'];
 
     public function setup()
     {
         $user = \Auth::getUser();
 
-        if (!$user) {
+        if (!$user || $user->hasRole(Constants::ROLE_USER)) {
+
             return $this->active(true)
                 ->whereNull('deleted_at');
+
+        }else if ($user->hasRole(Constants::ROLE_ADMIN)) {
+
+            return $this->whitelistMethod('user')
+                ->whitelistMethod('active');
+
+        } else if ($user->hasRole(Constants::ROLE_COMPANY)) {
+
+            $this->where('company_id', $user->company->id);
+
         }
 
-        if ($user->hasRole(Constants::ROLE_ADMIN)) {
-            $this->whitelistMethod('user');
-        } else if ($user->hasRole(Constants::ROLE_COMPANY)) {
-            $this->where('company_id', $user->company->id);
-        } else if ($user->hasRole(Constants::ROLE_CUSTOMER)) {
-            $this->active(true);
-            $this->whereNull('deleted_at');
-        }
-//        $this->orderByDesc('created_at')->get();
+        return $this;
     }
 
     public function active($value)

@@ -111,8 +111,8 @@ class ProductController extends ControllerBase
     {
         $class = config('rk-laravel.product.model', Product::class);
         $product = $class::filter()->whereId($id)->firstOrFail();
-        $product->media()->delete();
-        $product->refresh();
+        $product->active =false;
+        $product->save();
         $product->delete();
 
         return $this->successDelete();

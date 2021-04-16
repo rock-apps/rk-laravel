@@ -39,7 +39,7 @@ class RkRoleTableSeeder extends Seeder
         $admin->attachPermission($updateObject);
 
         Role::firstOrCreate([
-            'name' => Constants::ROLE_CUSTOMER,
+            'name' => Constants::ROLE_USER,
             'display_name' => "Cliente",
         ]);
 

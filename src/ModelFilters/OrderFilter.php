@@ -20,7 +20,7 @@ class OrderFilter extends BaseModelFilter
             $this->whitelistMethod('user');
         } else if ($user->hasRole(Constants::ROLE_COMPANY)) {
             $this->where('company_id', $user->company->id);
-        } else if ($user->hasRole(Constants::ROLE_CUSTOMER)) {
+        } else if ($user->hasRole(Constants::ROLE_USER)) {
             $this->where('user_id', $user->id);
         }
     }

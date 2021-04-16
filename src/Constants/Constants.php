@@ -18,7 +18,6 @@ class Constants
     const DEFAULT_MARKETPLACE_USER_ID = 'DEFAULT_MARKETPLACE_USER_ID';
     const ROLE_ADMIN = 'admin';
     const ROLE_USER = 'user';
-    const ROLE_CUSTOMER = 'cliente';
     const ROLE_COMPANY = 'empresa';
 
     const URL_PRIVACY_TERMS = 'URL_PRIVACY_TERMS';

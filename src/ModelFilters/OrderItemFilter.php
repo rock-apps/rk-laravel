@@ -18,7 +18,7 @@ class OrderItemFilter extends BaseModelFilter
 
         if (!$user) return null;
 
-        if ($user->hasRole(Constants::ROLE_CUSTOMER)) {
+        if ($user->hasRole(Constants::ROLE_USER)) {
             $this->whereHas('order', function (Builder $query) use ($user) {
                 $query->where('user_id', $user->id);
             });

@@ -31,8 +31,8 @@ $factory->state(User::class, 'pgm', [
 $factory->afterCreatingState(User::class, 'pgm', function (User $user) {
 
     \Artisan::call('cache:clear');
-    $role = \Rockapps\RkLaravel\Models\Role::findOrFailByName(Constants::ROLE_CUSTOMER);
-    if(!$user->hasRole(Constants::ROLE_CUSTOMER)) {
+    $role = \Rockapps\RkLaravel\Models\Role::findOrFailByName(Constants::ROLE_USER);
+    if(!$user->hasRole(Constants::ROLE_USER)) {
         $user->attachRole($role);
     }
     if (!$user->pgm_customer_id && $user->document && $user->birth_date) {
@@ -67,8 +67,8 @@ $factory->state(User::class, Constants::ROLE_ADMIN, [
 $factory->state(User::class, Constants::ROLE_USER, [
     'password' => Constants::ROLE_USER
 ]);
-$factory->state(User::class, Constants::ROLE_CUSTOMER, [
-    'password' => Constants::ROLE_CUSTOMER
+$factory->state(User::class, Constants::ROLE_USER, [
+    'password' => Constants::ROLE_USER
 ]);
 $factory->state(User::class, Constants::ROLE_COMPANY, [
     'password' => Constants::ROLE_COMPANY
