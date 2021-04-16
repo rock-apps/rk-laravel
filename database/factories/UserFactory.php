@@ -79,7 +79,7 @@ $factory->afterCreatingState(User::class, Constants::ROLE_ADMIN, function (User 
     $user->attachRole(Role::findOrFailByName(Constants::ROLE_ADMIN));
 });
 $factory->afterCreatingState(User::class, Constants::ROLE_COMPANY, function (User $user) {
-    $user->attachRole(Role::findOrFailByName(Constants::ROLE_COMPANY));
+//    $user->attachRole(Role::findOrFailByName(Constants::ROLE_COMPANY));
     factory(Company::class, 1)->create([
         'responsible_id' => $user->id
     ]);

@@ -40,11 +40,6 @@ class ProductFilter extends BaseModelFilter
         return $this->where('company_id', $value);
     }
 
-    public function category($value)
-    {
-        return $this->where('category_id', $value);
-    }
-
     public function name($value)
     {
         return $this->where(function (Builder $q) use ($value) {

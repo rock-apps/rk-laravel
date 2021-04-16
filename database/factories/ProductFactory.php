@@ -6,10 +6,7 @@ use Faker\Generator as Faker;
 use Rockapps\RkLaravel\Models\Product;
 
 $factory->define(Product::class, function (Faker $faker) {
-    $company = \Rockapps\RkLaravel\Models\Company::all()->random(1)->first();
-    $category = factory(\Rockapps\RkLaravel\Models\Category::class)->create([
-        'model_type' => Product::class
-    ]);
+
 
     $n1 = ['Bolo', 'Corte', 'Hambúrguer', 'Prato', 'Churrasco', 'Assado'];
     $n2 = ['Especial', 'de Chocolate', 'de Costela', 'de Frango', 'de Linguiça', 'com Bacon'];
@@ -20,7 +17,15 @@ $factory->define(Product::class, function (Faker $faker) {
         'active' => true,
         'image' => $faker->imageUrl(),
         'unit_value' => $faker->randomFloat(1, 7, 30),
-        'company_id' => $company ? $company->id : null,
-        'category_id' => $category ? $category->id : null,
+//        'company_id' => $company ? $company->id : null,
+//        'category_id' => $category ? $category->id : null,
     ];
 });
+
+$factory->afterCreatingState(Product::class, 'with-media', function (Product $product) {
+
+    $media = \Rockapps\RkLaravel\Helpers\Image::storeMediable(\Rockapps\RkLaravel\Constants\Constants::LOGO_RK_B64, $product);
+    $product->image = $media->getUrl();
+    $product->save();
+});
+

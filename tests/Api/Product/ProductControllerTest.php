@@ -1,0 +1,164 @@
+<?php
+
+namespace Rockapps\RkLaravel\Tests\Api\Product;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
+use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
+use Rockapps\RkLaravel\Models\Category;
+use Rockapps\RkLaravel\Models\Company;
+use Rockapps\RkLaravel\Models\Product;
+use Rockapps\RkLaravel\Models\Role;
+use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Tests\RequestTestCase;
+
+class ProductControllerTest extends RequestTestCase
+{
+    use RefreshDatabase;
+    use ApiCrudTestTrait;
+    use MigrationTestTrait;
+
+    /* @var \Illuminate\Database\Eloquent\Model|\Rockapps\RkLaravel\Models\User */
+    public $user_admin;
+    /* @var \Illuminate\Database\Eloquent\Model|User */
+    public $user_user;
+    /* @var \Illuminate\Database\Eloquent\Model|Category */
+    public $category;
+    /** @var \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|object|Role|null */
+    public $role;
+    /** @var \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|object|Company|null */
+    public $company;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->setupMigration('/../..');
+
+        (new \RkRoleTableSeeder())->run();
+        $this->role = Role::whereName(Constants::ROLE_ADMIN)->first();
+        $this->user_admin = factory(User::class)->create(['email' => 'test@email.com', 'password' => '123456']);
+        $this->user_admin->attachRole($this->role);
+
+        $this->user_user = factory(\Rockapps\RkLaravel\Models\User::class)->create(['email' => 'user@email.com', 'password' => '123456']);
+        $this->category = factory(\Rockapps\RkLaravel\Models\Category::class)->create();
+        $this->company = factory(\Rockapps\RkLaravel\Models\Company::class)->create();
+
+    }
+
+    public function testCreateProduct()
+    {
+        $data = [
+            'name' => 'Product teste',
+            'unit_value' => 5.5,
+            'active' => true,
+            'type' => Product::TYPE_PRODUCT_VIRTUAL,
+            'instance' => Product::INSTANCE_MAIN,
+            'company_id' => $this->company->id
+        ];
+
+        $product = $this->callStoreByUri($this->user_admin, 201, '/v1/products', $data, true)->decodeResponseJson()['data'];
+
+        $this->assertDatabaseHas('products', [
+            'id' => $product['id'],
+            'name' => 'Product teste',
+            'unit_value' => 5.5,
+            'active' => true,
+            'type' => Product::TYPE_PRODUCT_VIRTUAL,
+            'company_id' => $this->company->id
+        ]);
+
+    }
+
+    public function testUpdateProduct()
+    {
+        $product = factory(Product::class)->create([
+            'name' => 'Product teste',
+            'unit_value' => 5.5,
+            'active' => true,
+            'type' => Product::TYPE_PRODUCT_VIRTUAL,
+            'instance' => Product::INSTANCE_MAIN,
+            'company_id' => $this->company->id
+        ]);
+
+        $this->callUpdateByUri($this->user_admin, 200, '/v1/products/' . $product->id, [
+            'name' => 'Novo nome',
+            'unit_value' => 20.33,
+            'active' => false,
+            'image_upload' => Constants::LOGO_RK_B64
+        ], true)->assertJsonFragment([
+            'name' => 'Novo nome',
+            'unit_value' => 20.33,
+            'active' => false,
+        ]);
+
+        $this->assertDatabaseHas('products', [
+            'name' => 'Novo nome',
+            'unit_value' => 20.33,
+            'active' => false,
+        ]);
+    }
+
+    public function testDestroyProduct()
+    {
+        $product = factory(Product::class)->create(['company_id' => $this->company->id]);
+
+        $this->callDestroyByUri($this->user_admin, 200, "v1/products/" . $product->id)
+            ->assertJsonFragment(['message' => 'ok']);
+
+        $product->refresh();
+        $this->assertNotNull($product->deleted_at);
+    }
+
+    public function testIndexProducts()
+    {
+        factory(Product::class, 2)->create(['active' => true, 'company_id' => $this->company->id, 'name' => 'Teste']);
+        factory(Product::class, 2)->create(['active' => false, 'company_id' => $this->company->id]);
+
+        $this->callIndexByUri($this->user_admin, 200, '/v1/products', null, 4);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['active' => true], 2);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['name' => 'Teste'], 2);
+
+        $this->callIndexByUri($this->user_admin, 200, 'v1/products', ['page' => 1, 'per_page' => 2], 2)
+            ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
+    }
+
+    public function testShowProducts()
+    {
+        $product = factory(Product::class)->create(['company_id' => $this->company->id]);
+
+        $this->callIndexByUri($this->user_admin, 200, '/v1/products/' . $product->id)
+            ->assertJsonStructure(['data' => [
+                'id',// => (int)$product->id,
+                'name',// => (string)($product->name ? $product->name : $product->category->name),
+                'comments',// => (string)$product->comments,
+                'active',// => (bool)$product->active,
+                'unit_value',// => (float)$product->unit_value,
+                'company_id',// => (integer)$product->company_id,
+                'categories',// => $product->categories->map(function (Category $cat) {
+                'medias',// => $this->transformMedias($product),
+                'created_at',// => (string)$product->created_at,
+                'updated_at',// => (string)$product->updated_at,
+                'deleted_at',// => isset($product->deleted_at) ? (string)$product->deleted_at : null,
+                'type',// => (string)$product->type,
+                'instance',// => (string)$product->instance,
+                'variation_property',// => (string)$product->variation_property,
+                'variation_value',// => (string)$product->variation_value,
+                'image',// => $product->image,
+
+                'weight',// => (float)$product->weight,
+                'dimension_height',// => (float)$product->dimension_height,
+                'dimension_width',// => (float)$product->dimension_width,
+                'dimension_depth',// => (float)$product->dimension_depth,
+
+                'virtual_units_release',// => (float)$product->virtual_units_release,
+                'apple_product_id',// => (string)$product->apple_product_id,
+                'google_product_id',// => (string)$product->google_product_id,
+                'active_ios',// => (bool)$product->active_ios,
+                'active_android',// => (bool)$product->active_android,
+
+                'main_product_id',// => $product->main_product_id,
+            ]]);
+    }
+
+}

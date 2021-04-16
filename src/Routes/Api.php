@@ -13,6 +13,7 @@ use Rockapps\RkLaravel\Api\Banner\BannerController;
 use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
+use Rockapps\RkLaravel\Api\Company\CompanyController;
 use Rockapps\RkLaravel\Api\Configuration\ConfigurationController;
 use Rockapps\RkLaravel\Api\Contact\ContactController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
@@ -23,6 +24,7 @@ use Rockapps\RkLaravel\Api\Payment\PaymentController;
 use Rockapps\RkLaravel\Api\Plan\PlanController;
 use Rockapps\RkLaravel\Api\Post\PostBlockController;
 use Rockapps\RkLaravel\Api\Post\PostController;
+use Rockapps\RkLaravel\Api\Product\ProductController;
 use Rockapps\RkLaravel\Api\PushNotification\PushNotificationController;
 use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
 use Rockapps\RkLaravel\Api\System\PermissionController;
@@ -144,6 +146,19 @@ class Api
         $api->put('posts/{id}', $class . '@update');
         $api->delete('posts/{id}', $class . '@destroy');
     }
+
+    public static function products(Router $api, $class = ProductController::class)
+    {
+        $api->get('products', $class . '@index');
+        $api->get('products/{id}', $class . '@show');
+    }
+
+    public static function productsAdmin(Router $api, $class = ProductController::class)
+    {
+        $api->post('products', $class . '@store');
+        $api->put('products/{id}', $class . '@update');
+        $api->delete('products/{id}', $class . '@destroy');
+    }
     public static function banners(Router $api, $class = BannerController::class)
     {
         $api->get('banners', $class . '@index');
@@ -155,6 +170,18 @@ class Api
         $api->post('banners', $class . '@store');
         $api->put('banners/{id}', $class . '@update');
         $api->delete('banners/{id}', $class . '@destroy');
+    }
+    public static function companies(Router $api, $class = CompanyController::class)
+    {
+        $api->get('companies', $class . '@index');
+        $api->get('companies/{id}', $class . '@show');
+    }
+
+    public static function companiesAdmin(Router $api, $class = CompanyController::class)
+    {
+        $api->post('companies', $class . '@store');
+        $api->put('companies/{id}', $class . '@update');
+        $api->delete('companies/{id}', $class . '@destroy');
     }
 
     public static function postBlocksAdmin(Router $api, $class = PostBlockController::class)

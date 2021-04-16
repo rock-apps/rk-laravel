@@ -14,21 +14,24 @@ $api->version('v1', function (Router $api) {
 
         $api->group(['middleware' => ['rk.auth']], function (Router $api) {
 
-            Api::userLogged($api);
-            Api::users($api);
             Api::addresses($api);
-            Api::categories($api);
-            Api::creditCards($api);
             Api::bankAccounts($api);
             Api::bankTransfers($api);
             Api::banners($api);
-            Api::configuration($api);
-            Api::comments($api);
+            Api::categories($api);
             Api::chats($api);
-            Api::roles($api);
-            Api::permissions($api);
+            Api::companies($api);
+            Api::comments($api);
+            Api::configuration($api);
+            Api::creditCards($api);
             Api::payments($api);
+            Api::parameters($api);
+            Api::permissions($api);
+            Api::products($api);
+            Api::roles($api);
             Api::subscriptions($api);
+            Api::userLogged($api);
+            Api::users($api);
 
             $api->get('refresh', ['middleware' => 'rk.refresh', response()->json(['message' => 'Refreshed.'])]);
         });
@@ -37,15 +40,17 @@ $api->version('v1', function (Router $api) {
         $api->group(['middleware' => ['role:admin']], function (Router $api) {
             Api::auditsAdmin($api);
             Api::bannersAdmin($api);
-            Api::commentsAdmin($api);
             Api::categoriesAdmin($api);
-            Api::parametersAdmin($api);
-            Api::usersAdmin($api);
-            Api::paymentsAdmin($api);
+            Api::commentsAdmin($api);
+            Api::companiesAdmin($api);
             Api::mediasAdmin($api);
-            Api::rolesAdmin($api);
-            Api::permissionsAdmin($api);
+            Api::parametersAdmin($api);
             Api::paymentsAdmin($api);
+            Api::permissionsAdmin($api);
+            Api::productsAdmin($api);
+            Api::rolesAdmin($api);
+            Api::usersAdmin($api);
+            Api::subscriptionsAdmin($api);
         });
 
     });

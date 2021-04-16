@@ -5,7 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\ModelFilters\ProductFilter;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Traits\Rate\Rateable;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
@@ -92,6 +92,12 @@ use Spatie\MediaLibrary\Models\Media;
  * @property string|null $google_product_id
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereAppleProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereGoogleProductId($value)
+ * @property float $virtual_units_release
+ * @property bool $active_ios
+ * @property bool $active_android
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereActiveAndroid($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereActiveIos($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereVirtualUnitsRelease($value)
  */
 class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
@@ -105,6 +111,12 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     const TYPE_SERVICE_REMOTE = 'SERVICE_REMOTE';
     const TYPE_PRODUCT_VIRTUAL = 'PRODUCT_VIRTUAL';
     const TYPE_PRODUCT_PHYSICAL = 'PRODUCT_PHYSICAL';
+    const TYPES = [
+        self::TYPE_SERVICE_PRESENTIAL,
+        self::TYPE_SERVICE_REMOTE,
+        self::TYPE_PRODUCT_VIRTUAL,
+        self::TYPE_PRODUCT_PHYSICAL,
+    ];
 
     const INSTANCE_MAIN = 'MAIN';
     const INSTANCE_VARIATION = 'VARIATION';
@@ -112,21 +124,37 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     protected $casts = [
         'unit_value' => 'float',
         'active' => 'bool',
+        'active_ios' => 'bool',
+        'active_android' => 'bool',
+        'virtual_units_release' => 'float',
+        'weight' => 'float',
+        'dimension_height' => 'float',
+        'dimension_width' => 'float',
+        'dimension_depth' => 'float',
         'company_id' => 'int',
+        'main_product_id' => 'int',
     ];
 
     protected $fillable = [
         'name',
-        'comments',
-        'unit_value',
-        'active',
         'type',
+        'instance',
+        'variation_property',
+        'variation_value',
+        'image',
+        'comments',
+        'active',
         'weight',
         'dimension_height',
         'dimension_width',
         'dimension_depth',
-        'variation_property',
-        'variation_value',
+        'unit_value',
+        'virtual_units_release',
+        'apple_product_id',
+        'google_product_id',
+        'active_ios',
+        'active_android',
+        'company_id',
         'main_product_id',
     ];
 
@@ -159,7 +187,6 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         return $this->belongsTo(\Rockapps\RkLaravel\Models\Product::class, 'main_product_id', 'id');
     }
 
-
     public function productsVariations()
     {
         return $this->hasMany(\Rockapps\RkLaravel\Models\Product::class, 'main_product_id', 'id');
@@ -187,4 +214,11 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
             ->width(1280)
             ->sharpen(10);
     }
+
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(config('rk-laravel.product.filter', ProductFilter::class));
+    }
+
 }

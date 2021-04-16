@@ -10,13 +10,14 @@ use Rockapps\RkLaravel\Models\User;
 $factory->define(Company::class, function (Faker $faker) {
     $user = \Rockapps\RkLaravel\Models\User::ofRole(\Rockapps\RkLaravel\Constants\Constants::ROLE_COMPANY)->inRandomOrder()->first();
     if (!$user) {
-        $user = factory(\Rockapps\RkLaravel\Models\User::class)->state(\Rockapps\RkLaravel\Constants\Constants::ROLE_COMPANY)->create();
+        $user = factory(\Rockapps\RkLaravel\Models\User::class)->create();
+        $user->attachRole(\Rockapps\RkLaravel\Models\Role::findOrFailByName(\Rockapps\RkLaravel\Constants\Constants::ROLE_COMPANY));
     }
 
     return [
         'name' => $faker->company,
         'headline' => $faker->words(5, true),
-        'about' => $faker->paragraph(1),
+//        'about' => $faker->paragraph(1),
         'deliver_value' => $faker->numberBetween(15, 30) / 2,
         'deliver_estimate_time' => 2,
         'deliver_max_range' => 200,//km
