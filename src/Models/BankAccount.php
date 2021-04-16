@@ -450,6 +450,9 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         if (!$this->gateway) {
             $this->gateway = config('rk-laravel.bank_transfer.bank_account_default_gateway', self::GATEWAY_PGM);
         }
+        if ($this->gateway === self::GATEWAY_PGM) {
+            $rules['pgm_bank_id'] = ['required'];
+        }
 
         if (in_array($this->type, [
             self::TYPE_CONTA_CORRENTE,
@@ -457,7 +460,6 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
             self::TYPE_CONTA_CORRENTE_CONJUNTA,
             self::TYPE_CONTA_POUPANCA_CONJUNTA
         ])) {
-            $rules['pgm_bank_id'] = ['required'];
             $rules['bank_code'] = ['required'];
             $rules['agencia'] = ['required'];
             $rules['conta'] = ['required'];
