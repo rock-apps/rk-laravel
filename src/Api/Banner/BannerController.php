@@ -68,7 +68,7 @@ class BannerController extends ControllerBase
     {
         /** @var Banner $banner */
         $class = config('rk-laravel.banner.model', Banner::class);
-        $banner = $class::whereId($id)->firstOrFail();
+        $banner = $class::filter()->findOrFail($id);
         return $this->showOne($banner, 200, config('rk-laravel.banner.transformer', BannerTransformer::class));
     }
 
@@ -88,7 +88,7 @@ class BannerController extends ControllerBase
     {
         DB::beginTransaction();
         $class = config('rk-laravel.banner.model', Banner::class);
-        $banner = $class::findOrFail($id);
+        $banner = $class::filter()->findOrFail($id);
 
         $banner->fill($request->except(['medias_upload', 'image_upload']));
 
@@ -110,7 +110,7 @@ class BannerController extends ControllerBase
     public function destroy($id)
     {
         $class = config('rk-laravel.banner.model', Banner::class);
-        $banner = $class::filter()->whereId($id)->firstOrFail();
+        $banner = $class::filter()->findOrFail($id);
         $banner->media()->delete();
         $banner->refresh();
         $banner->delete();

@@ -68,7 +68,7 @@ class ProductController extends ControllerBase
     {
         /** @var Product $product */
         $class = config('rk-laravel.product.model', Product::class);
-        $product = $class::whereId($id)->firstOrFail();
+        $product = $class::filter()->findOrFail($id);
         return $this->showOne($product, 200, config('rk-laravel.product.transformer', ProductTransformer::class));
     }
 
@@ -88,7 +88,7 @@ class ProductController extends ControllerBase
     {
         DB::beginTransaction();
         $class = config('rk-laravel.product.model', Product::class);
-        $product = $class::findOrFail($id);
+        $product = $class::filter()->findOrFail($id);
 
         $product->fill($request->except(['medias_upload', 'image_upload']));
 
@@ -110,7 +110,7 @@ class ProductController extends ControllerBase
     public function destroy($id)
     {
         $class = config('rk-laravel.product.model', Product::class);
-        $product = $class::filter()->whereId($id)->firstOrFail();
+        $product = $class::filter()->findOrFail($id);
         $product->active =false;
         $product->save();
         $product->delete();
