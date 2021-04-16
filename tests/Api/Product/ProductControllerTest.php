@@ -131,7 +131,7 @@ class ProductControllerTest extends RequestTestCase
             ->assertJsonStructure(['data' => [
                 'id',// => (int)$product->id,
                 'name',// => (string)($product->name ? $product->name : $product->category->name),
-                'comments',// => (string)$product->comments,
+                'description',// => (string)$product->description,
                 'active',// => (bool)$product->active,
                 'unit_value',// => (float)$product->unit_value,
                 'company_id',// => (integer)$product->company_id,

@@ -37,7 +37,7 @@ use Spatie\MediaLibrary\Models\Media;
  * @property int $id
  * @property string $name
  * @property string|null $image
- * @property string|null $comments
+ * @property string|null $description
  * @property bool $active
  * @property float $unit_value
  * @property int|null $company_id
@@ -47,7 +47,7 @@ use Spatie\MediaLibrary\Models\Media;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereCategoryId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereDescription($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereCompanyId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Product whereDeletedAt($value)
@@ -142,7 +142,7 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         'variation_property',
         'variation_value',
         'image',
-        'comments',
+        'description',
         'active',
         'weight',
         'dimension_height',
@@ -165,7 +165,7 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 
     protected $rules = [
         'name' => 'required|string',//|min:5',
-        'comments' => 'nullable',
+        'description' => 'nullable',
         'unit_value' => 'required|numeric',
         'active' => 'required|boolean',
         'company_id' => 'required|exists:companies,id',

@@ -31,7 +31,7 @@ class ProductSaveRequest extends RequestBase
             'instance' => 'nullable|string',
             'variation_property' => 'nullable',
             'variation_value' => 'nullable',
-            'comments' => 'nullable',
+            'description' => 'nullable',
             'active' => 'required|boolean',
             'weight' => 'nullable',
             'dimension_height' => 'nullable',

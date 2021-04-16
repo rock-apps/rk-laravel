@@ -13,7 +13,7 @@ $factory->define(Product::class, function (Faker $faker) {
 
     return [
         'name' => $faker->randomElement($n1) . ' ' . $faker->randomElement($n2),
-        'comments' => $faker->paragraph(1),
+        'description' => $faker->paragraph(1),
         'active' => true,
         'image' => $faker->imageUrl(),
         'unit_value' => $faker->randomFloat(1, 7, 30),

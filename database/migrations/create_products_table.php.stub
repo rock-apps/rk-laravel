@@ -22,7 +22,7 @@ class CreateProductsTable extends Migration
             $table->string('variation_property')->nullable();
             $table->string('variation_value')->nullable();
             $table->string('image')->nullable();
-            $table->text('comments')->nullable();
+            $table->text('description')->nullable();
 
             $table->boolean('active')->default(true);
 
