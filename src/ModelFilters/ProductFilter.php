@@ -38,6 +38,15 @@ class ProductFilter extends BaseModelFilter
         return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
     }
 
+    public function activeIos($value)
+    {
+        return $this->where('active_ios', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
+    }
+    public function activeAndroid($value)
+    {
+        return $this->where('active_android', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
+    }
+
     public function company($value)
     {
         return $this->where('company_id', $value);
