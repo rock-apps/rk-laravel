@@ -12,6 +12,7 @@ use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Notifications\TwoFactorToken;
 use Rockapps\RkLaravel\Notifications\UserLoginWithToken;
 use Rockapps\RkLaravel\Services\InvitationService;
+use Rockapps\RkLaravel\Services\SignUpService;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -391,8 +392,13 @@ class AuthController extends ControllerBase
      */
     public function signUp(SignUpRequest $request, JWTAuth $JWTAuth, $role)
     {
+        /**
+         * @var User $user_model
+         * @var User $user
+         */
         \DB::beginTransaction();
-        $user = new User($request->all());
+        $user_model = config('rk-laravel.user.model', User::class);
+        $user = new $user_model($request->all());
         $user->fill($request->except($user->fillable_admin));
         $user->save();
 
@@ -404,8 +410,14 @@ class AuthController extends ControllerBase
             throw new ResourceException("Não é permitido se cadastrar com esse perfil ($role)");
         }
 
-        if ($request->has('invitation_code')) {
-            $invitation_service = config('rk-laravel.sign_up.invitation_service', InvitationService::class);
+        $signup_service = config('rk-laravel.sign_up.signup_service', SignUpService::class);
+        if ($signup_service) {
+            $signup_service::run($user, $request->get('invitation_code'));
+            $user->refresh();
+        }
+
+        $invitation_service = config('rk-laravel.sign_up.invitation_service', InvitationService::class);
+        if ($request->has('invitation_code') && $invitation_service) {
             $invitation_service::run($user, $request->get('invitation_code'));
             $user->refresh();
         }

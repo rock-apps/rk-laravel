@@ -30,6 +30,7 @@ return [
         'two_factor_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,
         'event_invited_user' => \Rockapps\RkLaravel\Events\InvitedUserSignedUp::class,
         'invitation_service' => \Rockapps\RkLaravel\Services\InvitationService::class,
+        'signup_service' => \Rockapps\RkLaravel\Services\SignUpService::class,
     ],
     'chat' => [
         'trigger_events' => true,
