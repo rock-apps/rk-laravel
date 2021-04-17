@@ -117,6 +117,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_can_pay_with_pix_on_users_table',
             'add_pix_on_payments_table',
             'create_banners_table',
+            'add_invited_by_to_users_table',
         ];
 
         $publish = [];

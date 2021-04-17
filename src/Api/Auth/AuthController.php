@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Notifications\TwoFactorToken;
 use Rockapps\RkLaravel\Notifications\UserLoginWithToken;
+use Rockapps\RkLaravel\Services\InvitationService;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -215,7 +216,7 @@ class AuthController extends ControllerBase
         $user_class = config('rk-laravel.user.model', User::class);
         /** @var User $user */
         $user = ($user_class)::where('email', $request->get('email'))
-            ->where('signup_token',$request->get('signup_token'))
+            ->where('signup_token', $request->get('signup_token'))
             ->first();
 
         if (!$user) {
@@ -401,6 +402,12 @@ class AuthController extends ControllerBase
             $user->attachRole($role);
         } else {
             throw new ResourceException("Não é permitido se cadastrar com esse perfil ($role)");
+        }
+
+        if ($request->has('invitation_code')) {
+            $invitation_service = config('rk-laravel.sign_up.invitation_service', InvitationService::class);
+            $invitation_service::run($user, $request->get('invitation_code'));
+            $user->refresh();
         }
 
         $notification = config('rk-laravel.sign_up.user_activation_notification');

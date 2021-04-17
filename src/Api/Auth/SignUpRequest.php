@@ -10,7 +10,7 @@ use Dingo\Api\Http\FormRequest;
  * @bodyParam name string required User name
  * @bodyParam email string required User e-mail
  * @bodyParam password string required User password
- * @bodyParam document string required User CPF
+ * @bodyParam invitation_code string
  */
 class SignUpRequest extends RequestBase
 {
@@ -19,7 +19,8 @@ class SignUpRequest extends RequestBase
         return [
             'name' => 'required',
             'email' => 'required',
-            'password' => 'required'
+            'password' => 'required',
+            'invitation_code' => 'nullable',
         ];
     }
 

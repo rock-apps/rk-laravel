@@ -29,6 +29,7 @@ class UserTransformer extends TransformerAbstract
             'gender' => (string)$user->gender,
             'admin_comments' => (string)$user->admin_comments,
             'invitation_code' => (string)$user->invitation_code,
+            'invited_by' => (int)$user->invited_by,
             'user_lng' => (float)$user->user_lng,
             'user_lat' => (float)$user->user_lat,
             'mobile' => (string)$user->mobile,

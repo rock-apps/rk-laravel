@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Tests\Api\Auth;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\Role;
@@ -21,6 +22,7 @@ class SignUpControllerTest extends RequestTestCase
         $this->setupMigration('/../..');
 
         (new \RkRoleTableSeeder())->run();
+        (new \RkParameterSeeder())->run();
     }
 
     public function testSignUpSuccessfully()
@@ -61,11 +63,42 @@ class SignUpControllerTest extends RequestTestCase
 
     public function testSignUpReturnsValidationError()
     {
-        $this->post('v1/auth/signup/cliente', [
+        $this->post('v1/auth/signup/user', [
             'name' => 'Test User',
             'email' => 'test@email.com'
         ])->assertJsonStructure([
             'error'
         ])->assertStatus(422);
+    }
+
+    public function testSignUpWithInvitationCodeValid()
+    {
+        /** @var User $user */
+        $user = factory(User::class)->state(Constants::ROLE_USER)->create();
+
+        $this->assertNotNull($user->invitation_code);
+
+        $this->post('v1/auth/signup/user', [
+            'name' => 'Test User',
+            'email' => 'test@email.com',
+            'password' => 'password',
+            'invitation_code' => $user->invitation_code
+        ])->assertJsonFragment([
+            'invited_by' => $user->id
+        ]);
+    }
+
+    public function testSignUpWithInvitationCodeInvalid()
+    {
+        /** @var User $user */
+
+        $this->post('v1/auth/signup/user', [
+            'name' => 'Test User',
+            'email' => 'test@email.com',
+            'password' => 'password',
+            'invitation_code' => 'AAA-1234'
+        ])->assertJsonFragment([
+            'message' => 'Código de indicação inválido'
+        ]);
     }
 }

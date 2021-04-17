@@ -22,12 +22,14 @@ return [
         'parameters' => ['ttl' => 60]
     ],
     'sign_up' => [
-        'allowed_roles' => ['customer'],
+        'allowed_roles' => ['user'],
         'user_activation_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,
         'user_signup_token_notification' => \Rockapps\RkLaravel\Notifications\UserSignUpToken::class,
         'user_login_with_email_token_notification' => \Rockapps\RkLaravel\Notifications\UserLoginWithToken::class,
         'two_factor_enabled' => false,
         'two_factor_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,
+        'event_invited_user' => \Rockapps\RkLaravel\Events\InvitedUserSignedUp::class,
+        'invitation_service' => \Rockapps\RkLaravel\Services\InvitationService::class,
     ],
     'chat' => [
         'trigger_events' => true,

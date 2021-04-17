@@ -48,11 +48,5 @@ class RkRoleTableSeeder extends Seeder
             'display_name' => "Empresa",
         ]);
 
-        Role::firstOrCreate([
-            'name' => Constants::ROLE_USER,
-            'display_name' => "Usuário",
-        ]);
-
-
     }
 }

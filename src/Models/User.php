@@ -177,6 +177,8 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @method static Builder|User whereSignupToken($value)
  * @property int $can_pay_with_pix
  * @method static Builder|User whereCanPayWithPix($value)
+ * @property int|null $invited_by
+ * @method static Builder|User whereInvitedBy($value)
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
 {
@@ -241,6 +243,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'is_support' => 'bool',
         'verified' => 'bool',
         'suspended' => 'bool',
+        'invited_by' => 'int',
     ];
 
     protected $fillable = [
@@ -270,12 +273,29 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'name' => 'required|string|min:5',
         'email' => 'required|email',
         'document' => 'nullable|cpf_cnpj',
+        'invited_by' => 'nullable|exists:users,id',
     ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar.',
         'error.not_found' => 'Registro não encontrado.',
         'email.unique' => 'Este e-mail já foi registrado anteriormente.',
     ];
+
+    public static function generateTwoFactorToken()
+    {
+        return mt_rand(1000, 9999);
+    }
+
+    public static function generateInvitationCode()
+    {
+        while (true) {
+            $faker = \Faker\Factory::create();
+            $lex = Str::upper($faker->lexify('???'));
+            $number = $faker->numerify('####');
+            $code = $lex . '-' . $number;
+            if (!self::whereInvitationCode($code)->first()) return $code;
+        }
+    }
 
     public function getBalance()
     {
@@ -361,21 +381,6 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         return true;
     }
 
-    public static function generateVerificationToken()
-    {
-        return Str::random(32);
-    }
-
-    public static function generateSignUpToken()
-    {
-        return mt_rand(1000, 9999);
-    }
-
-    public static function generateTwoFactorToken()
-    {
-        return mt_rand(1000, 9999);
-    }
-
     /**
      * Validate the model instance
      *
@@ -387,6 +392,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         if (!$this->id) {
             $this->verification_token = self::generateVerificationToken();
             $this->signup_token = self::generateSignUpToken();
+            $this->invitation_code = self::generateInvitationCode();
         }
         // check for overrides, then remove any empty rules
         $rules = (empty($rules)) ? $this->rules : $rules;
@@ -423,6 +429,16 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
                 return false;
             }
         }
+    }
+
+    public static function generateVerificationToken()
+    {
+        return Str::random(32);
+    }
+
+    public static function generateSignUpToken()
+    {
+        return mt_rand(1000, 9999);
     }
 
     public function isVerified()
