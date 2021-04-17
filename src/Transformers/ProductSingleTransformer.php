@@ -21,7 +21,8 @@ class ProductSingleTransformer extends TransformerBase
         return [
             'id' => (int)$product->id,
             'name' => (string)$product->name,
-            'comments' => (string)$product->comments,
+            'sku' => (string)$product->sku,
+            'description' => (string)$product->description,
             'active' => (bool)$product->active,
             'unit_value' => (float)$product->unit_value,
             'categories' => $product->categories->map(function (Category $cat) {

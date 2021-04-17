@@ -19,6 +19,7 @@ class ProductTransformer extends TransformerBase
             'id' => (int)$product->id,
             'name' => (string)($product->name ? $product->name : $product->category->name),
             'description' => (string)$product->description,
+            'sku' => (string)$product->sku,
             'active' => (bool)$product->active,
             'unit_value' => (float)$product->unit_value,
             'company_id' => (integer)$product->company_id,

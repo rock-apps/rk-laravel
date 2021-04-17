@@ -138,6 +138,7 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     protected $fillable = [
         'name',
         'type',
+        'sku',
         'instance',
         'variation_property',
         'variation_value',

@@ -19,6 +19,7 @@ class CreateProductsTable extends Migration
             $table->string('name')->nullable();
             $table->string('type');
             $table->string('instance');
+            $table->string('sku')->nullable();
             $table->string('variation_property')->nullable();
             $table->string('variation_value')->nullable();
             $table->string('image')->nullable();
