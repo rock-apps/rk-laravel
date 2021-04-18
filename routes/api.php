@@ -3,6 +3,20 @@
 use Dingo\Api\Routing\Router;
 use Rockapps\RkLaravel\Routes\Api;
 
+
+
+use \Imdhemy\Purchases\Facades\Product;
+use \Imdhemy\GooglePlay\Products\ProductPurchase;
+
+
+use Imdhemy\AppStore\Receipts\ReceiptResponse;
+
+
+use Imdhemy\GooglePlay\Subscriptions\SubscriptionPurchase;
+use Imdhemy\Purchases\Facades\Subscription;
+
+
+
 /** @var Router $api */
 $api = app(Router::class);
 
@@ -55,6 +69,77 @@ $api->version('v1', function (Router $api) {
 
     });
     $api->get('lab', function () {
+
+
+        /**
+         *
+         * COMPRA GOOGLE
+         *
+         */
+        $itemId = 'product_id';
+        $token = 'purchase_token';
+
+        Product::googlePlay()->id($itemId)->token($token)->acknowledge();
+// You can optionally submit a developer payload
+        Product::googlePlay()->id($itemId)->token($token)->acknowledge("your_developer_payload");
+
+        /** @var ProductPurchase $productReceipt */
+        $productReceipt = Product::googlePlay()->id($itemId)->token($token)->get();
+        $productReceipt->getProductId();
+
+
+        /**
+         *
+         *
+         * COMPRA APPLE
+         *
+         */
+
+        $receiptData = 'the_base64_encoded_receipt_data';
+        /** @var ReceiptResponse $receiptResponse */
+        $receiptResponse = Product::appStore()->receiptData($receiptData)->verifyReceipt();
+        $receiptResponse->getReceipt()->getInApp();
+
+
+        /**
+         *
+         *
+         * SUBSCRIPTION GOOGLE
+         *
+         */
+        $itemId = 'product_id';
+        $token = 'purchase_token';
+
+        Subscription::googlePlay()->id($itemId)->token($token)->acknowledge();
+// You can optionally submit a developer payload
+        Subscription::googlePlay()->id($itemId)->token($token)->acknowledge("your_developer_payload");
+
+        /** @var SubscriptionPurchase $subscriptionReceipt */
+        $subscriptionReceipt = Subscription::googlePlay()->id($itemId)->token($token)->get();
+        $subscriptionReceipt->getStartTime();
+        $subscriptionReceipt->getExpiryTime()->isFuture();
+// You can optionally override the package name
+        Subscription::googlePlay()->packageName('com.example.name')->id($itemId)->token($token)->get();
+
+
+        /**
+         *
+         *
+         * SUBSCRIPTION APPLE
+         *
+         *
+         */
+        // To verify a subscription receipt
+        $receiptData = 'the_base64_encoded_receipt_data';
+        $receiptResponse = Subscription::appStore()->receiptData($receiptData)->verifyReceipt();
+
+// If the subscription is an auto-renewable one,
+//call the renewable() method before the trigger method verifyReceipt()
+        $receiptResponse = Subscription::appStore()->receiptData($receiptData)->renewable()->verifyReceipt();
+
+// or you can omit the renewable() method and use the verifyRenewable() method instead
+        $receiptResponse = Subscription::appStore()->receiptData($receiptData)->verifyRenewable();
+        $receiptResponse->getStatus()->isValid();
         dd('lab');
     });
 

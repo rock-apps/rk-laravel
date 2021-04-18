@@ -26,6 +26,7 @@ class PaymentTransformer extends TransformerAbstract
             'iap_receipt_id' => (string)$payment->iap_receipt_id,
             'iap_product_id' => (string)$payment->iap_product_id,
             'apple_transaction_id' => (string)$payment->apple_transaction_id,
+            'google_order_id' => (string)$payment->google_order_id,
             'boleto_barcode' => (string)$payment->boleto_barcode,
             'boleto_expiration_date' => (string)$payment->boleto_expiration_date,
             'boleto_instructions' => (string)$payment->boleto_instructions,

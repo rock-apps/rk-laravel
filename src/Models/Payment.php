@@ -9,6 +9,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Validation\Rule;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\Iap\GooglePayment;
 use Rockapps\RkLaravel\Helpers\Iap\IosPayment;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeTransaction;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
@@ -214,6 +215,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'address_id' => 'nullable|numeric',
         'iap_receipt_id' => 'nullable|string',
         'apple_transaction_id' => 'nullable|string',
+        'google_order_id' => 'nullable|string',
     ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar o pagamento.',
@@ -271,6 +273,11 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             }
             if (!$this->apple_transaction_id) { // || goole_transaction_id quando tive!!!
                 throw new ResourceException('O código IAP Apple Transaction ID é obrigatório.');
+            }
+        }
+        if ($this->gateway === Payment::GATEWAY_METHOD_IAP_GOOGLE) {
+            if (!$this->iap_receipt_id) {
+                throw new ResourceException('O código IAP Receipt ID (Google purchase_token) é obrigatório.');
             }
         }
         if (!\in_array($this->gateway, self::GATEWAYS)) {
@@ -367,6 +374,10 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             case Payment::GATEWAY_METHOD_IAP_APPLE:
                 # TODO: Criar evento
                 return IosPayment::create($this);
+
+            case Payment::GATEWAY_METHOD_IAP_GOOGLE:
+                # TODO: Criar evento
+                return GooglePayment::create($this);
 
             case Payment::GATEWAY_PAGARME_CC:
                 $transaction = new PagarMeTransaction($this, $split_rules);

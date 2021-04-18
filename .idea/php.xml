@@ -227,6 +227,9 @@
       <path value="$PROJECT_DIR$/vendor/php-parallel-lint/php-console-highlighter" />
       <path value="$PROJECT_DIR$/vendor/php-parallel-lint/php-console-color" />
       <path value="$PROJECT_DIR$/vendor/myclabs/php-enum" />
+      <path value="$PROJECT_DIR$/vendor/imdhemy/google-play-billing" />
+      <path value="$PROJECT_DIR$/vendor/imdhemy/appstore-iap" />
+      <path value="$PROJECT_DIR$/vendor/imdhemy/laravel-purchases" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="7.2" />

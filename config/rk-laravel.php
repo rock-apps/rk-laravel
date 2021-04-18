@@ -26,6 +26,7 @@ return [
         'user_activation_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,
         'user_signup_token_notification' => \Rockapps\RkLaravel\Notifications\UserSignUpToken::class,
         'user_login_with_email_token_notification' => \Rockapps\RkLaravel\Notifications\UserLoginWithToken::class,
+        'user_reset_password_notification' => \Rockapps\RkLaravel\Notifications\UserResetPassword::class,
         'two_factor_enabled' => false,
         'two_factor_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,
         'event_invited_user' => \Rockapps\RkLaravel\Events\InvitedUserSignedUp::class,
@@ -82,6 +83,7 @@ return [
         'model' => User::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\UserFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\UserTransformer::class,
+        'get_balance_service' => \Rockapps\RkLaravel\Services\UserGetBalanceService::class,
     ],
     'company' => [
         'model' => \Rockapps\RkLaravel\Models\Company::class,

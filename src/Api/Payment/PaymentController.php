@@ -161,8 +161,8 @@ class PaymentController extends ControllerBase
         $payment->payer_id = $user->id;
         $payment->purchaseable_id = $request->get('purchaseable_id');
         $payment->purchaseable_type = $request->get('purchaseable_type');
-        $payment->purchaseable_type = $request->get('purchaseable_type');
         $payment->iap_receipt_id = $request->get('iap_receipt_id');
+        $payment->apple_transaction_id = $request->get('apple_transaction_id');
 
         $payment = IosPayment::create($payment);
 

@@ -18,6 +18,7 @@ class PaymentIapIosRequest extends RequestBase
     {
         return [
             'iap_receipt_id' => 'required|string',
+            'apple_transaction_id' => 'required|string',
         ];
     }
 }

@@ -17,6 +17,7 @@
     ],
     "require": {
         "php": "^7.2",
+        "ext-curl": "*",
         "ext-json": "*",
         "alymosul/laravel-exponent-push-notifications": "^2.0",
         "aporat/store-receipt-validator": "^3.4",
@@ -31,6 +32,7 @@
         "google/apiclient": "^2.0",
         "iben12/laravel-statable": "1.0",
         "illuminate/support": "5.8.*",
+        "imdhemy/laravel-purchases": "^0.10.3",
         "intervention/image": "^2.5",
         "laravel/slack-notification-channel": "^2.0",
         "laravel/socialite": "^4.4",
@@ -53,8 +55,7 @@
         "tucker-eric/eloquentfilter": "^2.2",
         "tymon/jwt-auth": "dev-develop",
         "watson/validating": "3.3",
-        "zizaco/entrust": "^1.9",
-        "ext-curl": "*"
+        "zizaco/entrust": "^1.9"
     },
     "require-dev": {
         "brianium/paratest": "^4",

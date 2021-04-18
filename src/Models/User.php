@@ -16,6 +16,7 @@ use Rockapps\RkLaravel\Interfaces\FavoriterInterface;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\ModelFilters\UserFilter;
 use Rockapps\RkLaravel\Notifications\UserResetPassword;
+use Rockapps\RkLaravel\Services\UserGetBalanceService;
 use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
 use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Traits\CanRedeemVouchers;
@@ -290,17 +291,20 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     {
         while (true) {
             $faker = \Faker\Factory::create();
-            $lex = Str::upper($faker->lexify('???'));
+            $lex = Str::upper($faker->lexify('????'));
             $number = $faker->numerify('####');
             $code = $lex . '-' . $number;
             if (!self::whereInvitationCode($code)->first()) return $code;
         }
     }
 
+    /**
+     * @return float|int
+     */
     public function getBalance()
     {
-        return 0;
-//        throw new ResourceException('getBalance Não implementado');
+        $service = config('rk-laravel.user.get_balance_service', UserGetBalanceService::class);
+        return $service::run($this);
     }
 
     public function modelFilter()
@@ -320,7 +324,8 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
 
     public function sendPasswordResetNotification($token)
     {
-        $this->notify(new UserResetPassword($token));
+        $notification_class = config('rk-laravel.sign_up.user_reset_password_notification', UserResetPassword::class);
+        $this->notify($notification_class($token));
     }
 
     /**
@@ -515,8 +520,28 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         });
     }
 
+    /**
+     * The channels the user receives notification broadcasts on.
+     *
+     * @return string
+     */
+    public function receivesBroadcastNotificationsOn()
+    {
+        return 'App.User.' . $this->id;
+    }
+
     public function getRkUser()
     {
         return \Rockapps\RkLaravel\Models\User::findOrFail($this->id);
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getProjectUser()
+    {
+        $user_model = config('rk-laravel.user.model');
+        if(!$user_model) throw new ResourceException('Parâmetro não configurado rk-laravel.user.model');
+        return $user_model::findOrFail($this->id);
     }
 }
