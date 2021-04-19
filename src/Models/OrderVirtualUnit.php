@@ -162,7 +162,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
 
     public function user()
     {
-        $model = config('rk-laravel.user.model.model', \Rockapps\RkLaravel\Models\User::class);
+        $model = config('rk-laravel.user.model', \Rockapps\RkLaravel\Models\User::class);
         return $this->belongsTo($model, 'user_id', 'id');
     }
 
