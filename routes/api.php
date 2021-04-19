@@ -38,6 +38,7 @@ $api->version('v1', function (Router $api) {
             Api::comments($api);
             Api::configuration($api);
             Api::creditCards($api);
+            Api::ordersVirtualUnits($api);
             Api::payments($api);
             Api::parameters($api);
             Api::permissions($api);
@@ -58,6 +59,7 @@ $api->version('v1', function (Router $api) {
             Api::commentsAdmin($api);
             Api::companiesAdmin($api);
             Api::mediasAdmin($api);
+            Api::ordersVirtualUnitsAdmin($api);
             Api::parametersAdmin($api);
             Api::paymentsAdmin($api);
             Api::permissionsAdmin($api);

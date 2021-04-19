@@ -81,7 +81,7 @@ class GooglePayment
      */
     public static function create(Payment $payment)
     {
-        if ($payment->iap_receipt_id) {
+        if (!$payment->iap_receipt_id) {
             throw new IntegrationException('A propriedade iap_receipt_id é obrigatória');
         }
 

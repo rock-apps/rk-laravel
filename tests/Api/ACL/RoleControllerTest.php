@@ -54,7 +54,7 @@ class RoleControllerTest extends RequestTestCase
 
 
         $this->assertCount(2, $json['data']);
-        $this->assertCount(4, Role::all());
+        $this->assertCount(3, Role::all());
     }
 
     public function testGetSpecificRole()

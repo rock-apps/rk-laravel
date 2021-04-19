@@ -19,6 +19,7 @@ use Rockapps\RkLaravel\Api\Contact\ContactController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\Media\MediaController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
+use Rockapps\RkLaravel\Api\Order\OrderVirtualUnitController;
 use Rockapps\RkLaravel\Api\Parameter\ParameterController;
 use Rockapps\RkLaravel\Api\Payment\PaymentController;
 use Rockapps\RkLaravel\Api\Plan\PlanController;
@@ -159,6 +160,7 @@ class Api
         $api->put('products/{id}', $class . '@update');
         $api->delete('products/{id}', $class . '@destroy');
     }
+
     public static function banners(Router $api, $class = BannerController::class)
     {
         $api->get('banners', $class . '@index');
@@ -171,6 +173,7 @@ class Api
         $api->put('banners/{id}', $class . '@update');
         $api->delete('banners/{id}', $class . '@destroy');
     }
+
     public static function companies(Router $api, $class = CompanyController::class)
     {
         $api->get('companies', $class . '@index');
@@ -254,6 +257,22 @@ class Api
         $api->get('comments', $class . '@index');
         $api->get('comments/{id}', $class . '@show');
         $api->delete('comments/{id}', $class . '@destroy');
+    }
+
+    public static function ordersVirtualUnits(Router $api, $class = OrderVirtualUnitController::class)
+    {
+        $api->post('orders-virtual-unit', $class . '@store');
+        $api->get('orders-virtual-unit', $class . '@index');
+        $api->get('orders-virtual-unit/{id}', $class . '@show');
+    }
+
+    public static function ordersVirtualUnitsAdmin(Router $api, $class = OrderVirtualUnitController::class)
+    {
+        $api->put('orders-virtual-unit/{id}', $class . '@update');
+//        $api->put('orders-virtual/{id}', $class . '@update');
+//        $api->get('orders-virtual', $class . '@index');
+//        $api->get('orders-virtual/{id}', $class . '@show');
+//        $api->delete('orders-virtual/{id}', $class . '@destroy');
     }
 
     public static function addresses(Router $api, $class = AddressController::class)

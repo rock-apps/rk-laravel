@@ -83,6 +83,7 @@ return [
         'model' => User::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\UserFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\UserTransformer::class,
+        'transformer_sigle' => \Rockapps\RkLaravel\Transformers\UserSingleTransformer::class,
         'get_balance_service' => \Rockapps\RkLaravel\Services\UserGetBalanceService::class,
     ],
     'company' => [
@@ -94,11 +95,20 @@ return [
         'model' => \Rockapps\RkLaravel\Models\Product::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\ProductFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\ProductTransformer::class,
+        'transformer_single' => \Rockapps\RkLaravel\Transformers\ProductSingleTransformer::class,
     ],
     'order' => [
         'model' => \Rockapps\RkLaravel\Models\Order::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\OrderFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\OrderTransformer::class,
+    ],
+    'order_virtual_unit' => [
+        'model' => \Rockapps\RkLaravel\Models\OrderVirtualUnit::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\OrderVirtualUnitFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\OrderVirtualUnitTransformer::class,
+        'event_approved' => \Rockapps\RkLaravel\Events\OrderVirtualUnitPending::class,
+        'event_canceled' => \Rockapps\RkLaravel\Events\OrderVirtualUnitCanceled::class,
+        'event_pending' => \Rockapps\RkLaravel\Events\OrderVirtualUnitPending::class,
     ],
     'order_item' => [
         'model' => \Rockapps\RkLaravel\Models\OrderItem::class,

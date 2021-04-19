@@ -98,6 +98,10 @@ use Spatie\MediaLibrary\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereActiveAndroid($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereActiveIos($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereVirtualUnitsRelease($value)
+ * @property string|null $sku
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereSku($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\OrderVirtualUnit[] $ordersVirtualUnit
+ * @property-read int|null $orders_virtual_unit_count
  */
 class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
@@ -180,22 +184,32 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 
     public function company()
     {
-        return $this->belongsTo(\Rockapps\RkLaravel\Models\Company::class, 'company_id', 'id');
+        $class = config('rk-laravel.company.model', \Rockapps\RkLaravel\Models\Company::class);
+        return $this->belongsTo($class, 'company_id', 'id');
     }
 
     public function mainProduct()
     {
-        return $this->belongsTo(\Rockapps\RkLaravel\Models\Product::class, 'main_product_id', 'id');
+        $class = config('rk-laravel.product.model', \Rockapps\RkLaravel\Models\Product::class);
+        return $this->belongsTo($class, 'main_product_id', 'id');
     }
 
     public function productsVariations()
     {
-        return $this->hasMany(\Rockapps\RkLaravel\Models\Product::class, 'main_product_id', 'id');
+        $class = config('rk-laravel.product.model', \Rockapps\RkLaravel\Models\Product::class);
+        return $this->hasMany($class, 'main_product_id', 'id');
     }
 
     public function orders()
     {
-        return $this->hasMany(\Rockapps\RkLaravel\Models\Order::class, 'id', 'product_id');
+        $class = config('rk-laravel.order.model', \Rockapps\RkLaravel\Models\Order::class);
+        return $this->hasMany($class, 'id', 'product_id');
+    }
+
+    public function ordersVirtualUnit()
+    {
+        $class = config('rk-laravel.order_virtual_unit.model', \Rockapps\RkLaravel\Models\OrderVirtualUnit::class);
+        return $this->hasMany($class, 'id', 'product_id');
     }
 
     /**

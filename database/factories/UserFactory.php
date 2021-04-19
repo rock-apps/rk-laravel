@@ -76,7 +76,12 @@ $factory->state(User::class, Constants::ROLE_COMPANY, [
 
 
 $factory->afterCreatingState(User::class, Constants::ROLE_ADMIN, function (User $user) {
-    $user->attachRole(Role::findOrFailByName(Constants::ROLE_ADMIN));
+
+    \Artisan::call('cache:clear');
+    $role = Role::findOrFailByName(Constants::ROLE_ADMIN);
+    if(!$user->hasRole($role)) {
+        $user->attachRole($role);
+    }
 });
 $factory->afterCreatingState(User::class, Constants::ROLE_COMPANY, function (User $user) {
 //    $user->attachRole(Role::findOrFailByName(Constants::ROLE_COMPANY));

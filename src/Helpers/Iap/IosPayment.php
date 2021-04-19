@@ -77,10 +77,10 @@ class IosPayment
      */
     public static function create(Payment $payment)
     {
-        if($payment->iap_receipt_id){
+        if(!$payment->iap_receipt_id){
             throw new IntegrationException('A propriedade iap_receipt_id é obrigatória');
         }
-        if($payment->apple_transaction_id){
+        if(!$payment->apple_transaction_id){
           throw new IntegrationException('A propriedade apple_transaction_id é obrigatória');
         }
 

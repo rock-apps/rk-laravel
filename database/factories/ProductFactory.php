@@ -29,3 +29,10 @@ $factory->afterCreatingState(Product::class, 'with-media', function (Product $pr
     $product->save();
 });
 
+
+$factory->state(\Rockapps\RkLaravel\Models\Product::class,'apple-100min', [
+    'name' => "Pacote 100 minutos",
+    'apple_product_id' => 'br.com.rk.100min',
+    'unit_value' => 22.90,
+    'virtual_units_release' => 100*600
+]);

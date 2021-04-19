@@ -107,6 +107,8 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  * @property string|null $pix_qr_code
  * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePixExpirationDate($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePixQrCode($value)
+ * @property string|null $google_order_id
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment whereGoogleOrderId($value)
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

@@ -180,6 +180,8 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @method static Builder|User whereCanPayWithPix($value)
  * @property int|null $invited_by
  * @method static Builder|User whereInvitedBy($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\OrderVirtualUnit[] $ordersVirtualUnit
+ * @property-read int|null $orders_virtual_unit_count
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
 {
@@ -317,6 +319,12 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         return $this->hasMany(UserDevice::class, 'user_id', 'id');
     }
 
+    public function ordersVirtualUnit()
+    {
+        $class = config('rk-laravel.order_virtual_unit.model', OrderVirtualUnit::class);
+        return $this->hasMany($class, 'user_id', 'id');
+    }
+
     public function linkedSocialAccounts()
     {
         return $this->hasMany(UserSocialAccount::class, 'user_id', 'id');
@@ -325,7 +333,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     public function sendPasswordResetNotification($token)
     {
         $notification_class = config('rk-laravel.sign_up.user_reset_password_notification', UserResetPassword::class);
-        $this->notify($notification_class($token));
+        $this->notify(new $notification_class($token));
     }
 
     /**

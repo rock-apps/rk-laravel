@@ -65,6 +65,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_pix_on_payments_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_banners_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_invited_by_to_users_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_orders_virtual_unit_table.php.stub';
 
 
         // run the up() method of that migration class
@@ -117,6 +118,7 @@ trait MigrationTestTrait
         (new \AddPixOnPaymentsTable)->up();
         (new \CreateBannersTable)->up();
         (new \AddInvitedByToUsersTable)->up();
+        (new \CreateOrdersVirtualUnitTable)->up();
 
     }
 }
