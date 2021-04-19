@@ -28,7 +28,6 @@ class OrderVirtualUnitTransformer extends TransformerAbstract
             'created_at' => (string)$order->created_at,
             'company_id' => $order->company_id,
             'product_id' => $order->product_id,
-            'company' => $order->company ? $order->company->transform($company_single_transformer) : null,
             'product' => $order->product ? $order->product->transform($product_single_transformer) : null,
         ];
     }
