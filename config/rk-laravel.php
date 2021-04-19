@@ -129,6 +129,9 @@ return [
         'remove_device_on_error' => true,
         'send_to_sentry_on_error' => false,
     ],
+    'search' => [
+        'service' => \Rockapps\RkLaravel\Services\SearchService::class,
+    ],
     'files_upload' => [
         'mime_types' => [
             'video/3gpp2' => '3g2',

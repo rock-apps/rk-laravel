@@ -27,6 +27,7 @@ use Rockapps\RkLaravel\Api\Post\PostBlockController;
 use Rockapps\RkLaravel\Api\Post\PostController;
 use Rockapps\RkLaravel\Api\Product\ProductController;
 use Rockapps\RkLaravel\Api\PushNotification\PushNotificationController;
+use Rockapps\RkLaravel\Api\Search\SearchController;
 use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
 use Rockapps\RkLaravel\Api\System\PermissionController;
 use Rockapps\RkLaravel\Api\System\RoleController;
@@ -70,6 +71,11 @@ class Api
     {
         $api->get('roles', $class . '@index');
         $api->get('roles/{id}', $class . '@show');
+    }
+
+    public static function search(Router $api, $class = SearchController::class)
+    {
+        $api->get('search', $class . '@search');
     }
 
     public static function rolesAdmin(Router $api, $class = RoleController::class)
