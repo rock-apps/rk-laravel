@@ -5,8 +5,7 @@ namespace Rockapps\RkLaravel\Helpers\Iap;
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Models\Payment;
-
-//AJUSTAR TUDO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+use Rockapps\RkLaravel\Models\Product;
 
 class IosPayment
 {
@@ -81,12 +80,17 @@ class IosPayment
             throw new IntegrationException('A propriedade iap_receipt_id é obrigatória');
         }
         if(!$payment->apple_transaction_id){
-          throw new IntegrationException('A propriedade apple_transaction_id é obrigatória');
+            throw new IntegrationException('A propriedade apple_transaction_id é obrigatória');
         }
 
         if (Payment::whereAppleTransactionId($payment->apple_transaction_id)->first()) {
             throw new ResourceException('Este pagamento já foi validado');
         }
+
+        if(!$payment->product) throw new ResourceException('É necessário vincular o produto em pagamento por IAP');
+        if(!$payment->product->active) throw new ResourceException('Produto inativo');
+        if(!$payment->product->apple_product_id) throw new ResourceException('Produto não cadastrado para iOS');
+        if(!$payment->product->active_ios) throw new ResourceException('Produto inativo para iOS');
 
         \DB::beginTransaction();
 

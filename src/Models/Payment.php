@@ -109,6 +109,9 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePixQrCode($value)
  * @property string|null $google_order_id
  * @method static \Illuminate\Database\Eloquent\Builder|Payment whereGoogleOrderId($value)
+ * @property int|null $product_id
+ * @property-read \Rockapps\RkLaravel\Models\Product|null $product
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment whereProductId($value)
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -200,6 +203,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'pgm_transaction_id',
         'payer_id',
         'address_id',
+        'product_id',
         'payer_type',
         'purchaseable_id',
         'purchaseable_type',
@@ -218,6 +222,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'iap_receipt_id' => 'nullable|string',
         'apple_transaction_id' => 'nullable|string',
         'google_order_id' => 'nullable|string',
+        'product_id' => 'nullable|numeric|exists:products,id',
     ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar o pagamento.',
@@ -337,6 +342,11 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public function address()
     {
         return $this->hasOne(Address::class, 'id', 'address_id')->withTrashed();
+    }
+
+    public function product()
+    {
+        return $this->hasOne(Product::class, 'id', 'product_id')->withTrashed();
     }
 
     public function subscription()

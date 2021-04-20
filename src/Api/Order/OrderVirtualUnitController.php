@@ -79,6 +79,8 @@ class OrderVirtualUnitController extends ControllerBase
             $payment->gateway = $request->get('payment_gateway');
             $payment->change_purchaseable_state = true;
             $payment->iap_receipt_id = $request->get('iap_receipt_id');
+            $payment->iap_product_id = $product->google_product_id;
+            $payment->product_id = $product->id;
             $payment->apple_transaction_id = $request->get('apple_transaction_id');
             $payment->google_order_id = $request->get('google_order_id');
 

@@ -74,7 +74,6 @@ class GooglePayment
     /**
      * @param Payment $payment
      * @return Payment
-     * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Illuminate\Container\EntryNotFoundException
      * @throws \SM\SMException|\Google\Exception
      * @noinspection PhpUndefinedClassInspection
@@ -88,6 +87,11 @@ class GooglePayment
         if (Payment::whereIapReceiptId($payment->iap_receipt_id)->first()) {
             throw new ResourceException('Este pagamento já foi validado');
         }
+
+        if (!$payment->product) throw new ResourceException('É necessário vincular o produto em pagamento por IAP');
+        if (!$payment->product->active) throw new ResourceException('Produto inativo');
+        if (!$payment->product->google_product_id) throw new ResourceException('Produto não cadastrado para Android');
+        if (!$payment->product->active_android) throw new ResourceException('Produto inativo para Android');
 
         \DB::beginTransaction();
 

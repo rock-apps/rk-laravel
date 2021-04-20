@@ -119,6 +119,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_banners_table',
             'add_invited_by_to_users_table',
             'create_orders_virtual_unit_table',
+            'add_produto_to_payment',
         ];
 
         $publish = [];

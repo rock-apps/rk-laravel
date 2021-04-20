@@ -39,7 +39,8 @@ class PaymentTransformer extends TransformerAbstract
             'direction' => (string)$payment->direction,
             'value' => (float)$payment->value,
             'payer' => null,
-            'credit_card' => null,
+            'credit_card' => $payment->creditCard ? $payment->creditCard->transform(CreditCardTransformer::class) : null,
+            'product' => $payment->product ? $payment->product->transform(ProductSingleTransformer::class) : null,
             'paid_at' => (string)$payment->paid_at,
             'created_at' => (string)$payment->created_at,
             'updated_at' => (string)$payment->updated_at,
@@ -56,9 +57,6 @@ class PaymentTransformer extends TransformerAbstract
                 'name' => $payment->payer->name,
                 'id' => $payment->payer->id,
             ];
-        }
-        if($payment->creditCard) {
-            $return['credit_card'] = $payment->creditCard->transform(CreditCardTransformer::class);
         }
 
         return $return;
