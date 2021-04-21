@@ -6,7 +6,7 @@ use Rockapps\RkLaravel\Api\RequestBase;
 
 /**
  * @bodyParam type string required
- * @bodyParam comments integer required
+ * @bodyParam comments string required
  *
  */
 class ContactSendRequest extends RequestBase

@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class AddVirtualUnitToBankTransfer extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        \Schema::table('bank_transfers', function (Blueprint $table) {
+            $table->string('currency')->nullable();
+            $table->integer('virtual_units')->nullable();
+            $table->decimal('virtual_units_tax')->nullable();
+            //
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::table('bank_transfers', function (Blueprint $table) {
+            //
+        });
+    }
+}

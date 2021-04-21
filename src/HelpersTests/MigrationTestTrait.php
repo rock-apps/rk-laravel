@@ -67,6 +67,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_invited_by_to_users_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_orders_virtual_unit_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_produto_to_payment.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_virtual_unit_to_bank_transfer.php.stub';
 
 
         // run the up() method of that migration class
@@ -121,6 +122,7 @@ trait MigrationTestTrait
         (new \AddInvitedByToUsersTable)->up();
         (new \CreateOrdersVirtualUnitTable)->up();
         (new \AddProdutoToPayment)->up();
+        (new \AddVirtualUnitToBankTransfer)->up();
 
     }
 }

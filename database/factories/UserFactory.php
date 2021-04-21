@@ -30,7 +30,7 @@ $factory->state(User::class, 'pgm', [
 ]);
 $factory->afterCreatingState(User::class, 'pgm', function (User $user) {
 
-    \Artisan::call('cache:clear');
+    \Cache::tags(config('entrust.role_user_table'))->flush();
     $role = \Rockapps\RkLaravel\Models\Role::findOrFailByName(Constants::ROLE_USER);
     if(!$user->hasRole(Constants::ROLE_USER)) {
         $user->attachRole($role);
@@ -77,7 +77,7 @@ $factory->state(User::class, Constants::ROLE_COMPANY, [
 
 $factory->afterCreatingState(User::class, Constants::ROLE_ADMIN, function (User $user) {
 
-    \Artisan::call('cache:clear');
+    \Cache::tags(config('entrust.role_user_table'))->flush();
     $role = Role::findOrFailByName(Constants::ROLE_ADMIN);
     if(!$user->hasRole($role)) {
         $user->attachRole($role);

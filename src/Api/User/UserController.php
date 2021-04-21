@@ -168,7 +168,7 @@ class UserController extends ControllerBase
         }
 
         # O pacote Entrust cria cache em cima das roles. É necessário limpar.
-        \Artisan::call('cache:clear');
+        \Cache::tags(config('entrust.role_user_table'))->flush();
 
         $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 201, $transformer);
@@ -201,7 +201,7 @@ class UserController extends ControllerBase
 
         $user->save();
         # O pacote Entrust cria cache em cima das roles. É necessário limpar.
-        \Artisan::call('cache:clear');
+        \Cache::tags(config('entrust.role_user_table'))->flush();
 
         $user->refresh();
 

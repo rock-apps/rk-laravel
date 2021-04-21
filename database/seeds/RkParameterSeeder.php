@@ -18,14 +18,5 @@ class RkParameterSeeder extends Seeder
         Eloquent::unguard();
         Parameter::truncate();
 
-//        Parameter::firstOrCreate([
-//            'key' => \App\Constants\Constant::TENANT_LAT_LONG_CENTER,
-//            'value' => '-22.475737, -44.050154',
-//            'type' => Parameter::TYPE_STRING,
-//            'name' => "Latitude e Longitude central de atuação",
-//            'description' => "Exemplo: -22.475737, -44.050154",
-//            'readonly' => true,
-//        ]);
-
     }
 }

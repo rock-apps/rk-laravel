@@ -13,9 +13,9 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeRecipient;
 use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\BankTransfer;
+use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
-use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
@@ -104,6 +104,35 @@ class BankingUnitTest extends UnitTestCase
         $this->assertDatabaseHas('bank_transfers', $transfer->toArray());
         $this->assertEquals($company->bankTransfers()->first()->id, $transfer->id);
         $this->assertEquals($transfer->transfered->id, $company->id);
+        $this->assertEquals(BankTransfer::STATUS_TRANSFERRED, $transfer->status);
+    }
+
+
+    /** @test */
+    function bank_transfer_create_manual_virtual_unita()
+    {
+        $user = factory(User::class)->state(Constants::ROLE_USER)->create();
+
+        Parameter::firstOrCreate([
+            'key' => \Rockapps\RkLaravel\Constants\Constants::VIRTUAL_UNIT_BANK_TRANSFER_TAX,
+            'value_float' => 0.7,
+            'type' => Parameter::TYPE_FLOAT,
+            'name' => "Taxa de resgate de Unidades Virtuais",
+            'description' => "Exemplo: 1000 Units * 0,7 Tax = R$ 700",
+            'readonly' => false,
+        ]);
+
+        /** @var BankTransfer $transfer */
+        $transfer = factory(BankTransfer::class)->state('manual')->create([
+            'value' => 1000,
+            'transfered_id' => $user->id,
+            'transfered_type' => get_class($user),
+        ]);
+
+        $this->assertEquals(1000, $transfer->value);
+        $this->assertEquals(1428, $transfer->virtual_units);
+        $this->assertEquals(0.7, $transfer->virtual_units_tax);
+        $this->assertDatabaseHas('bank_transfers', $transfer->toArray());
         $this->assertEquals(BankTransfer::STATUS_TRANSFERRED, $transfer->status);
     }
 
@@ -197,9 +226,9 @@ class BankingUnitTest extends UnitTestCase
          * Transferências Efetivadas
          */
         foreach ($payment->bankTransfers as $bankTransfer) {
-            $this->assertEquals(BankTransfer::STATUS_REQUESTED,$bankTransfer->status);
+            $this->assertEquals(BankTransfer::STATUS_REQUESTED, $bankTransfer->status);
             $bankTransfer = PagarMeBankTransfer::create($bankTransfer);
-            $this->assertEquals(BankTransfer::STATUS_PENDING_TRANSFER,$bankTransfer->status);
+            $this->assertEquals(BankTransfer::STATUS_PENDING_TRANSFER, $bankTransfer->status);
         }
 
         /*

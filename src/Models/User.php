@@ -289,15 +289,86 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         return mt_rand(1000, 9999);
     }
 
-    public static function generateInvitationCode()
+    /**
+     * Alias to eloquent many-to-many relation's attach() method.
+     *
+     * @param mixed $role
+     */
+    public function attachRole($role)
     {
-        while (true) {
-            $faker = \Faker\Factory::create();
-            $lex = Str::upper($faker->lexify('????'));
-            $number = $faker->numerify('####');
-            $code = $lex . '-' . $number;
-            if (!self::whereInvitationCode($code)->first()) return $code;
+        \Cache::tags(config('entrust.role_user_table'))->flush();
+        if (is_object($role)) {
+            $role = $role->getKey();
         }
+
+        if (is_array($role)) {
+            $role = $role['id'];
+        }
+
+        if (!$this->hasRole($role)) {
+            $this->roles()->attach($role);
+        }
+    }
+
+
+    /**
+     * Checks if the user has a role by its name.
+     *
+     * @param string|array $name       Role name or array of role names.
+     * @param bool         $requireAll All roles in the array are required.
+     *
+     * @return bool
+     */
+    public function hasRole($name, $requireAll = false)
+    {
+        // Condifionar adicionada caso seja o objeto role
+        if(is_object($name) && get_class($name) === Role::class) {
+            $name = $name->name;
+        }
+
+        if (is_array($name)) {
+            foreach ($name as $roleName) {
+                $hasRole = $this->hasRole($roleName);
+
+                if ($hasRole && !$requireAll) {
+                    return true;
+                } elseif (!$hasRole && $requireAll) {
+                    return false;
+                }
+            }
+
+            // If we've made it this far and $requireAll is FALSE, then NONE of the roles were found
+            // If we've made it this far and $requireAll is TRUE, then ALL of the roles were found.
+            // Return the value of $requireAll;
+            return $requireAll;
+        } else {
+            foreach ($this->cachedRoles() as $role) {
+                if ($role->name == $name) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Alias to eloquent many-to-many relation's detach() method.
+     *
+     * @param mixed $role
+     */
+    public function detachRole($role)
+    {
+        \Cache::tags(config('entrust.role_user_table'))->flush();
+        if (is_object($role)) {
+            $role = $role->getKey();
+        }
+
+        if (is_array($role)) {
+            $role = $role['id'];
+        }
+
+        $this->roles()->detach($role);
     }
 
     /**
@@ -454,6 +525,17 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         return mt_rand(1000, 9999);
     }
 
+    public static function generateInvitationCode()
+    {
+        while (true) {
+            $faker = \Faker\Factory::create();
+            $lex = Str::upper($faker->lexify('????'));
+            $number = $faker->numerify('####');
+            $code = $lex . '-' . $number;
+            if (!self::whereInvitationCode($code)->first()) return $code;
+        }
+    }
+
     public function isVerified()
     {
         return $this->verified;
@@ -549,7 +631,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     public function getProjectUser()
     {
         $user_model = config('rk-laravel.user.model');
-        if(!$user_model) throw new ResourceException('Parâmetro não configurado rk-laravel.user.model');
+        if (!$user_model) throw new ResourceException('Parâmetro não configurado rk-laravel.user.model');
         return $user_model::findOrFail($this->id);
     }
 }

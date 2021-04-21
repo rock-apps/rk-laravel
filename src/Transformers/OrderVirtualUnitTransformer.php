@@ -22,7 +22,7 @@ class OrderVirtualUnitTransformer extends TransformerAbstract
             'id' => (int)$order->id,
             'user_id' => (int)$order->user_id,
             'total_value' => (float)$order->total_value,
-            'virtual_units' => (float)$order->virtual_units,
+            'virtual_units' => (int)$order->virtual_units,
             'status' => (string)$order->status,
             'user' => $order->user ? $order->user->transform($user_single_transformer) : [],
             'created_at' => (string)$order->created_at,

@@ -72,7 +72,7 @@ class RoleController extends ControllerBase
 
         if (!$role->hasPermission($permission->name)) {
             $role->attachPermission($permission);
-            \Artisan::call('cache:clear');
+            \Cache::tags(config('entrust.role_user_table'))->flush();
         }
 
         return $this->showOne($role, 201, RoleTransformer::class);
@@ -99,7 +99,7 @@ class RoleController extends ControllerBase
 
         if ($role->hasPermission($permission->name)) {
             $role->detachPermission($permission->id);
-            \Artisan::call('cache:clear');
+            \Cache::tags(config('entrust.role_user_table'))->flush();
         }
 
         return $this->showOne($role, 200, RoleTransformer::class);

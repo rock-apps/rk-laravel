@@ -3,10 +3,12 @@
 namespace Rockapps\RkLaravel\Tests\Api\BankTransfer;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\BankTransfer;
+use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
@@ -18,6 +20,8 @@ class BankTransferManualControllerTest extends RequestTestCase
 
     /* @var \Illuminate\Database\Eloquent\Model|User */
     public $user;
+    /* @var \Illuminate\Database\Eloquent\Model|User */
+    public $user_admin;
 
     public function setUp(): void
     {
@@ -26,7 +30,9 @@ class BankTransferManualControllerTest extends RequestTestCase
 
         (new \RkRoleTableSeeder())->run();
 
-        $this->user = factory(User::class)->create(['email' => 'test@email.com', 'password' => '123456']);
+        $this->user = factory(User::class)->create(['email' => 'teest@email.com', 'password' => '123456']);
+
+        $this->user_admin = factory(User::class)->state(Constants::ROLE_ADMIN)->create();
     }
 
     public function testGetAndCreateManualBankTransfers()
@@ -58,5 +64,26 @@ class BankTransferManualControllerTest extends RequestTestCase
         $this->assertCount(2, $json['data']);
     }
 
+
+    public function testChangeBankTransferState()
+    {
+
+        /** @var BankTransfer $transfer */
+        $transfer = factory(BankTransfer::class)->state('manual')->create([
+            'value' => 1000,
+            'transfered_id' => $this->user->id,
+            'transfered_type' => get_class($this->user),
+        ]);
+
+        $this->callUpdateByUri($this->user_admin, 200, "v1/bank-transfers/".$transfer->id, [
+            'gateway' => $transfer->gateway,
+            'value' => $transfer->value,
+            'status' => BankTransfer::STATUS_TRANSFERRED,
+        ]);
+
+        $transfer->refresh();
+
+        $this->assertEquals(BankTransfer::STATUS_TRANSFERRED,$transfer->status);
+    }
 
 }

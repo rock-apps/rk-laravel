@@ -99,7 +99,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         'quantity' => 'int',
         'product_id' => 'int',
         'company_id' => 'int',
-        'virtual_units' => 'float'
+        'virtual_units' => 'int'
     ];
 
     protected $fillable = [

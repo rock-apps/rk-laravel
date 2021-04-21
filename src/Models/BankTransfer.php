@@ -4,13 +4,13 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankTransfer;
 use Rockapps\RkLaravel\ModelFilters\BankTransferFilter;
 use Rockapps\RkLaravel\Traits\Attributes\BankTransferAttributesTrait;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Traits\States\BankTransferStateTrait;
-
+use Rockapps\RkLaravel\Constants\Constants;
 /**
  * Rockapps\RkLaravel\Models\BankTransfer
  *
@@ -74,6 +74,12 @@ use Rockapps\RkLaravel\Traits\States\BankTransferStateTrait;
  * @property int|null $payment_id
  * @property-read \Rockapps\RkLaravel\Models\Payment|null $payment
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer wherePaymentId($value)
+ * @property string|null $currency
+ * @property float|null $virtual_units
+ * @method static \Illuminate\Database\Eloquent\Builder|BankTransfer whereCurrency($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|BankTransfer whereVirtualUnits($value)
+ * @property string|null $virtual_units_tax
+ * @method static \Illuminate\Database\Eloquent\Builder|BankTransfer whereVirtualUnitsTax($value)
  */
 class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -86,7 +92,8 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const TYPE_CREDITO_CONTA = 'CREDITO_EM_CONTA';
     const TYPE_MANUAL = 'MANUAL';
     const TYPE_NEW = 'NEW';
-    const TYPES = [self::TYPE_NEW, self::TYPE_DOC, self::TYPE_TED, self::TYPE_CREDITO_CONTA, self::TYPE_MANUAL];
+    const TYPE_PIX = 'PIX';
+    const TYPES = [self::TYPE_NEW, self::TYPE_DOC, self::TYPE_TED, self::TYPE_CREDITO_CONTA, self::TYPE_MANUAL, self::TYPE_PIX];
 
     const GATEWAY_PAGARME_TRANSFER = 'PAGARME_TRANSFER';
     const GATEWAY_PAGARME_PAYMENT_SPLIT = 'PAGARME_PAYMENT_SPLIT';
@@ -102,7 +109,8 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const STATUSES = [self::STATUS_REQUESTED, self::STATUS_PENDING_TRANSFER, self::STATUS_TRANSFERRED, self::STATUS_PROCESSING, self::STATUS_FAILED, self::STATUS_CANCELED];
 
     protected $attributes = [
-        'fee' => 0
+        'fee' => 0,
+        'currency' => 'BRL'
 //        'status' => self::STATUS_PROCESSING
     ];
     protected $dates = [
@@ -114,6 +122,7 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'fee' => 'float',
         'transfered_id' => 'int',
         'payment_id' => 'int',
+        'virtual_units' => 'int'
     ];
     protected $fillable = [
         'gateway',
@@ -128,6 +137,7 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'payment_id',
     ];
 
+
     protected $rules = [
         'gateway' => 'required',
         'bank_account_id' => 'nullable|exists:bank_accounts,id',
@@ -138,6 +148,8 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'fee' => 'required|numeric|min:0',
         'value' => 'required|numeric|min:0',
         'payment_id' => 'nullable|numeric|exists:payments,id',
+        'virtual_units' => 'nullable|numeric',
+        'virtual_units_tax' => 'nullable|numeric',
     ];
 
     protected $validationMessages = [
@@ -166,6 +178,13 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 //                throw new ResourceException('O gateway manual só permite o tipo de transferência manual');
 //            }
 //        }
+
+        /** @var Parameter $virtual_unit_tax */
+        $virtual_unit_tax = Parameter::where('key', Constants::VIRTUAL_UNIT_BANK_TRANSFER_TAX)->first();
+        if ($virtual_unit_tax) {
+            $this->virtual_units_tax = $virtual_unit_tax->value_float;
+            $this->virtual_units = (int)($this->value / $this->virtual_units_tax);
+        }
 
         return parent::validate($rules);
     }
