@@ -6,6 +6,7 @@ use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Validation\Rule;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
@@ -83,7 +84,9 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         OrderVirtualUnitStateTrait,
         Rateable,
         HasPayment,
-        PurchaseableAttributesTrait; // TODO: Excluir???
+        PurchaseableAttributesTrait;
+
+    // TODO: Excluir???
 
     const MODE_MANUAL = 'MANUAL';
     const MODE_INVITE = 'INVITE';
@@ -110,7 +113,8 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         'product_id',
         'company_id',
         'total_value',
-        'payment_gateway'
+        'payment_gateway',
+        'mode',
     ];
 
     protected $rules = [
@@ -152,6 +156,13 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
                 }
             }
         }
+
+        $rules['mode'] = ['required', Rule::in([
+            self::MODE_MANUAL,
+            self::MODE_INVITE,
+            self::MODE_SIGNUP,
+            self::MODE_PURCHASE,
+        ])];
 
         $this->total_value = $this->product->unit_value * $this->quantity;
         $this->virtual_units = $this->product->virtual_units_release;
