@@ -180,7 +180,7 @@ class ProductControllerTest extends RequestTestCase
 
     public function testShowProducts()
     {
-        $product = factory(Product::class)->states(['with-variants'])->create(['company_id' => $this->company->id]);
+        $product = factory(Product::class)->create(['company_id' => $this->company->id]);
 
         $this->callIndexByUri($this->user_admin, 200, '/v1/products/' . $product->id)
             ->assertJsonStructure(['data' => [

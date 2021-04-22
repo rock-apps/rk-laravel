@@ -47,7 +47,7 @@ class ProductController extends ControllerBase
 
         $class = config('rk-laravel.product.model', Product::class);
         $product = new $class();
-        $product->fill($request->except(['medias_upload', 'image_upload']));
+        $product->fill($request->except(['medias_upload', 'image_upload', 'variants']));
         $product->save();
         $this->syncBelongToMany($product->variants(), $request->get('variants'), ['object_type' => $class]);
         $this->addMedias($product, $request->get('medias_upload'));
