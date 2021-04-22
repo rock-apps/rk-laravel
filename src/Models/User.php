@@ -305,8 +305,13 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
             $role = $role['id'];
         }
 
+        if (is_string($role)) {
+            $role = Role::findOrFailByName($role)->id;
+        }
+
         if (!$this->hasRole($role)) {
             $this->roles()->attach($role);
+            \Cache::tags(config('entrust.role_user_table'))->flush();
         }
     }
 
@@ -368,7 +373,12 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
             $role = $role['id'];
         }
 
+        if (is_string($role)) {
+            $role = Role::findOrFailByName($role)->id;
+        }
+
         $this->roles()->detach($role);
+        \Cache::tags(config('entrust.role_user_table'))->flush();
     }
 
     /**
