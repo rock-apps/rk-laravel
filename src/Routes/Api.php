@@ -34,6 +34,7 @@ use Rockapps\RkLaravel\Api\System\RoleController;
 use Rockapps\RkLaravel\Api\System\SystemController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
+use Rockapps\RkLaravel\Api\Variant\VariantController;
 use Rockapps\RkLaravel\Api\Voucher\VoucherController;
 
 class Api
@@ -214,6 +215,15 @@ class Api
         $api->get('bank-transfers', $class . '@index');
         $api->get('bank-transfers/{id}', $class . '@show');
         $api->post('bank-transfers', $class . '@store');
+    }
+
+    public static function variantsAdmin(Router $api, $class = VariantController::class)
+    {
+        $api->put('variants/{id}', $class . '@update');
+        $api->delete('variants/{id}', $class . '@destroy');
+        $api->get('variants', $class . '@index');
+        $api->get('variants/{id}', $class . '@show');
+        $api->post('variants', $class . '@store');
     }
 
     public static function bankTransfersAdmin(Router $api, $class = BankTransferController::class)

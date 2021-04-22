@@ -22,7 +22,6 @@ class SignUpControllerTest extends RequestTestCase
         $this->setupMigration('/../..');
 
         (new \RkRoleTableSeeder())->run();
-        (new \RkParameterSeeder())->run();
     }
 
     public function testSignUpSuccessfully()
@@ -63,12 +62,12 @@ class SignUpControllerTest extends RequestTestCase
 
     public function testSignUpReturnsValidationError()
     {
-        $this->post('v1/auth/signup/user', [
-            'name' => 'Test User',
-            'email' => 'test@email.com'
+        $this->callStoreByUri(null, 422, "v1/auth/signup/user", [
+            'name' => 'Teste Prestadora',
+            'email' => 'teste@testeb.com',
         ])->assertJsonStructure([
             'error'
-        ])->assertStatus(422);
+        ]);
     }
 
     public function testSignUpWithInvitationCodeValid()

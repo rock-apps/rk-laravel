@@ -29,8 +29,6 @@ trait ModelBaseSave
 
         if (!$validated || $errors->isNotEmpty() || $this->isInvalid() || !$parent_save) {
 
-            dd($validated , $errors->getMessages() , $this->isInvalid() , !$parent_save);
-
             if (\DB::transactionLevel()) {
                 \DB::rollBack();
             }

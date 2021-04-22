@@ -102,6 +102,8 @@ use Spatie\MediaLibrary\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereSku($value)
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\OrderVirtualUnit[] $ordersVirtualUnit
  * @property-read int|null $orders_virtual_unit_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Variant[] $variants
+ * @property-read int|null $variants_count
  */
 class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
@@ -198,6 +200,13 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     {
         $class = config('rk-laravel.product.model', \Rockapps\RkLaravel\Models\Product::class);
         return $this->hasMany($class, 'main_product_id', 'id');
+    }
+
+    public function variants()
+    {
+        $class = config('rk-laravel.product.model', \Rockapps\RkLaravel\Models\Product::class);
+        return $this->belongsToMany(Variant::class, 'object_variants', 'object_id', 'variant_id')
+            ->wherePivot('object_type', '=', $class);
     }
 
     public function orders()

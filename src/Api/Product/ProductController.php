@@ -6,7 +6,6 @@ namespace Rockapps\RkLaravel\Api\Product;
 use DB;
 use Illuminate\Http\Request;
 use Rockapps\RkLaravel\Api\ControllerBase;
-use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\Product;
 use Rockapps\RkLaravel\Transformers\ProductTransformer;
 
@@ -50,7 +49,8 @@ class ProductController extends ControllerBase
         $product = new $class();
         $product->fill($request->except(['medias_upload', 'image_upload']));
         $product->save();
-
+        $this->syncBelongToMany($product->variants(), $request->get('variants'), ['object_type' => $class]);
+        $this->addMedias($product, $request->get('medias_upload'));
         $product->image = $this->addMedia($product, $request->get('image_upload'));
         $product->save();
 
@@ -87,14 +87,18 @@ class ProductController extends ControllerBase
     public function update(Request $request, $id)
     {
         DB::beginTransaction();
+        /** @var Product $product */
         $class = config('rk-laravel.product.model', Product::class);
         $product = $class::filter()->findOrFail($id);
 
-        $product->fill($request->except(['medias_upload', 'image_upload']));
+        $product->fill($request->except(['medias_upload', 'image_upload', 'variants']));
 
         $product->image = $this->addMedia($product, $request->get('image_upload'));
         $product->save();
+        $this->syncBelongToMany($product->variants(), $request->get('variants'), ['object_type' => $class]);
         $this->addMedias($product, $request->get('medias_upload'));
+        $product->image = $this->addMedia($product, $request->get('image_upload'));
+        $product->save();
 
         DB::commit();
         return $this->showOne($product, 200, config('rk-laravel.product.transformer', ProductTransformer::class));
@@ -111,7 +115,7 @@ class ProductController extends ControllerBase
     {
         $class = config('rk-laravel.product.model', Product::class);
         $product = $class::filter()->findOrFail($id);
-        $product->active =false;
+        $product->active = false;
         $product->save();
         $product->delete();
 

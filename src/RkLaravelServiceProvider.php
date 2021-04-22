@@ -121,6 +121,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_orders_virtual_unit_table',
             'add_produto_to_payment',
             'add_virtual_unit_to_bank_transfer',
+            'create_tables_variants',
         ];
 
         $publish = [];

@@ -26,7 +26,8 @@ $factory->define(User::class, function (Faker $faker) {
 
 $factory->state(User::class, 'pgm', [
     'birth_date' => '1980-01-01',// Se ativar, o user será integrado no Pagarme (verificar o boot no model)
-    'document' => '57566542087'
+    'document' => '57566542087',
+    'mobile' => '21999988888'
 ]);
 $factory->afterCreatingState(User::class, 'pgm', function (User $user) {
 

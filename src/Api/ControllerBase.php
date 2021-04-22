@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Api;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
@@ -81,7 +82,7 @@ class ControllerBase extends BaseController
     public function addMedias(ModelBase $object, $media_uploads = [])
     {
         $media_obj = [];
-        if(!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
+        if (!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
 
         if (!$media_uploads || !is_array($media_uploads)) return $media_obj;
 
@@ -91,6 +92,29 @@ class ControllerBase extends BaseController
         }
 
         return $media_obj;
+    }
+
+    /**
+     * @param BelongsToMany $object_relation
+     * @param array $items
+     * @param $extra_props
+     * @return array
+     */
+    public function syncBelongToMany(BelongsToMany $object_relation, $items, $extra_props)
+    {
+        $items = collect($items);
+
+        if (is_numeric($items->first())) {
+            $object_relation->forceDelete();
+            foreach ($items as $item) {
+                $object_relation->attach($item, $extra_props);
+            }
+            return $object_relation->sync($items->toArray());
+        }
+        if (is_array($items->first())) {
+            return $object_relation->sync($items->pluck('id')->toArray());
+        }
+        return [];
     }
 
     /**
@@ -106,7 +130,7 @@ class ControllerBase extends BaseController
     public function addMedia(ModelBase $object, $media_upload)
     {
         if ($media_upload) {
-            if(!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
+            if (!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
             $path = Image::storeMediable($media_upload, $object);
             if ($path) return $path->getUrl();
         }
@@ -198,11 +222,22 @@ class ControllerBase extends BaseController
     protected function transformData($data, $transformer = null)
     {
         if (!$transformer) {
-            $elements = explode('\\', get_class($data));
-            if ($elements[1] === 'Models') {
+
+            if ($data instanceof Collection) {
+                $elements = explode('\\', get_class($data->first()));
+            }else if ($data instanceof LengthAwarePaginator) {
+                /** @var @data LengthAwarePaginator */
+                $elements = explode('\\', get_class($data->first()));
+            } else {
+                $elements = explode('\\', get_class($data));
+            }
+
+            if ($elements[0] === 'Rockapps') {
+                $transformer = '\\Rockapps\\RkLaravel\\Transformers\\' . $elements[3] . 'Transformer';
+            } else if ($elements[1] === 'Models') {
                 $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
             } else {
-                if(!is_object($data->first())){
+                if (!is_object($data->first())) {
                     throw new ResourceException('Página inválida');
                 }
                 $elements = explode('\\', get_class($data->first()));

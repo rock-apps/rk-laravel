@@ -7,9 +7,9 @@ use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\ModelFilters\ParameterFilter;
+use Rockapps\RkLaravel\Traits\Auditable;
 
 /**
  * Rockapps\RkLaravel\Models\Parameter
@@ -75,6 +75,13 @@ class Parameter extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
     const TYPE_STRING = 'STRING';
     const TYPE_INT = 'INT';
     const TYPE_CURRENCY = 'CURRENCY';
+    const TYPES = [
+        self::TYPE_FLOAT,
+        self::TYPE_BOOL,
+        self::TYPE_STRING,
+        self::TYPE_INT,
+        self::TYPE_CURRENCY,
+    ];
 
     protected $casts = [
         'value_int' => 'int',
@@ -119,10 +126,6 @@ class Parameter extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
         });
     }
 
-    public function modelFilter()
-    {
-        return $this->provideFilter(ParameterFilter::class);
-    }
     /**
      * @param $key
      * @return Builder|Model|object|null|Parameter
@@ -140,5 +143,10 @@ class Parameter extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
             throw new ResourceException('Parâmetro não encontrado: ' . $key);
         }
         return $parameter;
+    }
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(ParameterFilter::class);
     }
 }

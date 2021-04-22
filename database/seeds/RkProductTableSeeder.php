@@ -13,6 +13,8 @@ class RkProductTableSeeder extends Seeder
         Product::truncate();
         $company = \Rockapps\RkLaravel\Models\Company::first();
 
+        $variant = factory(\Rockapps\RkLaravel\Models\Variant::class)->create();
+
         factory(Product::class)->create([
             'type' => Product::TYPE_PRODUCT_VIRTUAL,
             'name' => "Bônus para indicação",
@@ -21,7 +23,9 @@ class RkProductTableSeeder extends Seeder
             'virtual_units_release' => 1 * 60,
             'company_id' => $company->id,
             'active' => false,
-        ]);
+        ])
+            ->variants()->attach($variant, ['object_type' => Product::class]);
+
         factory(Product::class)->create([
             'type' => Product::TYPE_PRODUCT_VIRTUAL,
             'name' => "Bônus para novo usuário",
@@ -30,7 +34,8 @@ class RkProductTableSeeder extends Seeder
             'virtual_units_release' => 10 * 60,
             'company_id' => $company->id,
             'active' => false,
-        ]);
+        ])
+            ->variants()->attach($variant, ['object_type' => Product::class]);
 
         factory(Product::class)->create([
             'type' => Product::TYPE_PRODUCT_VIRTUAL,
@@ -42,6 +47,7 @@ class RkProductTableSeeder extends Seeder
             'active' => true,
             'active_android' => false,
             'active_ios' => true,
-        ]);
+        ])
+            ->variants()->attach($variant, ['object_type' => Product::class]);
     }
 }

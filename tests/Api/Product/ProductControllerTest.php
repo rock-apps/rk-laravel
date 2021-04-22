@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\Product;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Models\Variant;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
 class ProductControllerTest extends RequestTestCase
@@ -48,13 +49,16 @@ class ProductControllerTest extends RequestTestCase
 
     public function testCreateProduct()
     {
+        $variant = factory(Variant::class)->create();
+
         $data = [
             'name' => 'Product teste',
             'unit_value' => 5.5,
             'active' => true,
             'type' => Product::TYPE_PRODUCT_VIRTUAL,
             'instance' => Product::INSTANCE_MAIN,
-            'company_id' => $this->company->id
+            'company_id' => $this->company->id,
+            'variants' => [$variant->id]
         ];
 
         $product = $this->callStoreByUri($this->user_admin, 201, '/v1/products', $data, true)->decodeResponseJson()['data'];
@@ -99,6 +103,57 @@ class ProductControllerTest extends RequestTestCase
         ]);
     }
 
+    public function testUpdateProductVariants()
+    {
+        $variant = factory(Variant::class)->create();
+        $variant2 = factory(Variant::class)->create();
+        $variant3 = factory(Variant::class)->create();
+        $product = factory(Product::class)->create([
+            'name' => 'Product teste',
+            'unit_value' => 5.5,
+            'active' => true,
+            'type' => Product::TYPE_PRODUCT_VIRTUAL,
+            'instance' => Product::INSTANCE_MAIN,
+            'company_id' => $this->company->id
+        ]);
+        $product->variants()->attach($variant->id, ['object_type' => Product::class]);
+
+        $this->callUpdateByUri($this->user_admin, 200, '/v1/products/' . $product->id, [
+            'name' => 'Novo nome',
+            'unit_value' => 20.33,
+            'active' => false,
+            'variants' => [$variant2->id, $variant3->id],
+        ], true)->assertJsonFragment([
+            'name' => 'Novo nome',
+            'unit_value' => 20.33,
+            'active' => false,
+        ])->assertJsonStructure(['data'=>['variants'=>[['id'],['id']]]]);
+
+        $this->assertDatabaseHas('products', [
+            'name' => 'Novo nome',
+            'unit_value' => 20.33,
+            'active' => false,
+        ]);
+
+        $this->assertDatabaseMissing('object_variants', [
+            'object_id' => $product->id,
+            'object_type' => Product::class,
+            'variant_id' => $variant->id,
+        ]);
+
+        $this->assertDatabaseHas('object_variants', [
+            'object_id' => $product->id,
+            'object_type' => Product::class,
+            'variant_id' => $variant2->id,
+        ]);
+
+        $this->assertDatabaseHas('object_variants', [
+            'object_id' => $product->id,
+            'object_type' => Product::class,
+            'variant_id' => $variant3->id,
+        ]);
+    }
+
     public function testDestroyProduct()
     {
         $product = factory(Product::class)->create(['company_id' => $this->company->id]);
@@ -125,7 +180,7 @@ class ProductControllerTest extends RequestTestCase
 
     public function testShowProducts()
     {
-        $product = factory(Product::class)->create(['company_id' => $this->company->id]);
+        $product = factory(Product::class)->states(['with-variants'])->create(['company_id' => $this->company->id]);
 
         $this->callIndexByUri($this->user_admin, 200, '/v1/products/' . $product->id)
             ->assertJsonStructure(['data' => [
@@ -158,6 +213,7 @@ class ProductControllerTest extends RequestTestCase
                 'active_android',// => (bool)$product->active_android,
 
                 'main_product_id',// => $product->main_product_id,
+                'variants',// => $product->variants,
             ]]);
     }
 

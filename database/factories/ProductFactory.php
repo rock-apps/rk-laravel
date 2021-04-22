@@ -4,6 +4,7 @@
 
 use Faker\Generator as Faker;
 use Rockapps\RkLaravel\Models\Product;
+use Rockapps\RkLaravel\Models\Variant;
 
 $factory->define(Product::class, function (Faker $faker) {
 
@@ -30,9 +31,17 @@ $factory->afterCreatingState(Product::class, 'with-media', function (Product $pr
 });
 
 
-$factory->state(\Rockapps\RkLaravel\Models\Product::class,'apple-100min', [
+$factory->state(Product::class,'apple-100min', [
     'name' => "Pacote 100 minutos",
     'apple_product_id' => 'br.com.rk.100min',
     'unit_value' => 22.90,
     'virtual_units_release' => 100*600
 ]);
+
+$factory->afterCreatingState(Product::class,'with-variant', function (Product $product) {
+
+    $variant = factory(Variant::class)->create();
+
+    $product->variants()->attach($variant->id, ['object_type' => Product::class]);
+
+});

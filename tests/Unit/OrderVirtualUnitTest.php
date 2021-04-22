@@ -4,6 +4,7 @@
 namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\OrderVirtualUnit;
 use Rockapps\RkLaravel\Models\Product;
 use Rockapps\RkLaravel\Models\User;
@@ -15,7 +16,11 @@ class OrderVirtualUnitTest extends UnitTestCase
 
     public function test_order()
     {
-        $order = factory(OrderVirtualUnit::class)->create(['mode' => OrderVirtualUnit::MODE_MANUAL]);
+        $company = factory(Company::class)->create();
+        $order = factory(OrderVirtualUnit::class)->create([
+            'mode' => OrderVirtualUnit::MODE_MANUAL,
+            'product_id' => factory(Product::class)->state('apple-100min')->create(['company_id'=>$company->id])->id,
+        ]);
         $this->assertInstanceOf(OrderVirtualUnit::class, $order);
         $this->assertInstanceOf(User::class, $order->user);
         $this->assertInstanceOf(Product::class, $order->product);

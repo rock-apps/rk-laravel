@@ -152,6 +152,50 @@ class Role extends EntrustRole
         return $role;
     }
 
+    /**
+     * Attach permission to current role.
+     *
+     * @param object|array $permission
+     *
+     * @return void
+     */
+    public function attachPermission($permission)
+    {
+        if (is_object($permission)) {
+            $permission = $permission->getKey();
+        }
+
+        \Cache::tags(config('entrust.permission_role_table'))->flush();
+        if (is_array($permission)) {
+            return $this->attachPermissions($permission);
+        }
+
+        $this->perms()->attach($permission);
+
+        \Cache::tags(config('entrust.permission_role_table'))->flush();
+    }
+
+    /**
+     * Detach permission from current role.
+     *
+     * @param object|array $permission
+     *
+     * @return void
+     */
+    public function detachPermission($permission)
+    {
+        if (is_object($permission)) {
+            $permission = $permission->getKey();
+        }
+
+        \Cache::tags(config('entrust.permission_role_table'))->flush();
+        if (is_array($permission)) {
+            return $this->detachPermissions($permission);
+        }
+
+        $this->perms()->detach($permission);
+        \Cache::tags(config('entrust.permission_role_table'))->flush();
+    }
 
     /**
      * Get the custom validation messages being used by the model.

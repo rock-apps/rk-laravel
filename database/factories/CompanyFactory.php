@@ -49,6 +49,14 @@ $factory->afterCreatingState(Company::class, 'with-bank', function (Company $com
 
 });
 
+$factory->afterCreatingState(Company::class, 'with-media', function (Company $company) {
+
+    $media = \Rockapps\RkLaravel\Helpers\Image::storeMediable(\Rockapps\RkLaravel\Constants\Constants::LOGO_RK_B64, $company);
+    $company->logo = $media->getUrl();
+    $company->save();
+
+});
+
 $factory->afterCreating(Company::class, function (Company $company) {
 
     $company

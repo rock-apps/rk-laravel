@@ -61,10 +61,10 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
                 Sentry::capture($msg, $this->getErrors(), Severity::DEBUG());
             }
             if (\App::environment('testing')) {
-                \var_dump($msg, $this->getErrors(), $options, $this->toArray());
+                dump($msg, $this->getErrors(), $options, $this->toArray());
             }
             if (\App::runningInConsole()) {
-                \var_dump($msg, $this->getErrors(), $options, $this->toArray());
+                dump($msg, $this->getErrors(), $options, $this->toArray());
             }
             throw new StoreResourceException($msg, $this->getErrors());
         }

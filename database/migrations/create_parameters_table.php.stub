@@ -30,7 +30,7 @@ class CreateParametersTable extends Migration
             $table->boolean('hidden')->default(false);
             $table->boolean('archived')->default(false);
 
-            $table->unique(['key', 'value']);
+//            $table->unique(['key', 'value']);
 
             $table->softDeletes();
             $table->timestamps();

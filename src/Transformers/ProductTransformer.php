@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Transformers;
 
 use Rockapps\RkLaravel\Models\Category;
 use Rockapps\RkLaravel\Models\Product;
+use Rockapps\RkLaravel\Models\Variant;
 
 class ProductTransformer extends TransformerBase
 {
@@ -25,6 +26,9 @@ class ProductTransformer extends TransformerBase
             'company_id' => (integer)$product->company_id,
             'categories' => $product->categories->map(function (Category $cat) {
                 return $cat->transform(CategoryTransformer::class);
+            }),
+            'variants' => $product->variants->map(function (Variant $v) {
+                return $v->transform(VariantSingleTransformer::class);
             }),
             'medias' => $this->transformMedias($product),
             'created_at' => (string)$product->created_at,

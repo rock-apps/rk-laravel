@@ -77,7 +77,6 @@ class PagarMeCustomer
             'phone_numbers' => $phone_numbers,
             'birthday' => Carbon::parse($payer->birth_date)->format('Y-m-d')
         ];
-
     }
 
     /**
@@ -91,6 +90,8 @@ class PagarMeCustomer
         unset($data['documents']);
         $data['document_number'] = (string)$payer->document;
         $data['address'] = PagarMeAddress::processAddress($address);
+        $phone = $payer->mobile ?: $payer->telephone;
+        $data['phone'] = ['ddd' => substr($phone, 0, 2), 'number' => substr($phone, 2, 9)];
         return $data;
 
     }

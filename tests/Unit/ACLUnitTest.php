@@ -20,11 +20,9 @@ class ACLUnitTest extends UnitTestCase
         $this->assertFalse($r1->hasPermission($p1->name));
 
         $r1->attachPermission($p1);
-        \Cache::tags(config('entrust.role_user_table'))->flush();
         $this->assertTrue($r1->hasPermission($p1->name));
 
         $r1->detachPermission($p1);
-        \Cache::tags(config('entrust.role_user_table'))->flush();
         $this->assertFalse($r1->hasPermission($p1->name));
     }
 

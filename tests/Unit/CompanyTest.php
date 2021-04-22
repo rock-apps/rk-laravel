@@ -17,14 +17,10 @@ class CompanyTest extends UnitTestCase
         /** @var Category $category */
         /** @var Company $company */
         $category = factory(Category::class)->create();
-        $company = factory(\Rockapps\RkLaravel\Models\Company::class)->states(['with-media'])->create([
-            'object_type' => get_class($category),
-            'object_id' => $category->id,
-        ]);
-        $this->assertNotNull($company->image);
-        $this->assertCount(1,$company->media);
+        $company = factory(\Rockapps\RkLaravel\Models\Company::class)->states(['with-media'])->create();
+        $this->assertNotNull($company->logo);
+        $this->assertCount(2,$company->media);
         $this->assertInstanceOf(\Rockapps\RkLaravel\Models\Company::class, $company);
-        $this->assertInstanceOf(Category::class, $company->object);
     }
 
     protected function setUp(): void

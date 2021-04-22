@@ -46,12 +46,13 @@ class CompanyController extends ControllerBase
     {
         DB::beginTransaction();
 
+        /** @var Company $company */
         $class = config('rk-laravel.company.model', Company::class);
         $company = new $class();
-        $company->fill($request->except(['medias_upload', 'image_upload']));
+        $company->fill($request->except(['medias_upload', 'logo_upload']));
         $company->save();
 
-        $company->image = $this->addMedia($company, $request->get('image_upload'));
+        $company->logo = $this->addMedia($company, $request->get('logo_upload'));
         $company->save();
 
         DB::commit();
@@ -90,9 +91,9 @@ class CompanyController extends ControllerBase
         $class = config('rk-laravel.company.model', Company::class);
         $company = $class::findOrFail($id);
 
-        $company->fill($request->except(['medias_upload', 'image_upload']));
+        $company->fill($request->except(['medias_upload', 'logo_upload']));
 
-        $company->image = $this->addMedia($company, $request->get('image_upload'));
+        $company->logo = $this->addMedia($company, $request->get('logo_upload'));
         $company->save();
         $this->addMedias($company, $request->get('medias_upload'));
 

@@ -1,0 +1,54 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+
+class CreateTablesVariants extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+
+        \Schema::create('variants', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('name');
+            $table->string('type');
+            $table->string('value');
+            $table->string('value_cast');
+
+            $table->string('description')->nullable();
+            $table->string('icon')->nullable();
+            $table->string('color')->nullable();
+            $table->integer('sequence')->nullable();
+            $table->string('image')->nullable();
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        Schema::create('object_variants', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('variant_id');
+
+            $table->morphs('object');
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        \Schema::dropIfExists('variants');
+        \Schema::dropIfExists('object_variants');
+    }
+}

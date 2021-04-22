@@ -68,6 +68,7 @@ $api->version('v1', function (Router $api) {
             Api::rolesAdmin($api);
             Api::usersAdmin($api);
             Api::subscriptionsAdmin($api);
+            Api::variantsAdmin($api);
         });
 
     });
