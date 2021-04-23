@@ -264,6 +264,10 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'show_online_status' => 'bool',
     ];
 
+    protected $attributes = [
+        'show_online_status' => true
+    ];
+
     protected $fillable = [
         'birth_date',
         'document',
