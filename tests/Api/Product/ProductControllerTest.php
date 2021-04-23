@@ -37,14 +37,10 @@ class ProductControllerTest extends RequestTestCase
         $this->setupMigration('/../..');
 
         (new \RkRoleTableSeeder())->run();
-        $this->role = Role::whereName(Constants::ROLE_ADMIN)->first();
-        $this->user_admin = factory(User::class)->create(['email' => 'test@email.com', 'password' => '123456']);
-        $this->user_admin->attachRole($this->role);
-
-        $this->user_user = factory(\Rockapps\RkLaravel\Models\User::class)->create(['email' => 'user@email.com', 'password' => '123456']);
+        $this->user_admin = factory(User::class)->state(Constants::ROLE_ADMIN)->create();
+        $this->user_user = factory(User::class)->state(Constants::ROLE_USER)->create();
         $this->category = factory(\Rockapps\RkLaravel\Models\Category::class)->create();
         $this->company = factory(\Rockapps\RkLaravel\Models\Company::class)->create();
-
     }
 
     public function testCreateProduct()
@@ -127,7 +123,7 @@ class ProductControllerTest extends RequestTestCase
             'name' => 'Novo nome',
             'unit_value' => 20.33,
             'active' => false,
-        ])->assertJsonStructure(['data'=>['variants'=>[['id'],['id']]]]);
+        ])->assertJsonStructure(['data' => ['variants' => [['id'], ['id']]]]);
 
         $this->assertDatabaseHas('products', [
             'name' => 'Novo nome',
@@ -167,15 +163,32 @@ class ProductControllerTest extends RequestTestCase
 
     public function testIndexProducts()
     {
-        factory(Product::class, 2)->create(['active' => true, 'company_id' => $this->company->id, 'name' => 'Teste']);
-        factory(Product::class, 2)->create(['active' => false, 'company_id' => $this->company->id]);
+        factory(Product::class, 2)->create(['active' => true, 'company_id' => $this->company->id, 'name' => 'Teste', 'active_ios' => true]);
+        $p = factory(Product::class, 2)->create(['active' => false, 'company_id' => $this->company->id, 'active_android' => true,]);
 
         $this->callIndexByUri($this->user_admin, 200, '/v1/products', null, 4);
         $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['active' => true], 2);
         $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['name' => 'Teste'], 2);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['active_android' => true, 'active_ios' => true], 4);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['company_id' => $p[0]->company_id], 4);
 
         $this->callIndexByUri($this->user_admin, 200, 'v1/products', ['page' => 1, 'per_page' => 2], 2)
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
+    }
+
+    public function testIndexProductsByUser()
+    {
+        $p1 = factory(Product::class)->create(['active' => true, 'company_id' => $this->company->id,]);
+        $p2 = factory(Product::class)->create(['active' => false, 'company_id' => $this->company->id,]);
+
+        $this->callIndexByUri($this->user_user, 200, '/v1/products', null, 1);
+    }
+    public function testIndexProductsByUserCompany()
+    {
+        factory(Product::class)->create(['active' => true, 'company_id' => $this->company->id,]);
+        factory(Product::class)->create(['active' => false, 'company_id' => $this->company->id,]);
+
+        $this->callIndexByUri($this->company->responsible, 200, '/v1/products', null, 2);
     }
 
     public function testShowProducts()

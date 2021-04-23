@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Tests\Api\BankAccount;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Helpers\Gerador;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
@@ -60,6 +61,33 @@ class BankAccountControllerTest extends RequestTestCase
         $this->assertCount(2, $json['data']);
     }
 
+    public function testGetAddressesByAdmin()
+    {
+        $admin = factory(User::class)->state(Constants::ROLE_ADMIN)->create();
+        $this->user_2 = factory(User::class)->create();
+
+        factory(BankAccount::class)->create([
+            'owner_type' => get_class($this->user_2),
+            'owner_id' => $this->user_2->id,
+        ]);
+        factory(BankAccount::class)->create([
+            'owner_type' => get_class($this->user),
+            'owner_id' => $this->user->id,
+        ]);
+
+        $response = $this->callIndexByUri($admin, 200, 'v1/bank-accounts', [
+            'page' => 1,
+            'per_page' => 2,
+            'owner_type' => User::class,
+            'owner' => $this->user_2->id,
+        ])
+            ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
+
+        $json = $response->decodeResponseJson();
+
+        $this->assertCount(1, $json['data']);
+        $this->assertCount(2, BankAccount::all());
+    }
     public function testCreateBankAccount()
     {
         $code = 237; // Bradesco

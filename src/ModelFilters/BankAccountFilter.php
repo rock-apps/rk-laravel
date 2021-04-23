@@ -23,16 +23,15 @@ class BankAccountFilter extends BaseModelFilter
         $user = \Auth::getUser();
 
         if (!$user) {
-            $this->where('owner_type',  config('rk-laravel.user.model',User::class));
-            $this->where('owner_id', 0);
+            return $this->where('owner_id', 0);
         }
 
         if ($user->hasRole('admin')) {
-            $this->whitelistMethod('owner');
-            $this->withTrashed();
+            return $this->whitelistMethod('owner')
+                ->withTrashed();
         } else {
-            $this->where('owner_type',  config('rk-laravel.user.model',User::class));
-            $this->where('owner_id', $user->id);
+            return $this->where('owner_type',  config('rk-laravel.user.model',User::class))
+                ->where('owner_id', $user->id);
         }
     }
 

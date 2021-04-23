@@ -29,7 +29,7 @@ class MediaController extends ControllerBase
         $medias = collect($request->get('medias'));
         Media::setNewOrder($medias->pluck('id')->toArray());
 
-        return $this->successResponse('ok');
+        return $this->successResponseOk();
     }
 
     /**

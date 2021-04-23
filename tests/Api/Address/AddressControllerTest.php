@@ -3,9 +3,11 @@
 namespace Rockapps\RkLaravel\Tests\Api\Address;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\Address;
+use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
@@ -51,6 +53,28 @@ class AddressControllerTest extends RequestTestCase
 
         $this->assertCount(2, $json['data']);
         $this->assertCount(5, $this->user->addresses()->get());
+    }
+    public function testGetAddressesByAdmin()
+    {
+        $admin = factory(User::class)->state(Constants::ROLE_ADMIN)->create();
+        $this->user_2 = factory(User::class)->create();
+        factory(Address::class, 2)->create([
+            'related_id' => $this->user_2->id,
+            'related_type' => get_class($this->user_2),
+        ]);
+
+        $response = $this->callIndexByUri($admin, 200, 'v1/addresses', [
+            'page' => 1,
+            'per_page' => 2,
+            'relate_type' => User::class,
+            'relate' => $this->user_2->id,
+        ])
+            ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
+
+        $json = $response->decodeResponseJson();
+
+        $this->assertCount(2, $json['data']);
+        $this->assertCount(7, Address::all());
     }
 
     public function testGetSpecificAddress()

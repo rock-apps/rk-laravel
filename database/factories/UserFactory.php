@@ -76,6 +76,14 @@ $factory->state(User::class, Constants::ROLE_COMPANY, [
 ]);
 
 
+$factory->afterCreatingState(User::class, Constants::ROLE_USER, function (User $user) {
+
+    \Cache::tags(config('entrust.role_user_table'))->flush();
+    $role = Role::findOrFailByName(Constants::ROLE_USER);
+    if(!$user->hasRole($role)) {
+        $user->attachRole($role);
+    }
+});
 $factory->afterCreatingState(User::class, Constants::ROLE_ADMIN, function (User $user) {
 
     \Cache::tags(config('entrust.role_user_table'))->flush();

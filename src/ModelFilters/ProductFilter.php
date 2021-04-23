@@ -14,9 +14,14 @@ class ProductFilter extends BaseModelFilter
     {
         $user = \Auth::getUser();
 
-        if (!$user || $user->hasRole(Constants::ROLE_USER)) {
+        if (!$user){
 
-            return $this->active(true)
+            return $this->where('active',true)
+                ->whereNull('deleted_at');
+
+        } elseif ($user->hasRole(Constants::ROLE_USER)) {
+
+            return $this->where('active',true)
                 ->whereNull('deleted_at');
 
         }else if ($user->hasRole(Constants::ROLE_ADMIN)) {

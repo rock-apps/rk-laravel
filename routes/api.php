@@ -45,6 +45,7 @@ $api->version('v1', function (Router $api) {
             Api::plans($api);
             Api::products($api);
             Api::roles($api);
+            Api::search($api);
             Api::subscriptions($api);
             Api::userLogged($api);
             Api::users($api);

@@ -103,12 +103,13 @@ class VariantControllerTest extends RequestTestCase
     public function testIndexVariants()
     {
         factory(Variant::class, 2)->create(['type' => 'a', 'name' => 'Colorido']);
-        factory(Variant::class, 2)->create(['type' => 'b']);
+        factory(Variant::class, 2)->create(['type' => 'b','value' => 'AA']);
 
         $this->callIndexByUri($this->user_admin, 200, '/v1/variants', null, 4);
         $this->callIndexByUri($this->user_admin, 200, '/v1/variants', ['type' => 'a'], 2);
         $this->callIndexByUri($this->user_admin, 200, '/v1/variants', ['name' => 'Colorido'], 2);
         $this->callIndexByUri($this->user_admin, 200, '/v1/variants', ['name' => 'Colorido', 'type' => 'b'], 0);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/variants', ['value' => 'AA'], 2);
 
         $this->callIndexByUri($this->user_admin, 200, 'v1/variants', ['page' => 1, 'per_page' => 2], 2)
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);

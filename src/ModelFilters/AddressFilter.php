@@ -20,16 +20,15 @@ class AddressFilter extends BaseModelFilter
         $user = \Auth::getUser();
 
         if (!$user) {
-            $this->where('owner_type', config('rk-laravel.user.model',User::class));
-            $this->where('owner_id', 0);
+            return $this->where('owner_id', 0);
         }
 
         if ($user->hasRole('admin')) {
-            $this->whitelistMethod('relate');
-            $this->withTrashed();
+            return $this->whitelistMethod('relate')
+                ->withTrashed();
         } else {
-            $this->where('related_type',  config('rk-laravel.user.model',User::class));
-            $this->where('related_id', $user->id);
+            return $this->where('related_type', config('rk-laravel.user.model', User::class))
+                ->where('related_id', $user->id);
         }
     }
 
