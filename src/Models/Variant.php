@@ -83,6 +83,8 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereValueCast($value)
  * @property string|null $image
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereImage($value)
+ * @property string|null $url
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereUrl($value)
  */
 class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
@@ -111,6 +113,7 @@ class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         'icon',
         'color',
         'sequence',
+        'url',
     ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar a característica.',

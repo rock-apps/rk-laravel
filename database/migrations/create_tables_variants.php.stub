@@ -25,6 +25,7 @@ class CreateTablesVariants extends Migration
             $table->string('color')->nullable();
             $table->integer('sequence')->nullable();
             $table->string('image')->nullable();
+            $table->text('url')->nullable();
 
             $table->softDeletes();
             $table->timestamps();

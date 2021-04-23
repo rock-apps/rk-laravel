@@ -24,6 +24,7 @@ class VariantSingleTransformer extends TransformerBase
             'description' => (string)$variant->description,
             'icon' => (string)$variant->icon,
             'color' => (string)$variant->color,
+            'url' => (string)$variant->url,
             'image' => (string)$variant->image,
         ];
     }

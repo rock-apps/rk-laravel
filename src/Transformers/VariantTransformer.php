@@ -25,6 +25,7 @@ class VariantTransformer extends TransformerBase
             'icon' => (string)$variant->icon,
             'color' => (string)$variant->color,
             'image' => (string)$variant->image,
+            'url' => (string)$variant->url,
             'medias' => $this->transformMedias($variant)
 //            'categories' => $variant->categorias()->get()->map(function (Category $category) {
 //                return $category->transform();

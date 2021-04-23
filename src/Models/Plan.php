@@ -113,6 +113,14 @@ use Rockapps\RkLaravel\Transformers\PlanTransformer;
  * @property string|null $google_product_id
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereAppleProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereGoogleProductId($value)
+ * @property bool $active_ios
+ * @property bool $active_android
+ * @property string|null $description
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Variant[] $variants
+ * @property-read int|null $variants_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereActiveAndroid($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereActiveIos($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereDescription($value)
  */
 class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
