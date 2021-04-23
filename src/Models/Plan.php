@@ -128,7 +128,9 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     protected $guarded = [];
     protected $casts = [
         'value' => 'float',
-        'active' => 'boolean'
+        'active' => 'boolean',
+        'active_android' => 'boolean',
+        'active_ios' => 'boolean',
     ];
     protected $dates = [
         'paid_at',
@@ -143,6 +145,8 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'charges' => null,
         'installments' => 1,
         'active' => true,
+        'active_android' => true,
+        'active_ios' => true,
         'invoice_reminder' => 4,
     ];
     protected $fillable = [
@@ -152,6 +156,7 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'code',
         'name',
         'gateway',
+        'description',
         'days',
         'trial_days',
         'payment_method',
@@ -217,6 +222,12 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public function subscriptions()
     {
         return $this->hasMany(Subscription::class);
+    }
+
+    public function variants()
+    {
+        return $this->belongsToMany(Variant::class, 'object_variants', 'object_id', 'variant_id')
+            ->wherePivot('object_type', '=', Plan::class);
     }
 
     public function modelFilter()

@@ -16,34 +16,44 @@ class PlanFilter extends BaseModelFilter
      */
     public $relations = [];
 
-    protected $blacklist = ['isActive'];
+    protected $blacklist = ['active'];
 
     public function setup()
     {
         /** @var User $user */
         $user = \Auth::getUser();
         if ($user->hasRole('admin')) {
-            $this->withTrashed();
-            $this->whitelistMethod('isActive');
+            $this->whitelistMethod('active');
         }else{
             $this->where('active', true);
-            $this->where('gateway',Plan::GATEWAY_PAGARME);
         }
     }
 
-    public function isActive($value)
+    public function name($value)
+    {
+        return $this->where(function ($q) use ($value) {
+            return $q->where('name', 'LIKE', "%$value%")
+                ->orWhere('description', 'LIKE', "%$value%");
+        });
+    }
+
+    public function active($value)
     {
         return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
     }
 
-    public function apple($value)
+    public function gateway($value)
     {
-        return $this->whereNotNull('apple_product_id');
+        return $this->where('gateway', '=', $value);
     }
 
-    public function google($value)
+    public function activeIos($value)
     {
-        return $this->whereNotNull('google_product_id');
+        return $this->where('active_ios', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
+    }
+    public function activeAndroid($value)
+    {
+        return $this->where('active_android', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
     }
 
 }

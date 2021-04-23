@@ -22,6 +22,8 @@ class SignUpControllerTest extends RequestTestCase
         $this->setupMigration('/../..');
 
         (new \RkRoleTableSeeder())->run();
+
+        $this->user = factory(User::class)->create(['email' => 'test@emailemail.com', 'password' => '123456']);
     }
 
     public function testSignUpSuccessfully()

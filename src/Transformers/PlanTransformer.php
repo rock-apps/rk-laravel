@@ -4,8 +4,9 @@ namespace Rockapps\RkLaravel\Transformers;
 
 use League\Fractal\TransformerAbstract;
 use Rockapps\RkLaravel\Models\Plan;
+use Rockapps\RkLaravel\Models\Variant;
 
-class PlanTransformer extends TransformerAbstract
+class PlanTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.
@@ -33,6 +34,12 @@ class PlanTransformer extends TransformerAbstract
             'installments' => (int)$plan->installments,
             'invoice_reminder' => (int)$plan->invoice_reminder,
             'pgm_plan_id' => (int)$plan->pgm_plan_id,
+            'active_android' => (bool)$plan->active_android,
+            'active_ios' => (bool)$plan->active_ios,
+            'description' => (string)$plan->description,
+            'variants' => $plan->variants->map(function (Variant $v) {
+                return $v->transform(VariantSingleTransformer::class);
+            }),
 
             'created_at' => (string)$plan->created_at,
             'updated_at' => (string)$plan->updated_at,

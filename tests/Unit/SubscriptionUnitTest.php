@@ -64,7 +64,6 @@ class SubscriptionUnitTest extends UnitTestCase
 
     }
 
-
     /** @test */
     function subscription_create_with_pgm_boleto()
     {

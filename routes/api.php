@@ -42,6 +42,7 @@ $api->version('v1', function (Router $api) {
             Api::payments($api);
             Api::parameters($api);
             Api::permissions($api);
+            Api::plans($api);
             Api::products($api);
             Api::roles($api);
             Api::subscriptions($api);
@@ -64,6 +65,7 @@ $api->version('v1', function (Router $api) {
             Api::parametersAdmin($api);
             Api::paymentsAdmin($api);
             Api::permissionsAdmin($api);
+            Api::plansAdmin($api);
             Api::productsAdmin($api);
             Api::rolesAdmin($api);
             Api::usersAdmin($api);

@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Tests\Unit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
 use Rockapps\RkLaravel\Models\Plan;
+use Rockapps\RkLaravel\Models\Variant;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
 class PlanUnitTest extends UnitTestCase
@@ -19,6 +20,7 @@ class PlanUnitTest extends UnitTestCase
         $this->assertDatabaseHas('plans', $plan->getAttributes());
         $this->assertGreaterThan(0, $plan->value);
     }
+
     /** @test */
     function plan_update_manual()
     {
@@ -29,7 +31,6 @@ class PlanUnitTest extends UnitTestCase
         $this->assertDatabaseHas('plans', $plan->getAttributes());
         $this->assertEquals('Power Plan', $plan->name);
     }
-
 
     /** @test */
     function plan_create_and_update_pgm()
@@ -47,5 +48,15 @@ class PlanUnitTest extends UnitTestCase
         $this->assertEquals($pgm_plan->name,$plan->name);
     }
 
+    /** @test */
+    function test_plan_variant()
+    {
+        /** @var Plan $plan */
+        $plan = factory(Plan::class)->states(['with-variant'])->create();
+
+        $plan->refresh();
+        $this->assertInstanceOf(Variant::class, $plan->variants[0]);
+
+    }
 
 }

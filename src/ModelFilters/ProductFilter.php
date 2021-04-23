@@ -21,8 +21,7 @@ class ProductFilter extends BaseModelFilter
 
         }else if ($user->hasRole(Constants::ROLE_ADMIN)) {
 
-            return $this->whitelistMethod('user')
-                ->whitelistMethod('active');
+            return $this->whitelistMethod('active');
 
         } else if ($user->hasRole(Constants::ROLE_COMPANY)) {
 

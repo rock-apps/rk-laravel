@@ -122,6 +122,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_produto_to_payment',
             'add_virtual_unit_to_bank_transfer',
             'create_tables_variants',
+            'add_mobile_fields_to_plans',
         ];
 
         $publish = [];

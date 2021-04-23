@@ -35,3 +35,11 @@ $factory->state(Plan::class, 'trial',function (Faker $faker) {
         'trial_days' => 7,
     ];
 });
+
+$factory->afterCreatingState(Plan::class,'with-variant', function (Plan $plan) {
+
+    $variant = factory(\Rockapps\RkLaravel\Models\Variant::class)->create();
+
+    $plan->variants()->attach($variant->id, ['object_type' => Plan::class]);
+
+});

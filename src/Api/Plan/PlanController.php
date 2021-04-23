@@ -46,8 +46,12 @@ class PlanController extends ControllerBase
     public function store(PlanSaveRequest $request)
     {
         DB::beginTransaction();
-        $plan = new Plan($request->all());
-        $plan = PagarMePlan::save($plan);
+        $plan = new Plan();
+        $plan->fill($request->except(['medias_upload', 'image_upload', 'variants']));
+        $plan->save();
+        $this->syncBelongToMany($plan->variants(), $request->get('variants'), ['object_type' => Plan::class]);
+        $this->addMedias($plan, $request->get('medias_upload'));
+        $plan->save();
         DB::commit();
 
         return $this->showOne($plan, 201, PlanTransformer::class);
@@ -84,8 +88,10 @@ class PlanController extends ControllerBase
     public function update(PlanSaveRequest $request, $id)
     {
         $plan = Plan::filter()->findOrFail($id);
-        $plan->fill($request->all());
-        $plan = PagarMePlan::save($plan);
+        $plan->fill($request->except(['medias_upload', 'image_upload', 'variants']));
+        $plan->save();
+        $this->syncBelongToMany($plan->variants(), $request->get('variants'), ['object_type' => Plan::class]);
+        $this->addMedias($plan, $request->get('medias_upload'));
         $plan->save();
         return $this->showOne($plan, 200, PlanTransformer::class);
     }
