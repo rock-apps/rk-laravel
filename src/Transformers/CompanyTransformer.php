@@ -23,6 +23,7 @@ class CompanyTransformer extends TransformerBase
             'id' => (int)$company->id,
             'name' => (string)$company->name,
             'headline' => (string)$company->headline,
+            'suspended' => (bool)$company->suspended,
             'active' => (bool)$company->active,
             'rating' => (float)$company->calculateRating(),
             'rating_count' => (int)$company->countRating(),

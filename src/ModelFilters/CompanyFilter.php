@@ -71,6 +71,11 @@ class CompanyFilter extends BaseModelFilter
         return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
     }
 
+    public function suspended($value)
+    {
+        return $this->where('suspended', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
+    }
+
     public function freeDeliver($value)
     {
         if (filter_var($value, FILTER_VALIDATE_BOOLEAN)) {

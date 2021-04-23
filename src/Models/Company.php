@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
 use Rockapps\RkLaravel\Interfaces\FavoritableInterface;
 use Rockapps\RkLaravel\Interfaces\HasBankAccountInterface;
+use Rockapps\RkLaravel\ModelFilters\CompanyFilter;
 use Rockapps\RkLaravel\Traits\Favoritable;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasBankAccounts;
@@ -415,4 +416,11 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 //            ->height(232)
             ->sharpen(10);
     }
+
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(CompanyFilter::class);
+    }
+
 }

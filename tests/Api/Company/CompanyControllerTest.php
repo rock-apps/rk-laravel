@@ -45,24 +45,25 @@ class CompanyControllerTest extends RequestTestCase
     public function testCreateCompany()
     {
         $data = [
-            'title' => 'Company teste',
-            'object_type' => get_class($this->category),
-            'object_id' => $this->category->id,
-            'active' => false,
-            'image_upload' => Constants::LOGO_RK_B64
+            'name' => 'Company teste',
+            'suspended' => false,
+            'active' => true,
+            'logo_upload' => Constants::LOGO_RK_B64,
+            'responsible_id' => $this->user_user->id
         ];
 
-        $company = $this->callStoreByUri($this->user_admin, 201, '/v1/companys', $data, true)->decodeResponseJson()['data'];
+        $company = $this->callStoreByUri($this->user_admin, 201, '/v1/companies', $data, true)->decodeResponseJson()['data'];
 
         $this->assertDatabaseHas('media', [
             'model_type' => Company::class,
             'model_id' => $company['id']
         ]);
-        $this->assertDatabaseHas('companys', [
+        $this->assertDatabaseHas('companies', [
             'id' => $company['id'],
-            'object_type' => get_class($this->category),
-            'object_id' => $this->category->id,
-            'active' => false,
+            'name' => 'Company teste',
+            'suspended' => false,
+            'active' => true,
+            'responsible_id' => $this->user_user->id
         ]);
 
     }
@@ -70,28 +71,24 @@ class CompanyControllerTest extends RequestTestCase
     public function testUpdateCompany()
     {
         $company = factory(Company::class)->create([
-            'object_type' => get_class($this->category),
-            'object_id' => $this->category->id,
+            'name' => 'Company teste',
+            'suspended' => false,
             'active' => false,
+            'responsible_id' => $this->user_user->id
         ]);
 
-        $this->callUpdateByUri($this->user_admin, 200, '/v1/companys/' . $company->id, [
-            'title' => 'Novo nome',
-            'active' => true,
-            'image_upload' => Constants::LOGO_RK_B64
+        $this->callUpdateByUri($this->user_admin, 200, '/v1/companies/' . $company->id, [
+            'name' => 'Company Novo Nome',
+            'suspended' => true,
         ], true)->assertJsonFragment([
-            'id' => $company->id,
-            'object_type' => get_class($this->category),
-            'object_id' => $this->category->id,
-            'title' => 'Novo nome',
-            'active' => true
+            'id' => $company->id,'name' => 'Company Novo Nome',
+            'suspended' => true,
         ]);
 
-        $this->assertDatabaseHas('companys', ['id' => $company->id,
-            'object_type' => get_class($this->category),
-            'object_id' => $this->category->id,
-            'title' => 'Novo nome',
-            'active' => true
+        $this->assertDatabaseHas('companies', [
+            'id' => $company->id,
+            'name' => 'Company Novo Nome',
+            'suspended' => true,
         ]);
     }
 
@@ -99,44 +96,63 @@ class CompanyControllerTest extends RequestTestCase
     {
         $company = factory(Company::class)->create();
 
-        $this->callDestroyByUri($this->user_admin, 200, "v1/companys/" . $company->id)
+        $this->callDestroyByUri($this->user_admin, 200, "v1/companies/" . $company->id)
             ->assertJsonFragment(['message' => 'ok']);
 
         $company->refresh();
         $this->assertNotNull($company->deleted_at);
     }
 
-    public function testIndexCompanys()
+    public function testIndexCompanies()
     {
-        factory(Company::class, 2)->create(['active' => true, 'title' => 'Teste']);
-        factory(Company::class, 2)->create(['active' => false, 'object_type' => 'MODEL', 'object_id' => 1234]);
+        factory(Company::class, 2)->create([
+            'name' => 'Empresa',
+            'suspended' => false,
+            'active' => false,
+        ]);
+        factory(Company::class, 2)->create([
+            'name' => 'Prestador',
+            'suspended' => true,
+            'active' => true,
+        ]);
 
-        $this->callIndexByUri($this->user_admin, 200, '/v1/companys', null, 4);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/companys', ['active' => true], 2);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/companys', ['title' => 'Teste'], 2);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/companys', ['object_type' => 'MODEL'], 2);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/companys', ['object_id' => 1234], 2);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/companys', ['title' => 'Teste', 'active' => false], 0);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/companies', null, 4);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/companies', ['active' => true], 2);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/companies', ['suspended' => true], 2);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/companies', ['name' => 'Empresa'], 2);
 
-        $this->callIndexByUri($this->user_admin, 200, 'v1/companys', ['page' => 1, 'per_page' => 2], 2)
+        $this->callIndexByUri($this->user_admin, 200, 'v1/companies', ['page' => 1, 'per_page' => 2], 2)
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
     }
 
-    public function testShowCompanys()
+    public function testShowCompanies()
     {
-        $company = factory(Company::class)->create(['active' => true, 'title' => 'Teste']);
+        $company = factory(Company::class)->create();
 
-        $this->callIndexByUri($this->user_admin, 200, '/v1/companys/' . $company->id)
+        $this->callIndexByUri($this->user_admin, 200, '/v1/companies/' . $company->id)
             ->assertJsonStructure(['data' => [
                 'id',// => (int)$company->id,
-                'title',// => (string)$company->title,
-                'object_id',// => (int)$company->object_id,
-                'object_type',// => (string)$company->object_type,
-                'active',// => (boolean)$company->active,
-                'link_url',// => (string)$company->link_url,
-                'image',// => (string)$company->image,
-                'position',// => (string)$company->position,
+                'name',// => (string)$company->name,
+                'headline',// => (string)$company->headline,
+                'suspended',// => (bool)$company->suspended,
+                'active',// => (bool)$company->active,
+                'rating',// => (float)$company->calculateRating(),
+                'rating_count',// => (int)$company->countRating(),
+                'is_favorite',// => (bool)$company->isFavoritedBy(\Auth::getUser()),
+                'min_value_to_free_deliver',// => (float)$company->min_value_to_free_deliver,
+                'deliver_value',// => (float)$company->deliver_value,
+                'deliver_estimate_time',// => (int)$company->deliver_estimate_time,
+                'deliver_max_range',// => (int)$company->deliver_max_range,
+                'categories',// => $company->categories->map(function (Category $cat) {
+                'products',// => $company->products()->filter()->get()->map(function (Product $product) {
                 'medias',// => $this->transformMedias($company),
+                'mobile',// => (string)$company->mobile,
+                'telephone',// => (string)$company->telephone
+                'address_id',// => $company->address_id,
+                'address',// => $company->address ? $company->address->transform(AddressTransformer::class) : null,
+                'long',// => (string)$company->long,
+                'lat',// => (string)$company->lat,
+                'user_distance',// => $company->getAttribute('user_distance'), // Enviado pelo controller index
                 'created_at',// => (string)$company->created_at,
                 'updated_at',// => (string)$company->updated_at,
                 'deleted_at',// => isset($company->deleted_at) ? (string)$company->deleted_at : null,
