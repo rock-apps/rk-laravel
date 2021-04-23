@@ -114,6 +114,7 @@ class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         'color',
         'sequence',
         'url',
+        'style',
     ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar a característica.',
