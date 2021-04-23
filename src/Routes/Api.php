@@ -31,7 +31,6 @@ use Rockapps\RkLaravel\Api\Search\SearchController;
 use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
 use Rockapps\RkLaravel\Api\System\PermissionController;
 use Rockapps\RkLaravel\Api\System\RoleController;
-use Rockapps\RkLaravel\Api\System\SystemController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
 use Rockapps\RkLaravel\Api\Variant\VariantController;
@@ -100,12 +99,6 @@ class Api
         $api->post('permissions', $class . '@store');
         $api->put('permissions/{id}', $class . '@update');
         $api->delete('permissions/{id}', $class . '@destroy');
-    }
-
-    public static function system(Router $api, $class = SystemController::class)
-    {
-        $api->get('system/roles', $class . '@roleGetAll');
-        $api->get('system/permissions', $class . '@permissionGetAll');
     }
 
     public static function auditsAdmin(Router $api, $class = AuditController::class)

@@ -46,6 +46,7 @@ class Constants
 
     /**
      * @return array
+     * @codeCoverageIgnore
      */
     public static function ALL()
     {

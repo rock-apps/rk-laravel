@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Facade;
 
 /**
  * @see \Rockapps\RkLaravel\Skeleton\SkeletonClass
+ * @codeCoverageIgnore
  */
 class RkLaravelFacade extends Facade
 {

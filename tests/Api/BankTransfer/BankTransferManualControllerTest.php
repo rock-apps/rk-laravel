@@ -42,7 +42,7 @@ class BankTransferManualControllerTest extends RequestTestCase
             'owner_type' => get_class($this->user),
             'owner_id' => $this->user->id,
         ]);
-        factory(BankTransfer::class, 1)->state('manual')->create([
+        $transfer = factory(BankTransfer::class)->state('manual')->create([
             'transfered_id' => $this->user->id,
             'transfered_type' => get_class($this->user),
         ]);
@@ -51,6 +51,11 @@ class BankTransferManualControllerTest extends RequestTestCase
             'gateway' => BankTransfer::GATEWAY_MANUAL,
             'bank_account_id' => $bank->id,
             'value' => 200,
+        ]);
+
+        $this->callIndexByUri($this->user, 200, 'v1/bank-transfers/'.$transfer->id)->assertJsonFragment([
+            'transfered_id' => $this->user->id,
+            'transfered_type' => get_class($this->user),
         ]);
 
         $response = $this->callIndexByUri($this->user, 200, 'v1/bank-transfers', [
@@ -86,4 +91,17 @@ class BankTransferManualControllerTest extends RequestTestCase
         $this->assertEquals(BankTransfer::STATUS_TRANSFERRED,$transfer->status);
     }
 
+    public function testDestroyBankTransfer()
+    {
+        $transfer = factory(BankTransfer::class)->state('manual')->create([
+            'transfered_id' => $this->user->id,
+            'transfered_type' => get_class($this->user),
+        ]);
+
+        $this->callDestroyByUri($this->user_admin, 200, "v1/bank-transfers/" . $transfer->id)
+            ->assertJsonFragment(['message' => 'ok']);
+
+        $transfer->refresh();
+        $this->assertNotNull($transfer->deleted_at);
+    }
 }

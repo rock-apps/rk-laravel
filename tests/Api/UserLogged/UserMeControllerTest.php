@@ -57,6 +57,26 @@ class UserMeControllerTest extends RequestTestCase
 
     }
 
+    public function testOnlineStatusMe()
+    {
+        $data = [
+            'email' => 'user@emailupdate.com',
+            'mobile' => '21988885555',
+            'telephone' => '21877776666',
+            'online_status' => User::ONLINE_STATUS_ONLINE,
+        ];
+
+        $this->callUpdateByUri($this->user, 200, 'v1/user/me', $data)
+            ->assertJson(['data' => $data])
+            ->assertJsonFragment(['online_status'=>User::ONLINE_STATUS_ONLINE]);
+
+        $this->callUpdateByUri($this->user, 200, 'v1/user/me', ['show_online_status'=>false])
+        ->assertJsonFragment(['online_status'=>User::ONLINE_STATUS_DISABLED]);
+
+        $this->user->refresh();
+
+    }
+
 
     public function testSignUpToken()
     {

@@ -30,6 +30,7 @@ class ChatControllerTest extends RequestTestCase
 
         $this->user_a = factory(User::class)->create();
         $this->user_b = factory(User::class)->create();
+        $this->user_c = factory(User::class)->create();
 
     }
 
@@ -91,6 +92,26 @@ class ChatControllerTest extends RequestTestCase
         $this->assertCount(2, $json['data']);
 
         $this->assertCount(6, Message::query()->where('conversation_id', $room->id)->get());
+
+    }
+
+    public function testUserNotInChat()
+    {
+        $room = Chat::createConversation("CANAL1", "Chat Canal 1", null, [$this->user_a]);
+        Chat::addParticipants($room->id, $this->user_b->id);
+
+        $this->callIndexByUri($this->user_c, 200, 'v1/chats',null,0)
+            ->assertJsonStructure(['data' => []]);
+
+        $this->callIndexByUri($this->user_c, 422, "v1/chats/$room->id/messages", [
+            'page' => 1,
+            'per_page' => 2
+        ])->assertJsonFragment(["message" => "Usuário não percente a esse chat"]);
+
+        $this->callStoreByUri($this->user_c, 422, "v1/chats/$room->id/messages", [
+            'message' => 'Teste Message',
+            'chat_id' => $room->id
+        ])->assertJsonFragment(["message" => "Usuário não percente a esse chat"]);
 
     }
 

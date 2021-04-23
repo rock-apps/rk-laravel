@@ -70,6 +70,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_virtual_unit_to_bank_transfer.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_tables_variants.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_mobile_fields_to_plans.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_username_is_active_to_users.php.stub';
 
 
         // run the up() method of that migration class
@@ -127,6 +128,7 @@ trait MigrationTestTrait
         (new \AddVirtualUnitToBankTransfer)->up();
         (new \CreateTablesVariants)->up();
         (new \AddMobileFieldsToPlans)->up();
+        (new \AddUsernameIsActiveToUsers)->up();
 
     }
 }

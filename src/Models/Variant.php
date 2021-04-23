@@ -85,6 +85,8 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereImage($value)
  * @property string|null $url
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereUrl($value)
+ * @property string|null $style
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereStyle($value)
  */
 class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {

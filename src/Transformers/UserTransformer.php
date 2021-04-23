@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 use League\Fractal\TransformerAbstract;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 
@@ -24,6 +25,7 @@ class UserTransformer extends TransformerAbstract
             'email' => (string)$user->email,
             'birth_date' => (string)$user->birth_date,
             'is_support' => (bool)$user->is_support,
+            'description' => (string)$user->description,
             'photo' => (string)$user->photo,
             'document' => (string)$user->document,
             'gender' => (string)$user->gender,
@@ -36,6 +38,8 @@ class UserTransformer extends TransformerAbstract
             'telephone' => (string)$user->telephone,
             'verified' => (int)$user->verified,
             'suspended' => (int)$user->suspended,
+            'online_status' => (string)($user->show_online_status ? $user->online_status : User::ONLINE_STATUS_DISABLED),
+            'show_online_status' => null,
             'can_pay_with_boleto' => (int)$user->can_pay_with_boleto,
             'can_pay_with_bank' => (int)$user->can_pay_with_bank,
             'can_pay_with_cash' => (int)$user->can_pay_with_cash,
@@ -51,6 +55,11 @@ class UserTransformer extends TransformerAbstract
         foreach (Role::all() as $role) {
             /** @var $role Role */
             $return['roles'][$role->name] = $user->hasRole($role->name);
+        }
+
+        $logged_user = \Auth::getUser();
+        if ($logged_user && ($logged_user->id === $user->id || $logged_user->hasRole(Constants::ROLE_ADMIN))) {
+            $return['show_online_status'] = $user->show_online_status;
         }
 
         return $return;

@@ -182,6 +182,14 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @method static Builder|User whereInvitedBy($value)
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\OrderVirtualUnit[] $ordersVirtualUnit
  * @property-read int|null $orders_virtual_unit_count
+ * @property string|null $username
+ * @property string|null $online_status
+ * @property bool $show_online_status
+ * @property string|null $description_internal
+ * @method static Builder|User whereDescriptionInternal($value)
+ * @method static Builder|User whereOnlineStatus($value)
+ * @method static Builder|User whereShowOnlineStatus($value)
+ * @method static Builder|User whereUsername($value)
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
 {
@@ -231,6 +239,12 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     const ESCOLARIDADE_POS_DOUTORADO_INCOMPLETO = 'POS_DOUTORADO_INCOMPLETO';
     const ESCOLARIDADE_POS_DOUTORADO_COMPLETO = 'POS_DOUTORADO_COMPLETO';
 
+    const ONLINE_STATUS_ONLINE = 'ONLINE';
+    const ONLINE_STATUS_OFFLINE = 'OFFLINE';
+    const ONLINE_STATUS_INVISIBLE = 'INVISIBLE';
+    const ONLINE_STATUS_AWAY = 'AWAY';
+    const ONLINE_STATUS_DISABLED = 'DISABLED';
+
     public $fillable_admin = [
         'admin_comments',
         'can_pay_with_bank',
@@ -247,6 +261,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'verified' => 'bool',
         'suspended' => 'bool',
         'invited_by' => 'int',
+        'show_online_status' => 'bool',
     ];
 
     protected $fillable = [
@@ -268,6 +283,11 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'education',
         'handcap',
         'suspended',
+        'description',
+        'username',
+        'online_status',
+        'show_online_status',
+        'description_internal',
     ];
     protected $guarded = [];
 

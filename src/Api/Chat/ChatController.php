@@ -32,9 +32,7 @@ class ChatController extends ControllerBase
     {
         $user = Auth::getUser();
 
-        $conversation = \Chat::conversations()->getById($chat_id);
-
-        if (!$conversation->users()->where('user_id', $user->id)) {
+        if (!Chat::hasParticipant($chat_id, $user->id)) {
             throw new ResourceException('Usuário não percente a esse chat');
         }
 
@@ -58,7 +56,7 @@ class ChatController extends ControllerBase
 
         $conversation = \Chat::conversations()->getById($chat_id);
 
-        if (!$conversation->users()->where('user_id', $user->id)) {
+        if (!Chat::hasParticipant($chat_id, $user->id)) {
             throw new ResourceException('Usuário não percente a esse chat');
         }
 
@@ -86,7 +84,7 @@ class ChatController extends ControllerBase
 
         $conversation = \Chat::conversations()->getById($chat_id);
 
-        if (!$conversation->users()->where('user_id', $user->id)) {
+        if (!Chat::hasParticipant($chat_id, $user->id)) {
             throw new ResourceException('Usuário não percente a esse chat');
         }
 
@@ -104,7 +102,7 @@ class ChatController extends ControllerBase
     {
         $user = Auth::getUser();
         /** @var \Illuminate\Pagination\LengthAwarePaginator $conversations */
-        $conversations =collect(\Chat::conversations()->setUser($user)->get()->items());
+        $conversations = collect(\Chat::conversations()->setUser($user)->get()->items());
 
         return $this->showAll($conversations, 200, config('rk-laravel.chat.chat_conversation_transformer', ChatConversationTransformer::class));
     }
