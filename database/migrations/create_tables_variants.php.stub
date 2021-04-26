@@ -22,6 +22,7 @@ class CreateTablesVariants extends Migration
 
             $table->string('description')->nullable();
             $table->string('icon')->nullable();
+            $table->string('icon_family')->nullable();
             $table->string('color')->nullable();
             $table->integer('sequence')->nullable();
             $table->string('image')->nullable();

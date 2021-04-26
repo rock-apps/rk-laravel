@@ -87,6 +87,8 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereUrl($value)
  * @property string|null $style
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereStyle($value)
+ * @property string|null $icon_family
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereIconFamily($value)
  */
 class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
@@ -113,6 +115,7 @@ class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         'name',
         'description',
         'icon',
+        'icon_family',
         'color',
         'sequence',
         'url',
@@ -129,6 +132,7 @@ class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         'name' => 'required',
         'description' => 'nullable',
         'icon' => 'nullable',
+        'icon_family' => 'nullable',
         'color' => 'nullable',
         'sequence' => 'nullable|numeric',
         'image' => 'nullable',
