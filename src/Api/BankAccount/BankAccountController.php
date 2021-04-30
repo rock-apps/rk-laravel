@@ -123,9 +123,11 @@ class BankAccountController extends ControllerBase
     {
         $list = BankAccount::bankList();
 
-        $list = $list->filter(function ($item) use ($request) {
-            return false !== stristr($item['label'], $request->get('label'));
-        });
+        if ($request->has('label')) {
+            $list = $list->filter(function ($item) use ($request) {
+                return false !== stristr($item['label'], $request->get('label'));
+            });
+        }
 
         return $this->showData($list, 200);
     }
