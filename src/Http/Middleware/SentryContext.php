@@ -22,7 +22,7 @@ class SentryContext
             $hub = app('sentry');
             $handler = new SentryHandler($hub);
             $handler->setRelease(env('APP_VERSION', 'APP_VERSION_UNSET'));
-            $handler->setEnvironment(env('APP_ENV') . 'asaa');
+            $handler->setEnvironment(env('APP_ENV'));
 
             // Add user context
             if (\Auth::getUser()) {
@@ -33,15 +33,7 @@ class SentryContext
                         'email' => $user->email,
                         'name' => $user->name
                     ]);
-                    if (config('rk-laravel.sentry.log_user_token')) {
-                        $scope->setExtras([
-                            'authorization' => request()->header('authorization')
-                        ]);
-                    }
                 });
-            }
-            if (config('rk-laravel.sentry.log_all_request')) {
-                $hub->captureMessage('Captura');
             }
         }
 

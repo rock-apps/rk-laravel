@@ -187,6 +187,7 @@ return [
         App\Providers\RouteServiceProvider::class,
         \Rockapps\RkLaravel\Providers\BroadcastServiceProvider::class,
         RkLaravelServiceProvider::class,
+        \Rockapps\RkLaravel\Providers\ApiServiceProvider::class,
         Intervention\Image\ImageServiceProvider::class,
         Sebdesign\SM\ServiceProvider::class,
         Musonza\Chat\ChatServiceProvider::class,

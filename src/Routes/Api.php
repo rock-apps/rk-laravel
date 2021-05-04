@@ -58,6 +58,7 @@ class Api
     public static function userLogged(Router $api, $class = UserLoggedController::class)
     {
         $api->get('user/me', $class . '@me');
+        $api->put('user/me/destroy', $class . '@destroyMe');
         $api->put('user/me', $class . '@updateMe');
         $api->post('user/invite', $class . '@invite');
         $api->post('user/device/{registration_id}', $class . '@addDevice');
@@ -352,6 +353,7 @@ class Api
 
     public static function pushNotificationsAdmin(Router $api, $class = PushNotificationController::class)
     {
+        $api->get('push-notifications/destinations', $class.'@destinations');
         $api->resource('push-notifications', $class);
         $api->put('push-notifications/{id}/status/{status}', $class . '@changeStatus');
     }

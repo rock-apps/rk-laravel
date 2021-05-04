@@ -56,6 +56,29 @@ class UserMeControllerTest extends RequestTestCase
         ]);
 
     }
+    public function testDestroyMe()
+    {
+        $name = $this->user->name;
+        $this->callUpdateByUri($this->user, 200, 'v1/user/me/destroy');
+
+        $this->user->refresh();
+        $this->assertNotEquals($name,$this->user->name);
+    }
+
+    public function testSuspendedMe()
+    {
+        $this->user->suspended = true;
+        $this->user->save();
+        $data = [
+            'email' => 'user@emailupdate.com',
+            'mobile' => '21988885555',
+            'telephone' => '21877776666',
+        ];
+
+        $this->callUpdateByUri($this->user, 403, 'v1/user/me', array_merge($data, ['password' => 'secretnovo']))
+            ->assertJsonFragment(["message" => "User is suspended. Please, contact our support."]);
+
+    }
 
     public function testOnlineStatusMe()
     {
@@ -68,10 +91,10 @@ class UserMeControllerTest extends RequestTestCase
 
         $this->callUpdateByUri($this->user, 200, 'v1/user/me', $data)
             ->assertJson(['data' => $data])
-            ->assertJsonFragment(['online_status'=>User::ONLINE_STATUS_ONLINE]);
+            ->assertJsonFragment(['online_status' => User::ONLINE_STATUS_ONLINE]);
 
-        $this->callUpdateByUri($this->user, 200, 'v1/user/me', ['show_online_status'=>false])
-        ->assertJsonFragment(['online_status'=>User::ONLINE_STATUS_DISABLED]);
+        $this->callUpdateByUri($this->user, 200, 'v1/user/me', ['show_online_status' => false])
+            ->assertJsonFragment(['online_status' => User::ONLINE_STATUS_DISABLED]);
 
         $this->user->refresh();
 

@@ -85,6 +85,7 @@ return [
         'transformer' => \Rockapps\RkLaravel\Transformers\UserTransformer::class,
         'transformer_sigle' => \Rockapps\RkLaravel\Transformers\UserSingleTransformer::class,
         'get_balance_service' => \Rockapps\RkLaravel\Services\UserGetBalanceService::class,
+        'user_self_destroy_service' => \Rockapps\RkLaravel\Services\UserSelfDestroyService::class,
     ],
     'company' => [
         'model' => \Rockapps\RkLaravel\Models\Company::class,
@@ -124,7 +125,7 @@ return [
         'transformer' => \Rockapps\RkLaravel\Transformers\RatingTransformer::class
     ],
     'push_notification' => [
-        'service' => \Rockapps\RkLaravel\Helpers\PushNotificationService::class,
+        'service' => \Rockapps\RkLaravel\Services\PushNotificationService::class,
         'queue' => 'default',
         'remove_device_on_error' => true,
         'send_to_sentry_on_error' => false,

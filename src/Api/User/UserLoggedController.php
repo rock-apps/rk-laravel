@@ -15,6 +15,7 @@ use Rockapps\RkLaravel\Models\UserDevice;
 use Rockapps\RkLaravel\Notifications\UserEmailActivation;
 use Rockapps\RkLaravel\Notifications\UserInvite;
 use Rockapps\RkLaravel\Notifications\UserSignUpToken;
+use Rockapps\RkLaravel\Services\UserSelfDestroyService;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Throwable;
 
@@ -238,6 +239,23 @@ class UserLoggedController extends ControllerBase
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
         return $this->showOne($user, 200, $transformer);
+    }
+
+    /**
+     * Destroy User Logged
+     *
+     * @response { "status" : "ok" }
+     * @return JsonResponse
+     * @authenticated
+     */
+    public function destroyMe()
+    {
+        $user = Auth::getUser();
+
+        $service = config('rk-laravel.user.user_self_destroy_service', UserSelfDestroyService::class);
+        $service::run($user);
+
+        return $this->successResponseOk();
     }
 
 }
