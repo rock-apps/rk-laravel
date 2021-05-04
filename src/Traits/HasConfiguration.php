@@ -11,12 +11,7 @@ use Rockapps\RkLaravel\Models\Configuration;
  */
 trait HasConfiguration
 {
-    public function configuration()
-    {
-        return $this->morphOne(Configuration::class,'configurable');
-    }
-
-    public function saveConfiguration($data= [], $overwrite = false)
+    public function saveConfiguration($data = [], $overwrite = false)
     {
         $configuration = $this->configuration()->first();
         if ($configuration) {
@@ -35,5 +30,25 @@ trait HasConfiguration
         }
 
         return $configuration;
+    }
+
+    public function configuration()
+    {
+        return $this->morphOne(Configuration::class, 'configurable');
+    }
+
+    public function getConfigurationKey($key)
+    {
+        $configuration = $this->configuration()->first();
+        if (!$configuration) {
+            return null;
+        }
+        $configs = $configuration->configs;
+
+        if (array_key_exists($key, $configs)) {
+            return $configs[$key];
+        }
+
+        return null;
     }
 }

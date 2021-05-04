@@ -22,17 +22,21 @@ class ConfigurationUnitTest extends UnitTestCase
             'configurable_type' => \get_class($user),
             'configurable_id' => $user->id,
         ]);
-        $this->assertEquals($user->id,$config->configurable->id);
+        $this->assertEquals($user->id, $config->configurable->id);
+        $user->refresh();
 
-        $data = ['teste2' => 1];
+        $this->assertEquals(1, $user->getConfigurationKey('teste'));
+
+        $data = ['teste2' => 'valor'];
         $user->saveConfiguration($data, false);
         $this->assertDatabaseHas('configurations', [
             'configurable_type' => \get_class($user),
             'configurable_id' => $user->id,
         ]);
 
+        $this->assertEquals('valor', $user->getConfigurationKey('teste2'));
         $this->assertIsArray($user->configuration->configs);
-        $this->assertEquals(2, count($user->configuration->configs));
+        $this->assertCount(2, $user->configuration->configs);
 
     }
 }
