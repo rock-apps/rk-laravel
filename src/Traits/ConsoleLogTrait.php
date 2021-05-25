@@ -1,10 +1,11 @@
-<?php /** @noinspection DuplicatedCode */
+<?php
 
-namespace Rockapps\RkLaravel\Console\Commands;
+namespace Rockapps\RkLaravel\Traits;
 
-use Illuminate\Console\Command;
 
-class CommandBase extends Command
+use Illuminate\Support\Str;
+
+trait ConsoleLogTrait
 {
     public function logWarn($message)
     {
@@ -16,10 +17,10 @@ class CommandBase extends Command
         $now = now();
         $message = $now->format('Y-m-d H:i:s') . ' [' . $type . '] ' . $message;
         echo $message . "\n";
-        \Storage::disk('local')->append('/integrated_' . $this->integrated->id . '.txt', $message);
+        \Storage::disk('local')->append('/job_' . Str::slug(get_class($this)) . '.txt', $message);
     }
 
-    public function logsuccess($message)
+    public function logSuccess($message)
     {
         $this->log('<fg=green>SUCCESS</>', '<fg=green>✔️ ' . $message . '</>');
     }
@@ -47,4 +48,5 @@ class CommandBase extends Command
     {
         $this->log('<fg=red>ERROR</>', '<fg=red>❌ ' . $message . '</>');
     }
+
 }
