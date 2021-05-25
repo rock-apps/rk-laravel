@@ -24,17 +24,27 @@ class SentryContext
             $handler->setRelease(env('APP_VERSION', 'APP_VERSION_UNSET'));
             $handler->setEnvironment(env('APP_ENV'));
 
-            // Add user context
-            if (\Auth::getUser()) {
-                $hub->configureScope(function (Scope $scope) {
+            // Add app version
+            $hub->configureScope(function (Scope $scope) {
+                if (request()->header('App-Version')) {
+                    $scope->setExtras(['Mobile-App-Version' => request()->header('App-Version')]);
+                }
+                if (request()->header('App-Build-Number')) {
+                    $scope->setExtras(['Mobile-App-Build-Number' => request()->header('App-Build-Number')]);
+                }
+
+                // Add user context
+                if (\Auth::getUser()) {
                     $user = \Auth::getUser();
                     $scope->setUser([
                         'id' => $user->id,
                         'email' => $user->email,
                         'name' => $user->name
                     ]);
-                });
-            }
+                }
+            });
+
+
         }
 
         return $next($request);
