@@ -605,6 +605,14 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         }
     }
 
+    private function splitName()
+    {
+        $name = trim($this->name);
+        $last_name = (strpos($name, ' ') === false) ? '' : preg_replace('#.*\s([\w-]*)$#', '$1', $name);
+        $first_name = trim(preg_replace('#' . preg_quote($last_name, '#') . '#', '', $name));
+        return array($first_name, $last_name);
+    }
+
     public function company()
     {
         return $this->hasOne(Company::class, 'responsible_id', 'id');
