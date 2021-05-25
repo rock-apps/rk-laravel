@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use App\Models\IntegrationSebrae;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Rockapps\RkLaravel\Notifications\PushMessageSent;
@@ -84,6 +85,28 @@ class PushMessage extends ModelBase
         'sent_at',
     ];
 
+    public static function boot()
+    {
+        parent::saved(function (PushMessage $pushMessage) {
+            $remainingMessages = PushMessage::wherePushNotificationId($pushMessage->push_notification_id)
+                ->whereStatus(PushMessage::STATUS_WAITING)
+                ->count();
+
+            if ($remainingMessages === 0) {
+
+                $pushNotification = $pushMessage->pushNotification;
+                if ($pushNotification->canApply(PushNotification::STATUS_FINISHED)) {
+                    $pushNotification->apply(PushNotification::STATUS_FINISHED);
+                    $pushNotification->finished_at = now();
+                    $pushNotification->save();
+                }
+            }
+        });
+
+        parent::boot();
+    }
+
+
     public function send()
     {
         if ($this->isSent()) return true;
@@ -103,7 +126,7 @@ class PushMessage extends ModelBase
 
     public function user()
     {
-        return $this->hasOne( config('rk-laravel.user.model',User::class), 'id', 'user_id');
+        return $this->hasOne(config('rk-laravel.user.model', User::class), 'id', 'user_id');
     }
 
     public function device()

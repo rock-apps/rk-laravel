@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Models\PushNotification;
+use Rockapps\RkLaravel\Services\PushNotificationService;
 use Rockapps\RkLaravel\Transformers\PushNotificationTransformer;
 
 /**
@@ -18,6 +19,21 @@ use Rockapps\RkLaravel\Transformers\PushNotificationTransformer;
  */
 class PushNotificationController extends ControllerBase
 {
+    /**
+     * Get All PushNotifications
+     *
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\PushNotificationTransformer
+     * @return JsonResponse
+     * @authenticated
+     */
+    public function destinations()
+    {
+        /** @var PushNotificationService $service */
+        $service = config('rk-laravel.push_notification.service.service', PushNotificationService::class);
+
+        return $this->showData($service::destinations(), 200);
+    }
+
     /**
      * Get All PushNotifications
      *

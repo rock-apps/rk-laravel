@@ -20,7 +20,7 @@ class SendScheduledPushNotification extends Command
      *
      * @var string
      */
-    protected $description = 'Send scheculed Push Notification';
+    protected $description = 'Send scheduled Push Notification';
 
     /**
      * Create a new command instance.
@@ -43,7 +43,7 @@ class SendScheduledPushNotification extends Command
         DB::beginTransaction();
         $now = now();
         $pns = PushNotification::query()
-            ->where('status',PushNotification::STATUS_SCHEDULED)
+            ->where('status', PushNotification::STATUS_SCHEDULED)
             ->whereDate('scheduled_at', '<=', $now)
             ->get();
 

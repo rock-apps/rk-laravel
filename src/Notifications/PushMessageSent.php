@@ -107,15 +107,5 @@ class PushMessageSent extends Notification implements ShouldQueue
         }
         $pushMessage->save();
 
-        $remainingMessages = PushMessage::wherePushNotificationId($pushMessage->push_notification_id)
-            ->whereStatus(PushMessage::STATUS_WAITING)
-            ->count();
-
-        if ($remainingMessages === 0) {
-            $pushNotification = $pushMessage->pushNotification;
-            $pushNotification->apply(PushNotification::STATUS_FINISHED);
-            $pushNotification->finished_at = now();
-            $pushNotification->save();
-        }
     }
 }
