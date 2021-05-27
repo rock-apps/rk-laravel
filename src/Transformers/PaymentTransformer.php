@@ -41,6 +41,7 @@ class PaymentTransformer extends TransformerAbstract
             'payer' => null,
             'credit_card' => $payment->creditCard ? $payment->creditCard->transform(CreditCardTransformer::class) : null,
             'product' => $payment->product ? $payment->product->transform(ProductSingleTransformer::class) : null,
+            'product_id' => $payment->product_id,
             'paid_at' => (string)$payment->paid_at,
             'created_at' => (string)$payment->created_at,
             'updated_at' => (string)$payment->updated_at,

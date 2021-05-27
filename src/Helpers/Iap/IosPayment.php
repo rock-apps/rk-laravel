@@ -76,10 +76,10 @@ class IosPayment
      */
     public static function create(Payment $payment)
     {
-        if(!$payment->iap_receipt_id){
+        if (!$payment->iap_receipt_id) {
             throw new IntegrationException('A propriedade iap_receipt_id é obrigatória');
         }
-        if(!$payment->apple_transaction_id){
+        if (!$payment->apple_transaction_id) {
             throw new IntegrationException('A propriedade apple_transaction_id é obrigatória');
         }
 
@@ -87,10 +87,10 @@ class IosPayment
             throw new ResourceException('Este pagamento já foi validado');
         }
 
-        if(!$payment->product) throw new ResourceException('É necessário vincular o produto em pagamento por IAP');
-        if(!$payment->product->active) throw new ResourceException('Produto inativo');
-        if(!$payment->product->apple_product_id) throw new ResourceException('Produto não cadastrado para iOS');
-        if(!$payment->product->active_ios) throw new ResourceException('Produto inativo para iOS');
+        if (!$payment->product) throw new ResourceException('É necessário vincular o produto em pagamento por IAP');
+        if (!$payment->product->active) throw new ResourceException('Produto inativo');
+        if (!$payment->product->apple_product_id) throw new ResourceException('Produto não cadastrado para iOS');
+        if (!$payment->product->active_ios) throw new ResourceException('Produto inativo para iOS');
 
         \DB::beginTransaction();
 
@@ -108,8 +108,10 @@ class IosPayment
 
         foreach ($response->getPurchases() as $purchase) {
             /** @var Payment $payment_new */
+            /** @var Product $apple_prod */
             $payment_new = Payment::where('apple_transaction_id', $purchase->getTransactionId())->first();
             if (!$payment_new) {
+                $apple_prod = Product::where('apple_product_id', $purchase->getProductId())->withTrashed()->first();
                 $payment_new = new Payment();
                 $payment_new->gateway = Payment::GATEWAY_METHOD_IAP_APPLE;
                 $payment_new->iap_receipt_id = $payment->iap_receipt_id;
@@ -120,6 +122,7 @@ class IosPayment
                 $payment_new->purchaseable_type = $payment->purchaseable_type;
                 $payment_new->purchaseable_id = $payment->purchaseable_id;
                 $payment_new->value = $payment->value;
+                $payment_new->product_id = $apple_prod ? $apple_prod->id : null;
                 $payment_new->change_purchaseable_state = true;
                 $payment_new->created_at = (string)$purchase->getPurchaseDate()->subHours(3)->format('Y-m-d H:i:s'); // Atualiza datas
                 $payment_new->save();
