@@ -73,6 +73,9 @@ use Rockapps\RkLaravel\Transformers\OrderVirtualUnitTransformer;
  * @property int $company_id
  * @property-read \Rockapps\RkLaravel\Models\Company $company
  * @method static \Illuminate\Database\Eloquent\Builder|OrderVirtualUnit whereCompanyId($value)
+ * @property int|null $subscription_id
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderVirtualUnit whereSubscriptionId($value)
+ * @property-read \Rockapps\RkLaravel\Models\Subscription|null $subscription
  */
 class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, PurchaseableInterface
 {
@@ -86,12 +89,11 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         HasPayment,
         PurchaseableAttributesTrait;
 
-    // TODO: Excluir???
-
     const MODE_MANUAL = 'MANUAL';
     const MODE_INVITE = 'INVITE';
     const MODE_SIGNUP = 'SIGNUP';
     const MODE_PURCHASE = 'PURCHASE';
+    const MODE_SUBSCRIPTION_RENEW = 'SUBSCRIPTION_RENEW';
 
     public $transformer = OrderVirtualUnitTransformer::class;
     public $table = 'orders_virtual_unit';
@@ -102,6 +104,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         'quantity' => 'int',
         'product_id' => 'int',
         'company_id' => 'int',
+        'subscription_id' => 'int',
         'virtual_units' => 'int'
     ];
 
@@ -112,6 +115,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         'quantity',
         'product_id',
         'company_id',
+        'subscription_id',
         'total_value',
         'payment_gateway',
         'mode',
@@ -125,6 +129,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         'quantity' => 'required',
         'status' => 'required|in:DRAFT,PENDING_PURCHASE,CONFIRMED_PURCHASE,CANCELED,BLOCKED_PURCHASE',
         'virtual_units' => 'required|numeric',
+        'subscription_id' => 'nullable|exists:subscriptions,id',
     ];
 
     protected $attributes = [
@@ -187,6 +192,12 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
     {
         $model = config('rk-laravel.company.model', \Rockapps\RkLaravel\Models\Company::class);
         return $this->belongsTo($model, 'company_id');
+    }
+
+    public function subscription()
+    {
+        $model = config('rk-laravel.subscription.model.model', \Rockapps\RkLaravel\Models\Subscription::class);
+        return $this->belongsTo($model, 'subscription_id');
     }
 
 

@@ -71,6 +71,8 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/create_tables_variants.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_mobile_fields_to_plans.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_username_is_active_to_users.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_renewed_at_to_subscription.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_product_to_plan_subscription.php.stub';
 
 
         // run the up() method of that migration class
@@ -129,6 +131,8 @@ trait MigrationTestTrait
         (new \CreateTablesVariants)->up();
         (new \AddMobileFieldsToPlans)->up();
         (new \AddUsernameIsActiveToUsers)->up();
+        (new \AddRenewedAtToSubscription())->up();
+        (new \AddProductToPlanSubscription())->up();
 
     }
 }

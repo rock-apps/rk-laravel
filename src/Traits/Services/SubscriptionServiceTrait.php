@@ -27,8 +27,9 @@ trait SubscriptionServiceTrait
         if ($plan->value > $payerBalanceChecker->getBalance()) {
             throw new ResourceException('Saldo suficiente para assinar este plano');
         }
-
-        $subscription = new Subscription();
+        /** @var Subscription $subscription */
+        $class = config('rk-laravel.subscription.model', Subscription::class);
+        $subscription = new $class();
         $subscription->plan_id = $plan->id;
         $subscription->payment_method = Subscription::PAYMENT_METHOD_BALANCE;
         $subscription->mode = Subscription::MODE_SINGLE;

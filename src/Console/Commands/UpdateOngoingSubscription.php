@@ -4,8 +4,10 @@ namespace Rockapps\RkLaravel\Console\Commands;
 
 use DB;
 use Illuminate\Console\Command;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Models\Subscription;
+use Rockapps\RkLaravel\Services\SubscriptionService;
 
 class UpdateOngoingSubscription extends Command
 {
@@ -43,8 +45,14 @@ class UpdateOngoingSubscription extends Command
     {
         $this->syncGatewayStatus();
         $this->updateEndedSubscriptions();
+        $this->onRenew();
 
         return 0;
+    }
+
+    private function onRenew()
+    {
+
     }
 
     private function syncGatewayStatus()
@@ -63,22 +71,25 @@ class UpdateOngoingSubscription extends Command
             ->get();
 
         DB::beginTransaction();
+
         foreach ($subscriptions as $subscription) {
             try {
                 $subscription->syncWithGateway();
                 $subscription->save();
             } catch (\Exception $e) {
-                Sentry::capture($e->getMessage(), [
+                Sentry::capture('SyncSubscription: '.$e->getMessage(), [
                     'subscription' => $subscription->getAttributes(),
                     'errors' => $subscription->getErrors()->getMessages()
                 ]);
             }
+
+            $subscription->checkRenewed();
         }
         DB::commit();
         /** @var Subscription[] $subscriptions */
         $subscriptions = Subscription::query()
             ->whereIn('status', [Subscription::STATUS_ACTIVE_MANUAL])
-            ->whereIn('gateway', [Subscription::GATEWAY_MANUAL,])
+            ->whereIn('gateway', [Subscription::GATEWAY_MANUAL])
             ->get();
 
         DB::beginTransaction();

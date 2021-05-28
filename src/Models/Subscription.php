@@ -10,6 +10,7 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Iap\IosSubscription;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\ModelFilters\SubscriptionFilter;
+use Rockapps\RkLaravel\Services\SubscriptionService;
 use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Traits\HasPayer;
 use Rockapps\RkLaravel\Traits\Services\SubscriptionServiceTrait;
@@ -91,6 +92,15 @@ use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
  * @property int|null $address_id
  * @method static Builder|Subscription whereAddressId($value)
  * @property-read \Rockapps\RkLaravel\Models\Address|null $address
+ * @property \Illuminate\Support\Carbon|null $renewed_at
+ * @method static Builder|Subscription whereRenewedAt($value)
+ * @property int|null $product_id
+ * @property-read \Rockapps\RkLaravel\Models\Product|null $product
+ * @method static Builder|Subscription whereProductId($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\OrderVirtualUnit[] $orderVirtualUnit
+ * @property-read int|null $order_virtual_unit_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\OrderVirtualUnit[] $orderVirtualUnits
+ * @property-read int|null $order_virtual_units_count
  */
 class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -106,10 +116,12 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const GATEWAY_BALANCE = 'BALANCE';
 
     const PAYMENT_METHOD_CREDIT_CARD = 'CREDIT_CARD';
+    const PAYMENT_METHOD_PIX = 'PIX';
     const PAYMENT_METHOD_BOLETO = 'BOLETO';
     const PAYMENT_METHOD_FREE = 'FREE';
     const PAYMENT_METHOD_BALANCE = 'BALANCE'; // reutilização de pontos ou saldo acumulado
     const PAYMENT_METHOD_IAP = 'IAP';
+    const PAYMENT_METHOD_BANK_TRANSFER = 'BANK_TRANSFER';
 
     const STATUS_NOT_STARTED = 'NOT_STARTED';
     const STATUS_ACTIVE_MANUAL = 'ACTIVE_MANUAL';
@@ -130,6 +142,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'expired_at',
         'current_period_start',
         'current_period_end',
+        'renewed_at',
     ];
     protected $attributes = [
         'status' => Subscription::STATUS_NOT_STARTED,
@@ -147,16 +160,18 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'comments_operator',
         'plan_id',
         'address_id',
+        'product_id',
         'subscriber_type',
         'subscriber_id',
         'subscribed_at',
         'expired_at',
+        'renewed_at',
         'current_period_start',
         'current_period_end',
     ];
     protected $rules = [
         'status' => 'required',
-        'payment_method' => 'required|in:CREDIT_CARD,BOLETO,FREE,BALANCE,IAP',
+        'payment_method' => 'required|in:CREDIT_CARD,BOLETO,FREE,BALANCE,IAP,PIX',
         'mode' => 'required',
         'gateway' => 'required|in:PAGARME,MANUAL,BALANCE,APPLE,GOOGLE',
         'comments_operator' => 'nullable|string',
@@ -168,6 +183,8 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'expired_at' => 'nullable|date',
         'current_period_start' => 'required|date',
         'current_period_end' => 'nullable|date',
+        'renewed_at' => 'nullable|date',
+        'product_id' => 'nullable|numeric|exists:products,id',
     ];
 
     protected $validationMessages = [
@@ -258,9 +275,47 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return parent::validate($rules);
     }
 
+    public function convertGateway()
+    {
+        if($this->gateway === self::GATEWAY_APPLE && $this->payment_method === self::PAYMENT_METHOD_IAP) {
+            return Payment::GATEWAY_METHOD_IAP_APPLE;
+        }
+        if($this->gateway === self::GATEWAY_GOOGLE && $this->payment_method === self::PAYMENT_METHOD_IAP) {
+            return Payment::GATEWAY_METHOD_IAP_GOOGLE;
+        }
+
+        if($this->gateway === self::GATEWAY_PAGARME && $this->payment_method === self::PAYMENT_METHOD_CREDIT_CARD) {
+            return Payment::GATEWAY_PAGARME_CC;
+        }
+        if($this->gateway === self::GATEWAY_PAGARME && $this->payment_method === self::PAYMENT_METHOD_BOLETO) {
+            return Payment::GATEWAY_PAGARME_BOLETO;
+        }
+        if($this->gateway === self::GATEWAY_PAGARME && $this->payment_method === self::PAYMENT_METHOD_PIX) {
+            return Payment::GATEWAY_PAGARME_PIX;
+        }
+        if($this->gateway === self::GATEWAY_BALANCE && $this->payment_method === self::PAYMENT_METHOD_BALANCE) {
+            return Payment::GATEWAY_BALANCE;
+        }
+        if($this->gateway === self::GATEWAY_MANUAL && $this->payment_method === self::PAYMENT_METHOD_BALANCE) {
+            return Payment::GATEWAY_BALANCE;
+        }
+        if($this->gateway === self::GATEWAY_MANUAL && $this->payment_method === self::PAYMENT_METHOD_BANK_TRANSFER) {
+            return Payment::GATEWAY_BANK_TRANSFER;
+        }
+        if($this->gateway === self::GATEWAY_MANUAL) {
+            return Payment::GATEWAY_MANUAL;
+        }
+        return $this->gateway;
+    }
+
     public function payments()
     {
         return $this->hasMany(Payment::class, 'subscription_id', 'id')->withTrashed();
+    }
+
+    public function orderVirtualUnits()
+    {
+        return $this->hasMany(OrderVirtualUnit::class, 'subscription_id', 'id')->withTrashed();
     }
 
     public function plan()
@@ -284,6 +339,11 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return $this->hasOne(Address::class, 'id', 'address_id')->withTrashed();
     }
 
+    public function product()
+    {
+        return $this->hasOne(Product::class, 'id', 'product_id')->withTrashed();
+    }
+
     public function isActive()
     {
         if ($this->status === self::STATUS_ACTIVE_MANUAL) return true;
@@ -295,6 +355,24 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
                 $this->apply(self::STATUS_ENDED);
                 $this->save();
             }
+        }
+        return false;
+    }
+
+    public function checkRenewed()
+    {
+        if ($this->current_period_end->isFuture() && $this->renewed_at->addDays($this->plan->days)->isPast()) {
+
+            $this->renewed_at = now();
+            $this->save();
+
+            /** @var SubscriptionService $service */
+            $service = config('rk-laravel.subscription.service', SubscriptionService::class);
+            if (!$service) throw new ResourceException('rk-laravel.subscription.service não definido');
+
+            $service::onRenew($this);
+
+            return true;
         }
         return false;
     }
@@ -312,6 +390,15 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     public function isExpired()
     {
         return $this->current_period_end && $this->current_period_end->isPast();
+    }
+
+    public function onRenew()
+    {
+        /** @var SubscriptionService $service */
+        $service = config('rk-laravel.subscription.service');
+        if (!$service) throw new ResourceException('rk-laravel.subscription.service não definido');
+
+        return $service::onRenew($this);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Api\Subscription;
 
+use Dingo\Api\Http\Request;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Helpers\Iap\IosSubscription;
@@ -21,15 +22,17 @@ class SubscriptionController extends ControllerBase
     /**
      * Get All Subscriptions
      *
+     * @param Request $request
      * @return \Illuminate\Http\JsonResponse
-     * @transformerCollection \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
      * @throws \Illuminate\Validation\ValidationException
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
      */
-    public function index()
+    public function index(Request $request)
     {
-        $subscriptions = Subscription::filter(request()->all())->get();
+        $class = config('rk-laravel.subscription.model', Subscription::class);
+        $subscriptions = $class::filter($request->all())->get();
 
-        return $this->showAll($subscriptions, 200, SubscriptionTransformer::class);
+        return $this->showAll($subscriptions, 200, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
     }
 
 
@@ -44,9 +47,10 @@ class SubscriptionController extends ControllerBase
     public function show($id)
     {
         /** @var Subscription $subscription */
-        $subscription = Subscription::filter()->where('id', '=', $id)->firstOrFail();
+        $class = config('rk-laravel.subscription.model', Subscription::class);
+        $subscription = $class::filter()->findOrFail($id);
+        return $this->showOne($subscription, 200, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
 
-        return $this->showOne($subscription, 200, SubscriptionTransformer::class);
     }
 
     /**
@@ -62,12 +66,12 @@ class SubscriptionController extends ControllerBase
     public function cancel($id)
     {
         /** @var Subscription $subscription */
-        $subscription = Subscription::filter([])->whereId($id)->firstOrFail();
+        $class = config('rk-laravel.subscription.model', Subscription::class);
+        $subscription = $class::filter()->findOrFail($id);
 
         $subscription->apply(Subscription::STATUS_CANCELED);
         $subscription->save();
-
-        return $this->showOne($subscription, 200, SubscriptionTransformer::class);
+        return $this->showOne($subscription, 200, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
     }
 
     /**
@@ -81,13 +85,17 @@ class SubscriptionController extends ControllerBase
     public function store(SubscriptionSaveRequest $request)
     {
         \DB::beginTransaction();
-        $subscription = new Subscription();
+
+        /** @var Subscription $subscription */
+        $class = config('rk-laravel.subscription.model', Subscription::class);
+        $subscription = new $class();
         $subscription->fill($request->all());
         $subscription->save();
 
         \DB::commit();
         $subscription->refresh();
-        return $this->showOne($subscription, 201, SubscriptionTransformer::class);
+
+        return $this->showOne($subscription, 200, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
     }
 
     /**
@@ -103,7 +111,9 @@ class SubscriptionController extends ControllerBase
     public function update(SubscriptionUpdateRequest $request, $id)
     {
         /** @var Subscription $subscription */
-        $subscription = Subscription::filter()->where('id', '=', $id)->firstOrFail();
+        $class = config('rk-laravel.subscription.model', Subscription::class);
+        $subscription = $class::filter()->findOrFail($id);
+
         $subscription->fill($request->all(['comments_operator']));
         $subscription->save();
 
@@ -114,7 +124,8 @@ class SubscriptionController extends ControllerBase
 
         $subscription->refresh();
         \DB::commit();
-        return $this->showOne($subscription, 200, SubscriptionTransformer::class);
+
+        return $this->showOne($subscription, 200, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
     }
 
     /**
@@ -136,7 +147,9 @@ class SubscriptionController extends ControllerBase
         /** @var CreditCard $card */
         $card = CreditCard::filter()->whereId($request->get('credit_card_id'))->firstOrFail();
 
-        $subscription = new Subscription();
+        /** @var Subscription $subscription */
+        $class = config('rk-laravel.subscription.model', Subscription::class);
+        $subscription = new $class();
         $subscription->plan_id = $plan->id;
         $subscription->payment_method = Subscription::PAYMENT_METHOD_CREDIT_CARD;
         $subscription->mode = Subscription::MODE_RECURRENT;
@@ -151,7 +164,7 @@ class SubscriptionController extends ControllerBase
 
         \DB::commit();
         $subscription->refresh();
-        return $this->showOne($subscription, 201, SubscriptionTransformer::class);
+        return $this->showOne($subscription, 201, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
     }
 
 
@@ -172,7 +185,7 @@ class SubscriptionController extends ControllerBase
         $subscription = IosSubscription::create($request->get('iap_receipt_id'), $user, $user, $request->get('apple_transaction_id'));
 
         $subscription->refresh();
-        return $this->showOne($subscription, 201, SubscriptionTransformer::class);
+        return $this->showOne($subscription, 201, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
     }
 
     /**
@@ -197,6 +210,6 @@ class SubscriptionController extends ControllerBase
 
         \DB::commit();
 
-        return $this->showOne($subscription, 201, SubscriptionTransformer::class);
+        return $this->showOne($subscription, 201, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
     }
 }

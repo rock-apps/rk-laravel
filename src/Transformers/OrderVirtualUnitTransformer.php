@@ -16,8 +16,8 @@ class OrderVirtualUnitTransformer extends TransformerAbstract
     public function transform(OrderVirtualUnit $order)
     {
         $user_single_transformer = config('rk-laravel.user.transformer_sigle', UserSingleTransformer::class);
-        $product_single_transformer = config('rk-laravel.product.transformer_sigle', ProductSingleTransformer::class);
-        $company_single_transformer = config('rk-laravel.product.company_sigle', CompanySingleTransformer::class);
+        $product_single_transformer = config('rk-laravel.product.transformer_single', ProductSingleTransformer::class);
+        $subscription_transformer = config('rk-laravel.subscription.transformer', SubscriptionTransformer::class);
         return [
             'id' => (int)$order->id,
             'user_id' => (int)$order->user_id,
@@ -29,6 +29,8 @@ class OrderVirtualUnitTransformer extends TransformerAbstract
             'company_id' => $order->company_id,
             'product_id' => $order->product_id,
             'product' => $order->product ? $order->product->transform($product_single_transformer) : null,
+            'subscription_id' => $order->subscription_id,
+            'subscription' => $order->subscription ? $order->subscription->transform($subscription_transformer) : null,
         ];
     }
 }

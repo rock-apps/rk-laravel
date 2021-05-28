@@ -1,0 +1,41 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class AddProductToPlanSubscription extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        \Schema::table('subscriptions', function (Blueprint $table) {
+            $table->integer('product_id')->unsigned()->index()->nullable();
+            $table->foreign('product_id')->references('id')->on('products');
+            //
+        });
+        \Schema::table('orders_virtual_unit', function (Blueprint $table) {
+            $table->integer('subscription_id')->unsigned()->index()->nullable();
+            $table->foreign('subscription_id')->references('id')->on('subscriptions');
+            //
+        });
+        \Schema::table('plans', function (Blueprint $table) {
+            $table->integer('product_id')->unsigned()->index()->nullable();
+            $table->foreign('product_id')->references('id')->on('products');
+            //
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+    }
+}

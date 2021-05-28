@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 use League\Fractal\TransformerAbstract;
+use Rockapps\RkLaravel\Models\OrderVirtualUnit;
 use Rockapps\RkLaravel\Models\Subscription;
 
 class SubscriptionTransformer extends TransformerAbstract
@@ -15,6 +16,7 @@ class SubscriptionTransformer extends TransformerAbstract
      */
     public function transform(Subscription $subscription)
     {
+        $ovu_single_transformer = config('rk-laravel.order_virtual_unit.transformer_single', OrderVirtualUnitSingleTransformer::class);
         $return = [
             'id' => (int)$subscription->id,
             'status' => (string)$subscription->status,
@@ -25,6 +27,9 @@ class SubscriptionTransformer extends TransformerAbstract
 
             'plan_id' => (int)$subscription->plan_id,
             'plan' => $subscription->plan ? $subscription->plan->transform(PlanTransformer::class) : null,
+            'order_virtual_units' => $subscription->orderVirtualUnits->map(function (OrderVirtualUnit $order) use ($ovu_single_transformer) {
+                return $order->transform($ovu_single_transformer);
+            }),
             'pgm_subscription_id' => (string)$subscription->pgm_subscription_id,
             'subscriber_type' => (string)$subscription->subscriber_type,
             'subscriber_id' => (int)$subscription->subscriber_id,
@@ -40,6 +45,9 @@ class SubscriptionTransformer extends TransformerAbstract
             ] : [],
             'subscribed_at' => (string)$subscription->subscribed_at,
             'expired_at' => (string)$subscription->expired_at,
+            'renewed_at' => (string)$subscription->renewed_at,
+            'product' => $subscription->product ? $subscription->product->transform(ProductSingleTransformer::class) : null,
+            'product_id' => $subscription->product_id,
             'current_period_start' => (string)$subscription->current_period_start,
             'current_period_end' => (string)$subscription->current_period_end,
 

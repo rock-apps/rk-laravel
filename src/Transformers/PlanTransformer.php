@@ -37,6 +37,8 @@ class PlanTransformer extends TransformerBase
             'active_android' => (bool)$plan->active_android,
             'active_ios' => (bool)$plan->active_ios,
             'description' => (string)$plan->description,
+            'product' => $plan->product ? $plan->product->transform(ProductSingleTransformer::class) : null,
+            'product_id' => $plan->product_id,
             'variants' => $plan->variants->map(function (Variant $v) {
                 return $v->transform(VariantSingleTransformer::class);
             }),

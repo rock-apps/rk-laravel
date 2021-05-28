@@ -3,8 +3,11 @@
 
 namespace Rockapps\RkLaravel\Traits\States;
 
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\Models\Subscription;
+use Rockapps\RkLaravel\Services\SubscriptionService;
+use SM\Event\TransitionEvent;
 
 trait SubscriptionStateTrait
 {
@@ -78,7 +81,11 @@ trait SubscriptionStateTrait
                     'do' => '\Rockapps\RkLaravel\Helpers\StateHistoryManager@storeHistory',
                 ],
             ],
-
+            Subscription::STATUS_ENDED => [
+                'on' => Subscription::STATUS_ENDED,
+                'do' => 'Rockapps\RkLaravel\Traits\States\OrderStateTrait@afterENDED',
+                'args' => ['object', 'event'],
+            ],
             'before' => [
                 'before_history' => [
                     'do' => '\Rockapps\RkLaravel\Helpers\StateHistoryManager@actionTransition',
@@ -87,6 +94,20 @@ trait SubscriptionStateTrait
         ],
     ];
 
+    /**
+     * @param Subscription $subscription
+     * @param TransitionEvent $event
+     * @return bool
+     */
+    public static function afterENDED(Subscription $subscription, TransitionEvent $event)
+    {
+        /** @var SubscriptionService $service */
+        $service = config('rk-laravel.subscription.service');
+        if(!$service) throw new ResourceException('rk-laravel.subscription.service não definido');
+
+        return $service::onEnded($subscription);
+    }
+
     public function TRIALING()
     {
 
@@ -94,7 +115,7 @@ trait SubscriptionStateTrait
 
     public function ACTIVE_MANUAL()
     {
-
+        $this->renewed_at = now();
     }
 
     public function UNPAID()
@@ -104,7 +125,7 @@ trait SubscriptionStateTrait
 
     public function PAID()
     {
-
+        $this->renewed_at = now();
     }
 
     public function CANCELED()
@@ -123,6 +144,5 @@ trait SubscriptionStateTrait
         $this->expired_at = now();
         $this->current_period_end = now();
     }
-
 
 }

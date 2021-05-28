@@ -116,6 +116,32 @@ class SubscriptionUnitTest extends UnitTestCase
 
     }
 
+
+    /** @test */
+    function subscription_has_renewed()
+    {
+        # TODO Testar com método checkRenewed e testar com CLI
+        # TODO Testar também com uma subscription Manual / ou free para o voiceguru
+        # TODO Um CLI diário para adicionar um order virtual unit de 3 min para os usuários que não possuem Compras na data de aniversário de cadastro ou no dia 1 do mês.
+
+
+        /** @var Subscription $subscription */
+        $subscription = factory(Subscription::class)->states('free-lifetime-active')->create();
+        $this->assertDatabaseHas('subscriptions', $subscription->getAttributes());
+        $this->assertDatabaseHas('plans', $subscription->plan->getAttributes());
+        $this->assertDatabaseHas('users', $subscription->subscriber->getAttributes());
+        $this->assertDatabaseHas('users', $subscription->payer->getAttributes());
+//        $this->assertEquals(Subscription::STATUS_NOT_STARTED, $subscription->status);
+//        $this->assertFalse($subscription->isActive());
+//        $subscription->apply(Subscription::STATUS_ACTIVE_MANUAL);
+        $this->assertEquals(Subscription::STATUS_ACTIVE_MANUAL, $subscription->status);
+        $this->assertTrue($subscription->isActive());
+
+        $subscription->apply(Subscription::STATUS_CANCELED);
+        $this->assertFalse($subscription->isActive());
+
+    }
+
     function setUp(): void
     {
         parent::setUp();

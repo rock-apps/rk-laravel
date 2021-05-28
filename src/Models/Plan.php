@@ -121,6 +121,9 @@ use Rockapps\RkLaravel\Transformers\PlanTransformer;
  * @method static \Illuminate\Database\Eloquent\Builder|Plan whereActiveAndroid($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Plan whereActiveIos($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Plan whereDescription($value)
+ * @property int|null $product_id
+ * @property-read \Rockapps\RkLaravel\Models\Product|null $product
+ * @method static \Illuminate\Database\Eloquent\Builder|Plan whereProductId($value)
  */
 class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -172,6 +175,7 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'charges',
         'installments',
         'pgm_plan_id',
+        'product_id',
         'active',
         'invoice_reminder',
         'comments_operator',
@@ -193,6 +197,7 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'comments_operator' => 'nullable|string',
         'apple_product_id' => 'nullable|string',
         'google_product_id' => 'nullable|string',
+        'product_id' => 'nullable|numeric|exists:products,id',
     ];
 
     protected $validationMessages = [
@@ -230,6 +235,11 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public function subscriptions()
     {
         return $this->hasMany(Subscription::class);
+    }
+
+    public function product()
+    {
+        return $this->hasOne(Product::class, 'id', 'product_id')->withTrashed();
     }
 
     public function variants()

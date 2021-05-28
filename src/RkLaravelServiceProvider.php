@@ -124,6 +124,8 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_tables_variants',
             'add_mobile_fields_to_plans',
             'add_username_is_active_to_users',
+            'add_renewed_at_to_subscription',
+            'add_product_to_plan_subscription',
         ];
 
         $publish = [];

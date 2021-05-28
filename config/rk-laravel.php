@@ -103,10 +103,17 @@ return [
         'filter' => \Rockapps\RkLaravel\ModelFilters\OrderFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\OrderTransformer::class,
     ],
+    'subscription' => [
+        'model' => \Rockapps\RkLaravel\Models\Subscription::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\SubscriptionFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\SubscriptionTransformer::class,
+        'service' => \Rockapps\RkLaravel\Services\InvitationService::class,
+    ],
     'order_virtual_unit' => [
         'model' => \Rockapps\RkLaravel\Models\OrderVirtualUnit::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\OrderVirtualUnitFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\OrderVirtualUnitTransformer::class,
+        'transformer_single' => \Rockapps\RkLaravel\Transformers\OrderVirtualUnitSingleTransformer::class,
         'event_approved' => \Rockapps\RkLaravel\Events\OrderVirtualUnitPending::class,
         'event_canceled' => \Rockapps\RkLaravel\Events\OrderVirtualUnitCanceled::class,
         'event_pending' => \Rockapps\RkLaravel\Events\OrderVirtualUnitPending::class,

@@ -100,7 +100,9 @@ class IosSubscription
             $plan = Plan::filter()->whereAppleProductId($purchase->getProductId())->first();
             $subscription = Subscription::where('apple_transaction_id', $purchase->getTransactionId())->first();
             if ($plan && !$subscription && $purchase->getExpiresDate()) {
-                $subscription = new Subscription();
+                /** @var Subscription $subscription */
+                $class = config('rk-laravel.subscription.model', Subscription::class);
+                $subscription = new $class();
                 $subscription->plan_id = $plan->id;
                 $subscription->payment_method = Subscription::PAYMENT_METHOD_IAP;
                 $subscription->iap_receipt_id = $iap_receipt_id_b64_data;
