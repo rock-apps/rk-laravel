@@ -190,6 +190,8 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @method static Builder|User whereOnlineStatus($value)
  * @method static Builder|User whereShowOnlineStatus($value)
  * @method static Builder|User whereUsername($value)
+ * @property int $virtual_unit_balance
+ * @method static Builder|User whereVirtualUnitBalance($value)
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
 {
@@ -262,6 +264,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'suspended' => 'bool',
         'invited_by' => 'int',
         'show_online_status' => 'bool',
+        'virtual_unit_balance' => 'int',
     ];
 
     protected $attributes = [

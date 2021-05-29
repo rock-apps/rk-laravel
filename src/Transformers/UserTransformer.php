@@ -60,6 +60,7 @@ class UserTransformer extends TransformerAbstract
         $logged_user = \Auth::getUser();
         if ($logged_user && ($logged_user->id === $user->id || $logged_user->hasRole(Constants::ROLE_ADMIN))) {
             $return['show_online_status'] = $user->show_online_status;
+            $return['virtual_unit_balance'] = (int)$user->virtual_unit_balance;
         }
 
         return $return;

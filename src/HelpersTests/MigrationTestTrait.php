@@ -73,6 +73,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_username_is_active_to_users.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_renewed_at_to_subscription.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_product_to_plan_subscription.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_virtual_unit_balance_to_users.php.stub';
 
 
         // run the up() method of that migration class
@@ -133,6 +134,7 @@ trait MigrationTestTrait
         (new \AddUsernameIsActiveToUsers)->up();
         (new \AddRenewedAtToSubscription())->up();
         (new \AddProductToPlanSubscription())->up();
+        (new \AddVirtualUnitBalanceToUsers())->up();
 
     }
 }

@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
+use Rockapps\RkLaravel\Services\UserGetBalanceService;
 use Rockapps\RkLaravel\Traits\Attributes\PurchaseableAttributesTrait;
 use Rockapps\RkLaravel\Traits\HasPayment;
 use Rockapps\RkLaravel\Traits\Rate\Rateable;
@@ -149,6 +150,12 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         self::creating(function (OrderVirtualUnit $order) {
             $order->total_value = $order->product->unit_value * $order->quantity;
             $order->virtual_units = $order->product->virtual_units_release;
+        });
+        self::saved(function (OrderVirtualUnit $order) {
+            $service = config('rk-laravel.user.get_balance_service', UserGetBalanceService::class);
+            $user = $order->user;
+            $user->virtual_unit_balance = $service::run($user);
+            $user->save();
         });
     }
 

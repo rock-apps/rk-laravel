@@ -126,6 +126,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_username_is_active_to_users',
             'add_renewed_at_to_subscription',
             'add_product_to_plan_subscription',
+            'add_virtual_unit_balance_to_users',
         ];
 
         $publish = [];
