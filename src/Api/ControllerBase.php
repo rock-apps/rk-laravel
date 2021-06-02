@@ -224,9 +224,11 @@ class ControllerBase extends BaseController
         if (!$transformer) {
 
             if ($data instanceof Collection) {
+                if (!$data->count()) return ['data' => []];
                 $elements = explode('\\', get_class($data->first()));
-            }else if ($data instanceof LengthAwarePaginator) {
+            } else if ($data instanceof LengthAwarePaginator) {
                 /** @var @data LengthAwarePaginator */
+                if (!$data->count()) return ['data' => []];
                 $elements = explode('\\', get_class($data->first()));
             } else {
                 $elements = explode('\\', get_class($data));
