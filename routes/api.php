@@ -1,20 +1,12 @@
 <?php
 
 use Dingo\Api\Routing\Router;
-use Rockapps\RkLaravel\Routes\Api;
-
-
-
-use \Imdhemy\Purchases\Facades\Product;
-use \Imdhemy\GooglePlay\Products\ProductPurchase;
-
-
 use Imdhemy\AppStore\Receipts\ReceiptResponse;
-
-
+use Imdhemy\GooglePlay\Products\ProductPurchase;
 use Imdhemy\GooglePlay\Subscriptions\SubscriptionPurchase;
+use Imdhemy\Purchases\Facades\Product;
 use Imdhemy\Purchases\Facades\Subscription;
-
+use Rockapps\RkLaravel\Routes\Api;
 
 
 /** @var Router $api */
@@ -22,7 +14,7 @@ $api = app(Router::class);
 
 $api->version('v1', function (Router $api) {
 
-    $api->group(['middleware' => ['sentry', 'user.suspended']], function (Router $api) {
+    $api->group(['middleware' => ['sentry', 'user.suspended', 'user.last.access']], function (Router $api) {
 
         Api::auth($api);
 

@@ -54,6 +54,8 @@ class UserMeControllerTest extends RequestTestCase
             'email' => 'user@emailupdate.com',
             'password' => 'secretnovo'
         ]);
+        $this->user->refresh();
+        $this->assertNotNull($this->user->last_access_at);
 
     }
     public function testDestroyMe()
