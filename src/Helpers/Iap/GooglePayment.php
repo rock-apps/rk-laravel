@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Helpers\Iap;
 
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Models\Payment;
 
 
@@ -103,7 +104,13 @@ class GooglePayment
                 ->setPurchaseToken($payment->iap_receipt_id)
                 ->validatePurchase();
         } catch (\Exception $e) {
-            throw new \Rockapps\RkLaravel\Exceptions\ResourceException('Erro ao confirmar dados no Google. ' . $e->getMessage());
+            $json_error = json_decode($e->getMessage(), true);
+            $msg = 'Erro ao confirmar dados no Google.';
+            if ($json_error && array_key_exists('error', $json_error)) {
+                $msg .= ' ' . $json_error['error']['message'];
+            }
+            Sentry::capture($msg, ['payment' => $payment->toArray(), 'error' => $json_error]);
+            throw new \Rockapps\RkLaravel\Exceptions\ResourceException($msg);
         }
         /** @var Google_Service_AndroidPublisher_ProductPurchase $raw */
         $raw = $response->getRawResponse();
