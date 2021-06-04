@@ -16,9 +16,11 @@ class UserLastAccessUpdate
     public function handle($request, Closure $next)
     {
         $user = \Auth::getUser();
-        \DB::table('users')
-            ->where('id', $user->id)
-            ->update(['last_access_at' => now()->format('Y-m-d H:i:s')]);
+        if($user) {
+            \DB::table('users')
+                ->where('id', $user->id)
+                ->update(['last_access_at' => now()->format('Y-m-d H:i:s')]);
+        }
 
         return $next($request);
     }
