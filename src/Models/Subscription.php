@@ -104,6 +104,8 @@ use Rockapps\RkLaravel\Transformers\SubscriptionTransformer;
  * @property-read int|null $order_virtual_unit_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\OrderVirtualUnit[] $orderVirtualUnits
  * @property-read int|null $order_virtual_units_count
+ * @property string|null $android_transaction_id
+ * @method static Builder|Subscription whereAndroidTransactionId($value)
  */
 class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {

@@ -128,6 +128,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_product_to_plan_subscription',
             'add_virtual_unit_balance_to_users',
             'add_last_access_at_to_users',
+            'add_android_transaction_to_subscription',
         ];
 
         $publish = [];

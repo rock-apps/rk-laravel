@@ -31,6 +31,8 @@ class SubscriptionTransformer extends TransformerAbstract
                 return $order->transform($ovu_single_transformer);
             }),
             'pgm_subscription_id' => (string)$subscription->pgm_subscription_id,
+            'android_transaction_id' => (string)$subscription->android_transaction_id,
+            'apple_transaction_id' => (string)$subscription->apple_transaction_id,
             'subscriber_type' => (string)$subscription->subscriber_type,
             'subscriber_id' => (int)$subscription->subscriber_id,
             'subscriber' => $subscription->subscriber ? [

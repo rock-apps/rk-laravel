@@ -365,6 +365,7 @@ class Api
         $api->post('subscriptions/subscribe', $class . '@subscribe');
         $api->post('subscriptions/subscribe-balance', $class . '@subscribeBalance');
         $api->post('subscriptions/subscribe-iap-ios', $class . '@subscribeIapIos');
+        $api->post('subscriptions/subscribe-iap-google', $class . '@subscribeIapGoogle');
         $api->put('subscriptions/{id}/cancel', $class . '@cancel');
     }
 

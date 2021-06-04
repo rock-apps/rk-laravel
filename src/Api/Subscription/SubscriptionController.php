@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Api\Subscription;
 use Dingo\Api\Http\Request;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Helpers\Iap\GoogleSubscription;
 use Rockapps\RkLaravel\Helpers\Iap\IosSubscription;
 use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\Plan;
@@ -183,6 +184,29 @@ class SubscriptionController extends ControllerBase
         $user = \Auth::getUser();
 
         $subscription = IosSubscription::create($request->get('iap_receipt_id'), $user, $user, $request->get('apple_transaction_id'));
+
+        $subscription->refresh();
+        return $this->showOne($subscription, 201, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
+    }
+
+    /**
+     * Subscription Purchase IAP Google
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\SubscriptionTransformer
+     * @queryParam Subscription required The id of the Subscription.
+     * @param SubscriptionIapGoogleRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     * @throws \GuzzleHttp\Exception\GuzzleException
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \SM\SMException
+     * @noinspection PhpUndefinedClassInspection
+     */
+    public function subscribeIapGoogle(SubscriptionIapGoogleRequest $request)
+    {
+        $user = \Auth::getUser();
+
+        $plan = Plan::findOrFail($request->get('plan_id'));
+        $subscription = GoogleSubscription::create($request->get('iap_receipt_id'), $user, $user, $plan);
 
         $subscription->refresh();
         return $this->showOne($subscription, 201, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
