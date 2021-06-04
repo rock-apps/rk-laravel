@@ -4,10 +4,8 @@ namespace Rockapps\RkLaravel\Console\Commands;
 
 use DB;
 use Illuminate\Console\Command;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Models\Subscription;
-use Rockapps\RkLaravel\Services\SubscriptionService;
 
 class UpdateOngoingSubscription extends Command
 {
@@ -43,19 +41,13 @@ class UpdateOngoingSubscription extends Command
      */
     public function handle()
     {
-        $this->syncGatewayStatus();
-        $this->updateEndedSubscriptions();
-        $this->onRenew();
+        $this->syncExternalGateway();
+        $this->syncManualBalanceGateway();
 
         return 0;
     }
 
-    private function onRenew()
-    {
-
-    }
-
-    private function syncGatewayStatus()
+    private function syncExternalGateway()
     {
         /** @var Subscription[] $subscriptions */
         $subscriptions = Subscription::query()
@@ -67,6 +59,7 @@ class UpdateOngoingSubscription extends Command
             ->whereIn('gateway', [
                 Subscription::GATEWAY_PAGARME,
                 Subscription::GATEWAY_APPLE,
+                Subscription::GATEWAY_GOOGLE,
             ])
             ->get();
 
@@ -76,52 +69,54 @@ class UpdateOngoingSubscription extends Command
             try {
                 $subscription->syncWithGateway();
                 $subscription->save();
+                $subscription->checkRenewed();
+
             } catch (\Exception $e) {
-                Sentry::capture('SyncSubscription: '.$e->getMessage(), [
+                Sentry::capture('syncExternalGateway: ' . $e->getMessage(), [
                     'subscription' => $subscription->getAttributes(),
                     'errors' => $subscription->getErrors()->getMessages()
                 ]);
             }
 
-            $subscription->checkRenewed();
         }
         DB::commit();
-        /** @var Subscription[] $subscriptions */
-        $subscriptions = Subscription::query()
-            ->whereIn('status', [Subscription::STATUS_ACTIVE_MANUAL])
-            ->whereIn('gateway', [Subscription::GATEWAY_MANUAL])
-            ->get();
-
-        DB::beginTransaction();
-        foreach ($subscriptions as $subscription) {
-                if($subscription->isExpired()) {
-                    $subscription->apply(Subscription::STATUS_ENDED);
-                    $subscription->save();
-                }
-        }
-        DB::commit();
-
     }
 
-    private function updateEndedSubscriptions()
+    private function syncManualBalanceGateway()
     {
         /** @var Subscription[] $subscriptions */
         $subscriptions = Subscription::query()
             ->whereIn('status', [
                 Subscription::STATUS_PAID,
+                Subscription::STATUS_ACTIVE_MANUAL,
             ])
             ->whereIn('gateway', [
                 Subscription::GATEWAY_BALANCE,
-                Subscription::GATEWAY_MANUAL
+                Subscription::GATEWAY_MANUAL,
             ])
+            ->where('mode', '<>', Subscription::MODE_LIFETIME)
             ->whereDate('current_period_end', '<', now()->format('Y-m-d'))
             ->get();
 
+
         DB::beginTransaction();
         foreach ($subscriptions as $subscription) {
-            $subscription->apply(Subscription::STATUS_ENDED);
-            $subscription->save();
+            try {
+                // Double check se a assinatura está expirada
+                if ($subscription->isExpired()) {
+                    $subscription->apply(Subscription::STATUS_ENDED);
+                    $subscription->save();
+                }
+
+            } catch (\Exception $e) {
+                Sentry::capture('syncManualBalanceGateway: ' . $e->getMessage(), [
+                    'subscription' => $subscription->getAttributes(),
+                    'errors' => $subscription->getErrors()->getMessages()
+                ]);
+            }
+
         }
         DB::commit();
     }
+
 }

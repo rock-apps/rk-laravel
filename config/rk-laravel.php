@@ -62,6 +62,7 @@ return [
         'transformer' => \Rockapps\RkLaravel\Transformers\BankTransferTransformer::class,
     ],
     'configuration' => [
+        'service' => \Rockapps\RkLaravel\Services\ConfigurationService::class,
         'default' => [
             'key' => 'valor'
         ],
@@ -107,14 +108,18 @@ return [
         'model' => \Rockapps\RkLaravel\Models\Subscription::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\SubscriptionFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\SubscriptionTransformer::class,
-        'service' => \Rockapps\RkLaravel\Services\InvitationService::class,
+        'event_renewed' => \Rockapps\RkLaravel\Events\SubscriptionRenewed::class,
+        'event_actived_manual' => \Rockapps\RkLaravel\Events\SubscriptionActivedManual::class,
+        'event_created' => \Rockapps\RkLaravel\Events\SubscriptionCreated::class,
+        'event_ended' => \Rockapps\RkLaravel\Events\SubscriptionEnded::class,
+        'event_paid' => \Rockapps\RkLaravel\Events\SubscriptionPaid::class,
     ],
     'order_virtual_unit' => [
         'model' => \Rockapps\RkLaravel\Models\OrderVirtualUnit::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\OrderVirtualUnitFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\OrderVirtualUnitTransformer::class,
         'transformer_single' => \Rockapps\RkLaravel\Transformers\OrderVirtualUnitSingleTransformer::class,
-        'event_approved' => \Rockapps\RkLaravel\Events\OrderVirtualUnitPending::class,
+        'event_approved' => \Rockapps\RkLaravel\Events\OrderVirtualUnitApproved::class,
         'event_canceled' => \Rockapps\RkLaravel\Events\OrderVirtualUnitCanceled::class,
         'event_pending' => \Rockapps\RkLaravel\Events\OrderVirtualUnitPending::class,
     ],

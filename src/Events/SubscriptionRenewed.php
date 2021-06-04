@@ -1,22 +1,38 @@
 <?php
 
-namespace Rockapps\RkLaravel\Services;
+namespace Rockapps\RkLaravel\Events;
 
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
 use Rockapps\RkLaravel\Models\OrderVirtualUnit;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\Subscription;
+use Rockapps\RkLaravel\Transformers\SubscriptionTransformer;
 
-class SubscriptionService
+class SubscriptionRenewed implements ShouldBroadcast
 {
-    public static function onRenew(Subscription $subscription)
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    /**
+     * @var Subscription
+     */
+    private $subscription;
+
+    public function __construct(Subscription $subscription)
     {
+        $this->subscription = $subscription;
+
         /** @var Subscription $subscription_model */
         $subscription_model = config('rk-laravel.subscription.model', Subscription::class);
         $subscription = $subscription_model::findOrFail($subscription->id);
         $subscription->renewed_at = now();
         $subscription->save();
 
-        $order_virtual = new OrderVirtualUnit();
+        $order_virtual_class = config('rk-laravel.order_virtual_unit.model', OrderVirtualUnit::class);
+        $order_virtual = new $order_virtual_class();
         $order_virtual->payment_gateway = $subscription->convertGateway();
         $order_virtual->mode = OrderVirtualUnit::MODE_SUBSCRIPTION_RENEW;
         $order_virtual->subscription_id = $subscription->id;
@@ -45,15 +61,28 @@ class SubscriptionService
         $payment->payer_type = get_class($order_virtual->user);
         $payment->payer_id = $order_virtual->user_id;
         $payment->save();
+
+        if (method_exists($subscription->subscriber, 'notify')) {
+            $subscription->subscriber->notify(new \Rockapps\RkLaravel\Notifications\SubscriptionRenewed($subscription));
+        }
         return true;
     }
 
-    public static function onEnded(Subscription $subscription)
+    public function broadcastWith()
     {
-        /** @var Subscription $subscription_model */
-        $subscription_model = config('rk-laravel.subscription.model', Subscription::class);
-        $subscription = $subscription_model::findOrFail($subscription->id);
+        return $this->subscription->transform(SubscriptionTransformer::class);
+    }
 
-        return true;
+    public function broadcastAs()
+    {
+        return 'SubscriptionRenewed';
+    }
+
+    public function broadcastOn()
+    {
+        return [
+            new PrivateChannel('App.Admin'),
+            new PrivateChannel('App.Subscription.' . $this->subscription->id)
+        ];
     }
 }

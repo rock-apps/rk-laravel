@@ -3,7 +3,9 @@
 
 namespace Rockapps\RkLaravel\Traits\States;
 
-use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Events\SubscriptionActivedManual;
+use Rockapps\RkLaravel\Events\SubscriptionEnded;
+use Rockapps\RkLaravel\Events\SubscriptionPaid;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\Models\Subscription;
 use Rockapps\RkLaravel\Services\SubscriptionService;
@@ -80,11 +82,27 @@ trait SubscriptionStateTrait
                 'history' => [
                     'do' => '\Rockapps\RkLaravel\Helpers\StateHistoryManager@storeHistory',
                 ],
-            ],
-            Subscription::STATUS_ENDED => [
-                'on' => Subscription::STATUS_ENDED,
-                'do' => 'Rockapps\RkLaravel\Traits\States\OrderStateTrait@afterENDED',
-                'args' => ['object', 'event'],
+
+                Subscription::STATUS_CANCELED => [
+                    'on' => Subscription::STATUS_CANCELED,
+                    'do' => 'Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait@afterCANCELED',
+                    'args' => ['object', 'event'],
+                ],
+                Subscription::STATUS_ENDED => [
+                    'on' => Subscription::STATUS_ENDED,
+                    'do' => 'Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait@afterENDED',
+                    'args' => ['object', 'event'],
+                ],
+                Subscription::STATUS_PAID => [
+                    'on' => Subscription::STATUS_PAID,
+                    'do' => 'Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait@afterPAID',
+                    'args' => ['object', 'event'],
+                ],
+                Subscription::STATUS_ACTIVE_MANUAL => [
+                    'on' => Subscription::STATUS_ACTIVE_MANUAL,
+                    'do' => 'Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait@afterACTIVE_MANUAL',
+                    'args' => ['object', 'event'],
+                ],
             ],
             'before' => [
                 'before_history' => [
@@ -97,15 +115,49 @@ trait SubscriptionStateTrait
     /**
      * @param Subscription $subscription
      * @param TransitionEvent $event
-     * @return bool
+     * @return void
+     */
+    public static function afterACTIVE_MANUAL(Subscription $subscription, TransitionEvent $event)
+    {
+        /** @var SubscriptionEnded $event */
+        $event = config('rk-laravel.subscription.event_actived_manual', SubscriptionActivedManual::class);
+        if ($event) event(new $event($subscription));
+    }
+
+    /**
+     * @param Subscription $subscription
+     * @param TransitionEvent $event
+     * @return void
+     */
+    public static function afterCANCELED(Subscription $subscription, TransitionEvent $event)
+    {
+        /** @var SubscriptionEnded $event */
+        $event = config('rk-laravel.subscription.event_ended', SubscriptionEnded::class);
+        if ($event) event(new $event($subscription));
+    }
+
+    /**
+     * @param Subscription $subscription
+     * @param TransitionEvent $event
+     * @return void
      */
     public static function afterENDED(Subscription $subscription, TransitionEvent $event)
     {
-        /** @var SubscriptionService $service */
-        $service = config('rk-laravel.subscription.service');
-        if(!$service) throw new ResourceException('rk-laravel.subscription.service não definido');
+        /** @var SubscriptionEnded $event */
+        $event = config('rk-laravel.subscription.event_ended', SubscriptionEnded::class);
+        if ($event) event(new $event($subscription));
+    }
 
-        return $service::onEnded($subscription);
+    /**
+     * @param Subscription $subscription
+     * @param TransitionEvent $event
+     * @return void
+     */
+    public static function afterPAID(Subscription $subscription, TransitionEvent $event)
+    {
+        /** @var SubscriptionEnded $event */
+        $event = config('rk-laravel.subscription.event_paid', SubscriptionPaid::class);
+        if ($event) event(new $event($subscription));
     }
 
     public function TRIALING()

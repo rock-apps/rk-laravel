@@ -6,6 +6,8 @@ use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Rockapps\RkLaravel\Events\SubscriptionCreated;
+use Rockapps\RkLaravel\Events\SubscriptionRenewed;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Iap\IosSubscription;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
@@ -15,6 +17,7 @@ use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Traits\HasPayer;
 use Rockapps\RkLaravel\Traits\Services\SubscriptionServiceTrait;
 use Rockapps\RkLaravel\Traits\States\SubscriptionStateTrait;
+use Rockapps\RkLaravel\Transformers\SubscriptionTransformer;
 
 /**
  * Rockapps\RkLaravel\Models\Subscription
@@ -136,6 +139,8 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const MODE_SINGLE = 'SINGLE';
     const MODE_LIFETIME = 'LIFETIME';
 
+    protected $transformer = SubscriptionTransformer::class;
+
     protected $guarded = [];
     protected $dates = [
         'subscribed_at',
@@ -213,6 +218,10 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
                 $subscription->apply(self::STATUS_ACTIVE_MANUAL);
                 $subscription->save();
             }
+
+            /** @var SubscriptionCreated $event */
+            $event = config('rk-laravel.subscription.event_created', SubscriptionCreated::class);
+            if ($event) event(new $event($subscription));
         });
     }
 
@@ -277,32 +286,32 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 
     public function convertGateway()
     {
-        if($this->gateway === self::GATEWAY_APPLE && $this->payment_method === self::PAYMENT_METHOD_IAP) {
+        if ($this->gateway === self::GATEWAY_APPLE && $this->payment_method === self::PAYMENT_METHOD_IAP) {
             return Payment::GATEWAY_METHOD_IAP_APPLE;
         }
-        if($this->gateway === self::GATEWAY_GOOGLE && $this->payment_method === self::PAYMENT_METHOD_IAP) {
+        if ($this->gateway === self::GATEWAY_GOOGLE && $this->payment_method === self::PAYMENT_METHOD_IAP) {
             return Payment::GATEWAY_METHOD_IAP_GOOGLE;
         }
 
-        if($this->gateway === self::GATEWAY_PAGARME && $this->payment_method === self::PAYMENT_METHOD_CREDIT_CARD) {
+        if ($this->gateway === self::GATEWAY_PAGARME && $this->payment_method === self::PAYMENT_METHOD_CREDIT_CARD) {
             return Payment::GATEWAY_PAGARME_CC;
         }
-        if($this->gateway === self::GATEWAY_PAGARME && $this->payment_method === self::PAYMENT_METHOD_BOLETO) {
+        if ($this->gateway === self::GATEWAY_PAGARME && $this->payment_method === self::PAYMENT_METHOD_BOLETO) {
             return Payment::GATEWAY_PAGARME_BOLETO;
         }
-        if($this->gateway === self::GATEWAY_PAGARME && $this->payment_method === self::PAYMENT_METHOD_PIX) {
+        if ($this->gateway === self::GATEWAY_PAGARME && $this->payment_method === self::PAYMENT_METHOD_PIX) {
             return Payment::GATEWAY_PAGARME_PIX;
         }
-        if($this->gateway === self::GATEWAY_BALANCE && $this->payment_method === self::PAYMENT_METHOD_BALANCE) {
+        if ($this->gateway === self::GATEWAY_BALANCE && $this->payment_method === self::PAYMENT_METHOD_BALANCE) {
             return Payment::GATEWAY_BALANCE;
         }
-        if($this->gateway === self::GATEWAY_MANUAL && $this->payment_method === self::PAYMENT_METHOD_BALANCE) {
+        if ($this->gateway === self::GATEWAY_MANUAL && $this->payment_method === self::PAYMENT_METHOD_BALANCE) {
             return Payment::GATEWAY_BALANCE;
         }
-        if($this->gateway === self::GATEWAY_MANUAL && $this->payment_method === self::PAYMENT_METHOD_BANK_TRANSFER) {
+        if ($this->gateway === self::GATEWAY_MANUAL && $this->payment_method === self::PAYMENT_METHOD_BANK_TRANSFER) {
             return Payment::GATEWAY_BANK_TRANSFER;
         }
-        if($this->gateway === self::GATEWAY_MANUAL) {
+        if ($this->gateway === self::GATEWAY_MANUAL) {
             return Payment::GATEWAY_MANUAL;
         }
         return $this->gateway;
@@ -359,6 +368,20 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return false;
     }
 
+    public function syncWithGateway()
+    {
+        if ($this->gateway === self::GATEWAY_PAGARME) {
+            $subs = PagarMeSubscription::sync($this);
+            $subs->checkRenewed();
+            return $subs;
+        } else if ($this->gateway === self::GATEWAY_APPLE) {
+            $subs = IosSubscription::sync($this);
+            $subs->checkRenewed();
+            return $subs;
+        }
+        return $this;
+    }
+
     public function checkRenewed()
     {
         if ($this->current_period_end->isFuture() && $this->renewed_at->addDays($this->plan->days)->isPast()) {
@@ -366,39 +389,18 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             $this->renewed_at = now();
             $this->save();
 
-            /** @var SubscriptionService $service */
-            $service = config('rk-laravel.subscription.service', SubscriptionService::class);
-            if (!$service) throw new ResourceException('rk-laravel.subscription.service não definido');
-
-            $service::onRenew($this);
+            /** @var SubscriptionRenewed $event */
+            $event = config('rk-laravel.subscription.event_renewed', SubscriptionRenewed::class);
+            if ($event) event(new $event($this));
 
             return true;
         }
         return false;
     }
 
-    public function syncWithGateway()
-    {
-        if ($this->gateway === self::GATEWAY_PAGARME) {
-            return PagarMeSubscription::sync($this);
-        } else if ($this->gateway === self::GATEWAY_APPLE) {
-            return IosSubscription::sync($this);
-        }
-        return $this;
-    }
-
     public function isExpired()
     {
         return $this->current_period_end && $this->current_period_end->isPast();
-    }
-
-    public function onRenew()
-    {
-        /** @var SubscriptionService $service */
-        $service = config('rk-laravel.subscription.service');
-        if (!$service) throw new ResourceException('rk-laravel.subscription.service não definido');
-
-        return $service::onRenew($this);
     }
 
     /**

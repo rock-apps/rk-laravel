@@ -192,6 +192,8 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @method static Builder|User whereUsername($value)
  * @property int $virtual_unit_balance
  * @method static Builder|User whereVirtualUnitBalance($value)
+ * @property \Illuminate\Support\Carbon|null $last_access_at
+ * @method static Builder|User whereLastAccessAt($value)
  */
 class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
 {
@@ -265,6 +267,10 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'invited_by' => 'int',
         'show_online_status' => 'bool',
         'virtual_unit_balance' => 'int',
+    ];
+
+    protected $dates = [
+        'last_access_at'
     ];
 
     protected $attributes = [

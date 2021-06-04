@@ -6,7 +6,6 @@ namespace App\Console;
 use App;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
-use Rockapps\RkLaravel\Console\Commands\SendScheduledPushNotification;
 
 class Kernel extends ConsoleKernel
 {
@@ -16,8 +15,14 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-//        TournamentsFillWithBots::class,
-        SendScheduledPushNotification::class,
+
+        /**
+         * Para testes, utilizar
+         * $cli = new NomeDoCli();
+         * $cli->handle();
+         */
+//        SendScheduledPushNotification::class,
+//        UpdateOngoingSubscription::class,
     ];
 
     /**
