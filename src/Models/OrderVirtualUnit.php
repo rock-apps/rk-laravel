@@ -174,6 +174,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
             self::MODE_INVITE,
             self::MODE_SIGNUP,
             self::MODE_PURCHASE,
+            self::MODE_SUBSCRIPTION_RENEW,
         ])];
 
         $this->total_value = $this->product->unit_value * $this->quantity;

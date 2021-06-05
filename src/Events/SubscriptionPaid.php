@@ -7,6 +7,7 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Rockapps\RkLaravel\Models\OrderVirtualUnit;
 use Rockapps\RkLaravel\Models\Subscription;
 use Rockapps\RkLaravel\Transformers\SubscriptionTransformer;
 
@@ -26,6 +27,7 @@ class SubscriptionPaid implements ShouldBroadcast
         if (method_exists($subscription->subscriber, 'notify')) {
             $subscription->subscriber->notify(new \Rockapps\RkLaravel\Notifications\SubscriptionPaid($subscription));
         }
+
         return true;
     }
 

@@ -206,9 +206,14 @@ class SubscriptionController extends ControllerBase
         $user = \Auth::getUser();
 
         $plan = Plan::findOrFail($request->get('plan_id'));
+
         $subscription = GoogleSubscription::create($request->get('iap_receipt_id'), $user, $user, $plan);
 
         $subscription->refresh();
+
+//        dd($subscription->transform(SubscriptionTransformer::class));
+        return $this->successResponse(['data' => $subscription->toArray()], 201);
+
         return $this->showOne($subscription, 201, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
     }
 

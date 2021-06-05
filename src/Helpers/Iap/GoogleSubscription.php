@@ -96,7 +96,6 @@ class GoogleSubscription
         }
 
         try {
-
             $response = $validator
                 ->setProductId($plan->google_product_id)
                 ->setPurchaseToken($iap_receipt_id_b64_data)
