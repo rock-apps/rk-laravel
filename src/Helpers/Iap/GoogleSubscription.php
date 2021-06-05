@@ -12,39 +12,38 @@ use Rockapps\RkLaravel\Models\Subscription;
 
 class GoogleSubscription
 {
-    public static function sync(Payment $payment)
+    /**
+     * @param Subscription $subscription
+     * @return Subscription
+     * @throws \Google\Exception
+     */
+    public static function sync(Subscription $subscription)
     {
         $validator = self::initApi();
 
-//        try {
-//            $response = $validator->setReceiptData($payment->iap_receipt_id)->validate();
-//            if ($response->isValid()) {
-//
-//                foreach ($response->getPurchases() as $purchase) {
-//
-//                    /** @var Payment $payment_child */
-//                    $payment_child = Payment::where('apple_transaction_id', $purchase->getTransactionId())->first();
-//                    if ($payment_child) {
-//                        $payment_child->current_period_start = $purchase->getPurchaseDate()->subHours(3)->format('Y-m-d H:i:s');
-//                        $payment_child->current_period_end = $purchase->getExpiresDate()->subHours(3)->format('Y-m-d H:i:s');
-//                        $payment_child->save();
-//
-//                        if (now() > $purchase->getExpiresDate() && $payment_child->status !== Payment::STATUS_ENDED) {
-//                            $payment_child->apply(Payment::STATUS_ENDED);
-//                            $payment_child->save();
-//                        }
-//                    }
-//
-//                }
-//
-//            } else {
-//                throw new IntegrationException("O código do recibo IAP iOS não é válido. Código " . $response->getResultCode() . ".", $payment->toArray());
-//            }
-//        } catch (\Exception $e) {
-//            throw new IntegrationException('Erro ao confirmar dados na Apple. ' . $e->getMessage(), $payment->toArray(), null, $e);
-//        }
+        try {
 
-        return $payment;
+            $response = $validator
+                ->setProductId($subscription->plan->google_product_id)
+                ->setPurchaseToken($subscription->iap_receipt_id)
+                ->validateSubscription();
+
+        } catch (\Exception $e) {
+            throw new \Rockapps\RkLaravel\Exceptions\ResourceException('Erro ao confirmar dados no Google. ' . $e->getMessage());
+        }
+
+        $subscription->current_period_start = Carbon::createFromTimestampMs($response->getStartTimeMillis())->format('Y-m-d H:i:s');
+        $subscription->current_period_end = Carbon::createFromTimestampMs($response->getExpiryTimeMillis())->format('Y-m-d H:i:s');
+        $subscription->save();
+
+        if ($subscription->current_period_end->isPast()) {
+            $subscription->apply(Subscription::STATUS_ENDED);
+            $subscription->save();
+        }
+
+        \DB::commit();
+
+        return $subscription;
     }
 
     /**
@@ -112,7 +111,7 @@ class GoogleSubscription
 
         $transaction_id = $response->getRawResponse()->getOrderId();
 
-        if (Subscription::where('google_transaction_id', $transaction_id)->count()) {
+        if (Subscription::where('android_transaction_id', $transaction_id)->count()) {
             throw new ResourceException('Essa assinatura já foi criada anteriormente.');
         }
 
@@ -122,7 +121,7 @@ class GoogleSubscription
         $subscription->plan_id = $plan->id;
         $subscription->payment_method = Subscription::PAYMENT_METHOD_IAP;
         $subscription->iap_receipt_id = $iap_receipt_id_b64_data;
-        $subscription->google_transaction_id = $transaction_id;
+        $subscription->android_transaction_id = $transaction_id;
         $subscription->mode = $response->getAutoRenewing() ? Subscription::MODE_RECURRENT : Subscription::MODE_SINGLE;
         $subscription->gateway = Subscription::GATEWAY_GOOGLE;
         $subscription->payer_type = get_class($payer);

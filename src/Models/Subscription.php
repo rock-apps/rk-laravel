@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Rockapps\RkLaravel\Events\SubscriptionCreated;
 use Rockapps\RkLaravel\Events\SubscriptionRenewed;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\Iap\GoogleSubscription;
 use Rockapps\RkLaravel\Helpers\Iap\IosSubscription;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeSubscription;
 use Rockapps\RkLaravel\ModelFilters\SubscriptionFilter;
@@ -378,6 +379,10 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             return $subs;
         } else if ($this->gateway === self::GATEWAY_APPLE) {
             $subs = IosSubscription::sync($this);
+            $subs->checkRenewed();
+            return $subs;
+        } else if ($this->gateway === self::GATEWAY_GOOGLE) {
+            $subs = GoogleSubscription::sync($this);
             $subs->checkRenewed();
             return $subs;
         }
