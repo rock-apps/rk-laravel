@@ -108,6 +108,7 @@ return [
         'model' => \Rockapps\RkLaravel\Models\Subscription::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\SubscriptionFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\SubscriptionTransformer::class,
+        'transformer_single' => \Rockapps\RkLaravel\Transformers\SubscriptionSingleTransformer::class,
         'event_renewed' => \Rockapps\RkLaravel\Events\SubscriptionRenewed::class,
         'event_actived_manual' => \Rockapps\RkLaravel\Events\SubscriptionActivedManual::class,
         'event_created' => \Rockapps\RkLaravel\Events\SubscriptionCreated::class,

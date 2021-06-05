@@ -17,7 +17,7 @@ class OrderVirtualUnitTransformer extends TransformerAbstract
     {
         $user_single_transformer = config('rk-laravel.user.transformer_sigle', UserSingleTransformer::class);
         $product_single_transformer = config('rk-laravel.product.transformer_single', ProductSingleTransformer::class);
-        $subscription_transformer = config('rk-laravel.subscription.transformer', SubscriptionTransformer::class);
+        $subscription_transformer = config('rk-laravel.subscription.transformer_single', SubscriptionSingleTransformer::class);
         return [
             'id' => (int)$order->id,
             'user_id' => (int)$order->user_id,

@@ -358,17 +358,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 
     public function isActive()
     {
-        if ($this->status === self::STATUS_ACTIVE_MANUAL) return true;
-
-        if (\in_array($this->status, [self::STATUS_TRIALING, self::STATUS_PAID])) {
-            if ($this->current_period_end->isFuture()) {
-                return true;
-            } else {
-                $this->apply(self::STATUS_ENDED);
-                $this->save();
-            }
-        }
-        return false;
+        return in_array($this->status, [self::STATUS_ACTIVE_MANUAL, self::STATUS_TRIALING, self::STATUS_PAID]);
     }
 
     public function syncWithGateway()
@@ -418,13 +408,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
      */
     public function scopeOnlyActive(Builder $query)
     {
-        return $query->where('status', self::STATUS_ACTIVE_MANUAL)
-            ->orWhere(function (Builder $query2) {
-
-                return $query2->whereIn('status', [self::STATUS_TRIALING, self::STATUS_PAID])
-                    ->whereDate('current_period_end', '>=', now());
-            });
-
+        return $query->whereIn('status', [self::STATUS_ACTIVE_MANUAL, self::STATUS_TRIALING, self::STATUS_PAID]);
     }
 
     public function modelFilter()
