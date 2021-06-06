@@ -26,6 +26,15 @@ class VoucherTransformer extends TransformerBase
             'deleted_at' => isset($voucher->deleted_at) ? (string)$voucher->deleted_at : null,
         ];
 
+        $user = \Auth::getUser();
+        if ($user && $user->hasRole('admin')) {
+            $return['available_qty'] = $voucher->availableQty();
+            $return['max_redeem_qty'] = $voucher->max_redeem_qty;
+            $return['company_id'] = $voucher->company_id;
+            $return['company'] = $voucher->company ? $voucher->company->transform(CompanySingleTransformer::class) : null;
+            $return['campaign'] = $voucher->campaign;
+        }
+
         return $return;
     }
 }

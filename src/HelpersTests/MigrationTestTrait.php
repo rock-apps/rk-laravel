@@ -76,6 +76,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_virtual_unit_balance_to_users.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_last_access_at_to_users.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_android_transaction_to_subscription.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_vouchers_redeemed_model.php.stub';
 
 
         // run the up() method of that migration class
@@ -139,6 +140,7 @@ trait MigrationTestTrait
         (new \AddVirtualUnitBalanceToUsers())->up();
         (new \AddLastAccessAtToUsers())->up();
         (new \AddAndroidTransactionToSubscription())->up();
+        (new \AddVouchersRedeemedModel())->up();
 
     }
 }

@@ -28,6 +28,11 @@ class VoucherFilter extends BaseModelFilter
         return $this->where('model_id', '=', $value);
     }
 
+    public function company($value)
+    {
+        return $this->where('company_id', '=', $value);
+    }
+
     public function data($value)
     {
         return $this->where('data', '=', $value);

@@ -51,5 +51,5 @@ return [
     /*
      * The event used .
      */
-    'event_voucher_redeemed' => \BeyondCode\Vouchers\Events\VoucherRedeemed::class,
+    'event_voucher_redeemed' => \Rockapps\RkLaravel\Events\VoucherRedeemed::class,
 ];

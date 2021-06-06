@@ -66,9 +66,7 @@ class RkLaravelServiceProvider extends ServiceProvider
 
     private function publishMigration()
     {
-//            if (! class_exists('CreatePostsTable')) {
         $files = [
-
             'create_users_table',
             'alter_table_users_add_geo',
             'alter_table_users_add_pagarme',
@@ -129,17 +127,16 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_virtual_unit_balance_to_users',
             'add_last_access_at_to_users',
             'add_android_transaction_to_subscription',
+            'add_vouchers_redeemed_model',
         ];
 
         $publish = [];
-        $date = date('Y_m_d_Hi', time());
         $date = '2000_01_01_0000';
         foreach ($files as $k => $file) {
             $publish[__DIR__ . "/../database/migrations/$file.php.stub"] = database_path('migrations/' . $date . ($k < 10 ? "0$k" : $k) . '_' . $file . '.php');
         }
 
         $this->publishes($publish, 'rk-migration');
-//            }
     }
 
     /**

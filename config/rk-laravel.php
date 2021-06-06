@@ -146,6 +146,13 @@ return [
     'search' => [
         'service' => \Rockapps\RkLaravel\Services\SearchService::class,
     ],
+    'voucher' => [
+        'mask' => '****-****',
+        'separator' => '-',
+        'characters' => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ',
+        'service_code' => \Rockapps\RkLaravel\Services\VoucherCodeGenerator::class,
+        'event_redeemed' => \Rockapps\RkLaravel\Events\VoucherRedeemed::class,
+    ],
     'files_upload' => [
         'mime_types' => [
             'video/3gpp2' => '3g2',

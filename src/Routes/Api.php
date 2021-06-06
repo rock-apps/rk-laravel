@@ -336,7 +336,6 @@ class Api
         $api->get('vouchers/{id}', $class . '@show');
         $api->post('vouchers', $class . '@store');
         $api->put('vouchers/{id}', $class . '@update');
-        $api->put('vouchers/{id}/status/{status}', $class . '@changeStatus');
     }
 
     public static function plans(Router $api, $class = PlanController::class)

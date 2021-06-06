@@ -2,13 +2,12 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use Rockapps\RkLaravel\ModelFilters\VoucherFilter;
-use Rockapps\RkLaravel\Transformers\VoucherTransformer;
-use BeyondCode\Vouchers\VoucherGenerator;
 use Carbon\Carbon;
 use EloquentFilter\Filterable;
+use Rockapps\RkLaravel\ModelFilters\VoucherFilter;
+use Rockapps\RkLaravel\Services\VoucherCodeGenerator;
 use Rockapps\RkLaravel\Traits\Auditable;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Transformers\VoucherTransformer;
 
 
 /**
@@ -45,6 +44,13 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Voucher whereModelType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Voucher whereUpdatedAt($value)
  * @mixin \Eloquent
+ * @property int|null $max_redeem_qty
+ * @property int|null $company_id
+ * @property string|null $campaign
+ * @method static \Illuminate\Database\Eloquent\Builder|Voucher whereCampaign($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Voucher whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Voucher whereMaxRedeemQty($value)
+ * @property-read \Rockapps\RkLaravel\Models\Company|null $company
  */
 class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -58,7 +64,10 @@ class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'model_type',
         'code',
         'data',
-        'expires_at'
+        'expires_at',
+        'max_redeem_qty',
+        'company_id',
+        'campaign',
     ];
     /**
      * The attributes that should be mutated to dates.
@@ -69,7 +78,18 @@ class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'expires_at'
     ];
     protected $casts = [
-        'data' => 'collection'
+        'data' => 'collection',
+        'max_redeem_qty' => 'int'
+    ];
+    protected $attributes = [
+        'max_redeem_qty' => 1,
+    ];
+
+    protected $rules = [
+        'max_redeem_qty' => 'required|numeric|min:1',
+        'company_id' => 'nullable|exists:companies,id',
+        'campaign' => 'nullable',
+        'code' => 'required',
     ];
 
     public function __construct(array $attributes = [])
@@ -79,32 +99,36 @@ class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         $this->table = config('vouchers.table', 'vouchers');
     }
 
+    /**
+     * Check if code is expired.
+     *
+     * @return bool
+     */
+    public function isExpired()
+    {
+        return $this->expires_at ? Carbon::now()->gte($this->expires_at) : false;
+    }
+
+    public function availableQty()
+    {
+        $used_qty = \DB::table('user_voucher')
+            ->where('voucher_id', $this->id)
+            ->count();
+
+        return $this->max_redeem_qty - $used_qty;
+    }
+
     public function modelFilter()
     {
         return $this->provideFilter(VoucherFilter::class);
     }
 
-    public static function check(string $code)
-    {
-        $voucher = \BeyondCode\Vouchers\Models\Voucher::whereCode($code)->first();
-
-        if ($voucher === null) {
-            throw new ResourceException('Código inválido.');
-
-        }
-        if ($voucher->isExpired()) {
-            throw new ResourceException('Este código já expirou.');
-
-        }
-
-        return $voucher;
-    }
-
     public function validate(array $rules = array())
     {
-        #TODO: validar se o usuário pode equipar esse item nos archievement
         if (!$this->code) {
-            $this->code = (new VoucherGenerator())->generate();
+            /** @var VoucherCodeGenerator $service */
+            $service = config('rk-laravel.voucher.service_code', VoucherCodeGenerator::class);
+            $this->code = (new $service())->generate();
         }
         return parent::validate($rules);
     }
@@ -116,7 +140,7 @@ class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
      */
     public function users()
     {
-        return $this->belongsToMany(config('vouchers.user_model'), config('vouchers.relation_table'))->withPivot('redeemed_at');
+        return $this->belongsToMany(config('rk-laravel.user.model', User::class), 'user_voucher')->withPivot('redeemed_at');
     }
 
     /**
@@ -127,14 +151,9 @@ class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return $this->morphTo();
     }
 
-    /**
-     * Check if code is expired.
-     *
-     * @return bool
-     */
-    public function isExpired()
+    public function company()
     {
-        return $this->expires_at ? Carbon::now()->gte($this->expires_at) : false;
+        return $this->belongsTo(config('rk-laravel.company.model', \Rockapps\RkLaravel\Models\Company::class), 'company_id');
     }
 
 }
