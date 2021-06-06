@@ -148,6 +148,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     const GATEWAY_MANUAL = 'MANUAL'; // Não será cadastrado!
     const GATEWAY_METHOD_IAP_APPLE = 'IAP_APPLE';
     const GATEWAY_METHOD_IAP_GOOGLE = 'IAP_GOOGLE';
+    const GATEWAY_VOUCHER = 'VOUCHER';
     const GATEWAYS = [
         self::GATEWAY_PAGARME_CC,
         self::GATEWAY_PAGARME_BOLETO,
@@ -159,6 +160,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::GATEWAY_METHOD_IAP_APPLE,
         self::GATEWAY_METHOD_IAP_GOOGLE,
         self::GATEWAY_MANUAL,
+        self::GATEWAY_VOUCHER,
     ];
 
     const DIRECTION_INCOME = 'INCOME';

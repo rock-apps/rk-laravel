@@ -95,6 +95,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
     const MODE_SIGNUP = 'SIGNUP';
     const MODE_PURCHASE = 'PURCHASE';
     const MODE_SUBSCRIPTION_RENEW = 'SUBSCRIPTION_RENEW';
+    const MODE_VOUCHER = 'VOUCHER';
 
     public $transformer = OrderVirtualUnitTransformer::class;
     public $table = 'orders_virtual_unit';
@@ -175,6 +176,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
             self::MODE_SIGNUP,
             self::MODE_PURCHASE,
             self::MODE_SUBSCRIPTION_RENEW,
+            self::MODE_VOUCHER,
         ])];
 
         $this->total_value = $this->product->unit_value * $this->quantity;

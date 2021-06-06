@@ -26,7 +26,7 @@ class VoucherController extends ControllerBase
     {
         $vouchers = Voucher::filter($request->all())->get();
 
-        return $this->showAll($vouchers,200,VoucherTransformer::class);
+        return $this->showAll($vouchers, 200, VoucherTransformer::class);
     }
 
     /**
@@ -35,15 +35,23 @@ class VoucherController extends ControllerBase
      * @param VoucherSaveRequest $request
      * @return \Illuminate\Http\JsonResponse
      * @transformer \App\Transformers\VoucherTransformer
+     * @throws \Illuminate\Validation\ValidationException
      */
     public function store(VoucherSaveRequest $request)
     {
-        $voucher = new Voucher($request->except(['medias_upload']));
-        $voucher->save();
-//        $voucher->syncCategories($request->get('categories'));
-//        $this->addMedias($voucher, $request->get('medias_upload'));
+        $replicate = $request->get('replicate', 1);
+        $vouchers = collect();
+        for ($x = 1; $x <= $replicate; $x++) {
+            $voucher = new Voucher($request->except(['medias_upload', 'replicate']));
+            $voucher->save();
+            $vouchers->add($voucher);
+        }
 
-        return $this->showOne($voucher, 201,VoucherTransformer::class);
+        if ($vouchers->count() > 1) {
+            return $this->showAll($vouchers, 201, VoucherTransformer::class);
+        } else {
+            return $this->showOne($voucher, 201, VoucherTransformer::class);
+        }
     }
 
     /**
@@ -58,7 +66,7 @@ class VoucherController extends ControllerBase
     {
         $voucher = Voucher::filter()->findOrFail($id);
 
-        return $this->showOne($voucher, 200,VoucherTransformer::class);
+        return $this->showOne($voucher, 200, VoucherTransformer::class);
     }
 
     /**
@@ -78,7 +86,7 @@ class VoucherController extends ControllerBase
         $voucher->save();
 //        $this->addMedias($voucher, $request->get('medias_upload'));
 
-        return $this->showOne($voucher, 200,VoucherTransformer::class);
+        return $this->showOne($voucher, 200, VoucherTransformer::class);
     }
 
     /**
@@ -95,7 +103,7 @@ class VoucherController extends ControllerBase
         $user->redeemCode($code);
         $voucher = Voucher::filter()->where('code', $code)->firstOrFail();
 
-        return $this->showOne($voucher, 200,VoucherTransformer::class);
+        return $this->showOne($voucher, 200, VoucherTransformer::class);
     }
 
     /**
