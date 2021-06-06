@@ -77,6 +77,9 @@ use Rockapps\RkLaravel\Transformers\OrderVirtualUnitTransformer;
  * @property int|null $subscription_id
  * @method static \Illuminate\Database\Eloquent\Builder|OrderVirtualUnit whereSubscriptionId($value)
  * @property-read \Rockapps\RkLaravel\Models\Subscription|null $subscription
+ * @property int|null $voucher_id
+ * @property-read \Rockapps\RkLaravel\Models\Voucher|null $voucher
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderVirtualUnit whereVoucherId($value)
  */
 class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, PurchaseableInterface
 {
@@ -107,6 +110,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         'product_id' => 'int',
         'company_id' => 'int',
         'subscription_id' => 'int',
+        'voucher_id' => 'int',
         'virtual_units' => 'int'
     ];
 
@@ -118,6 +122,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         'product_id',
         'company_id',
         'subscription_id',
+        'voucher_id',
         'total_value',
         'payment_gateway',
         'mode',
@@ -132,6 +137,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         'status' => 'required|in:DRAFT,PENDING_PURCHASE,CONFIRMED_PURCHASE,CANCELED,BLOCKED_PURCHASE',
         'virtual_units' => 'required|numeric',
         'subscription_id' => 'nullable|exists:subscriptions,id',
+        'voucher_id' => 'nullable|exists:vouchers,id',
     ];
 
     protected $attributes = [
@@ -210,6 +216,10 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         return $this->belongsTo($model, 'subscription_id');
     }
 
+    public function voucher()
+    {
+        return $this->belongsTo(Voucher::class, 'voucher_id');
+    }
 
     public function modelFilter()
     {

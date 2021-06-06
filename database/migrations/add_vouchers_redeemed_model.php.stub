@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class AddVouchersRedeemedModel extends Migration
 {
@@ -18,6 +18,12 @@ class AddVouchersRedeemedModel extends Migration
             $table->integer('company_id')->nullable();
             $table->string('campaign')->nullable();
         });
+
+        \Schema::table('orders_virtual_unit', function (Blueprint $table) {
+            $table->integer('voucher_id')->unsigned()->index()->nullable();
+            $table->foreign('voucher_id')->references('id')->on('vouchers');
+        });
+
     }
 
     /**

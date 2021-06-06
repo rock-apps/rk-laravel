@@ -37,8 +37,8 @@ class VoucherFilter extends BaseModelFilter
     {
         return $this->where('data', '=', $value);
     }
-    public function expires_at($value)
+    public function expiresAt($value)
     {
-        return $this->where('expires_at', '=', $value);
+        return $this->whereDate('expires_at', '=', $value);
     }
 }

@@ -152,6 +152,7 @@ return [
         'characters' => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ',
         'service_code' => \Rockapps\RkLaravel\Services\VoucherCodeGenerator::class,
         'event_redeemed' => \Rockapps\RkLaravel\Events\VoucherRedeemed::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\VoucherTransformer::class,
     ],
     'files_upload' => [
         'mime_types' => [

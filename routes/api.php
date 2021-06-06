@@ -41,6 +41,7 @@ $api->version('v1', function (Router $api) {
             Api::subscriptions($api);
             Api::userLogged($api);
             Api::users($api);
+            Api::vouchers($api);
 
             $api->get('refresh', ['middleware' => 'rk.refresh', response()->json(['message' => 'Refreshed.'])]);
         });
@@ -65,6 +66,7 @@ $api->version('v1', function (Router $api) {
             Api::usersAdmin($api);
             Api::subscriptionsAdmin($api);
             Api::variantsAdmin($api);
+            Api::vouchersAdmin($api);
         });
 
     });
