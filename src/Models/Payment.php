@@ -236,14 +236,14 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     public function modelFilter()
     {
-        return $this->provideFilter(PaymentFilter::class);
+        return $this->provideFilter(config('rk-laravel.payment.filter', PaymentFilter::class));
     }
 
     public function validate($rules = [])
     {
         # TODO Verificar se o Parameters permite que o sistema aceite pagamento nos meios.
 
-        $rules['gateway'] =['required', 'string', Rule::in(self::GATEWAYS)];
+        $rules['gateway'] = ['required', 'string', Rule::in(self::GATEWAYS)];
 
         if ($this->creditCard && $this->creditCard->owner->id !== $this->payer->id) {
             $this->validationErrors->add('not_owner', 'Este cartão não pertence a este pagador.');
@@ -403,17 +403,17 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeBoleto($this->boleto_expiration_date, $this->boleto_instructions);
 
-                case Payment::GATEWAY_PAGARME_PIX:
+            case Payment::GATEWAY_PAGARME_PIX:
                 $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargePix($this->pix_expiration_date);
 
             case Payment::GATEWAY_BALANCE:
-                if($this->payer->getBalance() >= $this->value) {
+                if ($this->payer->getBalance() >= $this->value) {
                     $this->apply(Payment::STATUS_PAID);
                     $this->save();
                     return $this;
-                }else{
+                } else {
                     throw new ResourceException('Saldo insuficiente');
                 }
             default:
