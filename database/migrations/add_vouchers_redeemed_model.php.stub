@@ -21,7 +21,7 @@ class AddVouchersRedeemedModel extends Migration
 
         \Schema::table('orders_virtual_unit', function (Blueprint $table) {
             $table->integer('voucher_id')->unsigned()->index()->nullable();
-            $table->foreign('voucher_id')->references('id')->on('vouchers');
+//            $table->foreign('voucher_id')->references('id')->on('vouchers');
         });
 
     }
