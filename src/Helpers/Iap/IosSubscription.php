@@ -128,6 +128,7 @@ class IosSubscription
         /**
          * Algumas assinaturas não vem no iap_receipt id
          * então é melhor não realizar essa busca final
+         *
          */
         $new_subscription = Subscription::whereAppleTransactionId($apple_transaction_id)->first();
         if ($new_subscription) {
