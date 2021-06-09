@@ -2,9 +2,6 @@
 
 namespace Rockapps\RkLaravel\Traits\States;
 
-use Rockapps\RkLaravel\Events\OrderVirtualUnitApproved;
-use Rockapps\RkLaravel\Events\OrderVirtualUnitCanceled;
-use Rockapps\RkLaravel\Events\OrderVirtualUnitPending;
 use Rockapps\RkLaravel\Models\Order;
 use Rockapps\RkLaravel\Models\OrderVirtualUnit;
 use Rockapps\RkLaravel\Models\Payment;
@@ -30,7 +27,7 @@ trait OrderVirtualUnitStateTrait
                 'to' => OrderVirtualUnit::STATUS_PENDING_PURCHASE,
             ],
             OrderVirtualUnit::STATUS_CONFIRMED_PURCHASE => [ // Confirmou o pagamento - a transição vem do objeto payment
-                'from' => [OrderVirtualUnit::STATUS_PENDING_PURCHASE],
+                'from' => [OrderVirtualUnit::STATUS_CONFIRMED_PURCHASE, OrderVirtualUnit::STATUS_PENDING_PURCHASE],
                 'to' => OrderVirtualUnit::STATUS_CONFIRMED_PURCHASE,
             ],
             OrderVirtualUnit::STATUS_BLOCKED_PURCHASE => [
