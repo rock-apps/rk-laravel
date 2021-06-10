@@ -61,6 +61,7 @@ return [
         'pgm_receiver_transfer_enabled' => true,
         'pgm_receiver_transfer_day' => 5,
         'transformer' => \Rockapps\RkLaravel\Transformers\BankTransferTransformer::class,
+        'service' => \Rockapps\RkLaravel\Services\BankTransferService::class,
     ],
     'configuration' => [
         'service' => \Rockapps\RkLaravel\Services\ConfigurationService::class,

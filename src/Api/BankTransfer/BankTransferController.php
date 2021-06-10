@@ -10,6 +10,7 @@ use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeRecipient;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Services\BankTransferService;
 use Rockapps\RkLaravel\Transformers\BankTransferTransformer;
 
 /**
@@ -100,6 +101,12 @@ class BankTransferController extends ControllerBase
             $bankTransfer->fee = 0;
             $bankTransfer->type = BankTransfer::TYPE_NEW;
             $bankTransfer->value = $request->get('value');
+
+            /** @var BankTransferService $service */
+            $service = config('rk-laravel.bank_transfer.service', BankTransferService::class);
+            if ($service) {
+                $bankTransfer = $service::validate($bankTransfer);
+            }
         }
 
         $bankTransfer->save();
