@@ -86,7 +86,8 @@ class AuthController extends ControllerBase
         } catch (JWTException $e) {
             throw new HttpException(500, $e->getMessage());
         }
-        $user = User::whereEmail($credentials['email'])->firstOrFail();
+        $user_class = config('rk-laravel.user.model', User::class);
+        $user = ($user_class)::whereEmail($credentials['email'])->firstOrFail();
 
         if ($user->isSuspended()) {
             throw new AccessDeniedHttpException(__('auth.suspended'));
