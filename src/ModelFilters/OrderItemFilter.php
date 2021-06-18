@@ -33,6 +33,11 @@ class OrderItemFilter extends BaseModelFilter
         }
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function company($value)
     {
         return $this->where('company_id', $value);

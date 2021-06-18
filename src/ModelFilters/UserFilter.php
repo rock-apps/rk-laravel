@@ -46,4 +46,9 @@ class UserFilter extends BaseModelFilter
             $query->whereIn('name', $roles);
         });
     }
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
 }

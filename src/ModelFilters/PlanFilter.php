@@ -29,6 +29,11 @@ class PlanFilter extends BaseModelFilter
         }
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function name($value)
     {
         return $this->where(function ($q) use ($value) {

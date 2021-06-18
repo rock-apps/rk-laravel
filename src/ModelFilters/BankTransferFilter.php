@@ -36,6 +36,11 @@ class BankTransferFilter extends BaseModelFilter
         }
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function transfered($owner_id)
     {
         return $this->where('transfered_id', $owner_id);

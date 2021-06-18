@@ -24,6 +24,11 @@ class CommentFilter extends BaseModelFilter
         }
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function includeTrashed($value)
     {
         return $this->withTrashed();

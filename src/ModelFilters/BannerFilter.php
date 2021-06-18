@@ -13,6 +13,11 @@ class BannerFilter extends ModelFilter
     {
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function object($relate_id)
     {
         return $this->where('object_id', $relate_id);

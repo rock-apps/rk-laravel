@@ -18,6 +18,11 @@ class RoleFilter extends BaseModelFilter
         });
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function description($value)
     {
         return $this->where('description', 'LIKE', "%$value%");

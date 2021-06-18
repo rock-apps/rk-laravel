@@ -37,6 +37,11 @@ class CompanyFilter extends BaseModelFilter
 
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function category($value)
     {
         return $this->whereHas('categories', function (Builder $query) use ($value) {

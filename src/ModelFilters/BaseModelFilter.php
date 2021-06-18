@@ -33,6 +33,11 @@ class BaseModelFilter extends ModelFilter
 
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
 //    public function length($value)
     public function limit($value)
     {

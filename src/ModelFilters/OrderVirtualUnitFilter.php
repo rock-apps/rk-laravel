@@ -23,6 +23,11 @@ class OrderVirtualUnitFilter extends \Rockapps\RkLaravel\ModelFilters\BaseModelF
         return $this->where('user_id', 0);
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function description($value)
     {
         return $this->where('description', 'LIKE', "%$value%");

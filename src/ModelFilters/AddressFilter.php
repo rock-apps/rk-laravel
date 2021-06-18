@@ -32,6 +32,11 @@ class AddressFilter extends BaseModelFilter
         }
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function relate($relate_id)
     {
         return $this->where('related_id', $relate_id);

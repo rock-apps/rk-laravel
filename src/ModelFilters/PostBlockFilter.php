@@ -19,6 +19,11 @@ class PostBlockFilter extends BaseModelFilter
 
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function isActive($value)
     {
         return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));

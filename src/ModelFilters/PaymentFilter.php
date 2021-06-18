@@ -29,6 +29,11 @@ class PaymentFilter extends BaseModelFilter
         }
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function status($value)
     {
         return $this->whereIn('status', explode(',', $value));

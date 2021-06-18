@@ -15,11 +15,15 @@ class PushNotificationFilter extends BaseModelFilter
     {
         /** @var User $user */
         $user = \Auth::getUser();
-        if ($user->hasRole('admin')) {
-            $this->withTrashed();
-        }
+//        if ($user->hasRole('admin')) {
+//            $this->withTrashed();
+//        }
     }
 
+    public function title($value)
+    {
+        return $this->where('title', 'LIKE', "%$value%");
+    }
     public function objectType($value)
     {
         return $this->where('object_type', $value);

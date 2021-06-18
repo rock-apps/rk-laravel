@@ -12,4 +12,9 @@ class ParameterFilter extends BaseModelFilter
             ->orWhere('description', 'LIKE', "%$value%");
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
 }

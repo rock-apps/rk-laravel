@@ -16,6 +16,11 @@ class VariantFilter extends \Rockapps\RkLaravel\ModelFilters\BaseModelFilter
         return $this;
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function name($value)
     {
         return $this->where('name', 'like', "%{$value}%");

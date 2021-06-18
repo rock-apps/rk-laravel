@@ -37,6 +37,11 @@ class ProductFilter extends BaseModelFilter
         return $this;
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function active($value)
     {
         return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));

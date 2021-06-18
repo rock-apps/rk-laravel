@@ -12,6 +12,11 @@ class PostFilter extends BaseModelFilter
 
     }
 
+    public function id($value)
+    {
+        return $this->where('id', $value);
+    }
+
     public function status($value)
     {
         return $this->where('status', $value);
