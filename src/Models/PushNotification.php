@@ -131,6 +131,23 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
         return $this->provideFilter(PushNotificationFilter::class);
     }
 
+    public function pushMessagesTotalCount()
+    {
+        return $this->hasMany(PushMessage::class, 'push_notification_id', 'id')->count();
+    }
+    public function pushMessagesTotalSuccess()
+    {
+        return $this->pushMessages()->where('status',PushMessage::STATUS_SUCCESS)->count();
+    }
+    public function pushMessagesTotalError()
+    {
+        return $this->pushMessages()->where('status',PushMessage::STATUS_ERROR)->count();
+    }
+    public function pushMessagesTotalWaiting()
+    {
+        return $this->pushMessages()->where('status',PushMessage::STATUS_WAITING)->count();
+    }
+
     public function pushMessages()
     {
         return $this->hasMany(PushMessage::class, 'push_notification_id', 'id');

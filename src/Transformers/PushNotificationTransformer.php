@@ -15,6 +15,10 @@ class PushNotificationTransformer extends TransformerAbstract
      */
     public function transform(PushNotification $pushNotification)
     {
+        $success = $pushNotification->pushMessagesTotalSuccess();
+        $total = $pushNotification->pushMessagesTotalCount();
+        $perc = is_numeric($total) ? ($success / $total) : 0;
+
         return [
             'id' => (int)$pushNotification->id,
             'status' => (string)$pushNotification->status,
@@ -26,6 +30,12 @@ class PushNotificationTransformer extends TransformerAbstract
             'body' => (string)$pushNotification->body,
             'object_id' => (int)$pushNotification->object_id,
             'object_type' => (string)$pushNotification->object_type,
+            '_next_states' => $pushNotification->getNextStates(),
+            '_total_count' => $pushNotification->pushMessagesTotalCount(),
+            '_total_error' => $pushNotification->pushMessagesTotalError(),
+            '_total_success' => $success,
+            '_total_waiting' => $pushNotification->pushMessagesTotalWaiting(),
+            '_total_perc' => $perc,
 
             'created_at' => (string)$pushNotification->created_at,
             'updated_at' => (string)$pushNotification->updated_at,

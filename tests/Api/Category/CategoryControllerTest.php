@@ -54,6 +54,11 @@ class CategoryControllerTest extends RequestTestCase
 
         $this->assertCount(2, $json['data']);
         $this->assertCount(5, Category::all());
+
+        $response = $this->callIndexByUri($this->user, 200, 'v1/categories', ['id' => Category::first()->id],1);
+
+        $json = $response->decodeResponseJson();
+
     }
 
     public function testGetCategoriesTypes()

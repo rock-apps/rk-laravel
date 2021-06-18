@@ -41,6 +41,7 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertGreaterThan(0, $payment->value);
         $this->assertFalse($payment->isPaid());
 
+
     }
 
     /** @test */

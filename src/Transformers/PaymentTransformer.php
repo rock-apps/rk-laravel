@@ -39,6 +39,7 @@ class PaymentTransformer extends TransformerAbstract
             'direction' => (string)$payment->direction,
             'value' => (float)$payment->value,
             'payer' => null,
+            '_next_states' => $payment->getNextStates(),
             'credit_card' => $payment->creditCard ? $payment->creditCard->transform(CreditCardTransformer::class) : null,
             'product' => $payment->product ? $payment->product->transform(ProductSingleTransformer::class) : null,
             'product_id' => $payment->product_id,

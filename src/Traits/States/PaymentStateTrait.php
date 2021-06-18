@@ -9,7 +9,6 @@ use Rockapps\RkLaravel\Models\Payment;
 
 trait PaymentStateTrait
 {
-
     public static $state_machine = [
         // class of your domain object
         'class' => Payment::class,
@@ -79,6 +78,44 @@ trait PaymentStateTrait
             ],
         ],
     ];
+
+    public function getNextStates()
+    {
+        $transitions = collect(self::$state_machine['transitions']);
+
+        $next_states = [];
+        foreach ($transitions as $transition => $values) {
+
+            if (in_array($this->status, $values['from'])) {
+                $label = null;
+                switch ($values['to']) {
+//                    case Payment::STATUS_NOT_STARTED:
+//                    case Payment::STATUS_WAITING_PAYMENT:
+//                    case Payment::STATUS_PROCESSING:
+//                    case Payment::STATUS_AUTHORIZED:
+//                    case Payment::STATUS_PENDING_REFUND:
+//                    case Payment::STATUS_REFUSED:
+                    case Payment::STATUS_PAID:
+                        $label = 'Confirmar pagamento';
+                        break;
+                    case Payment::STATUS_REFUNDED:
+                        $label = 'Estornar pagamento';
+                        break;
+                    case Payment::STATUS_CANCELED:
+                        $label = 'Cancelar pagamento';
+                        break;
+                }
+                if ($label) {
+                    $next_states[] = [
+                        'state' => $values['to'],
+                        'label' => $label,
+                    ];
+                }
+            }
+        }
+
+        return $next_states;
+    }
 
     public function WAITING_PAYMENT()
     {

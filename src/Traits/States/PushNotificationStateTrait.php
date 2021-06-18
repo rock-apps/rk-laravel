@@ -51,6 +51,34 @@ trait PushNotificationStateTrait
         ],
     ];
 
+    public function getNextStates()
+    {
+        $transitions = collect(self::$state_machine['transitions']);
+
+        $next_states = [];
+        foreach ($transitions as $transition => $values) {
+
+            if (in_array($this->status, $values['from'])) {
+                $label = null;
+                switch ($values['to']) {
+//                    case PushNotification::STATUS_FINISHED:
+//                    case PushNotification::STATUS_SCHEDULED:
+                    case PushNotification::STATUS_SENDING:
+                        $label = 'Enviar push notification';
+                        break;
+                }
+                if ($label) {
+                    $next_states[] = [
+                        'state' => $values['to'],
+                        'label' => $label,
+                    ];
+                }
+            }
+        }
+
+        return $next_states;
+    }
+
     public function SENDING()
     {
         $this->started_at = now();
