@@ -17,7 +17,7 @@ class PushNotificationTransformer extends TransformerAbstract
     {
         $success = $pushNotification->pushMessagesTotalSuccess();
         $total = $pushNotification->pushMessagesTotalCount();
-        $perc = is_numeric($total) ? ($success / $total) : 0;
+        $perc = $total ? ($success / $total) : 0;
 
         return [
             'id' => (int)$pushNotification->id,
