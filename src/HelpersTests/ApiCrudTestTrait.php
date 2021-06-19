@@ -58,15 +58,16 @@ trait ApiCrudTestTrait
      * @param int $status_code
      * @param string $querystring
      * @param null $expected_count
+     * @param bool $force_dump
      * @return TestResponse
      */
-    public function callIndex($user = null, $status_code = 200, $querystring = null, $expected_count = null)
+    public function callIndex($user = null, $status_code = 200, $querystring = null, $expected_count = null, $force_dump = false)
     {
         if ($querystring) $querystring = '?' . http_build_query($querystring);
         $uri = "v1/{$this->endpoint}{$querystring}";
         $response = $this->jsonUser('GET', $uri, [], $user);
         $json = $response->decodeResponseJson();
-        $this->analyzeJson($response, $status_code === 200);
+        $this->analyzeJson($response, $force_dump);
 
         $response->assertStatus($status_code);
 
@@ -123,10 +124,11 @@ trait ApiCrudTestTrait
      *
      * @param User|null $user
      * @param int $status_code
+     * @param bool $force_dump
      * @return TestResponse
      * @throws Exception
      */
-    public function callShow($user = null, $status_code = 200)
+    public function callShow($user = null, $status_code = 200, $force_dump = false)
     {
         //parent::setUp();
         // Create a test shop with filled out fields
@@ -137,7 +139,7 @@ trait ApiCrudTestTrait
         // Delete the test shop
         $model->delete();
         $json = $response->decodeResponseJson();
-        $this->analyzeJson($response, $status_code === 200);
+        $this->analyzeJson($response, $force_dump);
         $response->assertStatus($status_code);
 //        $response->assertJson([
 //            'data' => true
@@ -243,9 +245,10 @@ trait ApiCrudTestTrait
      * @param int $status_code
      * @param array $data
      * @param bool $dont_destroy
+     * @param bool $force_dump
      * @return TestResponse
      */
-    public function callUpdate($user = null, $status_code = 200, $data = [], $dont_destroy = false)
+    public function callUpdate($user = null, $status_code = 200, $data = [], $dont_destroy = false, $force_dump = false)
     {
         //parent::setUp();
         $model = $this->createModel();
@@ -263,7 +266,7 @@ trait ApiCrudTestTrait
             ($this->model)::destroy($model['id']);
         }
         $json = $response->decodeResponseJson();
-        $this->analyzeJson($response, $status_code === 200);
+        $this->analyzeJson($response, $force_dump);
         $response->assertStatus($status_code);
 
         if ($status_code === 200) {
@@ -280,15 +283,16 @@ trait ApiCrudTestTrait
      *
      * @param User|null $user
      * @param int $status_code
+     * @param bool $force_dump
      * @return TestResponse
      */
-    public function callDestroy($user = null, $status_code = 200)
+    public function callDestroy($user = null, $status_code = 200, $force_dump = false)
     {
         //parent::setUp();
         $model = $this->createModel();
         $response = $this->jsonUser('DELETE', "v1/{$this->endpoint}/{$model->id}", [], $user);
         $json = $response->decodeResponseJson();
-        $this->analyzeJson($response, $status_code === 200);
+        $this->analyzeJson($response, $force_dump);
         $response->assertStatus($status_code);
         return $response;
     }
