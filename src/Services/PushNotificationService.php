@@ -10,7 +10,7 @@ class PushNotificationService
     public static function destinations()
     {
         return collect([
-            ['key' => 'USERS_ALL', 'label' => 'Todos os Usuários'],
+            ['id' => 1, 'key' => 'USERS_ALL', 'label' => 'Todos os Usuários'],
         ]);
     }
 
