@@ -84,7 +84,7 @@ class PermissionControllerTest extends RequestTestCase
         $this->callUpdateByUri($this->user_admin, 422, "v1/permissions/{$permission->id}", $permission->toArray())
             ->assertJsonFragment(['message' => 'Esta permissão é protegida']);
 
-        $permission = Permission::firstOrCreate([
+        $permission = Permission::create([
             'name' => 'TESTE',
             'system' => false,
             'display_name' => "Administrador",
@@ -96,7 +96,6 @@ class PermissionControllerTest extends RequestTestCase
         $this->callUpdateByUri($this->user_admin, 200, "v1/permissions/{$permission->id}", $data)
             ->assertJsonFragment(['display_name' => 'ABCDEF']);
 
-        $this->assertDatabaseHas('permissions', $data);
     }
 
     public function testDestroyPermission()

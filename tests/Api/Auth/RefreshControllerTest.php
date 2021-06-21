@@ -45,6 +45,6 @@ class RefreshControllerTest extends RequestTestCase
             'Authorization' => 'Bearer Wrong'
         ]);
 
-        $response->assertStatus(500);
+        $response->assertStatus(401);
     }
 }

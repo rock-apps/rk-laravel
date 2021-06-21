@@ -78,7 +78,8 @@ class UserMeControllerTest extends RequestTestCase
         ];
 
         $this->callUpdateByUri($this->user, 403, 'v1/user/me', array_merge($data, ['password' => 'secretnovo']))
-            ->assertJsonFragment(["message" => "User is suspended. Please, contact our support."]);
+//            ->assertJsonFragment(["message" => "User is suspended. Please, contact our support."]);
+            ->assertJsonFragment(["message" => "O usuário está em análise. Entre em contato com nosso suporte."]);
 
     }
 
