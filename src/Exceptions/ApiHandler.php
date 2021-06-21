@@ -87,8 +87,8 @@ class ApiHandler extends DingoHandler
 
     private function processException($exception)
     {
-        parent::handle($exception);
         captureException($exception);
+        parent::handle($exception);
     }
 
 }
