@@ -29,7 +29,7 @@ class PushNotificationController extends ControllerBase
     public function destinations()
     {
         /** @var PushNotificationService $service */
-        $service = config('rk-laravel.push_notification.service.service', PushNotificationService::class);
+        $service = config('rk-laravel.push_notification.service', PushNotificationService::class);
 
         return $this->showData($service::destinations(), 200);
     }
