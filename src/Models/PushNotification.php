@@ -114,7 +114,7 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
     public function validate(array $rules = array())
     {
         /** @var PushNotificationService $service */
-        $service = config('rk-laravel.push_notification.service.service', PushNotificationService::class);
+        $service = config('rk-laravel.push_notification.service', PushNotificationService::class);
 
         $valid = $service::destinations()->filter(function($destination){
             return $this->destination === $destination['key'];
