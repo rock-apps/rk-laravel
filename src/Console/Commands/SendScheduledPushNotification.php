@@ -41,16 +41,16 @@ class SendScheduledPushNotification extends Command
     public function handle()
     {
         DB::beginTransaction();
-        $now = now()->format('Y-m-d H:i:s');
         $pns = PushNotification::query()
             ->where('status', PushNotification::STATUS_SCHEDULED)
-            ->whereDate('scheduled_at', '<=', $now)
             ->whereNull('deleted_at')
             ->get();
 
         foreach ($pns as $push_notification) {
-            $push_notification->apply(PushNotification::STATUS_SENDING);
-            $push_notification->save();
+            if ($push_notification->scheduled_at->isPast()) {
+                $push_notification->apply(PushNotification::STATUS_SENDING);
+                $push_notification->save();
+            }
         }
         DB::commit();
 
