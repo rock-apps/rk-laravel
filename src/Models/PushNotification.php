@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\ModelFilters\PushNotificationFilter;
@@ -67,6 +68,7 @@ use Rockapps\RkLaravel\Traits\States\PushNotificationStateTrait;
  * @property-read int|null $state_history_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
+ * @method static Builder|PushNotification isPast()
  */
 class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -151,6 +153,20 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
     public function pushMessages()
     {
         return $this->hasMany(PushMessage::class, 'push_notification_id', 'id');
+    }
+
+
+    /**
+     * Filtering past pushes
+     *
+     * @param Builder $query
+     * @return Builder
+     * @noinspection PhpUnused
+     */
+    public function scopeIsPast($query)
+    {
+        $now = now()->format('Y-m-d H:i:s');
+        return $query->where('scheduled_at', '<=', $now);
     }
 
     protected function getGraph()
