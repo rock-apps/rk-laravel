@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use Carbon\Carbon;
 use EloquentFilter\Filterable;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\ModelFilters\VoucherFilter;
 use Rockapps\RkLaravel\Services\VoucherCodeGenerator;
 use Rockapps\RkLaravel\Traits\Auditable;
@@ -129,6 +130,10 @@ class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             /** @var VoucherCodeGenerator $service */
             $service = config('rk-laravel.voucher.service_code', VoucherCodeGenerator::class);
             $this->code = (new $service())->generate();
+        } else {
+            if (self::whereCode($this->code)->where('id', '<>', $this->id)->count()) {
+                throw new ResourceException('Este código já está sendo utilizado');
+            }
         }
         return parent::validate($rules);
     }

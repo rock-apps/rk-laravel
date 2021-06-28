@@ -25,7 +25,7 @@ class VoucherSaveRequest extends \Rockapps\RkLaravel\Api\RequestBase
     public function rules()
     {
         return [
-            'code' => 'nullable|unique:vouchers,code|string',
+            'code' => 'nullable|string',
             'model_type' => 'required|string',
             'model_id' => 'required|integer',
             'data' => 'nullable|string',

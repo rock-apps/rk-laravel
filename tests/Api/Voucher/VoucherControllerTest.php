@@ -119,21 +119,48 @@ class VoucherControllerTest extends RequestTestCase
 
         $this->callUpdateByUri($this->user_admin, 200, '/v1/vouchers/' . $voucher->id, [
             'max_redeem_qty' => 10,
-            'code' => 'ABC',
+            'code' => $voucher->code,
+//            'code' => 'ABC',
             'model_type' => Product::class,
             'model_id' => $product->id,
         ])->assertJsonFragment([
             'max_redeem_qty' => 10,
-            'code' => 'ABC',
+            'code' => $voucher->code,
             'model_type' => Product::class,
             'model_id' => $product->id,
         ]);
 
         $this->assertDatabaseHas('vouchers', ['id' => $voucher->id,
             'max_redeem_qty' => 10,
-            'code' => 'ABC',
+            'code' => $voucher->code,
             'model_type' => Product::class,
             'model_id' => $product->id,
+        ]);
+
+
+        // Testar código único
+        $voucher2 = factory(Voucher::class)->create([
+            'max_redeem_qty' => 10,
+            'model_type' => Product::class,
+            'model_id' => $product->id,
+        ]);
+        $this->callUpdateByUri($this->user_admin, 422, '/v1/vouchers/' . $voucher2->id, [
+            'code' => $voucher->code,
+            'max_redeem_qty' => 10,
+            'model_type' => Product::class,
+            'model_id' => $product->id,
+        ])->assertJsonFragment([
+            'message' => 'Este código já está sendo utilizado'
+        ]);
+
+        // Testar alteração de código com sucesso
+        $this->callUpdateByUri($this->user_admin, 200, '/v1/vouchers/' . $voucher2->id, [
+            'code' => 'AAAA-1234',
+            'max_redeem_qty' => 10,
+            'model_type' => Product::class,
+            'model_id' => $product->id,
+        ])->assertJsonFragment([
+            'message' => 'Este código já está sendo utilizado'
         ]);
     }
 
