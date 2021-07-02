@@ -16,9 +16,15 @@ class Sentry
         self::addContent($data);
 
         if (!$severity) {
-            return $hub->captureMessage($message, Severity::DEBUG());
+            $severity = Severity::DEBUG();
         }
-        return $hub->captureMessage($message, $severity);
+
+        $envs = config('rk-laravel.sentry.log_environments', ['production', 'homolog']);
+        if (in_array(env('APP_ENV'), $envs)) {
+            return $hub->captureMessage($message, $severity);
+        }
+
+        return null;
     }
 
     public static function addContent($data)

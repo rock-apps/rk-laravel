@@ -17,6 +17,7 @@ return [
         'log_pagarme_webhook' => true,
         'log_all_request' => false,
         'log_user_token' => false,
+        'log_environments' => ['production', 'homolog'],
     ],
     'cache' => [
         'parameters' => ['ttl' => 60]
