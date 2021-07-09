@@ -164,6 +164,8 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'value',
         'apple_product_id',
         'google_product_id',
+        'active_ios',
+        'active_android',
         'code',
         'name',
         'gateway',
