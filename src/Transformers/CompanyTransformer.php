@@ -2,12 +2,9 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
+use Rockapps\RkLaravel\Models\Category;
 use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\Product;
-use Rockapps\RkLaravel\Models\Category;
-use Rockapps\RkLaravel\Transformers\AddressTransformer;
-use Rockapps\RkLaravel\Transformers\CategoryTransformer;
-use Rockapps\RkLaravel\Transformers\TransformerBase;
 
 class CompanyTransformer extends TransformerBase
 {
@@ -19,11 +16,15 @@ class CompanyTransformer extends TransformerBase
      */
     public function transform(Company $company)
     {
+        $user_transform = config('rk-laravel.user.transformer_sigle', UserSingleTransformer::class);
         return [
             'id' => (int)$company->id,
             'name' => (string)$company->name,
             'headline' => (string)$company->headline,
             'suspended' => (bool)$company->suspended,
+            'document' => (string)$company->document,
+            'cnpj' => (string)$company->cnpj,
+            'email' => (string)$company->email,
             'active' => (bool)$company->active,
             'rating' => (float)$company->calculateRating(),
             'rating_count' => (int)$company->countRating(),
@@ -32,6 +33,9 @@ class CompanyTransformer extends TransformerBase
             'deliver_value' => (float)$company->deliver_value,
             'deliver_estimate_time' => (int)$company->deliver_estimate_time,
             'deliver_max_range' => (int)$company->deliver_max_range,
+
+            'responsible_id' => (int)$company->responsible_id,
+            'responsible' => $company->responsible ? $company->responsible->transform($user_transform) : [],
 
             'categories' => $company->categories->map(function (Category $cat) {
                 return $cat->transform(CategoryTransformer::class);
