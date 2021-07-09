@@ -2,10 +2,9 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use EloquentFilter\ModelFilter;
 use Illuminate\Database\Eloquent\Builder;
 
-class BannerFilter extends ModelFilter
+class BannerFilter extends BaseModelFilter
 {
     public $relations = [];
 
