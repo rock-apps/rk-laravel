@@ -40,6 +40,21 @@ class BankAccountFilter extends BaseModelFilter
         return $this->where('id', $value);
     }
 
+    public function type($value)
+    {
+        return $this->where('type', $value);
+    }
+
+    public function gateway($value)
+    {
+        return $this->where('gateway', $value);
+    }
+
+    public function bankCode($value)
+    {
+        return $this->where('bank_code', $value);
+    }
+
     public function owner($owner_id)
     {
         return $this->where('owner_id', $owner_id);

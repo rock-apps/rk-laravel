@@ -39,17 +39,36 @@ class BankAccountControllerTest extends RequestTestCase
             'owner_id' => $this->user->id,
         ]);
 
+        $type = BankAccount::TYPE_CONTA_CORRENTE;
+        $gateway = BankAccount::GATEWAY_MANUAL;
+        $code = \Rockapps\RkLaravel\Models\BankAccount::bankList()->random()['value'];
+
         $this->callStoreByUri($bank->owner, 201, 'v1/bank-accounts', [
-            'bank_code' => \Rockapps\RkLaravel\Models\BankAccount::bankList()->random()['value'],
+            'bank_code' => $code,
             'agencia' => 1234,
             'agencia_dv' => 1,
             'conta' => 1234,
             'conta_dv' => 1,
             'document_number' => Gerador::CPF(),
             'legal_name' => $this->faker->name,
-            'type' => $this->faker->randomElement(\Rockapps\RkLaravel\Models\BankAccount::TYPES),
+            'type' => BankAccount::TYPE_CONTA_CORRENTE,
+            'gateway' => $gateway,
         ]);
 
+        $this->callIndexByUri($bank->owner, 200, 'v1/bank-accounts', [
+            'type' => $type,
+            'gateway' => $gateway,
+            'code' => $code,
+        ], 1);
+        $this->callIndexByUri($bank->owner, 200, 'v1/bank-accounts', [
+            'type' => BankAccount::TYPE_CONTA_CORRENTE_CONJUNTA,
+        ], 0);
+        $this->callIndexByUri($bank->owner, 200, 'v1/bank-accounts', [
+            'gateway' => BankAccount::TYPE_CONTA_CORRENTE_CONJUNTA,
+        ], 0);
+        $this->callIndexByUri($bank->owner, 200, 'v1/bank-accounts', [
+            'code' => '9999999'
+        ], 0);
         $response = $this->callIndexByUri($bank->owner, 200, 'v1/bank-accounts', [
             'page' => 1,
             'per_page' => 2
@@ -88,6 +107,7 @@ class BankAccountControllerTest extends RequestTestCase
         $this->assertCount(1, $json['data']);
         $this->assertCount(2, BankAccount::all());
     }
+
     public function testCreateBankAccount()
     {
         $code = 237; // Bradesco
