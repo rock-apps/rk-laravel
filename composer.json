@@ -46,7 +46,7 @@
         "pagarme/pagarme-php": "4.0.4",
         "pragmarx/health": "^1.0",
         "qcod/laravel-gamify": "^1.0",
-        "sentry/sentry-laravel": "^1.0",
+        "sentry/sentry-laravel": "^2.6",
         "spatie/laravel-backup": "^6.8",
         "spatie/laravel-fractal": "^5.3",
         "spatie/laravel-medialibrary": "^7.19",

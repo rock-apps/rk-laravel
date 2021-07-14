@@ -58,7 +58,7 @@ class BankAccountControllerTest extends RequestTestCase
         $this->callIndexByUri($bank->owner, 200, 'v1/bank-accounts', [
             'type' => $type,
             'gateway' => $gateway,
-            'code' => $code,
+            'bank_code' => $code,
         ], 1);
         $this->callIndexByUri($bank->owner, 200, 'v1/bank-accounts', [
             'type' => BankAccount::TYPE_CONTA_CORRENTE_CONJUNTA,
