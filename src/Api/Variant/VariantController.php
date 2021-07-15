@@ -39,7 +39,8 @@ class VariantController extends ControllerBase
     {
         \DB::beginTransaction();
         $variant = Variant::create($request->except(['image_upload']));
-        $variant->image = $this->addMedia($variant, $request->get('image_upload'));
+        if ($request->has('image_upload'))
+            $variant->image = $this->addMedia($variant, $request->get('image_upload'));
         $variant->save();
         \DB::commit();
         return $this->showOne($variant, 201, VariantTransformer::class);
@@ -73,7 +74,8 @@ class VariantController extends ControllerBase
         $variant = Variant::filter()->findOrFail($id);
         $variant->fill($request->except(['image_upload']));
         $variant->save();
-        $variant->image = $this->addMedia($variant, $request->get('image_upload'));
+        if ($request->has('image_upload'))
+            $variant->image = $this->addMedia($variant, $request->get('image_upload'));
         $variant->save();
         \DB::commit();
         return $this->showOne($variant, 200, VariantTransformer::class);

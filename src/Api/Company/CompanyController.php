@@ -52,7 +52,8 @@ class CompanyController extends ControllerBase
         $company->fill($request->except(['medias_upload', 'logo_upload']));
         $company->save();
 
-        $company->logo = $this->addMedia($company, $request->get('logo_upload'));
+        if ($request->has('logo_upload'))
+            $company->logo = $this->addMedia($company, $request->get('logo_upload'));
         $company->save();
 
         DB::commit();
@@ -93,7 +94,8 @@ class CompanyController extends ControllerBase
 
         $company->fill($request->except(['medias_upload', 'logo_upload']));
 
-        $company->logo = $this->addMedia($company, $request->get('logo_upload'));
+        if ($request->has('logo_upload'))
+            $company->logo = $this->addMedia($company, $request->get('logo_upload'));
         $company->save();
         $this->addMedias($company, $request->get('medias_upload'));
 

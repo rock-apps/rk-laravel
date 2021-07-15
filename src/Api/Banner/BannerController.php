@@ -6,7 +6,6 @@ namespace Rockapps\RkLaravel\Api\Banner;
 use DB;
 use Illuminate\Http\Request;
 use Rockapps\RkLaravel\Api\ControllerBase;
-use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\Banner;
 use Rockapps\RkLaravel\Transformers\BannerTransformer;
 
@@ -51,7 +50,9 @@ class BannerController extends ControllerBase
         $banner->fill($request->except(['medias_upload', 'image_upload']));
         $banner->save();
 
-        $banner->image = $this->addMedia($banner, $request->get('image_upload'));
+        if ($request->has('image_upload'))
+            $banner->image = $this->addMedia($banner, $request->get('image_upload'));
+
         $banner->save();
 
         DB::commit();
@@ -92,7 +93,9 @@ class BannerController extends ControllerBase
 
         $banner->fill($request->except(['medias_upload', 'image_upload']));
 
-        $banner->image = $this->addMedia($banner, $request->get('image_upload'));
+        if ($request->has('image_upload'))
+            $banner->image = $this->addMedia($banner, $request->get('image_upload'));
+
         $banner->save();
         $this->addMedias($banner, $request->get('medias_upload'));
 

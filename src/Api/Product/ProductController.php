@@ -51,7 +51,8 @@ class ProductController extends ControllerBase
         $product->save();
         $this->syncVariants($product->variants(), $request->get('variants'), $class);
         $this->addMedias($product, $request->get('medias_upload'));
-        $product->image = $this->addMedia($product, $request->get('image_upload'));
+        if ($request->has('image_upload'))
+            $product->image = $this->addMedia($product, $request->get('image_upload'));
         $product->save();
 
         DB::commit();
@@ -93,10 +94,12 @@ class ProductController extends ControllerBase
 
         $product->fill($request->except(['medias_upload', 'image_upload', 'variants']));
 
-        $product->image = $this->addMedia($product, $request->get('image_upload'));
+        if ($request->has('image_upload'))
+            $product->image = $this->addMedia($product, $request->get('image_upload'));
         $product->save();
         $this->addMedias($product, $request->get('medias_upload'));
-        $product->image = $this->addMedia($product, $request->get('image_upload'));
+        if ($request->has('image_upload'))
+            $product->image = $this->addMedia($product, $request->get('image_upload'));
         $product->save();
         $this->syncVariants($product->variants(), $request->get('variants'), $class);
         $product->save();
