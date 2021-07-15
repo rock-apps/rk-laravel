@@ -106,7 +106,10 @@ class ControllerBase extends BaseController
 
         if (is_numeric($items->first())) {
 
-            \DB::table('object_variants')->where('object_type', '=', $object_type)->delete();
+            \DB::table('object_variants')
+                ->where('object_type', '=', $object_type)
+                ->where('object_id', '=', $object_relation->getParent()->id)
+                ->delete();
             foreach ($items as $item) {
                 $object_relation->attach($item, ['object_type' => $object_type]);
             }
