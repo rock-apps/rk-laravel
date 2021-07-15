@@ -57,7 +57,7 @@ class ProductControllerTest extends RequestTestCase
             'variants' => [$variant->id]
         ];
 
-        $product = $this->callStoreByUri($this->user_admin, 201, '/v1/products', $data, true)->decodeResponseJson()['data'];
+        $product = $this->callStoreByUri($this->user_admin, 201, '/v1/products', $data, false)->decodeResponseJson()['data'];
 
         $this->assertDatabaseHas('products', [
             'id' => $product['id'],
@@ -86,7 +86,7 @@ class ProductControllerTest extends RequestTestCase
             'unit_value' => 20.33,
             'active' => false,
             'image_upload' => Constants::LOGO_RK_B64
-        ], true)->assertJsonFragment([
+        ], false)->assertJsonFragment([
             'name' => 'Novo nome',
             'unit_value' => 20.33,
             'active' => false,
@@ -96,6 +96,47 @@ class ProductControllerTest extends RequestTestCase
             'name' => 'Novo nome',
             'unit_value' => 20.33,
             'active' => false,
+        ]);
+    }
+
+
+    public function testPostProductWithVariants()
+    {
+        $variant2 = factory(Variant::class)->create();
+        $variant3 = factory(Variant::class)->create();
+
+        $json = $this->callStoreByUri($this->user_admin, 201, '/v1/products', [
+            'name' => 'Product teste',
+            'unit_value' => 5.5,
+            'active' => true,
+            'type' => Product::TYPE_PRODUCT_VIRTUAL,
+            'instance' => Product::INSTANCE_MAIN,
+            'company_id' => $this->company->id,
+            'variants' => [$variant2->id, $variant3->id],
+        ], false)->assertJsonFragment([
+            'name' => 'Product teste',
+            'active' => true,
+        ])->assertJsonStructure(['data' => ['variants' => [['id'], ['id']]]])
+            ->decodeResponseJson()['data'];
+
+        $product = Product::findOrFail($json['id']);
+
+        $this->assertDatabaseHas('products', [
+            'name' => 'Product teste',
+            'id' => $product->id,
+            'active' => true,
+        ]);
+
+        $this->assertDatabaseHas('object_variants', [
+            'object_id' => $product->id,
+            'object_type' => Product::class,
+            'variant_id' => $variant2->id,
+        ]);
+
+        $this->assertDatabaseHas('object_variants', [
+            'object_id' => $product->id,
+            'object_type' => Product::class,
+            'variant_id' => $variant3->id,
         ]);
     }
 
@@ -119,17 +160,49 @@ class ProductControllerTest extends RequestTestCase
             'unit_value' => 20.33,
             'active' => false,
             'variants' => [$variant2->id, $variant3->id],
-        ], true)->assertJsonFragment([
+        ], false)->assertJsonFragment([
             'name' => 'Novo nome',
             'unit_value' => 20.33,
             'active' => false,
         ])->assertJsonStructure(['data' => ['variants' => [['id'], ['id']]]]);
 
-        $this->assertDatabaseHas('products', [
-            'name' => 'Novo nome',
+        $this->assertEquals(2, $product->variants()->count());
+        $this->assertEquals(2, $product->variants[0]->id);
+        $this->assertEquals(3, $product->variants[1]->id);
+
+        $this->assertDatabaseMissing('object_variants', [
+            'object_id' => $product->id,
+            'object_type' => Product::class,
+            'variant_id' => $variant->id,
+        ]);
+
+        $this->assertDatabaseHas('object_variants', [
+            'object_id' => $product->id,
+            'object_type' => Product::class,
+            'variant_id' => $variant2->id,
+        ]);
+
+        $this->assertDatabaseHas('object_variants', [
+            'object_id' => $product->id,
+            'object_type' => Product::class,
+            'variant_id' => $variant3->id,
+        ]);
+
+        // Quando executa o update sequencialmente o sync está removendo as variantes
+        // Este teste é para validar isso
+
+        $this->callUpdateByUri($this->user_admin, 200, '/v1/products/' . $product->id, [
+            'name' => 'Novo nome 2',
             'unit_value' => 20.33,
             'active' => false,
-        ]);
+            'variants' => [$variant2->id, $variant3->id],
+        ], false)->assertJsonFragment([
+            'name' => 'Novo nome 2',
+            'unit_value' => 20.33,
+            'active' => false,
+        ])->assertJsonStructure(['data' => ['variants' => [['id'], ['id']]]]);
+
+//        $product->variants()->count()
 
         $this->assertDatabaseMissing('object_variants', [
             'object_id' => $product->id,
@@ -183,6 +256,7 @@ class ProductControllerTest extends RequestTestCase
 
         $this->callIndexByUri($this->user_user, 200, '/v1/products', null, 1);
     }
+
     public function testIndexProductsByUserCompany()
     {
         factory(Product::class)->create(['active' => true, 'company_id' => $this->company->id,]);

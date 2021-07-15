@@ -49,7 +49,7 @@ class ProductController extends ControllerBase
         $product = new $class();
         $product->fill($request->except(['medias_upload', 'image_upload', 'variants']));
         $product->save();
-        $this->syncBelongToMany($product->variants(), $request->get('variants'), ['object_type' => $class]);
+        $this->syncVariants($product->variants(), $request->get('variants'), $class);
         $this->addMedias($product, $request->get('medias_upload'));
         $product->image = $this->addMedia($product, $request->get('image_upload'));
         $product->save();
@@ -95,9 +95,10 @@ class ProductController extends ControllerBase
 
         $product->image = $this->addMedia($product, $request->get('image_upload'));
         $product->save();
-        $this->syncBelongToMany($product->variants(), $request->get('variants'), ['object_type' => $class]);
         $this->addMedias($product, $request->get('medias_upload'));
         $product->image = $this->addMedia($product, $request->get('image_upload'));
+        $product->save();
+        $this->syncVariants($product->variants(), $request->get('variants'), $class);
         $product->save();
 
         DB::commit();

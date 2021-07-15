@@ -49,7 +49,7 @@ class PlanController extends ControllerBase
         $plan = new Plan();
         $plan->fill($request->except(['medias_upload', 'image_upload', 'variants']));
         $plan->save();
-        $this->syncBelongToMany($plan->variants(), $request->get('variants'), ['object_type' => Plan::class]);
+        $this->syncVariants($plan->variants(), $request->get('variants'), Plan::class);
         $this->addMedias($plan, $request->get('medias_upload'));
         $plan->save();
         DB::commit();
@@ -90,7 +90,7 @@ class PlanController extends ControllerBase
         $plan = Plan::filter()->findOrFail($id);
         $plan->fill($request->except(['medias_upload', 'image_upload', 'variants']));
         $plan->save();
-        $this->syncBelongToMany($plan->variants(), $request->get('variants'), ['object_type' => Plan::class]);
+        $this->syncVariants($plan->variants(), $request->get('variants'), Plan::class);
         $this->addMedias($plan, $request->get('medias_upload'));
         $plan->save();
         return $this->showOne($plan, 200, PlanTransformer::class);

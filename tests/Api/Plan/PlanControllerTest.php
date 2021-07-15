@@ -64,7 +64,7 @@ class PlanControllerTest extends RequestTestCase
             'variants' => [$variant->id]
         ];
 
-        $plan = $this->callStoreByUri($this->user_admin, 201, '/v1/plans', $data, true)->decodeResponseJson()['data'];
+        $plan = $this->callStoreByUri($this->user_admin, 201, '/v1/plans', $data, false)->decodeResponseJson()['data'];
 
         $this->assertDatabaseHas('plans', [
             'id' => $plan['id'],
@@ -98,7 +98,7 @@ class PlanControllerTest extends RequestTestCase
             'days' => 30,
             'trial_days' => 0,
             'invoice_reminder' => 4,
-        ], true)->assertJsonFragment([
+        ], false)->assertJsonFragment([
             'value' => 70.5,
             'name' => 'Platinum Plan 2',
             'code' => 'PPMAN2',
@@ -127,7 +127,7 @@ class PlanControllerTest extends RequestTestCase
             'trial_days' => 0,
             'invoice_reminder' => 4,
             'variants' => [$variant2->id, $variant3->id],
-        ], true)
+        ], false)
             ->assertJsonStructure(['data' => ['variants' => [['id'], ['id']]]]);
 
         $this->assertDatabaseMissing('object_variants', [

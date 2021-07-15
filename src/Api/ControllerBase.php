@@ -97,19 +97,20 @@ class ControllerBase extends BaseController
     /**
      * @param BelongsToMany $object_relation
      * @param array $items
-     * @param $extra_props
+     * @param string $object_type
      * @return array
      */
-    public function syncBelongToMany(BelongsToMany $object_relation, $items, $extra_props)
+    public function syncVariants(BelongsToMany $object_relation, $items, $object_type)
     {
         $items = collect($items);
 
         if (is_numeric($items->first())) {
-            $object_relation->forceDelete();
+
+            \DB::table('object_variants')->where('object_type', '=', $object_type)->delete();
             foreach ($items as $item) {
-                $object_relation->attach($item, $extra_props);
+                $object_relation->attach($item, ['object_type' => $object_type]);
             }
-            return $object_relation->sync($items->toArray());
+            return $object_relation->sync($items->toArray(), true);
         }
         if (is_array($items->first())) {
             return $object_relation->sync($items->pluck('id')->toArray());
