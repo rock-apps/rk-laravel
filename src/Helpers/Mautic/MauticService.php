@@ -12,11 +12,11 @@ class MauticService
     /**
      * @var mixed
      */
-    private $apiUrl;
+    public $apiUrl;
     /**
      * @var \Mautic\Auth\AuthInterface
      */
-    private $auth;
+    public $auth;
 
     public function __construct()
     {
@@ -46,6 +46,27 @@ class MauticService
             'firstname' => $user->splitName()[0],
             'lastname' => $user->splitName()[1],
             'email' => $user->email,
+        ]);
+
+        $r = $this->processResponse($response);
+        if ($r) {
+            return $r['contact'];
+        }
+        return false;
+    }
+    /**
+     * @param User $user
+     * @return bool|mixed
+     * @throws \Mautic\Exception\ContextNotFoundException
+     */
+    public function createContactEmail($email)
+    {
+        $api = new MauticApi();
+        $contactApi = $api->newApi('contacts', $this->auth, $this->apiUrl);
+
+        // Create the contact
+        $response = $contactApi->create([
+            'email' => $email,
         ]);
 
         $r = $this->processResponse($response);
