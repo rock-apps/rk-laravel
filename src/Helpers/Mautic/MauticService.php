@@ -75,6 +75,25 @@ class MauticService
         }
         return false;
     }
+    /**
+     * @param User $user
+     * @return bool|mixed
+     * @throws \Mautic\Exception\ContextNotFoundException
+     */
+    public function createContactCustom($fields)
+    {
+        $api = new MauticApi();
+        $contactApi = $api->newApi('contacts', $this->auth, $this->apiUrl);
+
+        // Create the contact
+        $response = $contactApi->create($fields);
+
+        $r = $this->processResponse($response);
+        if ($r) {
+            return $r['contact'];
+        }
+        return false;
+    }
 
     public function processResponse($response)
     {
