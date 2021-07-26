@@ -55,6 +55,7 @@ class SubscriptionTransformer extends TransformerAbstract
 
             'is_active' => (bool)$subscription->isActive(),
             'comments_operator' => (string)$subscription->comments_operator,
+            '_next_states' => $subscription->getNextStates(),
 
             'created_at' => (string)$subscription->created_at,
             'updated_at' => (string)$subscription->updated_at,

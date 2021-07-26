@@ -33,6 +33,7 @@ class OrderVirtualUnitTransformer extends TransformerAbstract
             'product' => $order->product ? $order->product->transform($product_single_transformer) : null,
             'subscription_id' => $order->subscription_id,
             'subscription' => $order->subscription ? $order->subscription->transform($subscription_transformer) : null,
+            '_next_states' => $order->getNextStates(),
             'voucher_id' => $order->voucher_id,
             'voucher' => $order->voucher ? $order->voucher->transform($voucher_transformer) : null,
         ];

@@ -112,6 +112,47 @@ trait SubscriptionStateTrait
         ],
     ];
 
+    public function getNextStates()
+    {
+        $transitions = collect(self::$state_machine['transitions']);
+
+        $next_states = [];
+        foreach ($transitions as $transition => $values) {
+
+            if (in_array($this->status, $values['from'])) {
+                $label = null;
+                $helper = null;
+                switch ($values['to']) {
+
+                    case Subscription::STATUS_ACTIVE_MANUAL:
+                        $label = 'Ativar Manualmente';
+                        $helper = 'Ativa a assinatura manualmente, independente da situação do pagamento.';
+                        break;
+                    case Subscription::STATUS_PAID:
+                        $label = 'Confirmar Pagamento';
+                        $helper = 'Marca a assinatura como paga, independente da situação do pagamento. Utilize quando houve a confirmação do valor manualmente.';
+                        break;
+                    case Subscription::STATUS_ENDED:
+                        $label = 'Encerrar';
+                        $helper = 'Encerra o prazo da assinatura imediatamente.';
+                        break;
+                    case Subscription::STATUS_CANCELED:
+                        $label = 'Cancelar com Estorno';
+                        $helper = 'Cancela a assinatura, realizando o estorno do pagamento.';
+                        break;
+                }
+                if ($label) {
+                    $next_states[] = [
+                        'state' => $values['to'],
+                        'helper' => $helper,
+                        'label' => $label,
+                    ];
+                }
+            }
+        }
+
+        return $next_states;
+    }
     /**
      * @param Subscription $subscription
      * @param TransitionEvent $event

@@ -81,6 +81,39 @@ trait OrderVirtualUnitStateTrait
 
     }
 
+    public function getNextStates()
+    {
+        $transitions = collect(self::$state_machine['transitions']);
+
+        $next_states = [];
+        foreach ($transitions as $transition => $values) {
+
+            if (in_array($this->status, $values['from'])) {
+                $label = null;
+                switch ($values['to']) {
+
+                    case OrderVirtualUnit::STATUS_PENDING_PURCHASE:
+                        $label = 'Pagamento Pendente';
+                        break;
+                    case OrderVirtualUnit::STATUS_CONFIRMED_PURCHASE:
+                        $label = 'Pagamento Confirmado';
+                        break;
+                    case OrderVirtualUnit::STATUS_BLOCKED_PURCHASE:
+                        $label = 'Compra Bloqueada (cancelada)';
+                        break;
+                }
+                if ($label) {
+                    $next_states[] = [
+                        'state' => $values['to'],
+                        'label' => $label,
+                    ];
+                }
+            }
+        }
+
+        return $next_states;
+    }
+
     public function isConfirmed()
     {
         return $this->status === OrderVirtualUnit::STATUS_CONFIRMED_PURCHASE;
