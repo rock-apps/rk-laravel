@@ -30,6 +30,7 @@ class BankTransferTransformer extends TransformerAbstract
             'virtual_units_tax' => (float)$bankTransfer->virtual_units_tax,
             'fee' => (float)$bankTransfer->fee,
             'type' => (string)$bankTransfer->type,
+            '_next_states' => $bankTransfer->getNextStates(),
             'transfered_type' => (string)$bankTransfer->transfered_type,
             'transfered_id' => (integer)$bankTransfer->transfered_id,
             'created_at' => (string)$bankTransfer->created_at,
