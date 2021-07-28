@@ -108,7 +108,6 @@ class BaseModelFilter extends ModelFilter
 
     public function random($value)
     {
-        dump($value);
         return $this->inRandomOrder()->limit($value);
     }
 }
