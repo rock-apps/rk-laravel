@@ -22,7 +22,6 @@ abstract class RequestTestCase extends RkApiTestCase
 
         $app->make(Kernel::class)->bootstrap();
 
-
         return $app;
     }
 

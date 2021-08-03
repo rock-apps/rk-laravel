@@ -26,6 +26,7 @@ class ACLControllerTest extends RequestTestCase
     public function setUp(): void
     {
         parent::setUp();
+
         $this->setupMigration('/../..');
 
         (new \RkRoleTableSeeder())->run();
@@ -39,6 +40,7 @@ class ACLControllerTest extends RequestTestCase
 
     public function testAdminAddRole()
     {
+        dump(1);
         $this->callStoreByUri($this->user_admin, 201, "v1/users/" . $this->user_user->id . "/role/" . $this->role->id)
             ->assertJsonFragment(["admin" => true]);
 

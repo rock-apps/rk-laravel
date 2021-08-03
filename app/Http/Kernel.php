@@ -19,6 +19,7 @@ class Kernel extends HttpKernel
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
         \Illuminate\Foundation\Http\Middleware\TrimStrings::class,
         \Rockapps\RkLaravel\Http\Middleware\SentryContext::class,
+        \Fruitcake\Cors\HandleCors::class,
     ];
 
     /**

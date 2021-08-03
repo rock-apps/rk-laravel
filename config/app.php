@@ -171,12 +171,10 @@ return [
          */
         Tymon\JWTAuth\Providers\LaravelServiceProvider::class,
         Dingo\Api\Provider\LaravelServiceProvider::class,
-        Barryvdh\Cors\ServiceProvider::class,
+//        Barryvdh\Cors\ServiceProvider::class,
         Mpociot\ApiDoc\ApiDocGeneratorServiceProvider::class,
         Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider::class,
-        Zizaco\Entrust\EntrustServiceProvider::class,
-        Barryvdh\Cors\ServiceProvider::class,
-        Reliese\Coders\CodersServiceProvider::class,
+//        Zizaco\Entrust\EntrustServiceProvider::class,
         OwenIt\Auditing\AuditingServiceProvider::class,
         /*
          * Application Service Providers...
