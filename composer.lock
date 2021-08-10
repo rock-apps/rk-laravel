@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8ef7143a84a152ef2970173ef9e4359e",
+    "content-hash": "e458db30bcc0db5bd41318b9828c18c1",
     "packages": [
         {
             "name": "alymosul/exponent-server-sdk-php",

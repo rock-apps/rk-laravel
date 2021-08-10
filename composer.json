@@ -34,7 +34,6 @@
         "illuminate/support": "^8",
         "imdhemy/laravel-purchases": "^0.10.3",
         "intervention/image": "^2.5",
-        "laravel/framework": "^8",
         "laravel/passport": "^10",
         "laravel/slack-notification-channel": "^2.0",
         "laravel/socialite": "^5",
