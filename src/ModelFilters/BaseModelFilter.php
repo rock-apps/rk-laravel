@@ -39,19 +39,11 @@ class BaseModelFilter extends ModelFilter
     }
 
 //    public function length($value)
-    public function limit($value)
-    {
-        $value = filter_var($value, FILTER_VALIDATE_INT);
-        if($value > 0) {
-            return parent::limit($value);
-        }
-        return $this;
-    }
 
     public function category($value)
     {
-        if(!method_exists($this->getModel(),'categories')) throw new RequestValidationException('Este recurso não possui categorias');
-
+        if (!method_exists($this->getModel(), 'categories')) throw new RequestValidationException('Este recurso não possui categorias');
+# TODO: Testar multiplas categorias no filtro com WHEREIN
         return $this->whereHas('categories', function (Builder $query) use ($value) {
             $query->where('category_id', $value);
         });
@@ -59,7 +51,7 @@ class BaseModelFilter extends ModelFilter
 
     public function favorites($value)
     {
-        if(!method_exists($this->getModel(),'favorites')) throw new RequestValidationException('Este recurso não é favoritável');
+        if (!method_exists($this->getModel(), 'favorites')) throw new RequestValidationException('Este recurso não é favoritável');
 
         $class = get_class($this->getModel());
         $parts = explode(Str::lower($class), '\\');
@@ -109,5 +101,65 @@ class BaseModelFilter extends ModelFilter
     public function random($value)
     {
         return $this->inRandomOrder()->limit($value);
+    }
+
+    public function limit($value)
+    {
+        $value = filter_var($value, FILTER_VALIDATE_INT);
+        if ($value > 0) {
+            return parent::limit($value);
+        }
+        return $this;
+    }
+
+    public function createdAt($value)
+    {
+        return $this->whereDate('created_at', $value);
+    }
+
+    public function updatedAt($value)
+    {
+        return $this->whereDate('updated_at', $value);
+    }
+
+    public function fieldStartAt($input)
+    {
+        $explode = explode(',', $input);
+        $field = preg_replace("/^[a-z_]+$/", "", $explode[0]); // Somente texto e _
+        $value = $explode[1];
+        return $this->whereDate($field, '>=', $value);
+    }
+
+    public function fieldEndAt($input)
+    {
+        $explode = explode(',', $input);
+        $field = preg_replace("/^[a-z_]+$/", "", $explode[0]); // Somente texto e _
+        $value = $explode[1];
+        return $this->whereDate($field, '<=', $value);
+    }
+
+    public function fieldMin($input)
+    {
+        $explode = explode(',', $input);
+        $field = preg_replace("/^[a-z_]+$/", "", $explode[0]); // Somente texto e _
+        $value = $explode[1];
+        return $this->where($field, '>=', $value);
+    }
+
+    public function fieldMax($input)
+    {
+        $explode = explode(',', $input);
+        $field = preg_replace("/^[a-z_]+$/", "", $explode[0]); // Somente texto e _
+        $value = $explode[1];
+        return $this->where($field, '<=', $value);
+    }
+
+    public function fieldLike($input)
+    {
+        $explode = explode(',', $input);
+        $field = preg_replace("/^[a-z_]+$/", "", $explode[0]); // Somente texto e _
+        $value = $explode[1];
+
+        return $this->where($field, 'like', "%{$value}%");
     }
 }

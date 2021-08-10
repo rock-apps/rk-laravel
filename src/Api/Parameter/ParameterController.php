@@ -27,7 +27,7 @@ class ParameterController extends ControllerBase
     public function index(ParameterIndexRequest $request)
     {
         if (count($request->all())) {
-            $parameters = Parameter::all();
+            $parameters = Parameter::filter($request->all())->get();
         } else {
             $parameters = cache()->remember('parameters.all', config('rk-laravel.cache.parameters.ttl', 60), function () use ($request) {
                 return Parameter::filter($request->all())->get();
