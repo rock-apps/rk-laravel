@@ -128,6 +128,9 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_last_access_at_to_users',
             'add_android_transaction_to_subscription',
             'add_vouchers_redeemed_model',
+            'create_payment_methods_table',
+            'create_shipping_methods_table',
+            'create_track_attributes_table',
         ];
 
         $publish = [];

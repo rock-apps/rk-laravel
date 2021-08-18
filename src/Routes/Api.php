@@ -22,6 +22,7 @@ use Rockapps\RkLaravel\Api\Notification\NotificationController;
 use Rockapps\RkLaravel\Api\Order\OrderVirtualUnitController;
 use Rockapps\RkLaravel\Api\Parameter\ParameterController;
 use Rockapps\RkLaravel\Api\Payment\PaymentController;
+use Rockapps\RkLaravel\Api\PaymentMethod\PaymentMethodController;
 use Rockapps\RkLaravel\Api\Plan\PlanController;
 use Rockapps\RkLaravel\Api\Post\PostBlockController;
 use Rockapps\RkLaravel\Api\Post\PostController;
@@ -35,6 +36,7 @@ use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
 use Rockapps\RkLaravel\Api\Variant\VariantController;
 use Rockapps\RkLaravel\Api\Voucher\VoucherController;
+use Rockapps\RkLaravel\Models\PaymentMethod;
 
 class Api
 {
@@ -315,6 +317,15 @@ class Api
         $api->post('payments/provision', $class . '@storeProvisionPayment');
         $api->put('payments/provision/{id}', $class . '@updateProvisionPayment');
         $api->put('payments/{id}/status/{status}', $class . '@changeStatus');
+    }
+
+    public static function paymentMethods(Router $api, $class = PaymentMethodController::class)
+    {
+        $api->get('payment-methods', $class . '@index');
+        $api->get('payment-methods/{id}', $class . '@show');
+        $api->post('payment-methods', $class . '@store');
+        $api->put('payment-methods/{id}', $class . '@update');
+        $api->delete('payment-methods/{id}', $class . '@destroy');
     }
 
     public static function chats(Router $api, $class = ChatController::class)

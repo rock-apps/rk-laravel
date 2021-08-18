@@ -1,0 +1,49 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreatePaymentMethodsTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        \Schema::create('payment_methods', function (Blueprint $table) {
+            $table->increments('id');
+
+            $table->string('gateway'); // pagarme; manual
+            $table->string('method'); // boleto; cc; bank_transfer; pix; cash; manual
+
+            $table->text('gateway_key')->nullable();
+            $table->text('gateway_secret')->nullable();
+            $table->boolean('gateway_sandbox')->default(false);
+
+            $table->integer('company_id');
+            $table->string('bank_account_id')->nullable();
+
+            $table->boolean('active')->default(false);
+
+            $table->string('image')->nullable();
+            $table->string('title')->nullable();
+            $table->string('description')->nullable();
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        \Schema::dropIfExists('payment_methods');
+    }
+}

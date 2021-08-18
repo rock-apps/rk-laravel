@@ -32,6 +32,7 @@ $api->version('v1', function (Router $api) {
             Api::creditCards($api);
             Api::ordersVirtualUnits($api);
             Api::payments($api);
+            Api::paymentMethods($api);
             Api::parameters($api);
             Api::permissions($api);
             Api::plans($api);
