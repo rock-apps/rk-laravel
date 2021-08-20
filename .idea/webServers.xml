@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="038fd4a3-a133-450d-b512-2687e49ac5e6" name="Hipermoda Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\hipermoda-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
+    </option>
+  </component>
+</project>

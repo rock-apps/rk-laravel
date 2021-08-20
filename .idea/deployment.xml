@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="PublishConfigData" serverName="Hipermoda Local" uploadOnCheckin="038fd4a3-a133-450d-b512-2687e49ac5e6">
+    <serverData>
+      <paths name="Hipermoda Local">
+        <serverdata>
+          <mappings>
+            <mapping local="$PROJECT_DIR$" web="/" />
+          </mappings>
+        </serverdata>
+      </paths>
+    </serverData>
+    <option name="myUploadOnCheckinName" value="Hipermoda Local" />
+  </component>
+</project>
