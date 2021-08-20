@@ -48,7 +48,7 @@ return [
     ],
     'payment' => [
         'pagarme' => [
-            'sandbox' => env('PAGARME_SANDBOX'),
+            'sandbox' => env('PAGARME_SANDBOX', true),
             'api_key_prod' => env('PAGARME_API_KEY_PROD'),
             'api_key_dev' => env('PAGARME_API_KEY_DEV'),
             'webhook' => env('PAGARME_SANDBOX'),

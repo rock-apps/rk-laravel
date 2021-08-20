@@ -23,11 +23,11 @@ class CreatePaymentMethodsTable extends Migration
             $table->text('gateway_secret')->nullable();
             $table->text('gateway_webhook')->nullable();
             $table->boolean('gateway_sandbox')->default(false);
+            $table->string('gateway_soft_descriptor')->nullable();
 
             $table->integer('company_id');
             $table->integer('bank_account_id')->nullable();
 
-            $table->string('soft_descriptor')->nullable();
 
             $table->boolean('active')->default(false);
 

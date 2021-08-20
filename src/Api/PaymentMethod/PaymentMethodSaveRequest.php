@@ -15,7 +15,7 @@ use Rockapps\RkLaravel\Api\RequestBase;
  * @bodyParam image_upload string base64
  * @bodyParam title required
  * @bodyParam description string
- * @bodyParam soft_descriptor string
+ * @bodyParam gateway_soft_descriptor string
  * @bodyParam company_id int
  */
 class PaymentMethodSaveRequest extends RequestBase
@@ -38,7 +38,7 @@ class PaymentMethodSaveRequest extends RequestBase
             'image' => 'nullable',
             'title' => 'required',
             'description' => 'nullable',
-            'soft_descriptor' => 'nullable',
+            'gateway_soft_descriptor' => 'nullable',
             'company_id' => 'nullable',
         ];
     }

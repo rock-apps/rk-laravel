@@ -31,7 +31,7 @@ class PaymentGatewayService
                     ->where('method', $gateway)
                     ->where('gateway', PaymentMethod::GATEWAY_PGM)
                     ->first();
-                dump($paymentMethod->toArray());
+
                 if (!$paymentMethod) throw new ResourceException("Método de pagamento Pagar.Me não configurado ({$gateway})");
 
                 config([

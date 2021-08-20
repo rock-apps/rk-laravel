@@ -68,6 +68,10 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod whereCompanyId($value)
  * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
  * @property-read int|null $media_count
+ * @property string|null $gateway_webhook
+ * @property string|null $gateway_soft_descriptor
+ * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod whereGatewaySoftDescriptor($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod whereGatewayWebhook($value)
  */
 class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
@@ -101,7 +105,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         'image' => 'string',
         'title' => 'string',
         'description' => 'string',
-        'soft_descriptor' => 'string',
+        'gateway_soft_descriptor' => 'string',
     ];
 
     protected $fillable = [
@@ -115,7 +119,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         'image',
         'title',
         'description',
-        'soft_descriptor',
+        'gateway_soft_descriptor',
     ];
 
     protected $rules = [
@@ -130,7 +134,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         'image' => 'nullable',
         'title' => 'required',
         'description' => 'nullable',
-        'soft_descriptor' => 'nullable',
+        'gateway_soft_descriptor' => 'nullable',
         'company_id' => 'required|exists:companies,id',
     ];
 
@@ -150,7 +154,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
             $rules['gateway_key'] = ['required'];
             $rules['gateway_secret'] = ['required'];
             $rules['gateway_sandbox'] = ['required', 'boolean'];
-            $rules['soft_descriptor'] = ['required'];
+            $rules['gateway_soft_descriptor'] = ['required'];
 
             $rules['method'] = ['required', Rule::in([
                 Payment::GATEWAY_PAGARME_PIX,
