@@ -33,7 +33,7 @@ use Rockapps\RkLaravel\Api\ShippingMethod\ShippingMethodController;
 use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
 use Rockapps\RkLaravel\Api\System\PermissionController;
 use Rockapps\RkLaravel\Api\System\RoleController;
-use Rockapps\RkLaravel\Api\TrackAttributes\TrackAttributesController;
+use Rockapps\RkLaravel\Api\CustomAttributes\CustomAttributesController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
 use Rockapps\RkLaravel\Api\Variant\VariantController;
@@ -329,6 +329,7 @@ class Api
         $api->put('payment-methods/{id}', $class . '@update');
         $api->delete('payment-methods/{id}', $class . '@destroy');
     }
+
     public static function shippingMethods(Router $api, $class = ShippingMethodController::class)
     {
         $api->get('shipping-methods', $class . '@index');
@@ -337,13 +338,14 @@ class Api
         $api->put('shipping-methods/{id}', $class . '@update');
         $api->delete('shipping-methods/{id}', $class . '@destroy');
     }
-    public static function trackAttributes(Router $api, $class = TrackAttributesController::class)
+
+    public static function customAttributes(Router $api, $class = CustomAttributesController::class)
     {
-        $api->get('track-attributes', $class . '@index');
-        $api->get('track-attributes/{id}', $class . '@show');
-        $api->post('track-attributes', $class . '@store');
-        $api->put('track-attributes/{id}', $class . '@update');
-        $api->delete('track-attributes/{id}', $class . '@destroy');
+        $api->get('custom-attributes', $class . '@index');
+        $api->get('custom-attributes/{id}', $class . '@show');
+        $api->post('custom-attributes', $class . '@store');
+        $api->put('custom-attributes/{id}', $class . '@update');
+        $api->delete('custom-attributes/{id}', $class . '@destroy');
     }
 
     public static function chats(Router $api, $class = ChatController::class)

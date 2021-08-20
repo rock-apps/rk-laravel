@@ -130,7 +130,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_vouchers_redeemed_model',
             'create_payment_methods_table',
             'create_shipping_methods_table',
-            'create_track_attributes_table',
+            'create_custom_attributes_table',
         ];
 
         $publish = [];

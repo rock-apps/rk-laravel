@@ -12,6 +12,11 @@ return [
     'email' => [
         'salutation' => 'Time RockApps'
     ],
+    'permission' => [
+        'object' => [
+            'service' => \Rockapps\RkLaravel\Services\CheckObjectPermissionService::class,
+        ]
+    ],
     'sentry' => [
         'log_validation_messages' => true,
         'log_pagarme_webhook' => true,

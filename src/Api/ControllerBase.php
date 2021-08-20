@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Api;
 
+use Dingo\Api\Http\Request;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -17,6 +18,9 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Services\AuditService;
+use Rockapps\RkLaravel\Services\CheckObjectPermissionService;
+use Rockapps\RkLaravel\Transformers\AuditTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 use Tymon\JWTAuth\Exceptions\JWTException;
@@ -159,6 +163,96 @@ class ControllerBase extends BaseController
         return response()->json(['status' => 'ok'], 200);
     }
 
+    protected function showOne(Model $model, $code = 200, $transformer = null, $cache_tags = null, $cache_key = null)
+    {
+        if ($cache_key) {
+            $cached = \Cache::tags($cache_tags)->get($cache_key);
+            if ($cached) {
+                return $this->successResponse($cached, $code);
+            }
+        }
+
+        $model = $this->transformData($model, $transformer);
+
+        if ($cache_key) {
+            \Cache::tags($cache_tags)->put($cache_key, $model, config('rk-laravel.cache.parameters.ttl', 60));
+        }
+
+        return $this->successResponse($model, $code);
+    }
+
+    protected function transformData($data, $transformer = null)
+    {
+        if (!$transformer) {
+
+            if ($data instanceof Collection) {
+                if (!$data->count()) return ['data' => []];
+                $elements = explode('\\', get_class($data->first()));
+            } else if ($data instanceof LengthAwarePaginator) {
+                /** @var @data LengthAwarePaginator */
+                if (!$data->count()) return ['data' => []];
+                $elements = explode('\\', get_class($data->first()));
+            } else {
+                $elements = explode('\\', get_class($data));
+            }
+
+            if ($elements[0] === 'Rockapps') {
+                $transformer = '\\Rockapps\\RkLaravel\\Transformers\\' . $elements[3] . 'Transformer';
+            } else if ($elements[1] === 'Models') {
+                $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
+            } else {
+                if (!is_object($data->first())) {
+                    throw new ResourceException('Página inválida');
+                }
+                $elements = explode('\\', get_class($data->first()));
+                $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
+            }
+        }
+        $transformation = fractal($data, new $transformer);
+        return $transformation->toArray();
+    }
+
+    private function message($message, $code)
+    {
+        return response()->json(['message' => $message], $code);
+    }
+
+    private function trackAudit(Request $request)
+    {
+        $only_values = $request->get('only_values');
+        $field = $request->get('field');
+        $object = $request->get('auditable_type')::findOrFail($request->get('auditable_id'));
+
+        $this->checkObjectPermission($object);
+        $data = AuditService::filterByAttribute($object, $field, $only_values);
+
+        if ($only_values) {
+            return $this->showData(collect($data));
+        }
+
+        return $this->showAll($data, 200, AuditTransformer::class);
+    }
+
+    /**
+     * @param ModelBase $object
+     * @param string $action
+     * @param bool $throw_exception
+     * @return mixed
+     */
+    private function checkObjectPermission($object, $action = CheckObjectPermissionService::ACTION_READ, $throw_exception = true)
+    {
+        /** @var CheckObjectPermissionService $service */
+        $service = config('rk-laravel.permission.object.service', CheckObjectPermissionService::class);
+
+        // Dispara exception on failure
+        return $service::run(\Auth::getUser(), $object, $action, $throw_exception);
+    }
+
+    protected function showData(Collection $data, $code = 200)
+    {
+        return $this->successResponse(['data' => $data], $code);
+    }
+
     /**
      * @param Collection $collection
      * @param int $code
@@ -221,64 +315,5 @@ class ControllerBase extends BaseController
         $paginated->appends(request()->all());
 
         return $paginated;
-    }
-
-    protected function transformData($data, $transformer = null)
-    {
-        if (!$transformer) {
-
-            if ($data instanceof Collection) {
-                if (!$data->count()) return ['data' => []];
-                $elements = explode('\\', get_class($data->first()));
-            } else if ($data instanceof LengthAwarePaginator) {
-                /** @var @data LengthAwarePaginator */
-                if (!$data->count()) return ['data' => []];
-                $elements = explode('\\', get_class($data->first()));
-            } else {
-                $elements = explode('\\', get_class($data));
-            }
-
-            if ($elements[0] === 'Rockapps') {
-                $transformer = '\\Rockapps\\RkLaravel\\Transformers\\' . $elements[3] . 'Transformer';
-            } else if ($elements[1] === 'Models') {
-                $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
-            } else {
-                if (!is_object($data->first())) {
-                    throw new ResourceException('Página inválida');
-                }
-                $elements = explode('\\', get_class($data->first()));
-                $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
-            }
-        }
-        $transformation = fractal($data, new $transformer);
-        return $transformation->toArray();
-    }
-
-    protected function showData(Collection $data, $code = 200)
-    {
-        return $this->successResponse(['data' => $data], $code);
-    }
-
-    protected function showOne(Model $model, $code = 200, $transformer = null, $cache_tags = null, $cache_key = null)
-    {
-        if ($cache_key) {
-            $cached = \Cache::tags($cache_tags)->get($cache_key);
-            if ($cached) {
-                return $this->successResponse($cached, $code);
-            }
-        }
-
-        $model = $this->transformData($model, $transformer);
-
-        if ($cache_key) {
-            \Cache::tags($cache_tags)->put($cache_key, $model, config('rk-laravel.cache.parameters.ttl', 60));
-        }
-
-        return $this->successResponse($model, $code);
-    }
-
-    private function message($message, $code)
-    {
-        return response()->json(['message' => $message], $code);
     }
 }

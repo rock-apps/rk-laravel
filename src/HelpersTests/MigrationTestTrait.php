@@ -79,7 +79,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_vouchers_redeemed_model.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_payment_methods_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_shipping_methods_table.php.stub';
-        include_once __DIR__ . $prefix . '/database/migrations/create_track_attributes_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_custom_attributes_table.php.stub';
 
 
         // run the up() method of that migration class
@@ -146,7 +146,7 @@ trait MigrationTestTrait
         (new \AddVouchersRedeemedModel())->up();
         (new \CreatePaymentMethodsTable())->up();
         (new \CreateShippingMethodsTable())->up();
-        (new \CreateTrackAttributesTable())->up();
+        (new \CreateCustomAttributesTable())->up();
 
     }
 }

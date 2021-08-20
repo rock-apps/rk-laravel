@@ -195,7 +195,7 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @property \Illuminate\Support\Carbon|null $last_access_at
  * @method static Builder|User whereLastAccessAt($value)
  */
-class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, \OwenIt\Auditing\Contracts\Auditable, CommenterInterface, FavoriterInterface
+class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\Contracts\Auditable, JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, CommenterInterface, FavoriterInterface
 {
     use Auditable;
     use ValidatingTrait;
@@ -217,7 +217,6 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
 
     const GENDER_MALE = 'MALE';
     const GENDER_FEMALE = 'FEMALE';
-
 
     const DEFICIENCIA_VISUAL = 'VISUAL';
     const DEFICIENCIA_AUDITIVA = 'AUDITIVA';
@@ -317,6 +316,10 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
         'email.unique' => 'Este e-mail já foi registrado anteriormente.',
     ];
 
+    /**
+     * @return int
+     * @noinspection PhpUnused
+     */
     public static function generateTwoFactorToken()
     {
         return mt_rand(1000, 9999);
@@ -361,6 +364,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     {
         // Condifionar adicionada caso seja o objeto role
         if(is_object($name) && get_class($name) === Role::class) {
+            /** @noinspection PhpUndefinedFieldInspection */
             $name = $name->name;
         }
 
@@ -455,6 +459,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
      *
      * @param string $value
      * @return void
+     * @noinspection PhpUnused
      */
     public function setPasswordAttribute($value)
     {
@@ -481,6 +486,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
     {
         return [];
     }
+
 
     public function save(array $options = [])
     {
@@ -577,8 +583,13 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
             $code = $lex . '-' . $number;
             if (!self::whereInvitationCode($code)->first()) return $code;
         }
+        return '';
     }
 
+    /**
+     * @return string
+     * @noinspection PhpUnused
+     */
     public function isVerified()
     {
         return $this->verified;
@@ -638,6 +649,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
      * @param Builder $query
      * @param mixed $role_name
      * @return Builder
+     * @noinspection PhpUnused
      */
     public function scopeOfRole($query, $role_name)
     {
@@ -653,6 +665,7 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
      * @param Builder $query
      * @param $roles
      * @return Builder
+     * @noinspection PhpUnused
      */
     public function scopeWithRoles($query, $roles)
     {
@@ -665,12 +678,17 @@ class User extends \Illuminate\Foundation\Auth\User implements JWTSubject, HasMe
      * The channels the user receives notification broadcasts on.
      *
      * @return string
+     * @noinspection PhpUnused
      */
     public function receivesBroadcastNotificationsOn()
     {
         return 'App.User.' . $this->id;
     }
 
+    /**
+     * @return \Illuminate\Database\Eloquent\Collection|\Illuminate\Database\Eloquent\Model|User|User[]
+     * @noinspection PhpUnused
+     */
     public function getRkUser()
     {
         return \Rockapps\RkLaravel\Models\User::findOrFail($this->id);
