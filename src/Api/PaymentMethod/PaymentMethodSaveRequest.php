@@ -7,15 +7,15 @@ use Rockapps\RkLaravel\Api\RequestBase;
 /**
  * @bodyParam gateway required
  * @bodyParam method required
- * @bodyParam gateway_key nullable
- * @bodyParam gateway_secret nullable
+ * @bodyParam gateway_key string
+ * @bodyParam gateway_secret string
  * @bodyParam gateway_sandbox required bool
- * @bodyParam bank_account_id nullable
+ * @bodyParam bank_account_id int
  * @bodyParam active required bool
- * @bodyParam image nullable
+ * @bodyParam image_upload string base64
  * @bodyParam title required
- * @bodyParam description nullable
- * @bodyParam company_id nullable
+ * @bodyParam description string
+ * @bodyParam company_id int
  */
 class PaymentMethodSaveRequest extends RequestBase
 {

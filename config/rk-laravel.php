@@ -83,6 +83,11 @@ return [
         'filter' => \Rockapps\RkLaravel\ModelFilters\BannerFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\BannerTransformer::class,
     ],
+    'track_attributes' => [
+        'model' => \Rockapps\RkLaravel\Models\TrackAttributes::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\TrackAttributesFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\TrackAttributesTransformer::class,
+    ],
     'user' => [
         'model' => User::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\UserFilter::class,

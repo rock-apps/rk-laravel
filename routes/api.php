@@ -39,7 +39,9 @@ $api->version('v1', function (Router $api) {
             Api::products($api);
             Api::roles($api);
             Api::search($api);
+            Api::shippingMethods($api);
             Api::subscriptions($api);
+            Api::trackAttributes($api);
             Api::userLogged($api);
             Api::users($api);
             Api::vouchers($api);

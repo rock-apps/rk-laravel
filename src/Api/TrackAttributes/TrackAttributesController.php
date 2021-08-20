@@ -6,11 +6,11 @@ namespace Rockapps\RkLaravel\Api\TrackAttributes;
 use DB;
 use Illuminate\Http\Request;
 use Rockapps\RkLaravel\Api\ControllerBase;
-use Rockapps\RkLaravel\Models\Banner;
-use Rockapps\RkLaravel\Transformers\BannerTransformer;
+use Rockapps\RkLaravel\Models\TrackAttributes;
+use Rockapps\RkLaravel\Transformers\TrackAttributesTransformer;
 
 /**
- * @group Banner
+ * @group TrackAttributes
  *
  */
 class TrackAttributesController extends ControllerBase
@@ -24,39 +24,29 @@ class TrackAttributesController extends ControllerBase
      */
     public function index(Request $request)
     {
-        $class = config('rk-laravel.banner.model', Banner::class);
-        $banners = $class::filter($request->all())->get();
+        $class = config('rk-laravel.track_attributes.model', TrackAttributes::class);
+        $track_attributes = $class::filter($request->all())->get();
 
-        return $this->showAll($banners, 200, config('rk-laravel.banner.transformer', BannerTransformer::class));
+        return $this->showAll($track_attributes, 200, config('rk-laravel.track_attributes.transformer', TrackAttributesTransformer::class));
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @param BannerSaveRequest $request
+     * @param TrackAttributesSaveRequest $request
      * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      */
-    public function store(BannerSaveRequest $request)
+    public function store(TrackAttributesSaveRequest $request)
     {
         DB::beginTransaction();
 
-        $class = config('rk-laravel.banner.model', Banner::class);
-        $banner = new $class();
-        $banner->fill($request->except(['medias_upload', 'image_upload']));
-        $banner->save();
-
-        if ($request->has('image_upload'))
-            $banner->image = $this->addMedia($banner, $request->get('image_upload'));
-
-        $banner->save();
+        $class = config('rk-laravel.track_attributes.model', TrackAttributes::class);
+        $track_attribute = new $class();
+        $track_attribute->fill($request->all());
+        $track_attribute->save();
 
         DB::commit();
-        return $this->showOne($banner, 201, config('rk-laravel.banner.transformer', BannerTransformer::class));
+        return $this->showOne($track_attribute, 201, config('rk-laravel.track_attributes.transformer', TrackAttributesTransformer::class));
     }
 
     /**
@@ -67,10 +57,10 @@ class TrackAttributesController extends ControllerBase
      */
     public function show($id)
     {
-        /** @var Banner $banner */
-        $class = config('rk-laravel.banner.model', Banner::class);
-        $banner = $class::filter()->findOrFail($id);
-        return $this->showOne($banner, 200, config('rk-laravel.banner.transformer', BannerTransformer::class));
+        /** @var TrackAttributes $track_attribute */
+        $class = config('rk-laravel.track_attributes.model', TrackAttributes::class);
+        $track_attribute = $class::filter()->findOrFail($id);
+        return $this->showOne($track_attribute, 200, config('rk-laravel.track_attributes.transformer', TrackAttributesTransformer::class));
     }
 
     /**
@@ -79,28 +69,18 @@ class TrackAttributesController extends ControllerBase
      * @param Request $request
      * @param int $id
      * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      */
     public function update(Request $request, $id)
     {
         DB::beginTransaction();
-        $class = config('rk-laravel.banner.model', Banner::class);
-        $banner = $class::filter()->findOrFail($id);
+        $class = config('rk-laravel.track_attributes.model', TrackAttributes::class);
+        $track_attribute = $class::filter()->findOrFail($id);
 
-        $banner->fill($request->except(['medias_upload', 'image_upload']));
-
-        if ($request->has('image_upload'))
-            $banner->image = $this->addMedia($banner, $request->get('image_upload'));
-
-        $banner->save();
-        $this->addMedias($banner, $request->get('medias_upload'));
+        $track_attribute->fill($request->all());
+        $track_attribute->save();
 
         DB::commit();
-        return $this->showOne($banner, 200, config('rk-laravel.banner.transformer', BannerTransformer::class));
+        return $this->showOne($track_attribute, 200, config('rk-laravel.track_attributes.transformer', TrackAttributesTransformer::class));
     }
 
     /**
@@ -112,11 +92,9 @@ class TrackAttributesController extends ControllerBase
      */
     public function destroy($id)
     {
-        $class = config('rk-laravel.banner.model', Banner::class);
-        $banner = $class::filter()->findOrFail($id);
-        $banner->media()->delete();
-        $banner->refresh();
-        $banner->delete();
+        $class = config('rk-laravel.track_attributes.model', TrackAttributes::class);
+        $track_attribute = $class::filter()->findOrFail($id);
+        $track_attribute->delete();
 
         return $this->successDelete();
     }
