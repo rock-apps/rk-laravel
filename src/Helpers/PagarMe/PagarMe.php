@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\Subscription;
+use Rockapps\RkLaravel\Services\PaymentGatewayService;
 
 class PagarMe
 {
@@ -33,15 +34,24 @@ class PagarMe
             $id = $_POST['id'];
         }
 
-        if(config('rk-laravel.sentry.log_pagarme_webhook')) {
+        if (config('rk-laravel.sentry.log_pagarme_webhook')) {
             Sentry::capture("Webhook [$object]", $request);
         }
+
+        /** @var PaymentGatewayService $service */
+        $service = config('rk-laravel.payment.service', PaymentGatewayService::class);
+
 
         if ($object === 'transaction') {
 
             /** @var Payment $payment */
             $payment = Payment::wherePgmTransactionId($id)->get()->first();
-            if($payment) {
+            if ($payment) {
+
+                if ($payment->purchaseable && $payment->purchaseable->company) {
+                    $service::setCredentials($payment->purchaseable->company, $payment->gateway);
+                }
+
                 $payment->syncWithGateway();
             }
 
@@ -49,7 +59,11 @@ class PagarMe
 
             /** @var Subscription $subscription */
             $subscription = Subscription::wherePgmSubscriptionId($id)->get()->first();
-            if($subscription) {
+            if ($subscription) {
+                // Não existe vínculo com a company
+//                if ($subscription->purchaseable && $payment->purchaseable->company) {
+//                    $service::setCredentials($payment->purchaseable->company, $payment->gateway);
+//                }
                 $subscription->syncWithGateway();
             }
 
@@ -57,7 +71,11 @@ class PagarMe
 
             /** @var BankTransfer $bankTransfer */
             $bankTransfer = BankTransfer::wherePgmTransferId($id)->get()->first();
-            if($bankTransfer) {
+            if ($bankTransfer) {
+                // Não existe vínculo com a company
+//                if ($subscription->purchaseable && $payment->purchaseable->company) {
+//                    $service::setCredentials($payment->purchaseable->company, $payment->gateway);
+//                }
                 $bankTransfer->syncWithGateway();
             }
 
@@ -73,12 +91,11 @@ class PagarMe
 
         if ($sandbox) {
             $api_key = env('PAGARME_API_KEY_DEV');
-            if(!$api_key) throw new IntegrationException('PAGARME_API_KEY_DEV não configurada');
+            if (!$api_key) throw new IntegrationException('PAGARME_API_KEY_DEV não configurada');
         } else {
             $api_key = env('PAGARME_API_KEY_PROD');
-            if(!$api_key) throw new IntegrationException('PAGARME_API_KEY_PROD não configurada');
+            if (!$api_key) throw new IntegrationException('PAGARME_API_KEY_PROD não configurada');
         }
-
 
 
         return new Client($api_key);
@@ -121,19 +138,19 @@ class PagarMe
             } else {
                 $msg .= ' Erro no dígito da conta. ';
             }
-        }  elseif ($gateway_parameter === 'agencia_dv') {
+        } elseif ($gateway_parameter === 'agencia_dv') {
             if ($gateway_message[1] === 'Value is required') {
                 $msg .= ' O dígito da agência é obrigatório. ';
             } else {
                 $msg .= ' Erro no dígito da agência. ';
             }
-        }  elseif ($gateway_parameter === 'bank_account_id') {
+        } elseif ($gateway_parameter === 'bank_account_id') {
             if ($gateway_message[1] === 'The new bank account should have the same document number as the previous') {
                 $msg .= ' A conta bancária precisa ter o mesmo documento (CPF ou CNPJ) do cadastro. ';
             } else {
                 $msg .= $gateway_message[1];
             }
-        }  elseif ($gateway_parameter === 'value') {
+        } elseif ($gateway_parameter === 'value') {
             if ($gateway_message[1] === 'Value is required') {
                 $msg .= ' O valor é obrigatório.';
             } else {

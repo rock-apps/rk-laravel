@@ -24,7 +24,9 @@ class CreatePaymentMethodsTable extends Migration
             $table->boolean('gateway_sandbox')->default(false);
 
             $table->integer('company_id');
-            $table->string('bank_account_id')->nullable();
+            $table->integer('bank_account_id')->nullable();
+
+            $table->string('soft_descriptor')->nullable();
 
             $table->boolean('active')->default(false);
 

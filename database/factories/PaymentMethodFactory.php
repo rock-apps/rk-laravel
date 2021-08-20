@@ -14,6 +14,7 @@ $factory->define(\Rockapps\RkLaravel\Models\PaymentMethod::class, function (Fake
         'gateway_key' => '123456',
         'gateway_secret' => 'ABCDEF',
         'gateway_sandbox' => true,
+        'soft_descriptor' => 'TESTE',
 //            'bank_account_id' => 'nullable|exists:bank_accounts,id',
         'active' => true,
         'title' => 'title',

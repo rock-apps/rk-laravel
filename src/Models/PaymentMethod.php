@@ -74,18 +74,6 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
     use SoftDeletes, Auditable, Filterable;
     use HasMediaTrait;
 
-    const METHOD_BOLETO = 'BOLETO';
-    const METHOD_CREDIT_CARD = 'CREDIT_CARD';
-    const METHOD_BANK_ACCOUNT = 'BANK_ACCOUNT';
-    const METHOD_CASH = 'CASH';
-
-    const METHODS = [
-        self::METHOD_BOLETO,
-        self::METHOD_CREDIT_CARD,
-        self::METHOD_BANK_ACCOUNT,
-        self::METHOD_CASH,
-    ];
-
     const GATEWAY_PGM = 'PGM';
     const GATEWAY_MANUAL = 'MANUAL';
 
@@ -113,6 +101,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         'image' => 'string',
         'title' => 'string',
         'description' => 'string',
+        'soft_descriptor' => 'string',
     ];
 
     protected $fillable = [
@@ -125,6 +114,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         'image',
         'title',
         'description',
+        'soft_descriptor',
     ];
 
     protected $rules = [
@@ -138,6 +128,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         'image' => 'nullable',
         'title' => 'required',
         'description' => 'nullable',
+        'soft_descriptor' => 'nullable',
         'company_id' => 'required|exists:companies,id',
     ];
 
@@ -151,17 +142,35 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
 
     public function validate(array $rules = array())
     {
-        $rules['method'] = ['required', Rule::in(self::METHODS)];
         $rules['gateway'] = ['required', Rule::in(self::GATEWAYS)];
 
         if ($this->gateway === self::GATEWAY_PGM) {
             $rules['gateway_key'] = ['required'];
             $rules['gateway_secret'] = ['required'];
             $rules['gateway_sandbox'] = ['required', 'boolean'];
-        }
+            $rules['soft_descriptor'] = ['required'];
 
-        if ($this->method === self::METHOD_BANK_ACCOUNT) {
-            $rules['bank_account_id'] = ['required','exists:bank_accounts,id'];
+            $rules['method'] = ['required', Rule::in([
+                Payment::GATEWAY_PAGARME_PIX,
+                Payment::GATEWAY_PAGARME_BOLETO,
+                Payment::GATEWAY_PAGARME_CC,
+            ])];
+
+        } else if ($this->gateway === self::GATEWAY_PGM) {
+            $rules['method'] = ['required', Rule::in([
+                Payment::GATEWAY_FATURA,
+                Payment::GATEWAY_CASH,
+                Payment::GATEWAY_BANK_TRANSFER,
+                Payment::GATEWAY_BALANCE,
+                Payment::GATEWAY_METHOD_IAP_APPLE,
+                Payment::GATEWAY_METHOD_IAP_GOOGLE,
+                Payment::GATEWAY_MANUAL,
+                Payment::GATEWAY_VOUCHER,
+            ])];
+
+            if ($this->method === Payment::GATEWAY_BANK_TRANSFER) {
+                $rules['bank_account_id'] = ['required', 'exists:bank_accounts,id'];
+            }
         }
 
         return parent::validate($rules);
@@ -177,6 +186,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         /** @noinspection PhpUndefinedMethodInspection */
         return $this->belongsTo(BankAccount::class, 'bank_account_id', 'id')->withTrashed();
     }
+
     public function company()
     {
         return $this->belongsTo(Company::class, 'company_id', 'id');

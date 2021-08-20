@@ -364,6 +364,16 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         return $this->hasMany(\Rockapps\RkLaravel\Models\Product::class, 'company_id', 'id');
     }
 
+    public function paymentMethods()
+    {
+        return $this->hasMany(\Rockapps\RkLaravel\Models\PaymentMethod::class, 'company_id', 'id');
+    }
+
+    public function shippingMethods()
+    {
+        return $this->hasMany(\Rockapps\RkLaravel\Models\ShippingMethod::class, 'company_id', 'id');
+    }
+
     public function calculateRating()
     {
         return (float)$this->orders()->whereNotNull('rating')->average('rating');

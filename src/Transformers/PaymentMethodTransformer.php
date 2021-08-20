@@ -22,6 +22,7 @@ class PaymentMethodTransformer extends TransformerAbstract
             'title' => (string)$payment_method->title,
             'description' => (string)$payment_method->description,
             'image' => (string)$payment_method->image,
+            'soft_descriptor' => (string)$payment_method->soft_descriptor,
             'bank_account_id' => (integer)$payment_method->bank_account_id,
             'active' => (bool)$payment_method->active,
             'company_id' => (integer)$payment_method->company_id,

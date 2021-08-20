@@ -47,6 +47,7 @@ return [
         'chat_conversation_transformer' => ChatConversationTransformer::class,
     ],
     'payment' => [
+        'service' => \Rockapps\RkLaravel\Services\PaymentGatewayService::class,
         'trigger_events' => false,
         'commit_on_failed_payment' => true,
         'filter' => \Rockapps\RkLaravel\ModelFilters\PaymentFilter::class,

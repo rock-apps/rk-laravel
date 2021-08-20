@@ -163,6 +163,7 @@ class PagarMeTransaction
 
     public static function sync(Payment $payment)
     {
+
         $pgm_transaction = PagarMe::initApi()->transactions()->get(['id' => $payment->pgm_transaction_id]);
         $status = Str::upper($pgm_transaction->status);
 
