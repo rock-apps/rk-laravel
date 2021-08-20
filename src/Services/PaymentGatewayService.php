@@ -36,6 +36,7 @@ class PaymentGatewayService
                     ->first();
                 if(!$paymentMethod) throw new ResourceException("Método de pagamento Pagar.Me não configurado ({$gateway})");
 
+
                 config([
                     'PAGARME_SANDBOX' => $paymentMethod->gateway_sandbox,
                     'PAGARME_API_KEY_DEV' => $paymentMethod->gateway_key,
