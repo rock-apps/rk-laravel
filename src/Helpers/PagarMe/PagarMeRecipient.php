@@ -32,7 +32,9 @@ class PagarMeRecipient
 //        if (!is_int($transfer_day)) throw new ResourceException('Preencha a data de transferência');
 //        if (!is_int($transfer_interval)) throw new ResourceException('Preencha o intervalo de transferência');
 
-        if (!env('PAGARME_WEBHOOK', false))
+        $webhook_url = config('rk-laravel.payment.pagarme.webhook', filter_var(env('PAGARME_WEBHOOK',false)));
+
+        if (!$webhook_url)
             throw new IntegrationException('É necessário definir um webhook para recebedor.');
 
         if ($recipientObj->bankRecipient) {
@@ -46,7 +48,7 @@ class PagarMeRecipient
         $data['transfer_interval'] = $transfer_interval ? $transfer_interval : $bankRecipient->transfer_interval; // daily, weekly, monthly
 
         $data['bank_account_id'] = $bankAccount->pgm_bank_id;
-        $data['postback_url'] = env('PAGARME_WEBHOOK');
+        $data['postback_url'] = $webhook_url;
         $data['metadata'] = [
             'bank_account_id' => $bankAccount->id,
             'related_type' => $bankRecipient->related_type,

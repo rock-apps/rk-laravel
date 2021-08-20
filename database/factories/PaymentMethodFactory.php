@@ -10,7 +10,7 @@ $factory->define(\Rockapps\RkLaravel\Models\PaymentMethod::class, function (Fake
 
     return [
         'gateway' => \Rockapps\RkLaravel\Models\PaymentMethod::GATEWAY_MANUAL,
-        'method' => \Rockapps\RkLaravel\Models\PaymentMethod::METHOD_BOLETO,
+        'method' => \Rockapps\RkLaravel\Models\Payment::GATEWAY_MANUAL,
         'gateway_key' => '123456',
         'gateway_secret' => 'ABCDEF',
         'gateway_sandbox' => true,

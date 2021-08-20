@@ -47,6 +47,13 @@ return [
         'chat_conversation_transformer' => ChatConversationTransformer::class,
     ],
     'payment' => [
+        'pagarme' => [
+            'sandbox' => env('PAGARME_SANDBOX'),
+            'api_key_prod' => env('PAGARME_API_KEY_PROD'),
+            'api_key_dev' => env('PAGARME_API_KEY_DEV'),
+            'webhook' => env('PAGARME_SANDBOX'),
+            'soft_descriptor' => env('PAGARME_SOFT_DESCRIPTOR'),
+        ],
         'service' => \Rockapps\RkLaravel\Services\PaymentGatewayService::class,
         'trigger_events' => false,
         'commit_on_failed_payment' => true,

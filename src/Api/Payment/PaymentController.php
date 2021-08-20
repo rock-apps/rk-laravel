@@ -15,6 +15,7 @@ use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Services\PaymentGatewayService;
 use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 
 /**
@@ -96,6 +97,10 @@ class PaymentController extends ControllerBase
         DB::beginTransaction();
         $payment = new Payment($request->all());
         $payment->save();
+        if ($payment->purchaseable && $payment->purchaseable->company) {
+            $service = config('rk-laravel.payment.service', PaymentGatewayService::class);
+            $service->setCredentials($payment->purchaseable->company, $payment->gateway);
+        }
         $payment->charge($request->get('item_title', 'Pagamento Individual'));
         DB::commit();
 
@@ -117,6 +122,10 @@ class PaymentController extends ControllerBase
     {
         DB::beginTransaction();
         $payment = Payment::filter()->whereId($id)->firstOrFail();
+        if ($payment->purchaseable && $payment->purchaseable->company) {
+            $service = config('rk-laravel.payment.service', PaymentGatewayService::class);
+            $service->setCredentials($payment->purchaseable->company, $payment->gateway);
+        }
 
         $payment->fill($request->except(['payer_type', 'payer_id', 'purchaseable_type', 'purchaseable_id']));
         $payment->save();
@@ -136,6 +145,7 @@ class PaymentController extends ControllerBase
     public function webhooksPagarMe(Request $request)
     {
         DB::beginTransaction();
+        // O setCredentials está dentro do hook, pois o objeto é iniciado lá
         PagarMe::webhook($request);
         DB::commit();
         return $this->successResponse('OK', 200);

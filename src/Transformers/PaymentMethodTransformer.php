@@ -38,6 +38,7 @@ class PaymentMethodTransformer extends TransformerAbstract
             $return['gateway_key'] = (string)$payment_method->gateway_key;
             $return['gateway_secret'] = (string)$payment_method->gateway_secret;
             $return['gateway_sandbox'] = (bool)$payment_method->gateway_sandbox;
+            $return['gateway_webhook'] = (bool)$payment_method->gateway_webhook;
         }
 
         return $return;

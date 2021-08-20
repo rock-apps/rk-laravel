@@ -63,7 +63,12 @@ class PagarMeTransaction
         } else if ($this->gateway === Payment::GATEWAY_PAGARME_PIX) {
             $this->data['payment_method'] = 'pix';
         }
-        $this->data['soft_descriptor'] = Parameter::getByKey(Constants::PGM_SOFT_DESCRIPTOR)->value;
+
+        $sd = config('rk-laravel.payment.pagarme.soft_descriptor', env('PAGARME_SOFT_DESCRIPTOR', false));
+        if (!$sd) {
+            $sd = env('PAGARME_SOFT_DESCRIPTOR', Parameter::getByKey(Constants::PGM_SOFT_DESCRIPTOR)->value);
+        }
+        $this->data['soft_descriptor'] = $sd;
     }
 
     /**

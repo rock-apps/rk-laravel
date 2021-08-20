@@ -21,6 +21,7 @@ class CreatePaymentMethodsTable extends Migration
 
             $table->text('gateway_key')->nullable();
             $table->text('gateway_secret')->nullable();
+            $table->text('gateway_webhook')->nullable();
             $table->boolean('gateway_sandbox')->default(false);
 
             $table->integer('company_id');

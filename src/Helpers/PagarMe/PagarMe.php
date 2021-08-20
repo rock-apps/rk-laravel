@@ -87,16 +87,15 @@ class PagarMe
      */
     public static function initApi()
     {
-        $sandbox = filter_var(env('PAGARME_SANDBOX'), FILTER_VALIDATE_BOOLEAN);
+        $sandbox = config('rk-laravel.payment.pagarme.sandbox', filter_var(env('PAGARME_SANDBOX'), FILTER_VALIDATE_BOOLEAN));
 
         if ($sandbox) {
-            $api_key = env('PAGARME_API_KEY_DEV');
+            $api_key = config('rk-laravel.payment.pagarme.api_key_dev', env('PAGARME_API_KEY_DEV'));
             if (!$api_key) throw new IntegrationException('PAGARME_API_KEY_DEV não configurada');
         } else {
-            $api_key = env('PAGARME_API_KEY_PROD');
+            $api_key = config('rk-laravel.payment.pagarme.api_key_prod', env('PAGARME_API_KEY_PROD'));
             if (!$api_key) throw new IntegrationException('PAGARME_API_KEY_PROD não configurada');
         }
-
 
         return new Client($api_key);
     }

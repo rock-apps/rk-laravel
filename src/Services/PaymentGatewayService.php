@@ -2,9 +2,6 @@
 
 namespace Rockapps\RkLaravel\Services;
 
-use Illuminate\Support\Arr;
-use OwenIt\Auditing\Contracts\Auditable;
-use OwenIt\Auditing\Models\Audit;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\Payment;
@@ -18,9 +15,9 @@ class PaymentGatewayService
      */
     public static function setCredentials($company, $gateway)
     {
-        if(!$company) return;
+        if (!$company) return;
 
-        if(!in_array($gateway,Payment::GATEWAYS)){
+        if (!in_array($gateway, Payment::GATEWAYS)) {
             throw new ResourceException("Gateway inválido");
         }
 
@@ -34,13 +31,15 @@ class PaymentGatewayService
                     ->where('method', $gateway)
                     ->where('gateway', PaymentMethod::GATEWAY_PGM)
                     ->first();
-                if(!$paymentMethod) throw new ResourceException("Método de pagamento Pagar.Me não configurado ({$gateway})");
-
+                dump($paymentMethod->toArray());
+                if (!$paymentMethod) throw new ResourceException("Método de pagamento Pagar.Me não configurado ({$gateway})");
 
                 config([
-                    'PAGARME_SANDBOX' => $paymentMethod->gateway_sandbox,
-                    'PAGARME_API_KEY_DEV' => $paymentMethod->gateway_key,
-                    'PAGARME_API_KEY_PROD' => $paymentMethod->gateway_key,
+                    'rk-laravel.payment.pagarme.sandbox' => $paymentMethod->gateway_sandbox,
+                    'rk-laravel.payment.pagarme.api_key_dev' => $paymentMethod->gateway_key,
+                    'rk-laravel.payment.pagarme.api_key_prod' => $paymentMethod->gateway_key,
+                    'rk-laravel.payment.pagarme.webhook' => $paymentMethod->gateway_key,
+                    'rk-laravel.payment.pagarme.soft_descriptor' => $paymentMethod->soft_descriptor,
                 ]);
 
                 break;
