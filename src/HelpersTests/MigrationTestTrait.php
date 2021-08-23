@@ -80,6 +80,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/create_payment_methods_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_shipping_methods_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_custom_attributes_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_company_to_payment.php.stub';
 
 
         // run the up() method of that migration class
@@ -147,6 +148,7 @@ trait MigrationTestTrait
         (new \CreatePaymentMethodsTable())->up();
         (new \CreateShippingMethodsTable())->up();
         (new \CreateCustomAttributesTable())->up();
+        (new \AddCompanyToPayment())->up();
 
     }
 }

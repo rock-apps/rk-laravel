@@ -17,6 +17,8 @@ class PagarMeBankTransfer
      */
     public static function create(BankTransfer $bankTransfer)
     {
+        PagarMe::checkMarketplaceMode();
+
         if (!$bankTransfer) throw new ResourceException('Preencha a conta bancária');
 
         $value = $bankTransfer->value - $bankTransfer->fee;
@@ -81,6 +83,8 @@ class PagarMeBankTransfer
 
     public static function sync(BankTransfer $bankTransfer)
     {
+        PagarMe::checkMarketplaceMode();
+
         $pgm_bank_transfer = PagarMe::initApi()->subscriptions()->get(['id' => $bankTransfer->pgm_transfer_id]);
 
         self::saveData($pgm_bank_transfer, $bankTransfer);

@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
 use PagarMe\Client;
 use PagarMe\Exceptions\PagarMeException;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Models\BankTransfer;
@@ -87,7 +88,8 @@ class PagarMe
      */
     public static function initApi()
     {
-        $sandbox = config('rk-laravel.payment.pagarme.sandbox', filter_var(env('PAGARME_SANDBOX'), FILTER_VALIDATE_BOOLEAN));
+        $env_sandbox = filter_var(env('PAGARME_SANDBOX'), FILTER_VALIDATE_BOOLEAN);
+        $sandbox = config('rk-laravel.payment.pagarme.sandbox', $env_sandbox);
 
         if ($sandbox) {
             $api_key = config('rk-laravel.payment.pagarme.api_key_dev', env('PAGARME_API_KEY_DEV'));
@@ -115,7 +117,6 @@ class PagarMe
         $gateway_parameter = $e->getParameterName();
         $gateway_message = explode('MESSAGE: ', $e->getMessage());
         $msg = 'Erro de comunicação com o sistema de pagamento.';
-
 
         if ($gateway_parameter === 'document_number') {
             $msg .= ' Verifique o seu documento. ';
@@ -162,5 +163,11 @@ class PagarMe
         throw new IntegrationException($msg, $errors, null, $e);
     }
 
+    public static function checkMarketplaceMode()
+    {
+        if(Constants::isMarketplaceMultiple()) {
+            throw new \Rockapps\RkLaravel\Exceptions\ResourceException('Não é permitido criar contas no modo Marketplace Mútiplo');
+        }
+    }
 
 }

@@ -26,6 +26,8 @@ class PagarMeRecipient
      */
     public static function save(BankAccount $bankAccount, BankRecipientInterface $recipientObj, $transfer_enabled, $transfer_interval = null, $transfer_day = null, $data = [])
     {
+        PagarMe::checkMarketplaceMode();
+
         if (!$bankAccount || !$bankAccount->id) throw new ResourceException('Preencha a conta bancária');
         if (!$recipientObj) throw new ResourceException('Preencha o recebedor');
         if ($transfer_enabled === null) throw new ResourceException('Preencha a ativação de transferência');

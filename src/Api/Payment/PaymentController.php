@@ -11,10 +11,12 @@ use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Iap\IosPayment;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCreditCard;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Services\MarketplaceSplitService;
 use Rockapps\RkLaravel\Services\PaymentGatewayService;
 use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 
@@ -84,9 +86,9 @@ class PaymentController extends ControllerBase
     }
 
     /**
-     * Create new Plan
+     * Create new Payment
      *
-     * @transformer \Rockapps\RkLaravel\Transformers\PlanTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\PaymentTransformer
      * @authenticated
      * @param PaymentCreateRequest $request
      * @return \Illuminate\Http\JsonResponse
@@ -97,11 +99,25 @@ class PaymentController extends ControllerBase
         DB::beginTransaction();
         $payment = new Payment($request->all());
         $payment->save();
-        if ($payment->purchaseable && $payment->purchaseable->company) {
-            $service = config('rk-laravel.payment.service', PaymentGatewayService::class);
-            $service->setCredentials($payment->purchaseable->company, $payment->gateway);
+
+        if (config('rk-laravel.marketplace.mode') === Constants::MARKETPLACE_MODE_MULTIPLE) {
+            if ($payment->purchaseable && property_exists($payment->purchaseable, 'company') && $payment->purchaseable->company) {
+
+                /** @var PaymentGatewayService $service */
+                $service = config('rk-laravel.payment.service', PaymentGatewayService::class);
+                $service->setCredentials($payment->purchaseable->company, $payment->gateway);
+
+                $payment->company_id = $payment->purchaseable->company_id;
+                $payment->save();
+            }
         }
-        $payment->charge($request->get('item_title', 'Pagamento Individual'));
+
+        /** @var MarketplaceSplitService $split_service */
+        $split_service = config('rk-laravel.marketplace.split_service', MarketplaceSplitService::class);
+        $split = $split_service::calculate($payment, []); // TODO: Definir o split data
+
+        $payment->charge($request->get('item_title', 'Pagamento Individual'), $split, $request->all());
+
         DB::commit();
 
         return $this->showOne($payment, 201, PaymentTransformer::class);

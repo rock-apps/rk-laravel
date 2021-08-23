@@ -355,15 +355,15 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
     /**
      * Checks if the user has a role by its name.
      *
-     * @param string|array $name       Role name or array of role names.
-     * @param bool         $requireAll All roles in the array are required.
+     * @param string|array $name Role name or array of role names.
+     * @param bool $requireAll All roles in the array are required.
      *
      * @return bool
      */
     public function hasRole($name, $requireAll = false)
     {
         // Condifionar adicionada caso seja o objeto role
-        if(is_object($name) && get_class($name) === Role::class) {
+        if (is_object($name) && get_class($name) === Role::class) {
             /** @noinspection PhpUndefinedFieldInspection */
             $name = $name->name;
         }
@@ -702,5 +702,15 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
         $user_model = config('rk-laravel.user.model');
         if (!$user_model) throw new ResourceException('Parâmetro não configurado rk-laravel.user.model');
         return $user_model::findOrFail($this->id);
+    }
+
+    /**
+     * @param User $user
+     * @param $action
+     * @return bool
+     */
+    public function checkObjectPermission($user, $action)
+    {
+        return $user === $this->id || $user->hasRole('admin');
     }
 }

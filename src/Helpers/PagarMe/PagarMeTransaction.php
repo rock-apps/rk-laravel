@@ -13,6 +13,7 @@ use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
+use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Traits\Payer;
 
 class PagarMeTransaction
@@ -32,43 +33,27 @@ class PagarMeTransaction
      */
     public function __construct(Payment $payment, $split_rules = null)
     {
+        /** @var PayerInterface|User $payer */
         $this->payment = $payment;
-        $this->data['metadata'] = [
-            'payment_id' => $payment->id,
-            'purchaseable_id' => $payment->purchaseable_id,
-            'purchaseable_type' => $payment->purchaseable_type,
-            'payer_id' => $payment->payer_id,
-            'payer_type' => $payment->payer_type
+        $this->payer = $payment->payer;
+
+        $this->data = [
+            'metadata' => [
+                'payment_id' => $payment->id,
+                'purchaseable_id' => $payment->purchaseable_id,
+                'purchaseable_type' => $payment->purchaseable_type,
+                'payer_id' => $payment->payer_id,
+                'payer_type' => $payment->payer_type
+            ],
+            'split_rules' => $this->buildSplitRules($split_rules),
+            'amount' => $this->buildAmount(),
+            'billing' => $this->buildBilling(),
+            'payment_method' => $this->buildGateway(),
+            'customer' => $this->buildCustomer(),
+            'soft_descriptor' => $this->buildSoftDescriptor(),
+            'async' => $this->buildAsync(),
         ];
-        $this->data['split_rules'] = $this->buildSplitRules($split_rules);
 
-        $this->data['amount'] = $this->buildAmount();
-
-        /** @var PayerInterface $payer */
-        $payer = $payment->payer;
-        $this->payer = $payer;
-
-        $this->data['billing'] = [
-            'name' => $payer->name,
-            'address' => PagarMeAddress::processAddress($payment->address)
-        ];
-        $this->data['customer'] = ['id' => PagarMeCustomer::save($payer)->pgm_customer_id];
-
-        $this->gateway = $payment->gateway;
-
-        if ($this->gateway === Payment::GATEWAY_PAGARME_CC) {
-            $this->data['payment_method'] = 'credit_card';
-        } else if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO) {
-            $this->data['payment_method'] = 'boleto';
-        } else if ($this->gateway === Payment::GATEWAY_PAGARME_PIX) {
-            $this->data['payment_method'] = 'pix';
-        }
-
-        $sd = config('rk-laravel.payment.pagarme.soft_descriptor', env('PAGARME_SOFT_DESCRIPTOR', false));
-        if (!$sd) {
-            $sd = env('PAGARME_SOFT_DESCRIPTOR', Parameter::getByKey(Constants::PGM_SOFT_DESCRIPTOR)->value);
-        }
-        $this->data['soft_descriptor'] = $sd;
     }
 
     /**
@@ -76,7 +61,7 @@ class PagarMeTransaction
      * @return array|null
      * @throws Exception
      */
-    public function buildSplitRules($split_rules = null)
+    private function buildSplitRules($split_rules = null)
     {
         $payment = $this->payment;
         /**
@@ -128,7 +113,7 @@ class PagarMeTransaction
     /**
      *
      */
-    public function buildAmount()
+    private function buildAmount()
     {
         $payment = $this->payment;
 
@@ -138,6 +123,62 @@ class PagarMeTransaction
             $value = $payment->value;
         }
         return number_format($value, 2, '', '');
+    }
+
+    private function buildBilling()
+    {
+        return [
+            'name' => $this->payer->name,
+            'address' => PagarMeAddress::processAddress($this->payment->address)
+        ];
+    }
+
+    private function buildGateway()
+    {
+        switch ($this->payment->gateway) {
+            case  Payment::GATEWAY_PAGARME_CC:
+                return 'credit_card';
+            case Payment::GATEWAY_PAGARME_BOLETO:
+                return 'boleto';
+            case Payment::GATEWAY_PAGARME_PIX:
+                return 'pix';
+        }
+        throw new ResourceException('Pagar.Me Gateway inválido');
+    }
+
+    private function buildCustomer()
+    {
+        if (config('rk-laravel.marketplace.mode')) {
+            return PagarMeCustomer::buildCreateData($this->payer);
+        } else {
+            return ['id' => PagarMeCustomer::save($this->payer)->pgm_customer_id];
+        }
+    }
+
+    private function buildSoftDescriptor()
+    {
+        $sd = config('rk-laravel.payment.pagarme.soft_descriptor', env('PAGARME_SOFT_DESCRIPTOR', false));
+        if (!$sd) {
+            $sd = env('PAGARME_SOFT_DESCRIPTOR', Parameter::getByKey(Constants::PGM_SOFT_DESCRIPTOR)->value);
+        }
+        return $sd;
+    }
+
+    private function buildAsync()
+    {
+        if ($this->payment->async) {
+            $this->setWebhook();
+        }
+
+        return $this->payment->async;
+    }
+
+    private function setWebhook()
+    {
+        if (!env('PAGARME_WEBHOOK', false)) {
+            throw new IntegrationException('É necessário definir um webhook para transações assíncronas ou boleto.', []);
+        }
+        $this->data['postback_url'] = env('PAGARME_WEBHOOK');
     }
 
     /**
@@ -199,14 +240,8 @@ class PagarMeTransaction
     public function chargeBoleto($boleto_expiration_date = null, $boleto_instructions = null)
     {
         $payment = $this->payment;
-        $payer = $this->payer;
 
-        if ($this->gateway !== Payment::GATEWAY_PAGARME_BOLETO) {
-            throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
-        }
-        if (!$payer->can_pay_with_boleto) {
-            throw new ResourceException('O cliente não pode realizar pagamentos por boleto.');
-        }
+        $this->checkPermission(Payment::GATEWAY_PAGARME_BOLETO);
 
         if ($boleto_expiration_date) $this->data['boleto_expiration_date'] = Carbon::parse($boleto_expiration_date)->format('Y-m-d');
         if ($boleto_instructions) $this->data['boleto_instructions'] = $boleto_instructions;
@@ -233,39 +268,67 @@ class PagarMeTransaction
         return $payment;
     }
 
-    private function setWebhook()
+    /**
+     * @param $instanced_gateway
+     */
+    private function checkPermission($instanced_gateway)
     {
-        if (!env('PAGARME_WEBHOOK', false)) {
-            throw new IntegrationException('É necessário definir um webhook para transações assíncronas ou boleto.', []);
-        }
-        $this->data['postback_url'] = env('PAGARME_WEBHOOK');
-    }
+        if ($this->payment->gateway !== $instanced_gateway) {
 
-    public function chargeCC()
-    {
-        $payment = $this->payment;
-        $payer = $this->payer;
-
-        if ($this->gateway !== Payment::GATEWAY_PAGARME_CC) {
             throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
         }
-        if (!$payer->can_pay_with_cc) {
-            throw new ResourceException('O cliente não pode realizar pagamentos por cartão de crédito.');
+
+        switch ($this->gateway) {
+            case Payment::GATEWAY_PAGARME_CC:
+                $prop = 'can_pay_with_cc';
+                $msg = 'O cliente não pode realizar pagamentos por cartão de crédito.';
+                break;
+            case Payment::GATEWAY_PAGARME_PIX:
+                $prop = 'can_pay_with_pix';
+                $msg = 'O cliente não pode realizar pagamentos por PIX.';
+                break;
+            case Payment::GATEWAY_PAGARME_BOLETO:
+                $prop = 'can_pay_with_boleto';
+                $msg = 'O cliente não pode realizar pagamentos por boleto.';
+                break;
+            default:
+                $prop = false;
+                $msg = '';
+                break;
         }
-        if (!$payment->creditCard) {
-            throw new ResourceException('Cartão não definido.');
-        }
-        if (!$payment->creditCard->pgm_card_id) {
-            throw new ResourceException('Cartão não encontrado.');
+        if ($prop && !$this->payer->$prop)
+            throw new ResourceException($msg);
+
+    }
+
+    public function chargeCC($data = [])
+    {
+        $payment = $this->payment;
+
+        $this->checkPermission(Payment::GATEWAY_PAGARME_CC);
+
+        /**
+         * Se o cartão for passado como extra, ele é enviado ao invés do cartão do payment
+         */
+        if ($data) {
+            $this->data = array_merge($this->data, PagarMeCreditCard::buildCreateData(
+                $data['card_holder_name'],
+                $data['card_number'],
+                $data['card_expiration_date'],
+                $data['card_cvv']
+            ));
+            $payment->credit_card_id = null;
+            $payment->save();
+
+        } else {
+            if ($payment->creditCard && $payment->creditCard->pgm_card_id) {
+                $this->data['card_id'] = $payment->creditCard->pgm_card_id;
+            } else {
+                throw new ResourceException('Cartão não encontrado.');
+            }
         }
 
-        $this->data['card_id'] = $payment->creditCard->pgm_card_id;
-
-        $this->data['async'] = $payment->async;
-
-        if ($payment->async) {
-            $this->setWebhook();
-        }
+        $this->data['async'] = $this->buildAsync();
 
         try {
             $pgm_transaction = PagarMe::initApi()->transactions()->create($this->data);
@@ -280,7 +343,6 @@ class PagarMeTransaction
 
             if (!$payment->async) {
                 if (!$payment->isPaid()) {
-
                     throw new ResourceException('O pagamento não foi aceito.');
                 }
             }
@@ -293,22 +355,10 @@ class PagarMeTransaction
     public function chargePix($pix_expiration_date = null)
     {
         $payment = $this->payment;
-        $payer = $this->payer;
 
-        if ($this->gateway !== Payment::GATEWAY_PAGARME_PIX) {
-            throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
-        }
-        if (!$payer->can_pay_with_pix) {
-            throw new ResourceException('O cliente não pode realizar pagamentos por PIX.');
-        }
+        $this->checkPermission(Payment::GATEWAY_PAGARME_PIX);
 
         if ($pix_expiration_date) $this->data['pix_expiration_date'] = Carbon::parse($pix_expiration_date)->format('Y-m-d');
-
-        $this->data['async'] = $payment->async;
-
-        if ($payment->async) {
-            $this->setWebhook();
-        }
 
         try {
             $pgm_transaction = PagarMe::initApi()->transactions()->create($this->data);

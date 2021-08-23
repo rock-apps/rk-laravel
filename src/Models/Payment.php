@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Validation\Rule;
 use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Iap\GooglePayment;
 use Rockapps\RkLaravel\Helpers\Iap\IosPayment;
@@ -112,6 +113,9 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  * @property int|null $product_id
  * @property-read \Rockapps\RkLaravel\Models\Product|null $product
  * @method static \Illuminate\Database\Eloquent\Builder|Payment whereProductId($value)
+ * @property int|null $company_id
+ * @property-read \Rockapps\RkLaravel\Models\Company|null $company
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment whereCompanyId($value)
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -175,6 +179,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'purchaseable_id' => 'int',
         'payer_id' => 'int',
         'credit_card_id' => 'int',
+        'company_id' => 'int',
         'async' => 'bool',
         'change_purchaseable_state' => 'bool',
     ];
@@ -206,6 +211,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'payer_id',
         'address_id',
         'product_id',
+        'company_id',
         'payer_type',
         'purchaseable_id',
         'purchaseable_type',
@@ -225,6 +231,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'apple_transaction_id' => 'nullable|string',
         'google_order_id' => 'nullable|string',
         'product_id' => 'nullable|numeric|exists:products,id',
+        'company_id' => 'nullable|numeric|exists:companies,id',
     ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar o pagamento.',
@@ -293,9 +300,14 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             throw new ResourceException('Tipo de pagamento inválido.');
         }
 
-
-        if ($this->gateway === Payment::GATEWAY_PAGARME_CC && !$this->creditCard) {
-            throw new ResourceException('É necessário selecionar um cartão de crédito.');
+        /**
+         * Só verifica o cartão caso seja um marketplace único
+         * Se for múltiplo, o CC não é criado no gateway e não há como validar
+         */
+        if(Constants::isMarketplaceDisabled() || Constants::isMarketplaceCentralized()) {
+            if ($this->gateway === Payment::GATEWAY_PAGARME_CC && !$this->creditCard) {
+                throw new ResourceException('É necessário selecionar um cartão de crédito.');
+            }
         }
 
         if ($this->isExternalGateway() && !$this->address) {
@@ -316,7 +328,8 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     {
         return in_array($this->gateway, [
             self::GATEWAY_PAGARME_CC,
-            self::GATEWAY_PAGARME_BOLETO
+            self::GATEWAY_PAGARME_BOLETO,
+            self::GATEWAY_PAGARME_PIX,
         ]);
     }
 
@@ -355,6 +368,10 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     {
         return $this->hasOne(Subscription::class, 'id', 'subscription_id')->withTrashed();
     }
+    public function company()
+    {
+        return $this->hasOne(Company::class, 'id', 'company_id')->withTrashed();
+    }
 
     public function bankTransfers()
     {
@@ -364,11 +381,14 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     /**
      * @param $item_title
      * @param null $split_rules
+     * @param array $data Dados adicionais necessário para alguns gateways
      * @return $this|Payment
-     * @throws \Exception
+     * @throws \Google\Exception
      * @throws \GuzzleHttp\Exception\GuzzleException
+     * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \SM\SMException
      */
-    public function charge($item_title, $split_rules = null)
+    public function charge($item_title, $split_rules = null, $data = [])
     {
         if ($this->isPaid()) {
             throw new ResourceException('Este pagamento já encontra-se pago');
@@ -396,7 +416,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             case Payment::GATEWAY_PAGARME_CC:
                 $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
-                return $transaction->chargeCC();
+                return $transaction->chargeCC($data);
 
             case Payment::GATEWAY_PAGARME_BOLETO:
                 $transaction = new PagarMeTransaction($this, $split_rules);

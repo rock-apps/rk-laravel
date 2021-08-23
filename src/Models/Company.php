@@ -10,6 +10,7 @@ use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
 use Rockapps\RkLaravel\Interfaces\FavoritableInterface;
 use Rockapps\RkLaravel\Interfaces\HasBankAccountInterface;
 use Rockapps\RkLaravel\ModelFilters\CompanyFilter;
+use Rockapps\RkLaravel\Services\CompanyCanReceiveOrderService;
 use Rockapps\RkLaravel\Traits\Favoritable;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasBankAccounts;
@@ -301,66 +302,16 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 
     public function canReceiverOrders()
     {
-        $msg = [];
-        foreach ($this->checkReady() as $item) {
-            if (!$item['value']) $msg[] = $item['key'];
-        }
-        if (count($msg)) {
-            throw new ResourceException('Esta loja não está habilitada para receber pedidos. Erro: ' . implode(', ', $msg));
-        }
-        return true;
+        /** @var CompanyCanReceiveOrderService $service */
+        $service = config('rk-laravel.company.can_receive_order_service', CompanyCanReceiveOrderService::class);
+        return $service::canReceive($this);
     }
 
     public function checkReady()
     {
-        $return = [];
-
-        if ($this->address) {
-            if (!$this->lat || !$this->long) {
-                $this->lat = $this->address->lat;
-                $this->long = $this->address->lng;
-                $this->save();
-            }
-            $return[] = ['key' => 'Endereço selecionado', 'value' => true];
-        } else {
-            $return[] = ['key' => 'Não há endereço cadastrado para a empresa', 'value' => false];
-        }
-
-        if (!$this->responsible->bankRecipient || !$this->responsible->bankRecipient->bankAccount()->whereNull('deleted_at')->count()) {
-            $return[] = ['key' => 'Não há conta bancária configurada', 'value' => false];
-        } else {
-            $return[] = ['key' => 'Conta bancária configurada', 'value' => true];
-        }
-        if ($this->suspended) {
-            $return[] = ['key' => 'Empresa suspensa', 'value' => false];
-        }
-        if (!$this->active) {
-            $return[] = ['key' => 'Empresa desativada', 'value' => false];
-        } else {
-            $return[] = ['key' => 'Empresa ativada', 'value' => true];
-        }
-        if (!$this->media()->count()) {
-            $return[] = ['key' => 'Foto da loja', 'value' => false];
-        } else {
-            $return[] = ['key' => 'Foto da loja', 'value' => true];
-        }
-        if ($this->deliver_estimate_time === null) {
-            $return[] = ['key' => 'Tempo de entrega', 'value' => false];
-        } else {
-            $return[] = ['key' => 'Tempo de entrega', 'value' => true];
-        }
-        if (!$this->products()->where('active', true)->count()) {
-            $return[] = ['key' => 'Nenhum produto disponível', 'value' => false];
-        } else {
-            $return[] = ['key' => 'Produto disponível', 'value' => true];
-        }
-        if (!$this->name) {
-            $return[] = ['key' => 'É necessário definir o nome da empresa', 'value' => false];
-        } else {
-            $return[] = ['key' => 'Nome da empresa confirmado', 'value' => true];
-        }
-
-        return $return;
+        /** @var CompanyCanReceiveOrderService $service */
+        $service = config('rk-laravel.company.can_receive_order_service', CompanyCanReceiveOrderService::class);
+        return $service::checkReady($this);
     }
 
     public function products()

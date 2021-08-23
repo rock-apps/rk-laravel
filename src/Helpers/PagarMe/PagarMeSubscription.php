@@ -22,6 +22,8 @@ class PagarMeSubscription
      */
     public static function save(Subscription $subscription)
     {
+        PagarMe::checkMarketplaceMode();
+
         if ($subscription->pgm_subscription_id) {
             throw new ResourceException('Esta assinatura já foi criada no PagarMe');
         }
@@ -116,6 +118,8 @@ class PagarMeSubscription
      */
     public static function cancel(Subscription $subscription)
     {
+        PagarMe::checkMarketplaceMode();
+
         if ($subscription->gateway !== Subscription::GATEWAY_PAGARME) return $subscription;
 
         try {
@@ -134,6 +138,8 @@ class PagarMeSubscription
 
     public static function sync(Subscription $subscription)
     {
+        PagarMe::checkMarketplaceMode();
+
         $pgm_subscription = PagarMe::initApi()->subscriptions()->get(['id' => $subscription->pgm_subscription_id]);
 
         self::saveData($pgm_subscription, $subscription);

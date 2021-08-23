@@ -46,6 +46,10 @@ return [
         'chat_message_transformer' => ChatMessageTransformer::class,
         'chat_conversation_transformer' => ChatConversationTransformer::class,
     ],
+    'marketplace' => [
+        'mode' => \Rockapps\RkLaravel\Constants\Constants::MARKETPLACE_MODE_DISABLED,
+        'split_service' => \Rockapps\RkLaravel\Services\MarketplaceSplitService::class,
+    ],
     'payment' => [
         'pagarme' => [
             'sandbox' => env('PAGARME_SANDBOX', true),
@@ -96,11 +100,6 @@ return [
         'filter' => \Rockapps\RkLaravel\ModelFilters\BannerFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\BannerTransformer::class,
     ],
-    'track_attributes' => [
-        'model' => \Rockapps\RkLaravel\Models\TrackAttributes::class,
-        'filter' => \Rockapps\RkLaravel\ModelFilters\TrackAttributesFilter::class,
-        'transformer' => \Rockapps\RkLaravel\Transformers\TrackAttributesTransformer::class,
-    ],
     'user' => [
         'model' => User::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\UserFilter::class,
@@ -110,6 +109,7 @@ return [
         'user_self_destroy_service' => \Rockapps\RkLaravel\Services\UserSelfDestroyService::class,
     ],
     'company' => [
+        'can_receive_order_service' => \Rockapps\RkLaravel\Services\CompanyCanReceiveOrderService::class,
         'model' => \Rockapps\RkLaravel\Models\Company::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\CompanyFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\CompanyTransformer::class,
