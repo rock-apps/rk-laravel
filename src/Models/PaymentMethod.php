@@ -162,7 +162,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
                 Payment::GATEWAY_PAGARME_CC,
             ])];
 
-        } else if ($this->gateway === self::GATEWAY_PGM) {
+        } else if ($this->gateway === self::GATEWAY_MANUAL) {
             $rules['method'] = ['required', Rule::in([
                 Payment::GATEWAY_FATURA,
                 Payment::GATEWAY_CASH,
