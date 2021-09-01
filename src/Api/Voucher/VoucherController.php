@@ -93,8 +93,8 @@ class VoucherController extends ControllerBase
      * Use specific Voucher
      *
      * @transformer \App\Transformers\VoucherTransformer
-     * @param int $code
-     * @urlParam voucher required Voucher ID
+     * @param string $code
+     * @urlParam code required Voucher Code
      * @return \Illuminate\Http\JsonResponse
      */
     public function redeemed($code)
