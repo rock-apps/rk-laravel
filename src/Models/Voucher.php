@@ -93,6 +93,12 @@ class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'code' => 'required',
     ];
 
+    protected $validationMessages = [
+        'error.save' => 'Erro ao realizar ao salvar o voucher.',
+        'error.not_found' => 'Voucher não encontrado.',
+    ];
+
+
     public function __construct(array $attributes = [])
     {
         parent::__construct($attributes);

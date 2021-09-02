@@ -99,9 +99,9 @@ class VoucherController extends ControllerBase
      */
     public function redeemed($code)
     {
+        $voucher = Voucher::filter()->where('code', $code)->firstOrFail();
         $user = \Auth::getUser();
         $user->redeemCode($code);
-        $voucher = Voucher::filter()->where('code', $code)->firstOrFail();
 
         return $this->showOne($voucher, 200, VoucherTransformer::class);
     }
