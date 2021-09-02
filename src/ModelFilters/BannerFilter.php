@@ -3,13 +3,22 @@
 namespace Rockapps\RkLaravel\ModelFilters;
 
 use Illuminate\Database\Eloquent\Builder;
+use Rockapps\RkLaravel\Models\User;
 
 class BannerFilter extends BaseModelFilter
 {
     public $relations = [];
+    protected $blacklist = ['active'];
 
     public function setup()
     {
+        /** @var User $user */
+        $user = \Auth::getUser();
+        if ($user->hasRole('admin')) {
+            $this->whitelistMethod('active');
+        }else{
+            $this->where('active', true);
+        }
     }
 
     public function id($value)
