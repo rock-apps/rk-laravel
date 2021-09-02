@@ -91,7 +91,7 @@ class VoucherController extends ControllerBase
 
     /**
      * Use specific Voucher
-     *
+     *composer require pragmarx/tracker
      * @transformer \App\Transformers\VoucherTransformer
      * @param string $code
      * @urlParam code required Voucher Code
