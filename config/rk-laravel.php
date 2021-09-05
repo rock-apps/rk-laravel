@@ -18,6 +18,7 @@ return [
         ]
     ],
     'sentry' => [
+        'send_user_token' => \Rockapps\RkLaravel\Services\SentrySendUserToken::class,
         'log_validation_messages' => true,
         'log_pagarme_webhook' => true,
         'log_all_request' => false,
