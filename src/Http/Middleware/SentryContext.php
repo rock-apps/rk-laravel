@@ -39,12 +39,12 @@ class SentryContext
                     $user = \Auth::getUser();
 
                     /** @var SentrySendUserToken $sentry_token_user */
-                    $sentry_token_user = config('send_user_token', SentrySendUserToken::class);
+                    $sentry_token_user = config('rk-laravel.sentry.send_user_token', SentrySendUserToken::class);
                     $scope->setUser([
                         'id' => $user->id,
                         'email' => $user->email,
                         'name' => $user->name,
-                        'token' => $sentry_token_user::run($user),
+                        'token' => $sentry_token_user::run($user) ? 'Bearer ' . \JWTAuth::getToken() : 'Ativar em SentrySendUserToken',
                     ]);
                 }
             });

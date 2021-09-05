@@ -14,9 +14,9 @@ class SentrySendUserToken
             in_array(env('APP_ENV'), ['homolog', 'local']) ||
             Str::contains($user->email, '@rockapps.com.br')) {
 
-            return request()->header('Authorization') ?: request()->header('authorization');
+            return true;
 
         }
-        return null;
+        return false;
     }
 }
