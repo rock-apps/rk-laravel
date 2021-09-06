@@ -117,7 +117,7 @@ class PagarMe
         $gateway_parameter = $e->getParameterName();
         $gateway_message = explode('MESSAGE: ', $e->getMessage());
         $msg = 'Erro de comunicação com o sistema de pagamento.';
-
+        //[CUSTOMER[PHONE][NUMBER]]NÚMERO DE TELEFONE INVÁLIDO
         if ($gateway_parameter === 'document_number') {
             $msg .= ' Verifique o seu documento. ';
         } elseif ($gateway_parameter === 'legal_name') {
@@ -153,6 +153,12 @@ class PagarMe
         } elseif ($gateway_parameter === 'value') {
             if ($gateway_message[1] === 'Value is required') {
                 $msg .= ' O valor é obrigatório.';
+            } else {
+                $msg .= $gateway_message[1];
+            }
+        } elseif ($gateway_parameter === 'customer[phone][number]') {
+            if ($gateway_message[1] === 'número de telefone inválido') {
+                $msg .= ' Número de telefone inválido. Verifique se o número está correto.';
             } else {
                 $msg .= $gateway_message[1];
             }
