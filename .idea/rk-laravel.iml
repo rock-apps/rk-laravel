@@ -11,6 +11,7 @@
       <excludeFolder url="file://$MODULE_DIR$/vendor/alymosul/laravel-exponent-push-notifications" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/aporat/store-receipt-validator" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/asm89/stack-cors" />
+      <excludeFolder url="file://$MODULE_DIR$/vendor/aws/aws-crt-php" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/aws/aws-sdk-php" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/barryvdh/laravel-cors" />
       <excludeFolder url="file://$MODULE_DIR$/vendor/barryvdh/laravel-ide-helper" />
