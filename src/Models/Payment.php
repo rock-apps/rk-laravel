@@ -279,8 +279,11 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO && !$payer->can_pay_with_boleto) {
             throw new ResourceException('O cliente não pode realizar pagamentos com boleto.');
         }
-        if ($this->gateway === Payment::GATEWAY_PAGARME_PIX && !$payer->can_pay_with_pix) {
-            throw new ResourceException('O cliente não pode realizar pagamentos com PIX.');
+        if ($this->gateway === Payment::GATEWAY_PAGARME_PIX){
+            if(!$payer->can_pay_with_pix) throw new ResourceException('O cliente não pode realizar pagamentos com PIX.');
+            $add_hour = config('rk-laravel.payment.pagarme.pix_expiration_add_hours',5);
+            if(!$this->pix_expiration_date) $this->pix_expiration_date = now()->addHours($add_hour);
+            $this->async = true;
         }
         if ($this->gateway === Payment::GATEWAY_METHOD_IAP_APPLE) {
 
