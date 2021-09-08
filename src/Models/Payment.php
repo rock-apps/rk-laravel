@@ -279,10 +279,10 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO && !$payer->can_pay_with_boleto) {
             throw new ResourceException('O cliente não pode realizar pagamentos com boleto.');
         }
-        if ($this->gateway === Payment::GATEWAY_PAGARME_PIX){
-            if(!$payer->can_pay_with_pix) throw new ResourceException('O cliente não pode realizar pagamentos com PIX.');
-            $add_hour = config('rk-laravel.payment.pagarme.pix_expiration_add_hours',5);
-            if(!$this->pix_expiration_date) $this->pix_expiration_date = now()->addHours($add_hour);
+        if ($this->gateway === Payment::GATEWAY_PAGARME_PIX) {
+            if (!$payer->can_pay_with_pix) throw new ResourceException('O cliente não pode realizar pagamentos com PIX.');
+            $add_minutes = config('rk-laravel.payment.pagarme.pix_expiration_add_minutes', 5 * 60);
+            if (!$this->pix_expiration_date) $this->pix_expiration_date = now()->addMinutes($add_minutes);
             $this->async = true;
         }
         if ($this->gateway === Payment::GATEWAY_METHOD_IAP_APPLE) {
@@ -307,7 +307,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
          * Só verifica o cartão caso seja um marketplace único
          * Se for múltiplo, o CC não é criado no gateway e não há como validar
          */
-        if(Constants::isMarketplaceDisabled() || Constants::isMarketplaceCentralized()) {
+        if (Constants::isMarketplaceDisabled() || Constants::isMarketplaceCentralized()) {
             if ($this->gateway === Payment::GATEWAY_PAGARME_CC && !$this->creditCard) {
                 throw new ResourceException('É necessário selecionar um cartão de crédito.');
             }
@@ -371,6 +371,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     {
         return $this->hasOne(Subscription::class, 'id', 'subscription_id')->withTrashed();
     }
+
     public function company()
     {
         return $this->hasOne(Company::class, 'id', 'company_id')->withTrashed();

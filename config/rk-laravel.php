@@ -58,7 +58,7 @@ return [
             'api_key_dev' => env('PAGARME_API_KEY_DEV'),
             'webhook' => env('PAGARME_SANDBOX'),
             'soft_descriptor' => env('PAGARME_SOFT_DESCRIPTOR'),
-            'pix_expiration_add_hours' => 5,
+            'pix_expiration_add_minutes' => 5 * 60,
         ],
         'service' => \Rockapps\RkLaravel\Services\PaymentGatewayService::class,
         'trigger_events' => false,
