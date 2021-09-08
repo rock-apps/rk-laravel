@@ -237,6 +237,23 @@ class PagarMeTransaction
         return $payment;
     }
 
+    /**
+     * Simula a troca de status. Só funciona no ambiente de homologação
+     *
+     * @param Payment $payment
+     * @param string $status
+     * @return Payment
+     */
+    public static function simulateStatus($payment, $status = 'paid')
+    {
+        \Rockapps\RkLaravel\Helpers\PagarMe\PagarMe::initApi()->transactions()->simulateStatus([
+            'id' => $payment->pgm_transaction_id,
+            'status' => $status
+        ]);
+        $payment->syncWithGateway();
+        return $payment;
+    }
+
     public function chargeBoleto($boleto_expiration_date = null, $boleto_instructions = null)
     {
         $payment = $this->payment;
