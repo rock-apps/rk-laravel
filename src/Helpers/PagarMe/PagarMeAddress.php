@@ -14,8 +14,10 @@ class PagarMeAddress
      * @param PayerInterface|Address $address
      * @return array
      */
-    public static function processAddress(Address $address)
+    public static function processAddress(Address $address = null)
     {
+        if(!$address) throw new ResourceException('É necessário cadastrar um endereço para realizar o pagamento');
+
         if (!$address->street) throw new ResourceException('O endereço é obrigatório');
         if (!$address->number) throw new ResourceException('O número do endereço é obrigatório');
         if (!$address->state) throw new ResourceException('O estado do endereço é obrigatório');
