@@ -72,7 +72,8 @@ class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
     const CARRIER_SYSTEM_CALCULATION = 'SYSTEM_CALCULATION'; // Cálculo específico do sistema através de Service
     const CARRIER_FIXED = 'FIXED';
     const CARRIER_MANUAL = 'MANUAL';
-    const CARRIER_CORREIOS = 'CORREIOS';
+    const CARRIER_CORREIOS_PAC = 'CORREIOS_PAC';
+    const CARRIER_CORREIOS_SEDEX = 'CORREIOS_SEDEX';
     const CARRIER_LALAMOVE = 'LALAMOVE';
     const CARRIER_ADDRESS_PICKUP = 'ADDRESS_PICKUP';
 
@@ -80,7 +81,8 @@ class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
         self::CARRIER_FIXED,
         self::CARRIER_MANUAL,
         self::CARRIER_SYSTEM_CALCULATION,
-        self::CARRIER_CORREIOS,
+        self::CARRIER_CORREIOS_PAC,
+        self::CARRIER_CORREIOS_SEDEX,
         self::CARRIER_LALAMOVE,
         self::CARRIER_ADDRESS_PICKUP,
     ];
@@ -153,7 +155,7 @@ class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
         if ($this->carrier === self::CARRIER_ADDRESS_PICKUP) {
             $rules['address_id'] = ['required', 'exists:addresses,id'];
         }
-        if ($this->carrier === self::CARRIER_CORREIOS) {
+        if (in_array($this->carrier,[self::CARRIER_CORREIOS_SEDEX,self::CARRIER_CORREIOS_PAC])) {
             $rules['address_id'] = ['required', 'exists:addresses,id'];
         }
         if ($this->carrier === self::CARRIER_FIXED) {

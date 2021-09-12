@@ -24,6 +24,7 @@ class CategoryTransformer extends TransformerBase
             'color_front' => (string)$category->color_front,
             'color_back' => (string)$category->color_back,
             'icon' => (string)$category->icon,
+            'icon_family' => (string)$category->icon_family,
             'medias' => $this->transformMedias($category),
             'active' => (bool)$category->active,
             'sequence' => (int)$category->sequence,

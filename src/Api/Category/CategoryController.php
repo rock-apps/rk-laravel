@@ -62,10 +62,11 @@ class CategoryController extends ControllerBase
      */
     public function store(CategorySaveRequest $request)
     {
-        $plan = new Category($request->all());
-        $plan->save();
+        $category = new Category($request->all());
+        $category->save();
+        $this->addMedias($category, $request->get('medias_upload'));
 
-        return $this->showOne($plan, 201, CategoryTransformer::class);
+        return $this->showOne($category, 201, CategoryTransformer::class);
     }
 
     /**
@@ -79,10 +80,10 @@ class CategoryController extends ControllerBase
      */
     public function show($id)
     {
-        /** @var Category $plan */
-        $plan = Category::filter()->findOrFail($id);
+        /** @var Category $category */
+        $category = Category::filter()->findOrFail($id);
 
-        return $this->showOne($plan, 200, CategoryTransformer::class);
+        return $this->showOne($category, 200, CategoryTransformer::class);
     }
 
     /**
@@ -98,10 +99,11 @@ class CategoryController extends ControllerBase
      */
     public function update(CategorySaveRequest $request, $id)
     {
-        $plan = Category::filter()->findOrFail($id);
-        $plan->fill($request->all());
-        $plan->save();
-        return $this->showOne($plan, 200, CategoryTransformer::class);
+        $category = Category::filter()->findOrFail($id);
+        $category->fill($request->all());
+        $category->save();
+        $this->addMedias($category, $request->get('medias_upload'));
+        return $this->showOne($category, 200, CategoryTransformer::class);
     }
 
     /**
