@@ -353,6 +353,7 @@ class Api
         $api->get('chats', $class . '@index');
         $api->get('chats/{chat_id}', $class . '@show');
         $api->post('chats/{chat_id}/messages', $class . '@storeMessage');
+        $api->put('chats/{chat_id}/read-all', $class . '@markAsRead');
         $api->get('chats/{chat_id}/messages', $class . '@showMessages');
     }
 

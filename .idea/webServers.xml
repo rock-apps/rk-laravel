@@ -12,7 +12,7 @@
         <fileTransfer mountedRoot="C:\webserver\guuruu-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
       </webServer>
       <webServer id="603870db-5f15-41a9-8ede-2ca9320ec3e8" name="Arena Local" url="http://localhost">
-        <fileTransfer mountedRoot="C:\webserver\guuruu-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+        <fileTransfer mountedRoot="C:\webserver\arena-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
       </webServer>
       <webServer id="8579d681-818c-43f0-86db-2c1ce335f918" name="Rodadas Local" url="http://localhost">
         <fileTransfer mountedRoot="C:\webserver\rdn-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
