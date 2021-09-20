@@ -11,7 +11,7 @@ use Rockapps\RkLaravel\Models\User;
 
 class BaseModelFilter extends ModelFilter
 {
-    public function customSort($custom_sort): BaseModelFilter
+    public function customSort($custom_sort)
     {
         $explode = explode(',', $custom_sort);
 
@@ -33,7 +33,7 @@ class BaseModelFilter extends ModelFilter
 
     }
 
-    public function id($value): BaseModelFilter
+    public function id($value)
     {
         return $this->where('id', $value);
     }
@@ -49,7 +49,7 @@ class BaseModelFilter extends ModelFilter
         });
     }
 
-    public function favorites($value): BaseModelFilter
+    public function favorites($value)
     {
         if (!method_exists($this->getModel(), 'favorites')) throw new RequestValidationException('Este recurso não é favoritável');
 
@@ -66,7 +66,7 @@ class BaseModelFilter extends ModelFilter
         return $this;
     }
 
-    public function createdAtStart($value): BaseModelFilter
+    public function createdAtStart($value)
     {
         $date = Carbon::parse($value);
         if (!$date->isValid()) throw new RequestValidationException('Data Inválida (created_at)');
@@ -74,7 +74,7 @@ class BaseModelFilter extends ModelFilter
         return $this->where('created_at', '>=', $value);
     }
 
-    public function createdAtEnd($value): BaseModelFilter
+    public function createdAtEnd($value)
     {
         $date = Carbon::parse($value);
         if (!$date->isValid()) throw new RequestValidationException('Data Inválida (created_at)');
@@ -82,7 +82,7 @@ class BaseModelFilter extends ModelFilter
         return $this->where('created_at', '<=', $value);
     }
 
-    public function updatedAtStart($value): BaseModelFilter
+    public function updatedAtStart($value)
     {
         $date = Carbon::parse($value);
         if (!$date->isValid()) throw new RequestValidationException('Data Inválida (updated_at)');
@@ -90,7 +90,7 @@ class BaseModelFilter extends ModelFilter
         return $this->where('updated_at', '>=', $value);
     }
 
-    public function updatedAtEnd($value): BaseModelFilter
+    public function updatedAtEnd($value)
     {
         $date = Carbon::parse($value);
         if (!$date->isValid()) throw new RequestValidationException('Data Inválida (updated_at)');
@@ -98,7 +98,7 @@ class BaseModelFilter extends ModelFilter
         return $this->where('updated_at', '<=', $value);
     }
 
-    public function includeTrashed($value): BaseModelFilter
+    public function includeTrashed($value)
     {
         if (filter_var($value, FILTER_VALIDATE_BOOLEAN) && method_exists($this, 'withTrashed')) {
             return $this->withTrashed();
@@ -114,12 +114,12 @@ class BaseModelFilter extends ModelFilter
         return $this;
     }
 
-    public function random($value): BaseModelFilter
+    public function random($value)
     {
         return $this->inRandomOrder()->limit($value);
     }
 
-    public function limit($value): BaseModelFilter
+    public function limit($value)
     {
         $value = filter_var($value, FILTER_VALIDATE_INT);
         if ($value > 0) {
@@ -183,7 +183,7 @@ class BaseModelFilter extends ModelFilter
         return $this->whereDate($input['field'], '<=', $input['value']);
     }
 
-    public function fieldLike($input): BaseModelFilter
+    public function fieldLike($input)
     {
         $input = $this->prepareFieldValue($input);
         return $this->where($input['field'], 'like', "%".$input['value']."%");

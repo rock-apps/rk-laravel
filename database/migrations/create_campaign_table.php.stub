@@ -1,0 +1,70 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class CreateCampaignTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+//        \Schema::table('campaigns', function (Blueprint $table) {
+//            $table->increments('id');
+//            $table->string('status');
+////            $table->string('mode');
+////            $table->string('gateway');
+//
+//            $table->string('comments_operator')->nullable();
+//
+////            $table->integer('plan_id')->unsigned()->index()->nullable();
+////            $table->foreign('plan_id')->references('id')->on('plans');
+//            $table->morphs('subscriber');
+//
+//            $table->integer('company_id')->unsigned()->index()->nullable();
+//            $table->foreign('company_id')->references('id')->on('companies');
+//
+//            $table->dateTime('start_at')->nullable();
+//            $table->dateTime('end_at')->nullable();
+//            $table->integer('max_views')->nullable();
+//            $table->integer('max_clicks')->nullable();
+//
+//            $table->softDeletes();
+//            $table->timestamps();
+//        });
+//        \Schema::table('campaigns_', function (Blueprint $table) {
+//            $table->increments('id');
+//
+//            $table->string('comments_operator')->nullable();
+//
+//            $table->integer('user_id')->unsigned()->index()->nullable();
+//            $table->foreign('user_id')->references('id')->on('plans');
+//
+//            $table->integer('campaign_id')->unsigned()->index()->nullable();
+//            $table->foreign('campaign_id')->references('id')->on('campaigns');
+//
+//            $table->integer('banner_id')->unsigned()->index()->nullable();
+//            $table->foreign('banner_id')->references('id')->on('banners');
+//
+//            $table->dateTime('clicked_at')->nullable();
+//
+//            $table->timestamps();
+//        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        \Schema::table('campaigns', function (Blueprint $table) {
+            //
+        });
+    }
+}
