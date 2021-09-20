@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Transformers;
 
 use League\Fractal\TransformerAbstract;
 use Rockapps\RkLaravel\Models\Media;
+use Rockapps\RkLaravel\Traits\HasCategories;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 
@@ -24,4 +25,18 @@ class TransformerBase extends TransformerAbstract
         }
         return $medias;
     }
+    /**
+     * A Fractal transformer.
+     *
+     * @param HasCategories $object
+     * @return array
+     */
+    public function transformCategories($object)
+    {
+        return $object->categories->map(function (Category $cat) {
+            return $cat->transform();
+        });
+    }
+
+
 }

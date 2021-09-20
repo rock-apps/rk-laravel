@@ -11,7 +11,7 @@ use Rockapps\RkLaravel\Models\User;
 
 class BaseModelFilter extends ModelFilter
 {
-    public function customSort($custom_sort)
+    public function customSort($custom_sort): BaseModelFilter
     {
         $explode = explode(',', $custom_sort);
 
@@ -33,7 +33,7 @@ class BaseModelFilter extends ModelFilter
 
     }
 
-    public function id($value)
+    public function id($value): BaseModelFilter
     {
         return $this->where('id', $value);
     }
@@ -49,7 +49,7 @@ class BaseModelFilter extends ModelFilter
         });
     }
 
-    public function favorites($value)
+    public function favorites($value): BaseModelFilter
     {
         if (!method_exists($this->getModel(), 'favorites')) throw new RequestValidationException('Este recurso não é favoritável');
 
@@ -66,7 +66,7 @@ class BaseModelFilter extends ModelFilter
         return $this;
     }
 
-    public function createdAtStart($value)
+    public function createdAtStart($value): BaseModelFilter
     {
         $date = Carbon::parse($value);
         if (!$date->isValid()) throw new RequestValidationException('Data Inválida (created_at)');
@@ -74,7 +74,7 @@ class BaseModelFilter extends ModelFilter
         return $this->where('created_at', '>=', $value);
     }
 
-    public function createdAtEnd($value)
+    public function createdAtEnd($value): BaseModelFilter
     {
         $date = Carbon::parse($value);
         if (!$date->isValid()) throw new RequestValidationException('Data Inválida (created_at)');
@@ -82,7 +82,23 @@ class BaseModelFilter extends ModelFilter
         return $this->where('created_at', '<=', $value);
     }
 
-    public function includeTrashed($value)
+    public function updatedAtStart($value): BaseModelFilter
+    {
+        $date = Carbon::parse($value);
+        if (!$date->isValid()) throw new RequestValidationException('Data Inválida (updated_at)');
+
+        return $this->where('updated_at', '>=', $value);
+    }
+
+    public function updatedAtEnd($value): BaseModelFilter
+    {
+        $date = Carbon::parse($value);
+        if (!$date->isValid()) throw new RequestValidationException('Data Inválida (updated_at)');
+
+        return $this->where('updated_at', '<=', $value);
+    }
+
+    public function includeTrashed($value): BaseModelFilter
     {
         if (filter_var($value, FILTER_VALIDATE_BOOLEAN) && method_exists($this, 'withTrashed')) {
             return $this->withTrashed();
@@ -98,12 +114,12 @@ class BaseModelFilter extends ModelFilter
         return $this;
     }
 
-    public function random($value)
+    public function random($value): BaseModelFilter
     {
         return $this->inRandomOrder()->limit($value);
     }
 
-    public function limit($value)
+    public function limit($value): BaseModelFilter
     {
         $value = filter_var($value, FILTER_VALIDATE_INT);
         if ($value > 0) {
@@ -122,44 +138,54 @@ class BaseModelFilter extends ModelFilter
         return $this->whereDate('updated_at', $value);
     }
 
+    private function prepareFieldValue($input): array
+    {
+
+        $explode = explode(',', $input);
+        $field = preg_replace("/[^a-z_]/", "", $explode[0]); // Somente texto e _
+        $value = $explode[1];
+
+        if (!\Schema::hasColumn($this->getModel()->getTable(),$field))
+        {
+            throw new RequestValidationException("Este campo não existe: {$field}");
+        }
+
+        return ['field' => $field, 'value' => $value];
+    }
+
     public function fieldStartAt($input)
     {
-        $explode = explode(',', $input);
-        $field = preg_replace("/^[a-z_]+$/", "", $explode[0]); // Somente texto e _
-        $value = $explode[1];
-        return $this->whereDate($field, '>=', $value);
+        $input = $this->prepareFieldValue($input);
+        $date = Carbon::parse($input['value']);
+        if (!$date->isValid()) throw new RequestValidationException("Data Inválida ({$input['field']})");
+
+        return $this->whereDate($input['field'], '>=', $input['value']);
     }
 
     public function fieldEndAt($input)
     {
-        $explode = explode(',', $input);
-        $field = preg_replace("/^[a-z_]+$/", "", $explode[0]); // Somente texto e _
-        $value = $explode[1];
-        return $this->whereDate($field, '<=', $value);
+        $input = $this->prepareFieldValue($input);
+        $date = Carbon::parse($input['value']);
+        if (!$date->isValid()) throw new RequestValidationException("Data Inválida ({$input['field']})");
+
+        return $this->whereDate($input['field'], '<=', $input['value']);
     }
 
     public function fieldMin($input)
     {
-        $explode = explode(',', $input);
-        $field = preg_replace("/^[a-z_]+$/", "", $explode[0]); // Somente texto e _
-        $value = $explode[1];
-        return $this->where($field, '>=', $value);
+        $input = $this->prepareFieldValue($input);
+        return $this->whereDate($input['field'], '>=', $input['value']);
     }
 
     public function fieldMax($input)
     {
-        $explode = explode(',', $input);
-        $field = preg_replace("/^[a-z_]+$/", "", $explode[0]); // Somente texto e _
-        $value = $explode[1];
-        return $this->where($field, '<=', $value);
+        $input = $this->prepareFieldValue($input);
+        return $this->whereDate($input['field'], '<=', $input['value']);
     }
 
-    public function fieldLike($input)
+    public function fieldLike($input): BaseModelFilter
     {
-        $explode = explode(',', $input);
-        $field = preg_replace("/^[a-z_]+$/", "", $explode[0]); // Somente texto e _
-        $value = $explode[1];
-
-        return $this->where($field, 'like', "%{$value}%");
+        $input = $this->prepareFieldValue($input);
+        return $this->where($input['field'], 'like', "%".$input['value']."%");
     }
 }
