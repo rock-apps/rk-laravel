@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\RequestValidationException;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Models\Variant;
 
 class BaseModelFilter extends ModelFilter
 {
@@ -47,6 +48,23 @@ class BaseModelFilter extends ModelFilter
         return $this->whereHas('categories', function (Builder $query) use ($value) {
             $query->where('category_id', $value);
         });
+    }
+
+    public function variant($values)
+    {
+        $values = explode(',',$values);
+        foreach ($values as $value) {
+            $variants = explode("|", $value);
+            $variant = Variant::whereType($variants[0])->whereValue($variants[1])->first();
+            $variantId = $variant ? $variant->id : 0;
+            $this->whereHas('variants', function ($query) use ($variantId) {
+                return $query->where('variant_id', $variantId);
+            });
+        }
+        return $this;
+    }
+    public function variants($values){
+        return $this->variant($values);
     }
 
     public function favorites($value)
