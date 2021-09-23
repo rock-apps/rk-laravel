@@ -18,6 +18,8 @@ $api->version('v1', function (Router $api) {
 
         Api::auth($api);
 
+        $api->get('sample/test', \App\Api\Sample\SampleController::class . '@test');
+
         $api->group(['middleware' => ['rk.auth']], function (Router $api) {
 
             Api::addresses($api);

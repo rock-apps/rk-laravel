@@ -16,6 +16,7 @@ use JWTAuth;
 use Rockapps\RkLaravel\Exceptions\RequestValidationException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
+use Rockapps\RkLaravel\Helpers\Meta\MetaMessage;
 use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Services\AuditService;
@@ -145,6 +146,7 @@ class ControllerBase extends BaseController
         return null;
     }
 
+
     protected function successDelete($data = '', $code = 200)
     {
         if (!$data) {
@@ -209,7 +211,22 @@ class ControllerBase extends BaseController
             }
         }
         $transformation = fractal($data, new $transformer);
-        return $transformation->toArray();
+        return $this->processMeta($transformation->toArray());
+    }
+
+    private function processMeta($data)
+    {
+        if (!array_key_exists('meta', $data)) $data['meta'] = [];
+        if (!array_key_exists('messages', $data['meta'])) $data['meta']['messages'] = [];
+
+        try {
+            $data['meta']['messages'] = app('meta-bag')->toArray();
+            app('meta-bag')->clear();
+        } catch (\Exception $e) {
+            dump($e);
+        }
+
+        return $data;
     }
 
     private function message($message, $code)
@@ -250,6 +267,7 @@ class ControllerBase extends BaseController
 
     protected function showData(Collection $data, $code = 200)
     {
+        $data = $this->processMeta($data->toArray());
         return $this->successResponse(['data' => $data], $code);
     }
 
@@ -275,6 +293,7 @@ class ControllerBase extends BaseController
             return $this->successResponse(['data' => $collection], $code);
         }
         $collection = $this->paginate($collection);
+
         $collection = $this->transformData($collection, $transformer);
 
         if ($cache_key) {

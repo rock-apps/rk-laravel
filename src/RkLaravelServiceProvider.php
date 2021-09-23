@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel;
 
 use Illuminate\Database\Eloquent\Factory;
 use Illuminate\Support\ServiceProvider;
+use Rockapps\RkLaravel\Helpers\Meta\MetaBag;
 
 class RkLaravelServiceProvider extends ServiceProvider
 {
@@ -160,6 +161,10 @@ class RkLaravelServiceProvider extends ServiceProvider
         // Register the main class to use with the facade
         $this->app->singleton('rk-laravel', function () {
             return new RkLaravel;
+        });
+
+        $this->app->singleton('meta-bag', function () {
+            return new MetaBag();
         });
     }
 }
