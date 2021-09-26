@@ -15,8 +15,8 @@ $factory->define(\Rockapps\RkLaravel\Models\ShippingMethod::class, function (Fak
 //        'address_id' => 'nullable|exists:addresses,id',
         'active' => true,
 //        'image' => 'nullable',
-        'title' => 'Correios',
-        'description' => 'Entrega por Correios',
+        'title' => 'Método de Entrega',
+        'description' => 'Descrição do método de entrega',
 //        'fixed_value' => 'nullable|numeric',
     ];
 });
