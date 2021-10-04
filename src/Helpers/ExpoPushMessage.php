@@ -147,7 +147,7 @@ class ExpoPushMessage
 
         try {
             $expo->subscribe($device, $device);
-            $push = $expo->notify($device, $notification);
+            $push = $expo->notify([$device], $notification);
         } catch (Exception $exception) {
             $data = [
                 'exception' => [
