@@ -134,6 +134,8 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_custom_attributes_table',
             'add_company_to_payment',
             'create_campaign_table',
+            'add_company_to_acl',
+            'create_employees_table',
         ];
 
         $publish = [];

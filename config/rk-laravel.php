@@ -102,6 +102,11 @@ return [
         'filter' => \Rockapps\RkLaravel\ModelFilters\BannerFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\BannerTransformer::class,
     ],
+    'employee' => [
+        'model' => \Rockapps\RkLaravel\Models\Employee::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\EmployeeFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\EmployeeTransformer::class,
+    ],
     'user' => [
         'model' => User::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\UserFilter::class,

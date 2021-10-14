@@ -5,7 +5,6 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
 use Rockapps\RkLaravel\Interfaces\FavoritableInterface;
 use Rockapps\RkLaravel\Interfaces\HasBankAccountInterface;
@@ -337,6 +336,13 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     public function orders()
     {
         return $this->hasMany(\Rockapps\RkLaravel\Models\Order::class, 'company_id', 'id');
+    }
+
+    public function employees()
+    {
+        /** @var Employee $model */
+        $model = config('rk-laravel.employee.model', Employee::class);
+        return $this->hasMany($model, 'company_id', 'id');
     }
 
     public function countRating()

@@ -38,6 +38,14 @@ $factory->afterCreatingState(Company::class, 'with-products', function (Company 
 
 });
 
+$factory->afterCreatingState(Company::class, 'with-employees', function (Company $company) {
+
+    factory(\Rockapps\RkLaravel\Models\Employee::class, 2)->create([
+        'company_id' => $company->id
+    ]);
+
+});
+
 $factory->afterCreatingState(Company::class, 'with-bank', function (Company $company) {
 
     /** @var \Rockapps\RkLaravel\Models\BankAccount $bank */
