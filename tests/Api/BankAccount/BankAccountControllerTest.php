@@ -31,6 +31,20 @@ class BankAccountControllerTest extends RequestTestCase
 
     }
 
+    public function testGetBankList()
+    {
+        $this->callIndexByUri($this->user,200, 'v1/bank-accounts/list', null,258,0);
+
+        $json = $this->callIndexByUri($this->user, 200, 'v1/bank-accounts/list', [
+            'label' => 'Bradesco',
+            'page' => 1,
+            'per_page' => 2
+        ],5,0)
+            ->decodeResponseJson();
+
+        $this->assertCount(5, $json['data']);
+    }
+
     public function testGetBankAccounts()
     {
         /** @var BankAccount $bank */
@@ -119,13 +133,14 @@ class BankAccountControllerTest extends RequestTestCase
             'conta_dv' => 1,
             'document_number' => Gerador::CPF(),
             'legal_name' => $this->faker->name,
+            'gateway' => BankAccount::GATEWAY_MANUAL,
             'type' => $this->faker->randomElement([
                 BankAccount::TYPE_CONTA_CORRENTE,
                 BankAccount::TYPE_CONTA_POUPANCA,
                 BankAccount::TYPE_CONTA_CORRENTE_CONJUNTA,
                 BankAccount::TYPE_CONTA_POUPANCA_CONJUNTA
             ]),
-        ])
+        ],0)
             ->assertJsonFragment([
                 'bank_code' => 237,
                 'agencia' => 1234,
@@ -161,7 +176,6 @@ class BankAccountControllerTest extends RequestTestCase
             'gateway' => \Rockapps\RkLaravel\Models\BankAccount::GATEWAY_MANUAL,
         ]);
     }
-
 
     public function testCreateBankAccountPagarMe()
     {

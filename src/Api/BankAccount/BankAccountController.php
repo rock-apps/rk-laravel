@@ -126,6 +126,8 @@ class BankAccountController extends ControllerBase
      * @return \Illuminate\Http\JsonResponse
      * @queryParam label string
      * @authenticated
+     * @throws \Illuminate\Validation\ValidationException
+     * @throws \Illuminate\Validation\ValidationException
      */
     public function indexBankList(Request $request)
     {

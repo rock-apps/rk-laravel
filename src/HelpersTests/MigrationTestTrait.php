@@ -83,7 +83,6 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_company_to_payment.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_campaign_table.php.stub';
 
-
         // run the up() method of that migration class
         (new \CreateParametersTable)->up();
         (new \CreateStateHistoryTable)->up();

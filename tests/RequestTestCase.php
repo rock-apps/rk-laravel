@@ -26,15 +26,4 @@ abstract class RequestTestCase extends RkApiTestCase
         return $app;
     }
 
-    /**
-     * @throws Throwable|\Throwable
-     */
-    public function tearDown(): void
-    {
-        $this->beforeApplicationDestroyed(function () {
-            \DB::disconnect();
-        });
-        parent::tearDown();
-    }
-
 }
