@@ -6,6 +6,7 @@ namespace App\Console;
 use App;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Rockapps\RkLaravel\Console\Commands\Dev\CreateStructure;
 
 class Kernel extends ConsoleKernel
 {
@@ -23,6 +24,7 @@ class Kernel extends ConsoleKernel
          */
 //        SendScheduledPushNotification::class,
 //        UpdateOngoingSubscription::class,
+        CreateStructure::class,
     ];
 
     /**
