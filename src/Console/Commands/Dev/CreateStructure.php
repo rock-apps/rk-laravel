@@ -47,6 +47,17 @@ class CreateStructure extends Command
      * @var bool
      */
     public $create_model_transformer;
+
+    /**
+     * @var bool
+     */
+    public $create_tests_unit;
+    /**
+     * @var bool
+     */
+    public $create_tests_api;
+
+
     /**
      * The name and signature of the console command.
      *
@@ -91,6 +102,8 @@ class CreateStructure extends Command
         $this->create_model_transformer = $this->askWithCompletion('Model Transformer', ['S', 'N'], 'S') === 'S';
         $this->create_model_factory = $this->askWithCompletion('Model Factory', ['S', 'N'], 'S') === 'S';
         $this->create_controller = $this->askWithCompletion('Controller', ['S', 'N'], 'S') === 'S';
+        $this->create_tests_unit = $this->askWithCompletion('Tests Unit', ['S', 'N'], 'S') === 'S';
+        $this->create_tests_api = $this->askWithCompletion('Tests API', ['S', 'N'], 'S') === 'S';
 
         if ($this->create_migration) $this->createMigration();
         if ($this->create_model) $this->createModel();
@@ -98,6 +111,8 @@ class CreateStructure extends Command
         if ($this->create_model_transformer) $this->createModelTransformer();
         if ($this->create_model_factory) $this->createModelFactory();
         if ($this->create_controller) $this->createController();
+        if ($this->create_tests_unit) $this->createTestsUnit();
+        if ($this->create_tests_api) $this->createTestsApi();
 
         return 0;
     }
@@ -454,8 +469,6 @@ class '.$this->singular_case.'IndexRequest extends RequestBase
 
     }
 
-
-
     public function createControllerSaveRequest()
     {
         $this->line("Criando controller save request {$this->singular_case}");
@@ -493,6 +506,66 @@ class '.$this->singular_case.'SaveRequest extends RequestBase
 ';
 
         return file_put_contents($file_path, $content);
+
+    }
+
+    public function createTestsUnit()
+    {
+        $this->line("Criando tests Unit {$this->singular_case}");
+
+        \File::makeDirectory(base_path("tests/Unit"),493,1,1);
+        $file_path = base_path("tests/Unit/{$this->singular_case}UnitTest.php");
+
+        $content = '<?php
+
+namespace Tests\Unit;
+
+use App\Models\\'.$this->singular_case.';
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class '.$this->singular_case.'UnitTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_sample()
+    {
+        /** @var '.$this->singular_case.' $'.$this->singular.' */
+        $sample = factory('.$this->singular_case.'::class)->create([
+            \'registration_id\' => $registration->id,
+        ]);
+
+        $this->assertInstanceOf( '.$this->singular_case.'::class, $'.$this->singular.');
+        $this->assertEquals(Related::class, $'.$this->singular.'->related);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        (new \RoleTableSeeder())->run();
+        (new \ParameterSeeder())->run();
+    }
+}
+
+';
+
+        return file_put_contents($file_path, $content);
+
+    }
+
+    public function createTestsApi()
+    {
+        $this->line("Criando tests API {$this->singular_case}");
+
+//        \File::makeDirectory(app_path("Api/{$this->singular_case}"),493,1,1);
+//        $file_path = app_path("Api/{$this->singular_case}/{$this->singular_case}SaveRequest.php");
+//
+//        $content = '
+//
+//
+//';
+//
+//        return file_put_contents($file_path, $content);
 
     }
 

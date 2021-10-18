@@ -6,9 +6,7 @@ use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\Exceptions\StoreResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Traits\ModelBaseSave;
-use Rockapps\RkLaravel\Traits\ModelTransform;
 use Sentry\Severity;
-use Watson\Validating\ValidatingTrait;
 
 /**
  * Rockapps\RkLaravel\Models\ModelBase
@@ -55,7 +53,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
                 \DB::rollBack();
             }
 
-            $msg = array_key_exists('error.save',$this->validationMessages) ? $this->validationMessages['error.save'] : 'Erro ao salvar objeto '.get_class($this);
+            $msg = array_key_exists('error.save', $this->validationMessages) ? $this->validationMessages['error.save'] : 'Erro ao salvar objeto ' . get_class($this);
 
             if (config('rk-laravel.sentry.log_validation_messages')) {
                 Sentry::capture($msg, $this->getErrors(), Severity::DEBUG());
@@ -69,6 +67,27 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
             throw new StoreResourceException($msg, $this->getErrors());
         }
         return true;
+    }
+
+    /**
+     * @param array $attributes
+     * @param array $states
+     * @param bool $create
+     * @param int $qty
+     * @return self[]|self
+     */
+    public static function factory(array $attributes = [], array $states = [], bool $create = true, int $qty = 1)
+    {
+
+        $class = get_called_class();
+
+        if ($create) {
+            $results = factory($class, $qty)->states($states)->create($attributes);
+        } else {
+            $results = factory($class, $qty)->states($states)->make($attributes);
+        }
+
+        return \count($results) === 1 ? $results[0] : $results;
     }
 
     /**

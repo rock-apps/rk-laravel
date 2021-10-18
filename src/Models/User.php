@@ -351,6 +351,26 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
         }
     }
 
+    /**
+     * @param array $attributes
+     * @param array $states
+     * @param bool $create
+     * @param int $qty
+     * @return self[]|self
+     */
+    public static function factory(array $attributes = [], array $states = [], bool $create = true, int $qty = 1)
+    {
+        $class = get_called_class();
+
+        if ($create) {
+            $results = factory($class, $qty)->states($states)->create($attributes);
+        } else {
+            $results = factory($class, $qty)->states($states)->make($attributes);
+        }
+
+        return \count($results) === 1 ? $results[0] : $results;
+    }
+
 
     /**
      * Checks if the user has a role by its name.
