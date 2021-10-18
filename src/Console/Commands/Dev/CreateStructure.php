@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Console\Commands\Dev;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Models\User;
 
 class CreateStructure extends Command
@@ -528,12 +529,11 @@ class '.$this->singular_case.'UnitTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_sample()
+    public function test'.$this->singular_case.'()
     {
-        /** @var '.$this->singular_case.' $'.$this->singular.' */
-        $sample = factory('.$this->singular_case.'::class)->create([
+        $sample = '.$this->singular_case.'::factory([
             \'registration_id\' => $registration->id,
-        ]);
+       ]);
 
         $this->assertInstanceOf( '.$this->singular_case.'::class, $'.$this->singular.');
         $this->assertEquals(Related::class, $'.$this->singular.'->related);
@@ -557,15 +557,146 @@ class '.$this->singular_case.'UnitTest extends TestCase
     {
         $this->line("Criando tests API {$this->singular_case}");
 
-//        \File::makeDirectory(app_path("Api/{$this->singular_case}"),493,1,1);
-//        $file_path = app_path("Api/{$this->singular_case}/{$this->singular_case}SaveRequest.php");
-//
-//        $content = '
-//
-//
-//';
-//
-//        return file_put_contents($file_path, $content);
+        \File::makeDirectory(base_path("tests/Api"),493,1,1);
+        $file_path = base_path("tests/Api/{$this->singular_case}ApiTest.php");
+
+        $url = Str::replaceFirst('_','-',$this->plural);
+
+        $content = '<?php
+
+namespace Tests\Api;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
+use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
+use Rockapps\RkLaravel\Models\\'.$this->singular_case.';
+use Rockapps\RkLaravel\Models\Category;
+use Rockapps\RkLaravel\Models\Role;
+use Tests\ApiTestCase;
+
+class '.$this->singular_case.'ControllerTest extends ApiTestCase
+{
+    use RefreshDatabase;
+    use ApiCrudTestTrait;
+    use MigrationTestTrait;
+
+    /* @var \Illuminate\Database\Eloquent\Model|User */
+    public $admin;
+    /* @var \Illuminate\Database\Eloquent\Model|User */
+    public $user;
+    /* @var \Illuminate\Database\Eloquent\Model|Category */
+    public $category;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->setupMigration("/../..");
+
+        (new \RkRoleTableSeeder())->run();
+
+        $this->admin = factory(User::class)->create();
+        $this->admin->attachRole(Role::findOrFailByName(Constants::ROLE_ADMIN));
+
+        $this->user = factory(User::class)->create();
+        $this->user->attachRole(Role::findOrFailByName(Constants::ROLE_USER));
+
+        $this->category = factory(Category::class)->create();
+    }
+
+    public function testAdminCreate'.$this->singular_case.'()
+    {
+        $data = [
+            \'title\' => \''.$this->singular_case.' teste\',
+            \'object_type\' => get_class($this->category),
+            \'object_id\' => $this->category->id,
+            \'active\' => false,
+            \'image_upload\' => Constants::LOGO_RK_B64
+        ];
+
+        $'.$this->singular.' = $this->callStoreByUri($this->admin, 201, "/v1/'.$url.'", $data, false)
+            ->decodeResponseJson()[\'data\'];
+
+        $this->assertDatabaseHas(\'media\', [
+            \'model_type\' => '.$this->singular_case.'::class,
+            \'model_id\' => '.$this->singular.'[\'id\']
+        ]);
+
+        $this->assertDatabaseHas(\''.$this->singular_case.'s\', [
+            \'id\' => '.$this->singular.'[\'id\'],
+            \'object_type\' => get_class($this->category),
+            \'object_id\' => $this->category->id,
+            \'active\' => false,
+        ]);
+
+    }
+
+    public function testAdminUpdate'.$this->singular_case.'()
+    {
+        /** @var '.$this->singular_case.' '.$this->singular.' */
+        $'.$this->singular.' = '.$this->singular_case.'::factory();
+
+        $this->callUpdateByUri($this->admin, 200, \'/v1/'.$url.'/\' . $'.$this->singular.'->id, [
+            \'title\' => \'Novo nome\',
+            \'active\' => true,
+            \'image_upload\' => Constants::LOGO_RK_B64
+        ], true)->assertJsonFragment([
+            \'id\' => $'.$this->singular.'->id,
+            \'title\' => \'Novo nome\',
+            \'active\' => true
+        ]);
+
+        $this->assertDatabaseHas(\''.$url.'\', [
+            \'id\' => $'.$this->singular.'->id,
+            \'title\' => \'Novo nome\',
+            \'active\' => true
+        ]);
+    }
+
+    public function testAdminDestroy'.$this->singular_case.'()
+    {
+        /** @var '.$this->singular_case.' '.$this->singular.' */
+        $'.$this->singular.' = '.$this->singular_case.'::factory();
+
+        $this->callDestroyByUri($this->admin, 200, \'/v1/'.$url.'/\' . $'.$this->singular.'->id)
+            ->assertJsonFragment([\'message\' => \'ok\']);
+
+        $'.$this->singular.'->refresh();
+        $this->assertNotNull($'.$this->singular.'->deleted_at);
+    }
+
+    public function testAdminIndex'.$this->singular_case.'s()
+    {
+        '.$this->singular_case.'::factory([\'active\' => true, \'title\' => \'Teste\'], 2);
+        '.$this->singular_case.'::factory([\'active\' => false, \'object_type\' => \'MODEL\', \'object_id\' => 1234], 2);
+
+        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', null, 4);
+        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', [\'active\' => true], 2);
+        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', [\'title\' => \'Teste\'], 2);
+        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', [\'object_type\' => \'MODEL\'], 2);
+        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', [\'object_id\' => 1234], 2);
+        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', [\'title\' => \'Teste\', \'active\' => false], 0);
+
+        $this->callIndexByUri($this->admin, 200, \'v1/'.$url.'\', [\'page\' => 1, \'per_page\' => 2], 2)
+            ->assertJsonStructure([\'meta\' => [\'pagination\' => [\'total\', \'count\', \'per_page\', \'current_page\', \'total_pages\']]]);
+    }
+
+    public function testAdminShow'.$this->singular_case.'s()
+    {
+        $'.$this->singular.' = '.$this->singular_case.'::factory();
+
+        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'/\' . $'.$this->singular.'->id)            ->assertJsonStructure([\'data\' => [
+                \'id\',// => (int)'.$this->singular.'->id,
+                \'title\',// => (string)'.$this->singular.'->title,
+            ]]);
+    }
+
+}
+
+
+';
+        return file_put_contents($file_path, $content);
 
     }
 

@@ -27,7 +27,7 @@ class ModelBaseTest extends UnitTestCase
         /**
          * O teste é no model user mas o método é igual ao ModelBase
          */
-        $user = User::factory([],[Constants::ROLE_USER]);
+        $user = User::factory([],1,[Constants::ROLE_USER]);
         $this->assertTrue($user->hasRole(Constants::ROLE_USER));
     }
 
@@ -36,7 +36,7 @@ class ModelBaseTest extends UnitTestCase
         /**
          * O teste é no model user mas o método é igual ao ModelBase
          */
-        $user = User::factory([],[],false);
+        $user = User::factory([],1,[],false);
         $this->assertNull($user->id);
     }
 
@@ -45,7 +45,7 @@ class ModelBaseTest extends UnitTestCase
         $category = Category::factory();
         $this->assertInstanceOf(\Rockapps\RkLaravel\Models\Category::class, $category);
 
-        $categories = Category::factory([], [], 1, 10);
+        $categories = Category::factory([],10);
         $this->assertCount(10, $categories);
     }
 

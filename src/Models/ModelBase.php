@@ -76,7 +76,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
      * @param int $qty
      * @return self[]|self
      */
-    public static function factory(array $attributes = [], array $states = [], bool $create = true, int $qty = 1)
+    public static function factory(array $attributes = [], int $qty = 1,array $states = [], bool $create = true)
     {
 
         $class = get_called_class();
