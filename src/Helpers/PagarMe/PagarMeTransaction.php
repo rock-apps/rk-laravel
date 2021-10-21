@@ -45,14 +45,14 @@ class PagarMeTransaction
                 'payer_id' => $payment->payer_id,
                 'payer_type' => $payment->payer_type
             ],
-            'split_rules' => $this->buildSplitRules($split_rules),
-            'amount' => $this->buildAmount(),
-            'billing' => $this->buildBilling(),
-            'payment_method' => $this->buildGateway(),
-            'customer' => $this->buildCustomer(),
-            'soft_descriptor' => $this->buildSoftDescriptor(),
-            'async' => $this->buildAsync(),
         ];
+        $this->data['split_rules'] = $this->buildSplitRules($split_rules);
+        $this->data['amount'] = $this->buildAmount();
+        $this->data['billing'] = $this->buildBilling();
+        $this->data['payment_method'] = $this->buildGateway();
+        $this->data['customer'] = $this->buildCustomer();
+        $this->data['soft_descriptor'] = $this->buildSoftDescriptor();
+        $this->data['async'] = $this->buildAsync(); # Atenção: este método também escreve o webhook (postback_url)
 
     }
 
@@ -166,7 +166,7 @@ class PagarMeTransaction
 
     private function buildAsync()
     {
-        if ($this->payment->async) {
+        if ($this->payment->async && in_array($this->payment->gateway, [Payment::GATEWAY_PAGARME_PIX, Payment::GATEWAY_PAGARME_BOLETO])) {
             $this->setWebhook();
         }
 
@@ -272,6 +272,7 @@ class PagarMeTransaction
             sleep(2);
             $pme_transaction = PagarMe::initApi()->transactions()->get(['id' => $pme_transaction->id]);
 
+            $payment->async = true;
             $payment->pgm_transaction_id = $pme_transaction->id;
             $payment->status = $pme_transaction->status;
             $payment->boleto_barcode = $pme_transaction->boleto_barcode;
@@ -380,6 +381,7 @@ class PagarMeTransaction
         try {
             $pgm_transaction = PagarMe::initApi()->transactions()->create($this->data);
             $payment = $this->payment;
+            $payment->async = true;
             $payment->pgm_transaction_id = $pgm_transaction->id;
             $payment->pix_qr_code = $pgm_transaction->pix_qr_code;
             $payment->apply(Str::upper($pgm_transaction->status));

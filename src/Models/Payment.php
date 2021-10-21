@@ -423,11 +423,13 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 return $transaction->chargeCC($data);
 
             case Payment::GATEWAY_PAGARME_BOLETO:
+                $this->async = true;
                 $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeBoleto($this->boleto_expiration_date, $this->boleto_instructions);
 
             case Payment::GATEWAY_PAGARME_PIX:
+                $this->async = true;
                 $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargePix($this->pix_expiration_date);
