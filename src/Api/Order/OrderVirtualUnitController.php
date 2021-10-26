@@ -26,7 +26,7 @@ class OrderVirtualUnitController extends ControllerBase
      *
      * @param Request $request
      * @return JsonResponse
-     * @transformerCollection \App\Transformers\OrderTransformer
+     * @transformerCollection \Rockapps\Transformers\OrderTransformer
      * @throws \Illuminate\Validation\ValidationException
      */
     public function index(Request $request)
@@ -45,7 +45,7 @@ class OrderVirtualUnitController extends ControllerBase
      * @param OrderVirtualUnitSaveRequest $request
      * @return JsonResponse
      * @throws \GuzzleHttp\Exception\GuzzleException
-     * @transformer \App\Transformers\orderTransformer
+     * @transformer \Rockapps\Transformers\orderTransformer
      */
     public function store(OrderVirtualUnitSaveRequest $request)
     {
@@ -105,7 +105,7 @@ class OrderVirtualUnitController extends ControllerBase
     /**
      * Get specific Order Virtual Unit
      *
-     * @transformer \App\Transformers\OrderTransformer
+     * @transformer \Rockapps\Transformers\OrderTransformer
      * @queryParam Order required The id of the Order.
      * @param int $id
      * @return JsonResponse

@@ -36,6 +36,8 @@ use Zizaco\Entrust\EntrustPermission;
  * @method static \Illuminate\Database\Eloquent\Builder|Permission whereBeginsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|Permission whereEndsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|Permission whereLike($column, $value, $boolean = 'and')
+ * @property int|null $company_id
+ * @method static \Illuminate\Database\Eloquent\Builder|Permission whereCompanyId($value)
  */
 class Permission extends EntrustPermission
 {

@@ -10,6 +10,7 @@ use Rockapps\RkLaravel\Api\Auth\AuthController;
 use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
 use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
 use Rockapps\RkLaravel\Api\Banner\BannerController;
+use Rockapps\RkLaravel\Api\Campaign\CampaignController;
 use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
@@ -177,6 +178,20 @@ class Api
         $api->post('banners', $class . '@store');
         $api->put('banners/{id}', $class . '@update');
         $api->delete('banners/{id}', $class . '@destroy');
+    }
+
+    public static function campaigns(Router $api, $class = CampaignController::class)
+    {
+        $api->get('campaigns/random/view', $class . '@random');
+    }
+
+    public static function campaignsAdmin(Router $api, $class = CampaignController::class)
+    {
+        $api->get('campaigns', $class . '@index');
+        $api->get('campaigns/{id}', $class . '@show');
+        $api->post('campaigns', $class . '@store');
+        $api->put('campaigns/{id}', $class . '@update');
+        $api->delete('campaigns/{id}', $class . '@destroy');
     }
 
     public static function companies(Router $api, $class = CompanyController::class)

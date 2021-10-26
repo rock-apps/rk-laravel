@@ -9,6 +9,43 @@ use Rockapps\RkLaravel\Transformers\EmployeeTransformer;
 use Watson\Validating\ValidatingTrait;
 
 
+/**
+ * Rockapps\RkLaravel\Models\Employee
+ *
+ * @property int $id
+ * @property string|null $position
+ * @property bool $active
+ * @property int|null $company_id
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
+ * @property-read \Rockapps\RkLaravel\Models\Company|null $company
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Role[] $roles
+ * @property-read int|null $roles_count
+ * @property-read \Rockapps\RkLaravel\Models\User $user
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase filter($input = [], $filter = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|Employee newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Employee newQuery()
+ * @method static \Illuminate\Database\Query\Builder|Employee onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|Employee query()
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|Employee whereActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|Employee whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Employee whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Employee whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase whereEndsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|Employee whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase whereLike($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|Employee wherePosition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Employee whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Query\Builder|Employee withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|Employee withoutTrashed()
+ * @mixin \Eloquent
+ */
 class Employee extends ModelBase
 {
     use SoftDeletes;

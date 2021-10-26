@@ -13,47 +13,61 @@ class CreateCampaignTable extends Migration
      */
     public function up()
     {
-//        \Schema::table('campaigns', function (Blueprint $table) {
-//            $table->increments('id');
-//            $table->string('status');
-////            $table->string('mode');
-////            $table->string('gateway');
-//
-//            $table->string('comments_operator')->nullable();
-//
-////            $table->integer('plan_id')->unsigned()->index()->nullable();
-////            $table->foreign('plan_id')->references('id')->on('plans');
-//            $table->morphs('subscriber');
-//
-//            $table->integer('company_id')->unsigned()->index()->nullable();
-//            $table->foreign('company_id')->references('id')->on('companies');
-//
-//            $table->dateTime('start_at')->nullable();
-//            $table->dateTime('end_at')->nullable();
-//            $table->integer('max_views')->nullable();
-//            $table->integer('max_clicks')->nullable();
-//
-//            $table->softDeletes();
-//            $table->timestamps();
-//        });
-//        \Schema::table('campaigns_', function (Blueprint $table) {
-//            $table->increments('id');
-//
-//            $table->string('comments_operator')->nullable();
-//
-//            $table->integer('user_id')->unsigned()->index()->nullable();
-//            $table->foreign('user_id')->references('id')->on('plans');
-//
-//            $table->integer('campaign_id')->unsigned()->index()->nullable();
-//            $table->foreign('campaign_id')->references('id')->on('campaigns');
-//
-//            $table->integer('banner_id')->unsigned()->index()->nullable();
-//            $table->foreign('banner_id')->references('id')->on('banners');
-//
-//            $table->dateTime('clicked_at')->nullable();
-//
-//            $table->timestamps();
-//        });
+        \Schema::create('campaigns', function (Blueprint $table) {
+            $table->increments('id');
+            $table->boolean('active')->default(true);
+            $table->string('comments_operator')->nullable();
+
+            $table->integer('company_id')->unsigned()->index()->nullable();
+            $table->foreign('company_id')->references('id')->on('companies');
+
+            $table->integer('priority')->default(100);
+
+            $table->dateTime('start_at')->nullable();
+            $table->dateTime('end_at')->nullable();
+            $table->integer('max_views')->nullable();
+            $table->integer('max_clicks')->nullable();
+            $table->integer('actual_views')->nullable();
+            $table->integer('actual_clicks')->nullable();
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        \Schema::create('campaign_elements', function (Blueprint $table) {
+            $table->increments('id');
+
+            $table->integer('campaign_id')->unsigned()->index();
+            $table->foreign('campaign_id')->references('id')->on('campaigns');
+
+            $table->morphs('element');
+
+            $table->integer('priority')->default(100);
+
+            $table->boolean('active')->default(true);
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        \Schema::create('campaign_hits', function (Blueprint $table) {
+            $table->increments('id');
+
+            $table->integer('user_id')->unsigned()->index();
+            $table->foreign('user_id')->references('id')->on('users');
+
+            $table->string('method');
+
+            $table->integer('campaign_id')->unsigned()->index();
+            $table->foreign('campaign_id')->references('id')->on('campaigns');
+
+            $table->morphs('element');
+
+            $table->integer('campaign_element_id')->unsigned()->index();
+            $table->foreign('campaign_element_id')->references('id')->on('campaign_elements');
+
+            $table->timestamps();
+        });
     }
 
     /**

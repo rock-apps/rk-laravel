@@ -170,6 +170,8 @@ use Spatie\MediaLibrary\Models\Media;
  * @property-read int|null $payment_methods_count
  * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\ShippingMethod[] $shippingMethods
  * @property-read int|null $shipping_methods_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Employee[] $employees
+ * @property-read int|null $employees_count
  */
 class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia, FavoritableInterface, HasBankAccountInterface, BankRecipientInterface
 {

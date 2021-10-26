@@ -21,8 +21,6 @@ return [
         'send_user_token' => \Rockapps\RkLaravel\Services\SentrySendUserToken::class,
         'log_validation_messages' => true,
         'log_pagarme_webhook' => true,
-        'log_all_request' => false,
-        'log_user_token' => false,
         'log_environments' => ['production', 'homolog'],
     ],
     'cache' => [
@@ -126,6 +124,21 @@ return [
         'filter' => \Rockapps\RkLaravel\ModelFilters\ProductFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\ProductTransformer::class,
         'transformer_single' => \Rockapps\RkLaravel\Transformers\ProductSingleTransformer::class,
+    ],
+    'campaign' => [
+        'model' => \Rockapps\RkLaravel\Models\Campaign::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\CampaignFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\CampaignTransformer::class,
+    ],
+    'campaign_element' => [
+        'model' => \Rockapps\RkLaravel\Models\CampaignElement::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\CampaignElementFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\CampaignElementTransformer::class,
+    ],
+    'campaign_hit' => [
+        'model' => \Rockapps\RkLaravel\Models\CampaignHit::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\CampaignHitFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\CampaignHitTransformer::class,
     ],
     'order' => [
         'model' => \Rockapps\RkLaravel\Models\Order::class,
