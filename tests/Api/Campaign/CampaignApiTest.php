@@ -2,14 +2,16 @@
 
 namespace Rockapps\RkLaravel\Tests\Api\Campaign;
 
-use Rockapps\RkLaravel\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\Campaign;
+use Rockapps\RkLaravel\Models\CampaignElement;
 use Rockapps\RkLaravel\Models\Category;
+use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\Role;
+use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
 class CampaignApiTest extends RequestTestCase
@@ -32,7 +34,10 @@ class CampaignApiTest extends RequestTestCase
 
         (new \RkRoleTableSeeder())->run();
 
+        $company = Company::factory();
         $this->admin = factory(User::class)->create();
+        $this->admin->company_id = $company->id;
+        $this->admin->save();
         $this->admin->attachRole(Role::findOrFailByName(Constants::ROLE_ADMIN));
 
         $this->user = factory(User::class)->create();
@@ -44,56 +49,69 @@ class CampaignApiTest extends RequestTestCase
     public function testAdminCreateCampaign()
     {
         $data = [
-            'title' => 'Campaign teste',
-            'object_type' => get_class($this->category),
-            'object_id' => $this->category->id,
-            'active' => false,
-            'image_upload' => Constants::LOGO_RK_B64
+            'active' => true,
+            'name' => 'teste',
+            'max_views' => 100,
+            'max_clicks' => 50,
+            'elements' => CampaignElement::factory([], 2, [], false)
         ];
 
-        $campaign = $this->callStoreByUri($this->admin, 201, "/v1/campaigns", $data, false)
+        $campaign = $this->callStoreByUri($this->admin, 201, "/v1/campaigns", $data, 0)
             ->decodeResponseJson()['data'];
 
-        $this->assertDatabaseHas('media', [
-            'model_type' => Campaign::class,
-            'model_id' => campaign['id']
+        $this->assertDatabaseHas('campaigns', [
+            'id' => $campaign['id'],
+            'active' => true,
+            'name' => 'teste',
+            'max_views' => 100,
+            'max_clicks' => 50,
         ]);
 
-        $this->assertDatabaseHas('Campaigns', [
-            'id' => campaign['id'],
-            'object_type' => get_class($this->category),
-            'object_id' => $this->category->id,
-            'active' => false,
-        ]);
+        $campaign = Campaign::findOrFail($campaign['id']);
+
+        $this->assertCount(2, $campaign->elements);
 
     }
 
     public function testAdminUpdateCampaign()
     {
         /** @var Campaign campaign */
-        $campaign = Campaign::factory();
+        $campaign = Campaign::factory(['company_id' => $this->admin->company_id], 1, ['with-elements']);
 
+        $this->assertCount(10, $campaign->elements()->get());
+
+        $e = CampaignElement::factory([], 2, [], false)->toArray();
+        $e[] = $campaign->elements[0]->toArray();
+
+            // Um elemento será excluído e dois adicionados
         $this->callUpdateByUri($this->admin, 200, '/v1/campaigns/' . $campaign->id, [
-            'title' => 'Novo nome',
             'active' => true,
-            'image_upload' => Constants::LOGO_RK_B64
-        ], true)->assertJsonFragment([
-            'id' => $campaign->id,
-            'title' => 'Novo nome',
-            'active' => true
+            'name' => 'teste',
+            'max_views' => 100,
+            'max_clicks' => 50,
+            'elements' => $e
+        ], 0)->assertJsonFragment([
+            'active' => true,
+            'name' => 'teste',
+            'max_views' => 100,
+            'max_clicks' => 50,
         ]);
 
         $this->assertDatabaseHas('campaigns', [
             'id' => $campaign->id,
-            'title' => 'Novo nome',
-            'active' => true
+            'active' => true,
+            'name' => 'teste',
+            'max_views' => 100,
+            'max_clicks' => 50,
         ]);
+
+        $this->assertCount(3, $campaign->elements()->get());
     }
 
     public function testAdminDestroyCampaign()
     {
         /** @var Campaign campaign */
-        $campaign = Campaign::factory();
+        $campaign = Campaign::factory(['company_id' => $this->admin->company_id]);
 
         $this->callDestroyByUri($this->admin, 200, '/v1/campaigns/' . $campaign->id)
             ->assertJsonFragment(['message' => 'ok']);
@@ -104,15 +122,22 @@ class CampaignApiTest extends RequestTestCase
 
     public function testAdminIndexCampaigns()
     {
-        Campaign::factory(['active' => true, 'title' => 'Teste'], 2);
-        Campaign::factory(['active' => false, 'object_type' => 'MODEL', 'object_id' => 1234], 2);
+        /** @var User $admin2 */
+        $admin2 = factory(User::class)->create();
+        $admin2->company_id = Company::factory()->id;
+        $admin2->save();
+        $admin2->attachRole(Role::findOrFailByName(Constants::ROLE_ADMIN));
+
+        Campaign::factory(['active' => true, 'company_id' => $admin2->company_id, 'name' => 'Teste'], 2);
+        Campaign::factory(['active' => false, 'company_id' => $admin2->company_id, 'name' => 'Beta'], 2);
+        Campaign::factory(['active' => true, 'company_id' => $this->admin->company_id, 'name' => 'Teste'], 2);
+        Campaign::factory(['active' => false, 'company_id' => $this->admin->company_id, 'name' => 'Beta'], 2);
 
         $this->callIndexByUri($this->admin, 200, '/v1/campaigns', null, 4);
+        $this->callIndexByUri($admin2, 200, '/v1/campaigns', null, 4);
         $this->callIndexByUri($this->admin, 200, '/v1/campaigns', ['active' => true], 2);
-        $this->callIndexByUri($this->admin, 200, '/v1/campaigns', ['title' => 'Teste'], 2);
-        $this->callIndexByUri($this->admin, 200, '/v1/campaigns', ['object_type' => 'MODEL'], 2);
-        $this->callIndexByUri($this->admin, 200, '/v1/campaigns', ['object_id' => 1234], 2);
-        $this->callIndexByUri($this->admin, 200, '/v1/campaigns', ['title' => 'Teste', 'active' => false], 0);
+        $this->callIndexByUri($this->admin, 200, '/v1/campaigns', ['name' => 'Teste'], 2);
+        $this->callIndexByUri($this->admin, 200, '/v1/campaigns', ['name' => 'Beta', 'active' => false], 0);
 
         $this->callIndexByUri($this->admin, 200, 'v1/campaigns', ['page' => 1, 'per_page' => 2], 2)
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
@@ -120,12 +145,12 @@ class CampaignApiTest extends RequestTestCase
 
     public function testAdminShowCampaigns()
     {
-        $campaign = Campaign::factory();
+        $campaign = Campaign::factory(['company_id' => $this->admin->company_id]);
 
-        $this->callIndexByUri($this->admin, 200, '/v1/campaigns/' . $campaign->id)            ->assertJsonStructure(['data' => [
-                'id',// => (int)campaign->id,
-                'title',// => (string)campaign->title,
-            ]]);
+        $this->callIndexByUri($this->admin, 200, '/v1/campaigns/' . $campaign->id)->assertJsonStructure(['data' => [
+            'id',// => (int)campaign->id,
+            'name',// => (string)campaign->title,
+        ]]);
     }
 
 }

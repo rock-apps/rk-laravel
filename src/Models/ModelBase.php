@@ -39,6 +39,27 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         return \property_exists($self, 'rules') ? $self->rules : [];
     }
 
+    /**
+     * @param array $attributes
+     * @param array $states
+     * @param bool $create
+     * @param int $qty
+     * @return self[]|self
+     */
+    public static function factory(array $attributes = [], int $qty = 1, array $states = [], bool $create = true)
+    {
+
+        $class = get_called_class();
+
+        if ($create) {
+            $results = factory($class, $qty)->states($states)->create($attributes);
+        } else {
+            $results = factory($class, $qty)->states($states)->make($attributes);
+        }
+
+        return \count($results) === 1 ? $results[0] : $results;
+    }
+
     public function save(array $options = [])
     {
         $validated = $this->validate();
@@ -67,27 +88,6 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
             throw new StoreResourceException($msg, $this->getErrors());
         }
         return true;
-    }
-
-    /**
-     * @param array $attributes
-     * @param array $states
-     * @param bool $create
-     * @param int $qty
-     * @return self[]|self
-     */
-    public static function factory(array $attributes = [], int $qty = 1,array $states = [], bool $create = true)
-    {
-
-        $class = get_called_class();
-
-        if ($create) {
-            $results = factory($class, $qty)->states($states)->create($attributes);
-        } else {
-            $results = factory($class, $qty)->states($states)->make($attributes);
-        }
-
-        return \count($results) === 1 ? $results[0] : $results;
     }
 
     /**
@@ -129,4 +129,28 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
 
     }
 
+    /**
+     * Sincroniza o relacionamento HasMany
+     * Utilizar principalmente no controller.
+     *
+     * $campaign->syncRelationHasMany($request->get('elements'), 'elements', true);
+     *
+     * @param $attributes
+     * @param $relation
+     * @param bool $delete
+     * @return mixed
+     */
+    public function syncRelationHasMany($attributes, $relation, $delete = true)
+    {
+        $c = collect($attributes);
+
+        if ($delete) $this->$relation()->whereNotIn('id', $c->pluck('id'), 'or')->delete();
+
+        $model = $this->$relation()->getModel();
+        $this->$relation()->saveMany($c->map(function ($data) use ($model) {
+            return $model::firstOrNew($data);
+        }));
+        return $this->$relation();
+
+    }
 }

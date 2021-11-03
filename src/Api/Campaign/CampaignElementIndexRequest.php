@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Api\CampaignElement;
+namespace Rockapps\RkLaravel\Api\Campaign;
 
 use Rockapps\RkLaravel\Api\RequestBase;
 

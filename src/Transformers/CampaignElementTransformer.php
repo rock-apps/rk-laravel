@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 use Rockapps\RkLaravel\Models\CampaignElement;
-use Rockapps\RkLaravel\Transformers\TransformerBase;
 
 class CampaignElementTransformer extends TransformerBase
 {
@@ -15,16 +14,16 @@ class CampaignElementTransformer extends TransformerBase
      */
     public function transform(CampaignElement $campaign_element)
     {
-        $return = [
+        return [
             'id' => (int)$campaign_element->id,
-            'prop' => (string)$campaign_element->prop,
-            'prop' => (float)$campaign_element->prop,
-            'prop' => (boolean)$campaign_element->prop,
+            'active' => (bool)$campaign_element->active,
+            'campaign_id' => (int)$campaign_element->campaign_id,
+            'element_id' => (int)$campaign_element->element_id,
+            'element_type' => (string)$campaign_element->element_type,
+            'priority' => (int)$campaign_element->priority,
             'created_at' => (string)$campaign_element->created_at,
             'updated_at' => (string)$campaign_element->created_at,
         ];
-
-        return $return;
     }
 }
 

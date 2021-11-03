@@ -151,6 +151,13 @@ class Address extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         });
     }
 
+    public function getDisplayString()
+    {
+        $add = $this->street . ', ' . $this->number;
+        if ($this->complement) $add .= ', ' . $this->complement;
+        $add .= ', ' . $this->district . '. ' . $this->city . ' - ' . $this->state;
+        return $add;
+    }
 
     public function setDefault()
     {

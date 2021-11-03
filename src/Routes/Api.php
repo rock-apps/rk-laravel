@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
 use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
 use Rockapps\RkLaravel\Api\Banner\BannerController;
 use Rockapps\RkLaravel\Api\Campaign\CampaignController;
+use Rockapps\RkLaravel\Api\Campaign\CampaignElementController;
 use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
@@ -182,7 +183,8 @@ class Api
 
     public static function campaigns(Router $api, $class = CampaignController::class)
     {
-        $api->get('campaigns/random/view', $class . '@random');
+        $api->get('campaigns/action/random', $class . '@actionRandom');
+        $api->get('campaigns/action/{campaign_element_id}/{method}', $class . '@actionMethod');
     }
 
     public static function campaignsAdmin(Router $api, $class = CampaignController::class)
@@ -192,6 +194,14 @@ class Api
         $api->post('campaigns', $class . '@store');
         $api->put('campaigns/{id}', $class . '@update');
         $api->delete('campaigns/{id}', $class . '@destroy');
+    }
+    public static function campaignElementsAdmin(Router $api, $class = CampaignElementController::class)
+    {
+        $api->get('campaign-elements', $class . '@index');
+        $api->get('campaign-elements/{id}', $class . '@show');
+        $api->post('campaign-elements', $class . '@store');
+        $api->put('campaign-elements/{id}', $class . '@update');
+        $api->delete('campaign-elements/{id}', $class . '@destroy');
     }
 
     public static function companies(Router $api, $class = CompanyController::class)

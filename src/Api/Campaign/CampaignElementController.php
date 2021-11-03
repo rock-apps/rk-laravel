@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Api\CampaignElement;
+namespace Rockapps\RkLaravel\Api\Campaign;
 
-use App\Models\CampaignElement;
+use Rockapps\RkLaravel\Models\CampaignElement;
 use DB;
 use Exception;
 use Illuminate\Http\JsonResponse;

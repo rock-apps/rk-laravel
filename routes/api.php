@@ -26,6 +26,7 @@ $api->version('v1', function (Router $api) {
             Api::bankAccounts($api);
             Api::bankTransfers($api);
             Api::banners($api);
+            Api::campaigns($api);
             Api::categories($api);
             Api::chats($api);
             Api::companies($api);
@@ -56,6 +57,8 @@ $api->version('v1', function (Router $api) {
             Api::auditsAdmin($api);
             Api::bannersAdmin($api);
             Api::bankTransfersAdmin($api);
+            Api::campaignsAdmin($api);
+            Api::campaignElementsAdmin($api);
             Api::categoriesAdmin($api);
             Api::commentsAdmin($api);
             Api::companiesAdmin($api);

@@ -255,7 +255,7 @@ class ' . $this->singular_case . 'Transformer extends TransformerBase
             \'prop\' => (float)$' . $this->singular . '->prop,
             \'prop\' => (boolean)$' . $this->singular . '->prop,
             \'created_at\' => (string)$' . $this->singular . '->created_at,
-            \'updated_at\' => (string)$' . $this->singular . '->created_at,
+            \'updated_at\' => (string)$' . $this->singular . '->updated_at,
         ];
 
         return $return;
@@ -387,7 +387,7 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
      * Update '.$this->singular_case.'
      *
      * @transformer \App\Transformers\\'.$this->singular_case.'Transformer
-     * @queryParam'.$this->singular_case.'required The id of the '.$this->singular_case.'.
+     * @queryParam '.$this->singular_case.' required The id of the '.$this->singular_case.'.
      * @param '.$this->singular_case.'SaveRequest $request
      * @param int $id
      * @return JsonResponse
@@ -396,7 +396,7 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
     public function update('.$this->singular_case.'SaveRequest $request, $id)
     {
         DB::beginTransaction();
-        /** @var'.$this->singular_case.'$'.$this->singular.' */
+        /** @var '.$this->singular_case.' $'.$this->singular.' */
         $'.$this->singular.' = '.$this->singular_case.'::filter()->findOrFail($id);
         $'.$this->singular.'->fill($request->except(\'medias_upload\'));
         $'.$this->singular.'->save();
@@ -410,9 +410,9 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
      * Delete '.$this->singular_case.'
      *
      * @param int $id
-     * @queryParam'.$this->singular_case.'required The id of the '.$this->singular_case.'.
+     * @queryParam '.$this->singular_case.' required The id of the '.$this->singular_case.'.
      * @return \Illuminate\Http\JsonResponse
-     * @urlParam'.$this->singular_case.'required'.$this->singular_case.'ID
+     * @urlParam '.$this->singular_case.' required '.$this->singular_case.' ID
      * @throws Exception
      */
     public function destroy($id)
@@ -623,7 +623,7 @@ class '.$this->singular_case.'ControllerTest extends ApiTestCase
             \'model_id\' => '.$this->singular.'[\'id\']
         ]);
 
-        $this->assertDatabaseHas(\''.$this->singular_case.'s\', [
+        $this->assertDatabaseHas(\''.$this->singular.'s\', [
             \'id\' => '.$this->singular.'[\'id\'],
             \'object_type\' => get_class($this->category),
             \'object_id\' => $this->category->id,

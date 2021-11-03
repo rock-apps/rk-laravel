@@ -20,6 +20,9 @@
       <webServer id="1dbf7835-1945-43bd-ae6c-23d0ea852529" name="RDN Local" url="http://localhost">
         <fileTransfer mountedRoot="C:\webserver\rdn-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
       </webServer>
+      <webServer id="aa1e2a04-f62c-4fd8-81c9-91c3e5ea8cf7" name="Vizinhança Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\vizinhanca-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
     </option>
   </component>
 </project>

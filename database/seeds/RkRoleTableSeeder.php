@@ -12,7 +12,7 @@ class RkRoleTableSeeder extends Seeder
         if (env('DB_CONNECTION') !== 'sqlite') {
 //            \DB::statement('SET FOREIGN_KEY_CHECKS = 0');
         }
-        Eloquent::unguard();
+//        Eloquent::unguard();
         Role::truncate();
 
         $editCompany = new Permission();

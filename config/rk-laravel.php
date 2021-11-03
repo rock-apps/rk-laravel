@@ -145,6 +145,15 @@ return [
         'filter' => \Rockapps\RkLaravel\ModelFilters\OrderFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\OrderTransformer::class,
     ],
+    'shipping' => [
+        'lalamove' => [
+            'sandbox' => env('LALAMOVE_SANDBOX'),
+            'api_key_dev' => env('LALAMOVE_API_KEY_DEV'),
+            'api_secret_dev' => env('LALAMOVE_API_SECRET_DEV'),
+            'api_key_prod' => env('LALAMOVE_API_KEY_PROD'),
+            'api_secret_prod' => env('LALAMOVE_API_SECRET_PROD'),
+        ],
+    ],
     'subscription' => [
         'model' => \Rockapps\RkLaravel\Models\Subscription::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\SubscriptionFilter::class,

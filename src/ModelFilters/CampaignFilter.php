@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\ModelFilters;
 
 use EloquentFilter\ModelFilter;
+use Illuminate\Database\Eloquent\Builder;
 
 class CampaignFilter extends ModelFilter
 {
@@ -12,11 +13,22 @@ class CampaignFilter extends ModelFilter
     {
         $user = \Auth::getUser();
 
-        if ($user & $user->company_id) {
+        if ($user && $user->company_id) {
             return $this->where('company_id', $user->company_id);
         }
         return $this->where('company_id', 0);
     }
 
+    public function name($value)
+    {
+        return $this->where(function (Builder $q) use ($value) {
+            return $q->where('name', 'LIKE', "%$value%");
+        });
+    }
+
+    public function active($value)
+    {
+        return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
+    }
 }
 

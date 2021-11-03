@@ -6,6 +6,7 @@ use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\CampaignFilter;
+use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Transformers\CampaignTransformer;
 
 
@@ -65,7 +66,7 @@ use Rockapps\RkLaravel\Transformers\CampaignTransformer;
  */
 class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes, Auditable, Filterable;
+    use SoftDeletes, Auditable, Filterable, HasCategories;
 
     public $transformer = CampaignTransformer::class;
 
@@ -95,9 +96,11 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'end_at',
         'max_views',
         'max_clicks',
+        'name',
     ];
 
     protected $rules = [
+        'name' => 'string|required',
         'active' => 'bool|required',
         'company_id' => 'nullable|exists:companies,id',
         'actual_views' => 'nullable|numeric',

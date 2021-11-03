@@ -16,6 +16,7 @@ class CreateCampaignTable extends Migration
         \Schema::create('campaigns', function (Blueprint $table) {
             $table->increments('id');
             $table->boolean('active')->default(true);
+            $table->string('name');
             $table->string('comments_operator')->nullable();
 
             $table->integer('company_id')->unsigned()->index()->nullable();

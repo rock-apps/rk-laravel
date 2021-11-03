@@ -2,12 +2,13 @@
 
 namespace Rockapps\RkLaravel\Api\Campaign;
 
-use Rockapps\RkLaravel\Models\Campaign;
 use DB;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Models\Campaign;
+use Rockapps\RkLaravel\Models\CampaignElement;
 
 /**
  * @group Campaign
@@ -45,9 +46,12 @@ class CampaignController extends ControllerBase
         DB::beginTransaction();
         $user = \Auth::getUser();
 
-        $campaign = new Campaign($request->except('medias_upload'));
+        $campaign = new Campaign($request->all());
+        if ($user->company_id) $campaign->company_id = $user->company_id;
         $campaign->save();
-        $this->addMedias($campaign, $request->get('medias_upload'));
+
+        $campaign->syncRelationHasMany($request->get('elements'), 'elements',true);
+
         DB::commit();
 
         return $this->showOne($campaign, 201);
@@ -72,7 +76,7 @@ class CampaignController extends ControllerBase
      * Update Campaign
      *
      * @transformer \Rockapps\Transformers\CampaignTransformer
-     * @queryParamCampaignrequired The id of the Campaign.
+     * @queryParam Campaign required The id of the Campaign.
      * @param CampaignSaveRequest $request
      * @param int $id
      * @return JsonResponse
@@ -81,10 +85,13 @@ class CampaignController extends ControllerBase
     public function update(CampaignSaveRequest $request, $id)
     {
         DB::beginTransaction();
-        /** @varCampaign$campaign */
+        /** @var Campaign $campaign */
         $campaign = Campaign::filter()->findOrFail($id);
         $campaign->fill($request->except('medias_upload'));
         $campaign->save();
+
+        $campaign->syncRelationHasMany($request->get('elements'), 'elements',true);
+
         $this->addMedias($campaign, $request->get('medias_upload'));
         DB::commit();
 
@@ -95,9 +102,9 @@ class CampaignController extends ControllerBase
      * Delete Campaign
      *
      * @param int $id
-     * @queryParamCampaignrequired The id of the Campaign.
+     * @queryParam Campaign required The id of the Campaign.
      * @return \Illuminate\Http\JsonResponse
-     * @urlParamCampaignrequiredCampaignID
+     * @urlParam Campaign required CampaignID
      * @throws Exception
      */
     public function destroy($id)
