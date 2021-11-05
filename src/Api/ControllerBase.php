@@ -267,8 +267,9 @@ class ControllerBase extends BaseController
 
     protected function showData(Collection $data, $code = 200)
     {
-        $data = $this->processMeta($data->toArray());
-        return $this->successResponse(['data' => $data], $code);
+        $data = ['data' => $data];
+        $data = $this->processMeta($data);
+        return $this->successResponse($data, $code);
     }
 
     /**

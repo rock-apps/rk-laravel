@@ -75,7 +75,12 @@ class LalamoveUnitTest extends UnitTestCase
         $this->assertEquals("ASSIGNING_DRIVER", $order_upd->status);
         $this->assertNotNull($order_upd->shareLink);
 
-//        $order_cancel = LalamoveService::cancelOrder($order->orderRef);
+        /**
+         * Erro disparado ao cancelar
+         *
+         * Please verify if you have made the request with the right SANDBOX credentials. Contact Lalamove API Support if errors persist. Reference No.618514591e72c
+         */
+        $order_cancel = LalamoveService::cancelOrder($order->orderRef);
     }
 
 
