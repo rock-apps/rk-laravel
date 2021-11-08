@@ -19,6 +19,7 @@ return [
     ],
     'sentry' => [
         'send_user_token' => \Rockapps\RkLaravel\Services\SentrySendUserToken::class,
+        'capture_request' => \Rockapps\RkLaravel\Services\SentryCaptureRequestService::class,
         'log_validation_messages' => true,
         'log_pagarme_webhook' => true,
         'log_environments' => ['production', 'homolog'],
