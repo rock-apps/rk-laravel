@@ -33,9 +33,14 @@ class ApiHandler extends DingoHandler
             $this->processException($exception);
             return $this->renderError('Rota não encontrada.', 404);
 
+        } else if ($exception instanceof DingoAccess) {
+            $this->processException($exception);
+            return $this->renderError('Rota não encontrada.', 404);
+
         } else if ($exception instanceof \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException
             || $exception instanceof \Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException
             || $exception instanceof \Rockapps\RkLaravel\Exceptions\AccessDeniedException
+            || $exception instanceof \Rockapps\RkLaravel\Exceptions\AccessModelDeniedException
         ) {
             return $this->renderError($exception->getMessage(), 403);
 

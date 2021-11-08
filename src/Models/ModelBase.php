@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
+use Rockapps\RkLaravel\Exceptions\AccessModelDeniedException;
 use Rockapps\RkLaravel\Exceptions\StoreResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Traits\ModelBaseSave;
@@ -27,10 +28,14 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
     use Filterable;
     use ModelBaseSave;
 
+    const PERMISSION_READ = 'READ';
+    const PERMISSION_WRITE = 'WRITE';
+
     protected $rules = [];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar.',
         'error.not_found' => 'Registro não encontrado.',
+        'error.access_denied' => 'Você não possui permissão para acessar esse registro.',
     ];
 
     public static function getRulesRequest()
@@ -128,6 +133,32 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         }
 
     }
+
+
+    /**
+     * Utilizar essa função no método autorize das requests
+     * Estender essa função para o projeto atual
+     *
+     * @param User|null $user
+     * @param string $action
+     * @param bool $throw_exception
+     * @return bool
+     */
+    public function checkPermission($user = null, $action = self::PERMISSION_WRITE, $throw_exception = true)
+    {
+        if (1) return true;
+
+        $validationMessages = $this->getValidationMessages();
+
+        $message = "Você não possui permissão para acessar esse registro";
+        if (key_exists('error.access_denied', $validationMessages)) {
+            $message = $validationMessages['error.not_found'];
+        }
+        if ($throw_exception) throw new AccessModelDeniedException($message);
+
+        return false;
+    }
+
 
     /**
      * Sincroniza o relacionamento HasMany
