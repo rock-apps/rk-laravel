@@ -39,8 +39,6 @@ class BaseModelFilter extends ModelFilter
         return $this->where('id', $value);
     }
 
-//    public function length($value)
-
     public function category($value)
     {
         if (!method_exists($this->getModel(), 'categories')) throw new RequestValidationException('Este recurso não possui categorias');
@@ -205,5 +203,15 @@ class BaseModelFilter extends ModelFilter
     {
         $input = $this->prepareFieldValue($input);
         return $this->where($input['field'], 'like', "%".$input['value']."%");
+    }
+
+    public function whereLike($column, $value)
+    {
+        return $this->where($column, 'like', '%'.$value.'%');
+    }
+
+    public function orWhereLike($column, $value)
+    {
+        return $this->orWhere($column, 'like', '%'.$value.'%');
     }
 }

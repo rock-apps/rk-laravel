@@ -8,6 +8,8 @@ use Rockapps\RkLaravel\Models\User;
 
 class CompanyFilter extends BaseModelFilter
 {
+    use HasAddressesRelationFilterTrait;
+
     public $relations = [];
 
     public function setup()
@@ -42,12 +44,6 @@ class CompanyFilter extends BaseModelFilter
         return $this->where('id', $value);
     }
 
-    public function category($value)
-    {
-        return $this->whereHas('categories', function (Builder $query) use ($value) {
-            $query->where('category_id', $value);
-        });
-    }
 
     public function recent($value)
     {

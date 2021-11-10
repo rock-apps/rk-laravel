@@ -183,7 +183,6 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     use HasMediaTrait;
     use HasCategories;
     use Favoritable;
-    use HasAddresses;
 
     const SITUCACAO_ATIVO = 'ativa';
     const SITUCACAO_ENCERRADA = 'encerrada';

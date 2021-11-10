@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
+use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\Category;
 use Rockapps\RkLaravel\Models\Role;
@@ -116,10 +117,21 @@ class CompanyControllerTest extends RequestTestCase
             'active' => true,
         ]);
 
+        Address::factory([
+            'city' => 'TesteA',
+            'state' => 'RR',
+            'related_id' => Company::first()->id,
+            'related_type' => Company::class,
+        ])->toArray();
+
+        $this->callIndexByUri($this->user_admin, 200, '/v1/companies', ['address_city' => 'Test'], 1); // where like
+        $this->callIndexByUri($this->user_admin, 200, '/v1/companies', ['address_state' => 'RR'], 1);
+
         $this->callIndexByUri($this->user_admin, 200, '/v1/companies', null, 4);
         $this->callIndexByUri($this->user_admin, 200, '/v1/companies', ['active' => true], 2);
         $this->callIndexByUri($this->user_admin, 200, '/v1/companies', ['suspended' => true], 2);
         $this->callIndexByUri($this->user_admin, 200, '/v1/companies', ['name' => 'Empresa'], 2);
+
 
         $this->callIndexByUri($this->user_admin, 200, 'v1/companies', ['page' => 1, 'per_page' => 2], 2)
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
