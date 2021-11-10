@@ -134,6 +134,11 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
 
     }
 
+    public function canRead($user = null, $throw_exception = true)
+    {
+        if (!$user) $user = \Auth::getUser();
+        return $this->checkPermission($user, self::PERMISSION_READ, $throw_exception);
+    }
 
     /**
      * Utilizar essa função no método autorize das requests
@@ -157,6 +162,12 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         if ($throw_exception) throw new AccessModelDeniedException($message);
 
         return false;
+    }
+
+    public function canWrite($user = null, $throw_exception = true)
+    {
+        if (!$user) $user = \Auth::getUser();
+        return $this->checkPermission($user, self::PERMISSION_WRITE, $throw_exception);
     }
 
 
