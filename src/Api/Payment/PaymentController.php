@@ -11,7 +11,7 @@ use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Iap\IosPayment;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCreditCard;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeTransaction;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
@@ -165,6 +165,38 @@ class PaymentController extends ControllerBase
         PagarMe::webhook($request);
         DB::commit();
         return $this->successResponse('OK', 200);
+    }
+
+    /**
+     * Simulate PagarMe Status
+     *
+     * Essa request só pode ser utilizada em ambiente de homologação. Não funcionará em produção.
+     *
+     * @param Request $request
+     * @param $id
+     * @return \Illuminate\Http\JsonResponse
+     * @throws Exception
+     * @response OK
+     * @queryParam id integer Payment ID
+     * @queryParam status string Status do pagamento. Utilizar o queryparam ?status=paid. Se não for enviado, será utilizado o 'paid'
+     */
+    public function simulatePagarmeStatus(Request $request, $id)
+    {
+        DB::beginTransaction();
+
+        $payment = Payment::findOrFail($id);
+
+        /** @var PaymentGatewayService $service */
+        $service = config('rk-laravel.payment.service', PaymentGatewayService::class);
+
+        if ($payment->purchaseable && $payment->purchaseable->company) {
+            $service::setCredentials($payment->purchaseable->company, $payment->gateway);
+        }
+
+        $payment = PagarMeTransaction::simulateStatus($payment, $request->get('status','paid'));
+
+        DB::commit();
+        return $this->showOne($payment, 200);
     }
 
     /**

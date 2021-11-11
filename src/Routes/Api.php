@@ -335,6 +335,7 @@ class Api
         $api->get('payments', $class . '@index');
         $api->get('payments/{id}', $class . '@show');
         $api->post('payments/payment-iap-ios', $class . '@paymentIapIos');
+        $api->get('payments-helper/{id}/simulate-pgm-status', $class . '@simulatePagarmeStatus');
     }
 
     public static function paymentsAdmin(Router $api, $class = PaymentController::class)
