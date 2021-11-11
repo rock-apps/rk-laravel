@@ -16,7 +16,7 @@ class Constants
 
     const MARKETPLACE_MODE_DISABLED = false;
     const MARKETPLACE_MODE_CENTRALIZED = 'MARKETPLACE_MODE_CENTRALIZED'; // Um gateway com split
-    const MARKETPLACE_MODE_MULTIPLE = 'MARKETPLACE_MODE_MULTIPLE'; // Cada loja utiliza o seu gateway
+    const MARKETPLACE_MODE_MULTIPLE = 'MARKETPLACE_MODE_MULTIPLE'; // Cada company utiliza o seu gateway como payment method
 
     const DEFAULT_MARKETPLACE_USER_ID = 'DEFAULT_MARKETPLACE_USER_ID';
     const ROLE_ADMIN = 'admin';

@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\Exceptions\AccessModelDeniedException;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Exceptions\StoreResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Traits\ModelBaseSave;
@@ -151,6 +152,8 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
      */
     public function checkPermission($user = null, $action = self::PERMISSION_WRITE, $throw_exception = true)
     {
+        // Esta função precisa ser sobrescrita no projeto.
+        throw new ResourceException('A função checkPermission precisa ser rescrita conforme o projeto.');
         if (1) return true;
 
         $validationMessages = $this->getValidationMessages();
