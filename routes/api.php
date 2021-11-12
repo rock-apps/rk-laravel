@@ -14,11 +14,17 @@ $api = app(Router::class);
 
 $api->version('v1', function (Router $api) {
 
-    $api->group(['middleware' => ['sentry', 'user.suspended', 'user.last.access']], function (Router $api) {
+    $api->group(['middleware' => ['sentry', 'user.suspended', 'user.last.access','rk.maintenance']], function (Router $api) {
 
         Api::auth($api);
 
         $api->get('sample/test', \App\Api\Sample\SampleController::class . '@test');
+        $api->get('maintenance/off', \App\Api\Sample\SampleController::class . '@maintenanceOff');
+        $api->get('maintenance/on', \App\Api\Sample\SampleController::class . '@maintenanceOn');
+
+        $api->get('maintenance/force', function () {
+            return ['data'=>'ok'];
+        });
 
         $api->group(['middleware' => ['rk.auth']], function (Router $api) {
 
@@ -151,6 +157,10 @@ $api->version('v1', function (Router $api) {
         $receiptResponse = Subscription::appStore()->receiptData($receiptData)->verifyRenewable();
         $receiptResponse->getStatus()->isValid();
         dd('lab');
+    });
+
+    $api->get('maintenance/force', function () {
+        return ['data'=>'ok'];
     });
 
 });

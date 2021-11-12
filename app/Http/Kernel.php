@@ -61,6 +61,7 @@ class Kernel extends HttpKernel
         'sentry' => \Rockapps\RkLaravel\Http\Middleware\SentryContext::class,
         'rk.auth' => \Rockapps\RkLaravel\Http\Middleware\Auth\Authenticate::class,
         'rk.refresh' => \Rockapps\RkLaravel\Http\Middleware\Auth\RefreshToken::class,
+        'rk.maintenance' => \Rockapps\RkLaravel\Http\Middleware\MaintenanceMode::class,
         'user.suspended' => \Rockapps\RkLaravel\Http\Middleware\UserSuspended::class,
         'sentry.capture.request' => \Rockapps\RkLaravel\Http\Middleware\SentryCaptureRequest::class,
         'user.signup.token' => \Rockapps\RkLaravel\Http\Middleware\UserSuspended::class,

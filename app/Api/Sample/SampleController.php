@@ -16,5 +16,13 @@ class SampleController extends ControllerBase
 
         return $this->showAll(Banner::all());
     }
+    public function maintenanceOff()
+    {
+        return $this->successResponseOk();
+    }
+    public function maintenanceOn()
+    {
+        return $this->successResponseOk();
+    }
 
 }

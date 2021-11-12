@@ -27,6 +27,10 @@ return [
     'cache' => [
         'parameters' => ['ttl' => 60]
     ],
+    'maintenance' => [
+        'service' => \Rockapps\RkLaravel\Services\MaintenanceModeCheckerService::class,
+        'message' => 'Desculpe, estamos em manutenção.',
+    ],
     'sign_up' => [
         'allowed_roles' => ['user'],
         'user_activation_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,

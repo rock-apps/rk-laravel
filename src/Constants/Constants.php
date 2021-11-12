@@ -23,6 +23,8 @@ class Constants
     const ROLE_USER = 'user';
     const ROLE_COMPANY = 'empresa';
 
+    const MAINTENANCE_MODE = 'MAINTENANCE_MODE';
+
     const URL_PRIVACY_TERMS = 'URL_PRIVACY_TERMS';
     const URL_USE_TERMS = 'URL_USE_TERMS';
 
