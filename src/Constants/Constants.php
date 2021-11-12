@@ -26,7 +26,7 @@ class Constants
     const MAINTENANCE_MODE = 'MAINTENANCE_MODE';
 
     const URL_PRIVACY_TERMS = 'URL_PRIVACY_TERMS';
-    const URL_USE_TERMS = 'URL_USE_TERMS';
+    const URL_TOS_TERMS = 'URL_TOS_TERMS';
 
     const CACHE_TTL = 50 * 1000;
 

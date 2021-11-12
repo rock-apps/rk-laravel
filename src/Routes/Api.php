@@ -36,6 +36,7 @@ use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
 use Rockapps\RkLaravel\Api\System\PermissionController;
 use Rockapps\RkLaravel\Api\System\RoleController;
 use Rockapps\RkLaravel\Api\CustomAttributes\CustomAttributesController;
+use Rockapps\RkLaravel\Api\System\TermsController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
 use Rockapps\RkLaravel\Api\Variant\VariantController;
@@ -441,6 +442,12 @@ class Api
     {
         $api->get('users', $class . '@index');
         $api->get('users/{id}', $class . '@show');
+    }
+
+    public static function terms(Router $api, $class = TermsController::class)
+    {
+        $api->get('terms/tos', $class . '@tos');
+        $api->get('terms/privacy', $class . '@privacy');
     }
 
     public static function usersAdmin(Router $api, $class = UserController::class)

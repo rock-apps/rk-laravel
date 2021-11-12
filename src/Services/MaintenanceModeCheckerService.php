@@ -14,7 +14,9 @@ class MaintenanceModeCheckerService
          * Utilizar livremente User, Parameter, Url e Env
          */
 
-        $in_maintenance = Parameter::getByKey(Constants::MAINTENANCE_MODE)->value_bool || env('MAINTENANCE_MODE', false);
+        $params = Parameter::whereKey(Constants::MAINTENANCE_MODE)->first();
+        $param_on = $params ? $params->value_bool : false;
+        $in_maintenance = $param_on || env('MAINTENANCE_MODE', false);
         if (!$in_maintenance) return false;
 
         $url = request()->url();

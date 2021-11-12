@@ -17,6 +17,7 @@ $api->version('v1', function (Router $api) {
     $api->group(['middleware' => ['sentry', 'user.suspended', 'user.last.access','rk.maintenance']], function (Router $api) {
 
         Api::auth($api);
+        Api::terms($api);
 
         $api->get('sample/test', \App\Api\Sample\SampleController::class . '@test');
         $api->get('maintenance/off', \App\Api\Sample\SampleController::class . '@maintenanceOff');
