@@ -47,7 +47,7 @@ class VariantControllerTest extends RequestTestCase
             'description' => 'teste'
         ];
 
-        $this->callStoreByUri($this->user_admin, 201, '/v1/variants', $data, true);
+        $this->callStoreByUri($this->user_admin, 201, '/v1/variants', $data, 0);
 
         $this->assertDatabaseHas('variants', [
             'value' => '#000000',
@@ -70,7 +70,7 @@ class VariantControllerTest extends RequestTestCase
             'name' => 'Verde',
             'description' => 'teste',
             'image_upload' => Constants::LOGO_RK_B64
-        ], true)->assertJsonFragment([
+        ], 0)->assertJsonFragment([
             'id' => $variant->id,
             'value' => '#000000',
             'value_cast' => Parameter::TYPE_STRING,

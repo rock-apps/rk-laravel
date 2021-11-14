@@ -70,7 +70,7 @@ class ChatControllerTest extends RequestTestCase
 
 
         // Teste de marcar como lida
-        $this->callIndexByUri($this->user_b, 200, 'v1/chats/' . $room->id,null,null,1)
+        $this->callIndexByUri($this->user_b, 200, 'v1/chats/' . $room->id,null,null,0)
             ->assertJsonFragment(['unread' => 1])
         ;
         $this->callUpdateByUri($this->user_b, 200, "v1/chats/{$room->id}/read-all",[],1)

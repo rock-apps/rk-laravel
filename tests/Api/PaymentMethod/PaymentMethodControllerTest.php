@@ -111,7 +111,7 @@ class PaymentMethodControllerTest extends RequestTestCase
     {
         $paymentMethod = factory(PaymentMethod::class)->create(['company_id' => $this->company->id]);
 
-        $this->callDestroyByUri($this->user_admin, 200, "v1/payment-methods/" . $paymentMethod->id, 1)
+        $this->callDestroyByUri($this->user_admin, 200, "v1/payment-methods/" . $paymentMethod->id, 0)
             ->assertJsonFragment(['message' => 'ok']);
 
         $paymentMethod->refresh();

@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Tests\Unit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\Company;
+use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\PaymentMethod;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
@@ -31,7 +32,7 @@ class PaymentMethodUnitTest extends UnitTestCase
         ]);
         $method = factory(\Rockapps\RkLaravel\Models\PaymentMethod::class)->create([
             'gateway' => PaymentMethod::GATEWAY_MANUAL,
-            'method' => PaymentMethod::METHOD_BANK_ACCOUNT,
+            'method' => Payment::GATEWAY_BANK_TRANSFER,
             'bank_account_id' => $account->id,
             'company_id' => $company->id,
         ]);

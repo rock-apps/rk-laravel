@@ -30,7 +30,7 @@ class PushNotificationControllerTest extends RequestTestCase
 
     public function testIndexPushNotificationDestinations()
     {
-        $this->callIndexByUri($this->user_admin, 200, '/v1/push-notifications/destinations', null, 1)
+        $this->callIndexByUri($this->user_admin, 200, '/v1/push-notifications/destinations', null, 2)
             ->assertJsonFragment([
                 'key' => 'USERS_ALL'
             ]);
@@ -85,14 +85,12 @@ class PushNotificationControllerTest extends RequestTestCase
             'scheduled_at' => $date,
             'title' => 'title',
             'body' => 'body',
-            'status' => PushNotification::STATUS_SENDING
         ], false)
             ->assertJsonFragment([
                 'name' => 'Teste',
                 'scheduled_at' => $date . ' 00:00:00',
                 'title' => 'title',
                 'body' => 'body',
-                'status' => PushNotification::STATUS_SENDING
             ]);
 
         $this->assertDatabaseHas('push_notifications', [
@@ -100,7 +98,6 @@ class PushNotificationControllerTest extends RequestTestCase
             'scheduled_at' => $date . ' 00:00:00',
             'title' => 'title',
             'body' => 'body',
-            'status' => PushNotification::STATUS_SENDING
         ]);
     }
 
