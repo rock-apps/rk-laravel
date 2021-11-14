@@ -33,16 +33,16 @@ class BankAccountControllerTest extends RequestTestCase
 
     public function testGetBankList()
     {
-        $this->callIndexByUri($this->user,200, 'v1/bank-accounts/list', null,258,0);
+        $this->callIndexByUri($this->user,200, 'v1/bank-accounts/list', null,257,0);
 
         $json = $this->callIndexByUri($this->user, 200, 'v1/bank-accounts/list', [
             'label' => 'Bradesco',
             'page' => 1,
             'per_page' => 2
-        ],5,0)
+        ],4,0)
             ->decodeResponseJson();
 
-        $this->assertCount(5, $json['data']);
+        $this->assertCount(4, $json['data']);
     }
 
     public function testGetBankAccounts()

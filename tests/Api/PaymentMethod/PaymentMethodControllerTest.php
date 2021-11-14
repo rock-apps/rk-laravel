@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
+use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\PaymentMethod;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
@@ -46,7 +47,7 @@ class PaymentMethodControllerTest extends RequestTestCase
     {
         $data = [
             'gateway' => PaymentMethod::GATEWAY_MANUAL,
-            'method' => PaymentMethod::METHOD_BOLETO,
+            'method' => Payment::GATEWAY_CASH,
             'gateway_key' => '123456',
             'gateway_secret' => 'ABCDEF',
             'gateway_sandbox' => true,
@@ -68,10 +69,9 @@ class PaymentMethodControllerTest extends RequestTestCase
             'id' => $paymentMethod['id'],
             'active' => true,
             'gateway' => PaymentMethod::GATEWAY_MANUAL,
-            'method' => PaymentMethod::METHOD_BOLETO,
+            'method' => Payment::GATEWAY_CASH,
             'gateway_key' => '123456',
             'gateway_secret' => 'ABCDEF',
-            'gateway_sandbox' => true,
         ]);
 
         /** @var  $paymentMethod */
@@ -86,7 +86,7 @@ class PaymentMethodControllerTest extends RequestTestCase
 
         $paymentMethod = factory(PaymentMethod::class)->create([
             'gateway' => PaymentMethod::GATEWAY_MANUAL,
-            'method' => PaymentMethod::METHOD_BANK_ACCOUNT,
+            'method' => Payment::GATEWAY_BANK_TRANSFER,
             'bank_account_id' => $account->id,
             'active' => true,
             'title' => 'title',
@@ -96,7 +96,7 @@ class PaymentMethodControllerTest extends RequestTestCase
 
         $this->callUpdateByUri($this->user_admin, 200, '/v1/payment-methods/' . $paymentMethod->id, [
             'gateway' => PaymentMethod::GATEWAY_MANUAL,
-            'method' => PaymentMethod::METHOD_BANK_ACCOUNT,
+            'method' => Payment::GATEWAY_BANK_TRANSFER,
             'title' => 'Novo nome',
             'active' => true
         ])->assertJsonFragment([

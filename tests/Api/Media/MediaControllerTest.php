@@ -57,7 +57,7 @@ class MediaControllerTest extends RequestTestCase
                 $media2->toArray(),
                 $media1->toArray(),
             ]
-        ], true);
+        ], 0);
 
         $this->assertEquals(2, $media1->refresh()->order_column);
         $this->assertEquals(1, $media2->refresh()->order_column);

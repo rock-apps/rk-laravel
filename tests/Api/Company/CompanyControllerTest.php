@@ -53,7 +53,7 @@ class CompanyControllerTest extends RequestTestCase
             'responsible_id' => $this->user_user->id
         ];
 
-        $company = $this->callStoreByUri($this->user_admin, 201, '/v1/companies', $data, true)->decodeResponseJson()['data'];
+        $company = $this->callStoreByUri($this->user_admin, 201, '/v1/companies', $data, 0)->decodeResponseJson()['data'];
 
         $this->assertDatabaseHas('media', [
             'model_type' => Company::class,
@@ -81,7 +81,7 @@ class CompanyControllerTest extends RequestTestCase
         $this->callUpdateByUri($this->user_admin, 200, '/v1/companies/' . $company->id, [
             'name' => 'Company Novo Nome',
             'suspended' => true,
-        ], true)->assertJsonFragment([
+        ], 0)->assertJsonFragment([
             'id' => $company->id,'name' => 'Company Novo Nome',
             'suspended' => true,
         ]);
