@@ -34,6 +34,12 @@ class BaseModelFilter extends ModelFilter
 
     }
 
+
+    public function status($value)
+    {
+        return $this->whereIn('status',explode(',', $value));
+    }
+
     public function id($value)
     {
         return $this->where('id', $value);
