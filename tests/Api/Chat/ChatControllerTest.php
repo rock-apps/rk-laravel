@@ -73,7 +73,7 @@ class ChatControllerTest extends RequestTestCase
         $this->callIndexByUri($this->user_b, 200, 'v1/chats/' . $room->id,null,null,0)
             ->assertJsonFragment(['unread' => 1])
         ;
-        $this->callUpdateByUri($this->user_b, 200, "v1/chats/{$room->id}/read-all",[],1)
+        $this->callUpdateByUri($this->user_b, 200, "v1/chats/{$room->id}/read-all",[],0)
             ->assertJsonFragment(['unread' => 0])
         ;
     }
