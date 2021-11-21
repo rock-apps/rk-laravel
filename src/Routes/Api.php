@@ -198,7 +198,6 @@ class Api
     }
     public static function campaignElementsAdmin(Router $api, $class = CampaignElementController::class)
     {
-        $api->get('campaign-elements', $class . '@index');
         $api->get('campaign-elements/{id}', $class . '@show');
         $api->post('campaign-elements', $class . '@store');
         $api->put('campaign-elements/{id}', $class . '@update');

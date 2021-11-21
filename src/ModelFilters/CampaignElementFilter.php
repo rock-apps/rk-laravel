@@ -2,9 +2,7 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use EloquentFilter\ModelFilter;
-
-class CampaignElementFilter extends ModelFilter
+class CampaignElementFilter extends BaseModelFilter
 {
     protected $blacklist = [];
 

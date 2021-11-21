@@ -2,12 +2,11 @@
 
 namespace Rockapps\RkLaravel\Api\Campaign;
 
-use Rockapps\RkLaravel\Models\CampaignElement;
 use DB;
 use Exception;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Models\CampaignElement;
 
 /**
  * @group CampaignElement
@@ -16,19 +15,6 @@ use Rockapps\RkLaravel\Api\ControllerBase;
  */
 class CampaignElementController extends ControllerBase
 {
-    /**
-     * Get All CampaignElement
-     *
-     * @param CampaignElementIndexRequest $request
-     * @return JsonResponse
-     * @throws ValidationException
-     * @transformerCollection \Rockapps\Transformers\CampaignElementTransformer
-     */
-    public function index(CampaignElementIndexRequest $request)
-    {
-        $campaign_elements = CampaignElement::filter($request->all())->get();
-        return $this->showAll($campaign_elements);
-    }
 
     /**
      * Create new CampaignElement
@@ -43,7 +29,6 @@ class CampaignElementController extends ControllerBase
     public function store(CampaignElementSaveRequest $request)
     {
         DB::beginTransaction();
-        $user = \Auth::getUser();
 
         $campaign_element = new CampaignElement($request->except('medias_upload'));
         $campaign_element->save();
