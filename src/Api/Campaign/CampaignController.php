@@ -31,11 +31,13 @@ class CampaignController extends ControllerBase
     public function actionView()
     {
         /** @var Campaign $campaign */
+        # TODO: Verificar qual campanha pode ser usada
         $campaign = Campaign::filter()->get()->first();
 
         if (!$campaign) throw new ResourceException('Nenhum campanha ativada');
 
         /** @var CampaignElement $campaign_element */
+        # TODO: Verificar qual elemento pode ser usado
         $campaign_element = $campaign->elements()->inRandomOrder()->first();
 
         if (!$campaign_element) throw new ResourceException('Nenhum elemento disponível na campanha');
@@ -86,6 +88,7 @@ class CampaignController extends ControllerBase
         DB::beginTransaction();
 
         /** @var Campaign $campaign */
+        # TODO: Verificar se a campanha e elemento podem ser usados. Utilizar um service?
         $campaign = Campaign::findOrFail($campaign_id);
 
         /** @var CampaignElement $campaign_element */
