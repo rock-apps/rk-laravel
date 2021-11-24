@@ -8,6 +8,7 @@ use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\Campaign;
 use Rockapps\RkLaravel\Models\CampaignElement;
+use Rockapps\RkLaravel\Models\CampaignHit;
 use Rockapps\RkLaravel\Models\Category;
 use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\Role;
@@ -83,7 +84,7 @@ class CampaignApiTest extends RequestTestCase
         $e = CampaignElement::factory([], 2, [], false)->toArray();
         $e[] = $campaign->elements[0]->toArray();
 
-            // Um elemento será excluído e dois adicionados
+        // Um elemento será excluído e dois adicionados
         $this->callUpdateByUri($this->admin, 200, '/v1/campaigns/' . $campaign->id, [
             'active' => true,
             'name' => 'teste',
@@ -151,6 +152,30 @@ class CampaignApiTest extends RequestTestCase
             'id',// => (int)campaign->id,
             'name',// => (string)campaign->title,
         ]]);
+    }
+
+    public function testUserHitCampaigns()
+    {
+        /** @var Campaign $campaign */
+        $campaign = Campaign::factory([
+            'company_id' => $this->admin->company_id,
+            'url' => 'https://www.google.com'
+        ], 1, ['with-elements']);
+
+        $this->assertEquals(0, $campaign->hits()->count());
+
+        $data = $this->callIndexByUri($this->admin, 200, '/v1/campaigns/action/view')->assertJsonStructure(['data' => [
+            'url_click',
+        ]])->decodeResponseJson('data');
+
+        $this->assertEquals(1, $campaign->hits()->where('method', CampaignHit::METHOD_VIEW)->count());
+
+        $this->get($data['url_click'], $this->createAuthHeader($this->admin))
+            ->assertRedirect('https://www.google.com');
+
+        $this->assertEquals(1, $campaign->hits()->where('method', CampaignHit::METHOD_CLICK)->count());
+        $this->assertEquals(2, $campaign->hits()->count());
+
     }
 
 }

@@ -17,6 +17,7 @@ class CreateCampaignTable extends Migration
             $table->increments('id');
             $table->boolean('active')->default(true);
             $table->string('name');
+            $table->string('url')->nullable();
             $table->string('comments_operator')->nullable();
 
             $table->integer('company_id')->unsigned()->index()->nullable();
@@ -58,6 +59,8 @@ class CreateCampaignTable extends Migration
             $table->foreign('user_id')->references('id')->on('users');
 
             $table->string('method');
+            $table->string('ip');
+            $table->string('agent');
 
             $table->integer('campaign_id')->unsigned()->index();
             $table->foreign('campaign_id')->references('id')->on('campaigns');

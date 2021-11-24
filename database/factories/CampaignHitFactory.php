@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Factory;
 $factory->define(CampaignHit::class, function (Faker $faker) {
     $user = \Rockapps\RkLaravel\Models\User::inRandomOrder()->first();
     return [
+        'ip' => $faker->ipv4,
+        'agent' => $faker->userAgent,
         'user_id' => $user ? $user->id : null,
         'method' => $faker->randomElement([CampaignHit::METHOD_CLICK,CampaignHit::METHOD_VIEW]),
     ];

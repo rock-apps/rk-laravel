@@ -7,8 +7,11 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Models\Banner;
 use Rockapps\RkLaravel\Models\Campaign;
 use Rockapps\RkLaravel\Models\CampaignElement;
+use Rockapps\RkLaravel\Models\CampaignHit;
 
 /**
  * @group Campaign
@@ -17,6 +20,98 @@ use Rockapps\RkLaravel\Models\CampaignElement;
  */
 class CampaignController extends ControllerBase
 {
+
+    /**
+     * Campaign View
+     *
+     * @return JsonResponse
+     * @throws Exception
+     * @transformerCollection \Rockapps\Transformers\CampaignTransformer
+     */
+    public function actionView()
+    {
+        /** @var Campaign $campaign */
+        $campaign = Campaign::filter()->get()->first();
+
+        if (!$campaign) throw new ResourceException('Nenhum campanha ativada');
+
+        /** @var CampaignElement $campaign_element */
+        $campaign_element = $campaign->elements()->inRandomOrder()->first();
+
+        if (!$campaign_element) throw new ResourceException('Nenhum elemento disponível na campanha');
+
+        $element = $campaign_element->element;
+        if (!$element) throw new ResourceException('O elemento não está disponível');
+
+        DB::beginTransaction();
+
+        $user = \Auth::getUser();
+        $hit = new CampaignHit();
+        $hit->user_id = $user ? $user->id : null;
+        $hit->campaign_id = $campaign->id;
+        $hit->method = CampaignHit::METHOD_VIEW;
+        $hit->campaign_element_id = $campaign_element->id;
+        $hit->element_id = $campaign_element->element_id;
+        $hit->element_type = $campaign_element->element_type;
+        $hit->ip = request()->ip();
+        $hit->agent = request()->userAgent();
+        $hit->save();
+
+        DB::commit();
+
+        $url_click = \App::make('url')->to("/v1/campaigns/action/click/{$campaign->id}/{$campaign_element->id}");
+//        $url_media = '';
+
+//        if ($element instanceof Banner) {
+//            $url_media = $element->link_url;
+//        }
+
+        return $this->showData(collect([
+            'url_click' => $url_click,
+//            'url_media' => $url_media,
+        ]));
+    }
+
+    /**
+     * Campaign Click
+     *
+     * @queryParam campaign_id
+     * @queryParam campaign_element_id
+     * @return \Illuminate\Http\RedirectResponse
+     * @transformerCollection \Rockapps\Transformers\CampaignTransformer
+     * @throws Exception
+     */
+    public function actionClick($campaign_id, $campaign_element_id)
+    {
+        DB::beginTransaction();
+
+        /** @var Campaign $campaign */
+        $campaign = Campaign::findOrFail($campaign_id);
+
+        /** @var CampaignElement $campaign_element */
+        $campaign_element = CampaignElement::filter()->where('campaign_id', $campaign->id)->findOrFail($campaign_element_id);
+
+        $element = $campaign_element->element;
+        if (!$element) throw new ResourceException('O elemento não está disponível');
+
+        $user = \Auth::getUser();
+        $hit = new CampaignHit();
+        $hit->user_id = $user ? $user->id : null;
+        $hit->campaign_id = $campaign->id;
+        $hit->method = CampaignHit::METHOD_VIEW;
+        $hit->campaign_element_id = $campaign_element->id;
+        $hit->element_id = $campaign_element->element_id;
+        $hit->element_type = $campaign_element->element_type;
+        $hit->ip = request()->ip();
+        $hit->agent = request()->userAgent();
+        $hit->save();
+
+        DB::commit();
+//        return redirect()->away('https://www.google.com');
+        return \Redirect::away($campaign->url);
+//        return \Redirect::to($campaign->url);
+    }
+
     /**
      * Get All Campaign
      *
@@ -50,7 +145,7 @@ class CampaignController extends ControllerBase
         if ($user->company_id) $campaign->company_id = $user->company_id;
         $campaign->save();
 
-        $campaign->syncRelationHasMany($request->get('elements'), 'elements',true);
+        $campaign->syncRelationHasMany($request->get('elements'), 'elements', true);
 
         DB::commit();
 
@@ -90,7 +185,7 @@ class CampaignController extends ControllerBase
         $campaign->fill($request->except('medias_upload'));
         $campaign->save();
 
-        $campaign->syncRelationHasMany($request->get('elements'), 'elements',true);
+        $campaign->syncRelationHasMany($request->get('elements'), 'elements', true);
 
         $this->addMedias($campaign, $request->get('medias_upload'));
         DB::commit();

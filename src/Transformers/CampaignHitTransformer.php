@@ -17,9 +17,8 @@ class CampaignHitTransformer extends TransformerBase
     {
         $return = [
             'id' => (int)$campaign_hit->id,
-            'prop' => (string)$campaign_hit->prop,
-            'prop' => (float)$campaign_hit->prop,
-            'prop' => (boolean)$campaign_hit->prop,
+            'ip' => (string)$campaign_hit->ip,
+            'agent' => (string)$campaign_hit->agent,
             'created_at' => (string)$campaign_hit->created_at,
             'updated_at' => (string)$campaign_hit->created_at,
         ];

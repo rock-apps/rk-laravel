@@ -184,8 +184,8 @@ class Api
 
     public static function campaigns(Router $api, $class = CampaignController::class)
     {
-        $api->get('campaigns/action/random', $class . '@actionRandom');
-        $api->get('campaigns/action/{campaign_element_id}/{method}', $class . '@actionMethod');
+        $api->get('campaigns/action/view', $class . '@actionView');
+        $api->get('campaigns/action/click/{campaign_id}/{campaign_element_id}', $class . '@actionClick');
     }
 
     public static function campaignsAdmin(Router $api, $class = CampaignController::class)

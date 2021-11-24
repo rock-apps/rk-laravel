@@ -84,6 +84,12 @@ class CampaignElement extends ModelBase implements \OwenIt\Auditing\Contracts\Au
         'active' => true,
     ];
 
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar o elemento da campanha.',
+        'error.not_found' => 'Elemento da campanha não encontrado.',
+    ];
+
+
     public function element()
     {
         return $this->morphTo('element');

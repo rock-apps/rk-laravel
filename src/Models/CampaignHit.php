@@ -50,6 +50,10 @@ use Rockapps\RkLaravel\Transformers\CampaignHitTransformer;
  * @method static Builder|CampaignHit whereMethod($value)
  * @method static Builder|CampaignHit whereUpdatedAt($value)
  * @method static Builder|CampaignHit whereUserId($value)
+ * @property string $ip
+ * @property string $agent
+ * @method static Builder|CampaignHit whereAgent($value)
+ * @method static Builder|CampaignHit whereIp($value)
  */
 class CampaignHit extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -100,6 +104,8 @@ class CampaignHit extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
     protected $rules = [
         'user_id' => 'nullable|exists:users,id',
         'method' => 'required',
+        'ip' => 'required|ip',
+        'agent' => 'required',
         'campaign_id' => 'nullable|exists:campaigns,id',
         'element_id' => 'required|numeric',
         'element_type' => 'required|string',

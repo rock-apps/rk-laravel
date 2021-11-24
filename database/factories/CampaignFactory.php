@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\Models\Campaign;
 $factory->define(Campaign::class, function (Faker $faker) {
     return [
         'name' => 'Campanha',
+        'url' => $faker->url,
         'active' => true,
 //        'company_id' => 'nullable|exists:companies,id',
         'actual_views' => 0,

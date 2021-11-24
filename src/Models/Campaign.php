@@ -63,6 +63,17 @@ use Rockapps\RkLaravel\Transformers\CampaignTransformer;
  * @method static \Illuminate\Database\Query\Builder|Campaign withTrashed()
  * @method static \Illuminate\Database\Query\Builder|Campaign withoutTrashed()
  * @mixin \Eloquent
+ * @property string $name
+ * @property string|null $url
+ * @property \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Category[] $categories
+ * @property-read int|null $categories_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Campaign whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Campaign whereUrl($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Campaign withAllCategories($categories)
+ * @method static \Illuminate\Database\Eloquent\Builder|Campaign withAnyCategories($categories)
+ * @method static \Illuminate\Database\Eloquent\Builder|Campaign withCategories($categories)
+ * @method static \Illuminate\Database\Eloquent\Builder|Campaign withoutAnyCategories()
+ * @method static \Illuminate\Database\Eloquent\Builder|Campaign withoutCategories($categories)
  */
 class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -101,6 +112,7 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     protected $rules = [
         'name' => 'string|required',
+        'url' => 'string|url|required',
         'active' => 'bool|required',
         'company_id' => 'nullable|exists:companies,id',
         'actual_views' => 'nullable|numeric',
@@ -115,6 +127,12 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     protected $attributes = [
         'active' => true,
     ];
+
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar a campanha.',
+        'error.not_found' => 'Campanha não encontrada.',
+    ];
+
 
     public function company()
     {

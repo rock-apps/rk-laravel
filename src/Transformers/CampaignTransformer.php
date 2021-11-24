@@ -18,6 +18,7 @@ class CampaignTransformer extends TransformerBase
         return [
             'id' => (int)$campaign->id,
             'name' => (string)$campaign->name,
+            'url' => (string)$campaign->url,
             'active' => (bool)$campaign->active,
             'company_id' => (int)$campaign->company_id,
             'actual_views' => (int)$campaign->actual_views,
