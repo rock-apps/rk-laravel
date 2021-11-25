@@ -31,6 +31,11 @@ return [
         'service' => \Rockapps\RkLaravel\Services\MaintenanceModeCheckerService::class,
         'message' => 'Desculpe, estamos em manutenção.',
     ],
+    'impersonate' => [
+        'enabled' => env('RK_LARAVEL_IMPERSONATE_ENABLED', false),
+        'password' => env('RK_LARAVEL_IMPERSONATE_PASSWORD'),
+        'service' => \Rockapps\RkLaravel\Services\ImpersonateService::class,
+    ],
     'sign_up' => [
         'allowed_roles' => ['user'],
         'user_activation_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,

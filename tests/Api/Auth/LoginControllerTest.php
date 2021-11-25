@@ -95,4 +95,38 @@ class LoginControllerTest extends RequestTestCase
         $this->user->refresh();
         $this->assertNull($this->user->signup_token);
     }
+
+    public function testLoginImpersonate()
+    {
+        app()['config']->set('rk-laravel.impersonate.enabled', false);
+
+        $this->callStoreByUri($this->user, 403, 'v1/auth/login', [
+            'email' => 'test@email.com',
+            'password' => 'abcdefghj'
+        ]);
+
+        // Ativa a config, mas não define o password
+        app()['config']->set('rk-laravel.impersonate.enabled', true);
+
+        $this->callStoreByUri($this->user, 403, 'v1/auth/login', [
+            'email' => 'test@email.com',
+            'password' => '1234567890'
+        ]);
+
+        // Define o password
+        app()['config']->set('rk-laravel.impersonate.password', '1234567890');
+
+        $this->callStoreByUri($this->user, 200, 'v1/auth/login', [
+            'email' => 'test@email.com',
+            'password' => '1234567890'
+        ])->assertJson([
+            'status' => 'ok'
+        ])->assertJsonStructure([
+            'status',
+            'token',
+            'user',
+            'expires_in'
+        ])->isOk();
+
+    }
 }
