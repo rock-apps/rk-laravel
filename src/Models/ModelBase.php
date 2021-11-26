@@ -193,6 +193,9 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
 
         $model = $this->$relation()->getModel();
         $this->$relation()->saveMany($c->map(function ($data) use ($model) {
+            foreach ($model->fillable as $key) {
+                $filtered_data[] = $data[$key];
+            }
             return $model::firstOrNew($data);
         }));
         return $this->$relation();

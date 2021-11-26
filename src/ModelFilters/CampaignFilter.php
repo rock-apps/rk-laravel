@@ -13,7 +13,9 @@ class CampaignFilter extends ModelFilter
     {
         $user = \Auth::getUser();
 
-        if ($user && $user->company_id) {
+        if ($user && $user->isAdmin()) {
+            return $this;
+        }else if ($user && $user->company_id) {
             return $this->where('company_id', $user->company_id);
         }
         return $this->where('company_id', 0);

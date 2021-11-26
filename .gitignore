@@ -6,5 +6,5 @@ coverage
 phpunit.xml
 storage/database.sqlite
 _ide_helper.php
-/bootstrap/cache/
+/bootstrap/cache/*
 /phpunit.local.xml

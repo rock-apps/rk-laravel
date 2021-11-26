@@ -108,6 +108,7 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'max_views',
         'max_clicks',
         'name',
+        'url',
     ];
 
     protected $rules = [
