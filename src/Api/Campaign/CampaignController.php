@@ -8,7 +8,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Models\Banner;
 use Rockapps\RkLaravel\Models\Campaign;
 use Rockapps\RkLaravel\Models\CampaignElement;
 use Rockapps\RkLaravel\Models\CampaignHit;
@@ -30,16 +29,11 @@ class CampaignController extends ControllerBase
      */
     public function actionView()
     {
-        /** @var Campaign $campaign */
-        # TODO: Verificar qual campanha pode ser usada
-        $campaign = Campaign::filter()->get()->first();
-
-        if (!$campaign) throw new ResourceException('Nenhum campanha ativada');
+        $campaign = Campaign::getRandomActive();
+        if (!$campaign) throw new ResourceException('Nenhuma campanha ativada');
 
         /** @var CampaignElement $campaign_element */
-        # TODO: Verificar qual elemento pode ser usado
-        $campaign_element = $campaign->elements()->inRandomOrder()->first();
-
+        $campaign_element = $campaign->elements()->where('active', true)->inRandomOrder()->first();
         if (!$campaign_element) throw new ResourceException('Nenhum elemento disponível na campanha');
 
         $element = $campaign_element->element;

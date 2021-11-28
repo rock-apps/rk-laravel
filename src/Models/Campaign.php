@@ -134,6 +134,17 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'error.not_found' => 'Campanha não encontrada.',
     ];
 
+    /**
+     * @return \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|object|null|Campaign
+     */
+    public static function getRandomActive()
+    {
+        return Campaign::query()
+            ->where('active', true)
+            ->whereRaw('actual_views < max_views')
+            ->whereRaw('actual_clicks < max_clicks')
+            ->first();
+    }
 
     public function company()
     {
