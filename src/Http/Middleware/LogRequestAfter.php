@@ -33,7 +33,7 @@ class LogRequestAfter
 
         $log->fill([
             'response_code' => $response->getStatusCode(),
-            'response_body' => $response->getData(),
+            'response_body' => method_exists($response, 'getData') ? $response->getData() : $response->content(),
             'duration' => microtime(true) - $log->start_microtime,
         ]);
 

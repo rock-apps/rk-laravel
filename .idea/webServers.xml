@@ -23,6 +23,9 @@
       <webServer id="aa1e2a04-f62c-4fd8-81c9-91c3e5ea8cf7" name="Vizinhança Local" url="http://localhost">
         <fileTransfer mountedRoot="C:\webserver\vizinhanca-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
       </webServer>
+      <webServer id="30eab2aa-e235-4d49-8d23-1df1f596b089" name="Xtratus Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\xtratus-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
     </option>
   </component>
 </project>

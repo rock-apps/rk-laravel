@@ -132,14 +132,24 @@ class PhpToCurl
     private function getFullURLPart()
     {
 
-        $portPart = '';
-        if (isset($this->server['SERVER_PORT']) && $this->server['SERVER_PORT'] != '80') {
-            $portPart = ':' . $this->server['SERVER_PORT'];
-        }
         $server_name = $this->server['SERVER_NAME'] ?? 'localhost';
         $request_uri = $this->server['REQUEST_URI'] ?? 'uri';
 
+        $portPart = '';
+        if (isset($this->server['SERVER_PORT'])){
+
+            if($this->server['SERVER_PORT'] === '443') {
+                $a =  'https://'.$server_name . $request_uri;
+                return $a;
+            }
+            if($this->server['SERVER_PORT'] != '80') {
+                $portPart = ':' . $this->server['SERVER_PORT'];
+                return $server_name . $portPart . $request_uri;
+            }
+        }
+
         return $server_name . $portPart . $request_uri;
+
     }
 
     private function getHeadersPart()
