@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\CampaignFilter;
@@ -127,6 +128,8 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     protected $attributes = [
         'active' => true,
+        'max_clicks' => 0,
+        'max_views' => 0,
     ];
 
     protected $validationMessages = [
@@ -139,11 +142,33 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
      */
     public static function getRandomActive()
     {
-        return Campaign::query()
+        $campaigns = Campaign::query()
             ->where('active', true)
-            ->whereRaw('actual_views < max_views')
-            ->whereRaw('actual_clicks < max_clicks')
-            ->first();
+            ->whereHas('elements')
+            ->get();
+
+        $campaigns->filter(function(Campaign $campaign){
+
+            return $campaign->actual_views <= $campaign->max_views || $campaign->max_views === 0;
+
+        })->filter(function(Campaign $campaign){
+
+            return $campaign->actual_clicks <= $campaign->max_clicks || $campaign->max_clicks === 0;
+
+        })->filter(function(Campaign $campaign){
+
+            if(!$campaign->start_at) return true;
+            return $campaign->start_at->isPast();
+
+        })->filter(function(Campaign $campaign){
+
+            if(!$campaign->end_at) return true;
+            return $campaign->end_at->isFuture();
+
+        });
+
+        return $campaigns->random(1)->first();
+
     }
 
     public function company()

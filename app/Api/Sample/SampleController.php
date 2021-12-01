@@ -16,6 +16,12 @@ class SampleController extends ControllerBase
 
         return $this->showAll(Banner::all());
     }
+    public function testPost()
+    {
+        sleep(1);
+        return $this->showData(collect(['teste'=>'beta']));
+    }
+
     public function maintenanceOff()
     {
         return $this->successResponseOk();

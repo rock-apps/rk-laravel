@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\ModelFilters;
 
 use EloquentFilter\ModelFilter;
 use Illuminate\Database\Eloquent\Builder;
+use Rockapps\RkLaravel\Constants\Constants;
 
 class CampaignFilter extends ModelFilter
 {
@@ -13,7 +14,7 @@ class CampaignFilter extends ModelFilter
     {
         $user = \Auth::getUser();
 
-        if ($user && $user->isAdmin()) {
+        if ($user && $user->hasRole(Constants::ROLE_ADMIN)) {
             return $this;
         }else if ($user && $user->company_id) {
             return $this->where('company_id', $user->company_id);

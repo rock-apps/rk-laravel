@@ -3,6 +3,9 @@
 namespace App\Http;
 
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use Rockapps\RkLaravel\Http\Middleware\LogRequest;
+use Rockapps\RkLaravel\Http\Middleware\LogRequestAfter;
+use Rockapps\RkLaravel\Http\Middleware\LogRequestBefore;
 
 class Kernel extends HttpKernel
 {
@@ -69,5 +72,7 @@ class Kernel extends HttpKernel
         'role' => \Rockapps\RkLaravel\Http\Middleware\Auth\Role::class,
         'permission' => \Rockapps\RkLaravel\Http\Middleware\Auth\Permission::class,
         'ability' => \Zizaco\Entrust\Middleware\EntrustAbility::class,
+        'log.request.before' => LogRequestBefore::class,
+        'log.request.after' => LogRequestAfter::class,
     ];
 }
