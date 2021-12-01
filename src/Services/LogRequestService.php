@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Services;
 
 use Illuminate\Support\Str;
+use Rockapps\RkLaravel\Helpers\PhpToCurl;
 
 class LogRequestService
 {
@@ -26,5 +27,10 @@ class LogRequestService
             return 'SAMPLE';
         }
         return 'DEBUG';
+    }
+
+    public static function curl()
+    {
+        return (new PhpToCurl())->doAll();
     }
 }
