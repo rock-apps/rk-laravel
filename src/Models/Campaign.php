@@ -127,6 +127,8 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     protected $attributes = [
         'active' => true,
+        'max_clicks' => 0,
+        'max_views' => 0,
     ];
 
     protected $validationMessages = [

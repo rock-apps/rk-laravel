@@ -54,6 +54,7 @@ class CampaignApiTest extends RequestTestCase
             'name' => 'teste',
             'max_views' => 100,
             'max_clicks' => 50,
+            'url' => 'https://www.google.com',
             'elements' => CampaignElement::factory([], 2, [], false)
         ];
 
@@ -165,6 +166,39 @@ class CampaignApiTest extends RequestTestCase
         $this->assertEquals(0, $campaign->hits()->count());
 
         $data = $this->callIndexByUri($this->admin, 200, '/v1/campaigns/action/view')->assertJsonStructure(['data' => [
+            'url_click',
+        ]])->decodeResponseJson('data');
+
+        $this->assertEquals(1, $campaign->hits()->where('method', CampaignHit::METHOD_VIEW)->count());
+
+        $this->get($data['url_click'], $this->createAuthHeader($this->admin))
+            ->assertRedirect('https://www.google.com');
+
+        $this->assertEquals(1, $campaign->hits()->where('method', CampaignHit::METHOD_CLICK)->count());
+        $this->assertEquals(2, $campaign->hits()->count());
+
+    }
+
+    public function testUserFilterCampaigns()
+    {
+        /** @var Campaign $campaign */
+        $campaign = Campaign::factory([
+            'company_id' => $this->admin->company_id,
+            'url' => 'https://www.google.com'
+        ], 1, ['with-elements']);
+
+        $campaign->elements[0]->element->position = 'teste';
+        $campaign->elements[0]->element->save();
+
+        $this->assertEquals(0, $campaign->hits()->count());
+
+        $this->callIndexByUri($this->admin, 422, '/v1/campaigns/action/view', [
+            'banner_position' => 'NAOEXISTENTE'
+        ], null, 1);
+
+        $data = $this->callIndexByUri($this->admin, 200, '/v1/campaigns/action/view', [
+            'banner_position' => 'teste'
+        ])->assertJsonStructure(['data' => [
             'url_click',
         ]])->decodeResponseJson('data');
 

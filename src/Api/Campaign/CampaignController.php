@@ -142,7 +142,11 @@ class CampaignController extends ControllerBase
         if ($user->company_id) $campaign->company_id = $user->company_id;
         $campaign->save();
 
-        $campaign->syncRelationHasMany($request->get('elements'), 'elements', true);
+        $elements = collect($request->get('elements'))->map(function($item) use($campaign){
+            $item['campaign_id'] = $campaign->id;
+            return $item;
+        });
+        $campaign->syncRelationHasMany($elements->toArray(), 'elements', true);
 
         DB::commit();
 
@@ -182,7 +186,11 @@ class CampaignController extends ControllerBase
         $campaign->fill($request->except('medias_upload'));
         $campaign->save();
 
-        $campaign->syncRelationHasMany($request->get('elements'), 'elements', true);
+        $elements = collect($request->get('elements'))->map(function($item) use($campaign){
+            $item['campaign_id'] = $campaign->id;
+            return $item;
+        });
+        $campaign->syncRelationHasMany($elements, 'elements', true);
 
         $this->addMedias($campaign, $request->get('medias_upload'));
         DB::commit();
