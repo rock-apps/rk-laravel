@@ -327,7 +327,8 @@ class Api
     public static function webhooks(Router $api, $class = PaymentController::class)
     {
         $api->get('webhooks-pagarme', $class . '@webhooksPagarMe');
-        $api->post('webhooks-pagarme', $class . '@webhooksPagarMe');
+        $api->post('webhooks-iap-ios', $class . '@webhookIapIos');
+        $api->post('webhooks-iap-android', $class . '@webhookIapAndroid');
     }
 
     public static function payments(Router $api, $class = PaymentController::class)

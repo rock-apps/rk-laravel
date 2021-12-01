@@ -228,6 +228,11 @@ class PaymentController extends ControllerBase
         return $this->showOne($payment, 201, PaymentTransformer::class);
     }
 
+    public function webhookIapIos()
+    {}
+    public function webhookIapAndroid()
+    {}
+
     /**
      * Create new Payment Provision
      *
