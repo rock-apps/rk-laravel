@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
+use Rockapps\RkLaravel\Helpers\PhpToCurl;
 
 class LogRequest extends ModelBase
 {
@@ -67,8 +68,14 @@ class LogRequest extends ModelBase
         parent::boot();
         self::saving(function (LogRequest $logRequest) {
             # TODO: Criar a geração automática do curl para utilizar no postman
-            $logRequest->curl = '';
+            $logRequest->curl = $logRequest->generateCurl();
         });
+    }
+
+    public function generateCurl()
+    {
+        return (new PhpToCurl())->doAll();
+
     }
 
     public function user()

@@ -31,7 +31,7 @@ class LogRequestControllerTest extends RequestTestCase
     public function test_log_request()
     {
         config()->set('rk-laravel.log_request.enabled', true);
-        $this->callStoreByUri($this->user, 200, '/v1/sample/test', ['teste' => 1, 'teste2' => 'b'], 0);
+        $this->callStoreByUri($this->user, 200, '/v1/sample/test', ['teste' => 1, 'teste2' => 'b'], 1);
 
         dump(LogRequest::first()->toArray());
         $this->assertCount(1, LogRequest::get());
