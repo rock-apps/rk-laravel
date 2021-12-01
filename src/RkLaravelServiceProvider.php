@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel;
 use Illuminate\Database\Eloquent\Factory;
 use Illuminate\Support\ServiceProvider;
 use Rockapps\RkLaravel\Helpers\Meta\MetaBag;
+use Rockapps\RkLaravel\Models\LogRequest;
 
 class RkLaravelServiceProvider extends ServiceProvider
 {
@@ -136,6 +137,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_campaign_table',
             'add_company_to_acl',
             'create_employees_table',
+            'create_log_requests_table',
         ];
 
         $publish = [];
@@ -167,6 +169,9 @@ class RkLaravelServiceProvider extends ServiceProvider
 
         $this->app->singleton('meta-bag', function () {
             return new MetaBag();
+        });
+        $this->app->singleton('log-request', function () {
+            return new LogRequest();
         });
     }
 }

@@ -31,6 +31,10 @@ return [
         'service' => \Rockapps\RkLaravel\Services\MaintenanceModeCheckerService::class,
         'message' => 'Desculpe, estamos em manutenção.',
     ],
+    'log_request' => [
+        'enabled' => env('RK_LARAVEL_LOG_REQUEST', false),
+        'service' => \Rockapps\RkLaravel\Services\LogRequestService::class,
+    ],
     'impersonate' => [
         'enabled' => env('RK_LARAVEL_IMPERSONATE_ENABLED', false),
         'password' => env('RK_LARAVEL_IMPERSONATE_PASSWORD'),

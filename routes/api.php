@@ -14,18 +14,19 @@ $api = app(Router::class);
 
 $api->version('v1', function (Router $api) {
 
-    $api->group(['middleware' => ['sentry', 'user.suspended', 'user.last.access','rk.maintenance']], function (Router $api) {
+    $api->group(['middleware' => ['sentry', 'user.suspended', 'user.last.access', 'rk.maintenance', 'log.request.before', 'log.request.after']], function (Router $api) {
 
         Api::auth($api);
         Api::campaigns($api);
         Api::terms($api);
 
         $api->get('sample/test', \App\Api\Sample\SampleController::class . '@test');
+        $api->post('sample/test', \App\Api\Sample\SampleController::class . '@testPost');
         $api->get('maintenance/off', \App\Api\Sample\SampleController::class . '@maintenanceOff');
         $api->get('maintenance/on', \App\Api\Sample\SampleController::class . '@maintenanceOn');
 
         $api->get('maintenance/force', function () {
-            return ['data'=>'ok'];
+            return ['data' => 'ok'];
         });
 
         $api->group(['middleware' => ['rk.auth']], function (Router $api) {
@@ -162,7 +163,7 @@ $api->version('v1', function (Router $api) {
     });
 
     $api->get('maintenance/force', function () {
-        return ['data'=>'ok'];
+        return ['data' => 'ok'];
     });
 
 });
