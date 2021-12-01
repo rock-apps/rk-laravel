@@ -5,10 +5,7 @@ namespace Rockapps\RkLaravel\Tests\Api\Subscription;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
-use Rockapps\RkLaravel\Models\Address;
-use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\Plan;
-use Rockapps\RkLaravel\Models\Subscription;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
@@ -63,7 +60,6 @@ class SubscriptionIapAppleControllerTest extends RequestTestCase
         ])->assertJsonFragment(['message' => 'APPLE_IAP_SECRET não definido']);
 
 
-
 //         $json = $this->callStoreByUri($this->user, 201, 'v1/subscriptions/subscribe-iap-ios', [
 //            'iap_receipt_id' => $iap_receipt_id_subscription,
 //            'apple_transaction_id' => $apple_transaction_id,
@@ -74,6 +70,34 @@ class SubscriptionIapAppleControllerTest extends RequestTestCase
 //        $this->assertEquals(Subscription::STATUS_ENDED, $subscription->status); // Essa assinatura é antiga e já foi finalizada
 //        $this->assertEquals($apple_transaction_id, $subscription->apple_transaction_id);
 
+    }
+
+    public function testSubscribeWithAppleIAPWebhook()
+    {
+        $this->callStoreByUri($this->user, 422, 'v1/webhooks-iap/subscriptions/apple', [])
+            ->assertJsonFragment(
+                ["error" => ["errors" =>
+                    [
+                        "notification_type" => ["The notification type field is required."],
+                        "unified_receipt" => ["The unified receipt field is required."],
+                        "unified_receipt.latest_receipt" => ["The unified receipt.latest receipt field is required."],
+                        "unified_receipt.latest_receipt_info" => ["The unified receipt.latest receipt info field is required."]
+                    ],
+                    "message" => "The given data was invalid.", "status_code" => 422
+                ]]
+            );
+    }
+
+    public function testSubscribeWithGoogleIAPWebhook()
+    {
+        $this->callStoreByUri($this->user, 422, 'v1/webhooks-iap/subscriptions/google', [])
+            ->assertJsonFragment(["error" => ["errors" =>
+                [
+                    "message" => ["The message field is required."],
+                    "message.data" => ["The message.data field is required."]
+                ],
+                "message" => "The given data was invalid.", "status_code" => 422
+            ]]);
     }
 
 }

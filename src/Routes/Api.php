@@ -4,6 +4,7 @@
 namespace Rockapps\RkLaravel\Routes;
 
 use Dingo\Api\Routing\Router;
+use Imdhemy\Purchases\Http\Controllers\ServerNotificationController;
 use Rockapps\RkLaravel\Api\Address\AddressController;
 use Rockapps\RkLaravel\Api\Audit\AuditController;
 use Rockapps\RkLaravel\Api\Auth\AuthController;
@@ -327,8 +328,16 @@ class Api
     public static function webhooks(Router $api, $class = PaymentController::class)
     {
         $api->get('webhooks-pagarme', $class . '@webhooksPagarMe');
-        $api->post('webhooks-iap-ios', $class . '@webhookIapIos');
-        $api->post('webhooks-iap-android', $class . '@webhookIapAndroid');
+
+        $api->post('webhooks-iap/subscriptions/google',
+            [ServerNotificationController::class, 'google']
+        )->name('purchase.serverNotifications.google');
+
+        $api->post(
+            'webhooks-iap/subscriptions/apple',
+            [ServerNotificationController::class, 'apple']
+        )->name('purchase.serverNotifications.apple');
+
     }
 
     public static function payments(Router $api, $class = PaymentController::class)

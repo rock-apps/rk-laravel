@@ -26,7 +26,10 @@ use Imdhemy\Purchases\Events\GooglePlay\SubscriptionRestarted;
 use Imdhemy\Purchases\Events\GooglePlay\SubscriptionRevoked;
 
 return [
-    'routing' => [],
+    'routing' => [
+//        'middleware' => 'api',
+//        'prefix' => 'v1'
+    ],
 
     'google_play_package_name' => env('GOOGLE_PLAY_PACKAGE_NAME', 'com.example.name'),
 

@@ -6,6 +6,7 @@ use Imdhemy\GooglePlay\Products\ProductPurchase;
 use Imdhemy\GooglePlay\Subscriptions\SubscriptionPurchase;
 use Imdhemy\Purchases\Facades\Product;
 use Imdhemy\Purchases\Facades\Subscription;
+use Imdhemy\Purchases\Http\Controllers\ServerNotificationController;
 use Rockapps\RkLaravel\Routes\Api;
 
 
@@ -19,6 +20,8 @@ $api->version('v1', function (Router $api) {
         Api::auth($api);
         Api::campaigns($api);
         Api::terms($api);
+        Api::webhooks($api);
+
 
         $api->get('sample/test', \App\Api\Sample\SampleController::class . '@test');
         $api->post('sample/test', \App\Api\Sample\SampleController::class . '@testPost');
