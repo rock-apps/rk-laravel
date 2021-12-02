@@ -211,6 +211,11 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     public static function boot()
     {
         parent::boot();
+        self::saving(function (Subscription $subscription) {
+            if ($subscription->isExpired() && $subscription->status === self::STATUS_PAID) {
+                $subscription->apply(self::STATUS_ENDED);
+            }
+        });
         self::saved(function (Subscription $subscription) {
             if (!$subscription->pgm_subscription_id && $subscription->gateway === self::GATEWAY_PAGARME) {
                 PagarMeSubscription::save($subscription);

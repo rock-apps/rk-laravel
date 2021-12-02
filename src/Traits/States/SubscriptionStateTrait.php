@@ -235,7 +235,7 @@ trait SubscriptionStateTrait
     public function ENDED()
     {
         $this->expired_at = now();
-        $this->current_period_end = now();
+        if(!$this->current_period_end) $this->current_period_end = now();
     }
 
 }
