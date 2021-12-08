@@ -49,6 +49,7 @@ class CampaignUnitTest extends UnitTestCase
 
         $user = User::factory();
         /** @var Campaign $campaign */
+
         $campaign = $campaign->addHit($user, $campaign->elements[0], CampaignHit::METHOD_VIEW);
 
         $this->assertGreaterThan(0, $campaign->actual_views);

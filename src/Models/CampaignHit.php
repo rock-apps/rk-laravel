@@ -119,6 +119,11 @@ class CampaignHit extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
     {
         $this->rules['method'] = ['required', Rule::in([self::METHOD_CLICK, self::METHOD_VIEW])];
 
+        if (php_sapi_name() === 'cli') { // Para testes!
+            $this->agent = 'local';
+            $this->ip = '127.0.0.1';
+        }
+
         return parent::validate($rules);
     }
 

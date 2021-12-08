@@ -14,10 +14,13 @@ class CampaignFilter extends ModelFilter
     {
         $user = \Auth::getUser();
 
-        if ($user && $user->hasRole(Constants::ROLE_ADMIN)) {
-            return $this;
-        }else if ($user && $user->company_id) {
-            return $this->where('company_id', $user->company_id);
+        if ($user) {
+            if ($user->company_id) {
+                return $this->where('company_id', $user->company_id);
+            }
+            if ($user->hasRole(Constants::ROLE_ADMIN)) {
+                return $this;
+            }
         }
         return $this->where('company_id', 0);
     }

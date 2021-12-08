@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Api\Campaign;
 
 use DB;
+use Dingo\Api\Http\Request;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
@@ -23,13 +24,16 @@ class CampaignController extends ControllerBase
     /**
      * Campaign View
      *
+     * @bodyParam element_type
+     * @bodyParam element_filters
      * @return JsonResponse
      * @throws Exception
      * @transformerCollection \Rockapps\Transformers\CampaignTransformer
      */
-    public function actionView()
+    public function actionView(Request $request)
     {
-        $campaign = Campaign::getRandomActive();
+
+        $campaign = Campaign::getRandomActive($request->get('element_type'),$request->get('element_filters'));
         if (!$campaign) throw new ResourceException('Nenhuma campanha ativada');
 
         /** @var CampaignElement $campaign_element */
@@ -95,18 +99,16 @@ class CampaignController extends ControllerBase
         $hit = new CampaignHit();
         $hit->user_id = $user ? $user->id : null;
         $hit->campaign_id = $campaign->id;
-        $hit->method = CampaignHit::METHOD_VIEW;
+        $hit->method = CampaignHit::METHOD_CLICK;
         $hit->campaign_element_id = $campaign_element->id;
         $hit->element_id = $campaign_element->element_id;
         $hit->element_type = $campaign_element->element_type;
         $hit->ip = request()->ip();
         $hit->agent = request()->userAgent();
         $hit->save();
-
         DB::commit();
-//        return redirect()->away('https://www.google.com');
+
         return \Redirect::away($campaign->url);
-//        return \Redirect::to($campaign->url);
     }
 
     /**

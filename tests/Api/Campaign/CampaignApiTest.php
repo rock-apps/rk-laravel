@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
+use Rockapps\RkLaravel\Models\Banner;
 use Rockapps\RkLaravel\Models\Campaign;
 use Rockapps\RkLaravel\Models\CampaignElement;
 use Rockapps\RkLaravel\Models\CampaignHit;
@@ -174,9 +175,8 @@ class CampaignApiTest extends RequestTestCase
         $this->get($data['url_click'], $this->createAuthHeader($this->admin))
             ->assertRedirect('https://www.google.com');
 
-        $this->assertEquals(1, $campaign->hits()->where('method', CampaignHit::METHOD_CLICK)->count());
         $this->assertEquals(2, $campaign->hits()->count());
-
+        $this->assertEquals(1, $campaign->hits()->where('method', CampaignHit::METHOD_CLICK)->count());
     }
 
     public function testUserFilterCampaigns()
@@ -193,11 +193,17 @@ class CampaignApiTest extends RequestTestCase
         $this->assertEquals(0, $campaign->hits()->count());
 
         $this->callIndexByUri($this->admin, 422, '/v1/campaigns/action/view', [
-            'banner_position' => 'NAOEXISTENTE'
-        ], null, 1);
+            'element_type' => Banner::class,
+            'element_filters' => [
+                'position' => 'NAOEXISTENTE'
+            ]
+        ], null, 0);
 
         $data = $this->callIndexByUri($this->admin, 200, '/v1/campaigns/action/view', [
-            'banner_position' => 'teste'
+            'element_type' => Banner::class,
+            'element_filters' => [
+                'position' => 'teste'
+            ]
         ])->assertJsonStructure(['data' => [
             'url_click',
         ]])->decodeResponseJson('data');

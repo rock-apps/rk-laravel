@@ -116,7 +116,7 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'name' => 'string|required',
         'url' => 'string|url|required',
         'active' => 'bool|required',
-        'company_id' => 'nullable|exists:companies,id',
+        'company_id' => 'required|exists:companies,id',
         'actual_views' => 'nullable|numeric',
         'actual_clicks' => 'nullable|numeric',
         'max_views' => 'nullable|numeric',
@@ -138,36 +138,47 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     ];
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|object|null|Campaign
+     * @return \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|object|null|Campaign|bool
      */
-    public static function getRandomActive()
+    public static function getRandomActive($element_type = null, $element_filters = [])
     {
         $campaigns = Campaign::query()
             ->where('active', true)
-            ->whereHas('elements')
+//            ->whereHas('elements')
+            ->whereHas('elements', function (Builder $q) use ($element_type, $element_filters) {
+                if ($element_type) {
+                    return $q->whereHasMorph('element', $element_type, function (Builder $qq) use ($element_filters) {
+                        return $qq->where($element_filters);
+                    });
+                }
+                return $q;
+            })
             ->get();
 
-        $campaigns->filter(function(Campaign $campaign){
+        $campaigns->filter(function (Campaign $campaign) {
 
             return $campaign->actual_views <= $campaign->max_views || $campaign->max_views === 0;
 
-        })->filter(function(Campaign $campaign){
+        })->filter(function (Campaign $campaign) {
 
             return $campaign->actual_clicks <= $campaign->max_clicks || $campaign->max_clicks === 0;
 
-        })->filter(function(Campaign $campaign){
+        })->filter(function (Campaign $campaign) {
 
-            if(!$campaign->start_at) return true;
+            if (!$campaign->start_at) return true;
             return $campaign->start_at->isPast();
 
-        })->filter(function(Campaign $campaign){
+        })->filter(function (Campaign $campaign) {
 
-            if(!$campaign->end_at) return true;
+            if (!$campaign->end_at) return true;
             return $campaign->end_at->isFuture();
 
         });
 
-        return $campaigns->random(1)->first();
+        if ($campaigns->count()) {
+            return $campaigns->random(1)->first();
+        }
+        return false;
 
     }
 
