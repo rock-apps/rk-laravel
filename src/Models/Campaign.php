@@ -155,20 +155,23 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             })
             ->get();
 
-        $campaigns->filter(function (Campaign $campaign) {
+        $campaigns = $campaigns->filter(function (Campaign $campaign) {
 
             return $campaign->actual_views <= $campaign->max_views || $campaign->max_views === 0;
 
-        })->filter(function (Campaign $campaign) {
+        });
+        $campaigns = $campaigns->filter(function (Campaign $campaign) {
 
             return $campaign->actual_clicks <= $campaign->max_clicks || $campaign->max_clicks === 0;
 
-        })->filter(function (Campaign $campaign) {
+        });
+        $campaigns = $campaigns->filter(function (Campaign $campaign) {
 
             if (!$campaign->start_at) return true;
             return $campaign->start_at->isPast();
 
-        })->filter(function (Campaign $campaign) {
+        });
+        $campaigns = $campaigns->filter(function (Campaign $campaign) {
 
             if (!$campaign->end_at) return true;
             return $campaign->end_at->isFuture();
