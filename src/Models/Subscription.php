@@ -215,7 +215,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             if ($subscription->isExpired() && $subscription->status === self::STATUS_PAID) {
                 $subscription->apply(self::STATUS_ENDED);
             }
-            if (!$subscription->isExpired() && !in_array($subscription->status,[self::STATUS_PAID,self::STATUS_TRIALING,self::STATUS_ACTIVE_MANUAL])) {
+            if (!$subscription->isExpired() && $subscription->isMobileGateway() && $subscription->status !== self::STATUS_PAID) {
                 # Quando a apple atualiza o assinatura
                 $subscription->apply(self::STATUS_PAID);
             }
@@ -386,6 +386,11 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             return $subs;
         }
         return $this;
+    }
+
+    public function isMobileGateway()
+    {
+        return in_array($this->gateway,[self::GATEWAY_APPLE,self::GATEWAY_GOOGLE]);
     }
 
     public function checkRenewed()
