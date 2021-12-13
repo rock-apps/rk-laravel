@@ -9,9 +9,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Models\Banner;
 use Rockapps\RkLaravel\Models\Campaign;
 use Rockapps\RkLaravel\Models\CampaignElement;
 use Rockapps\RkLaravel\Models\CampaignHit;
+use Rockapps\RkLaravel\Transformers\MediaTransformer;
 
 /**
  * @group Campaign
@@ -33,7 +35,7 @@ class CampaignController extends ControllerBase
     public function actionView(Request $request)
     {
 
-        $campaign = Campaign::getRandomActive($request->get('element_type'),$request->get('element_filters'));
+        $campaign = Campaign::getRandomActive($request->get('element_type'), $request->get('element_filters'));
         if (!$campaign) throw new ResourceException('Nenhuma campanha ativada');
 
         /** @var CampaignElement $campaign_element */
@@ -60,15 +62,27 @@ class CampaignController extends ControllerBase
         DB::commit();
 
         $url_click = \App::make('url')->to("/v1/campaigns/action/click/{$campaign->id}/{$campaign_element->id}");
-//        $url_media = '';
+        $image = '';
+        $position = '';
+        $medias = '';
 
-//        if ($element instanceof Banner) {
-//            $url_media = $element->link_url;
-//        }
+        if ($element instanceof Banner) {
+            /** @var Banner $element */
+
+            $image = (string)$element->image;
+            $position = (string)$element->position;
+            $medias = [];
+            foreach ($element->media as $media) {
+                $transformer = MediaTransformer::class;
+                $medias[] = fractal($media, new $transformer())->toArray()['data'];
+            }
+        }
 
         return $this->showData(collect([
             'url_click' => $url_click,
-//            'url_media' => $url_media,
+            'image' => $image,
+            'position' => $position,
+            'medias' => $medias,
         ]));
     }
 
@@ -144,7 +158,7 @@ class CampaignController extends ControllerBase
         if ($user->company_id) $campaign->company_id = $user->company_id;
         $campaign->save();
 
-        $elements = collect($request->get('elements'))->map(function($item) use($campaign){
+        $elements = collect($request->get('elements'))->map(function ($item) use ($campaign) {
             $item['campaign_id'] = $campaign->id;
             return $item;
         });
@@ -188,7 +202,7 @@ class CampaignController extends ControllerBase
         $campaign->fill($request->except('medias_upload'));
         $campaign->save();
 
-        $elements = collect($request->get('elements'))->map(function($item) use($campaign){
+        $elements = collect($request->get('elements'))->map(function ($item) use ($campaign) {
             $item['campaign_id'] = $campaign->id;
             return $item;
         });
