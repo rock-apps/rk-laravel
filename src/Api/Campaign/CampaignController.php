@@ -34,8 +34,10 @@ class CampaignController extends ControllerBase
      */
     public function actionView(Request $request)
     {
+        $filters = json_decode($request->get('element_filters'),1);
+        if(!is_array($filters)) $filters = $request->get('element_filters');
+        $campaign = Campaign::getRandomActive($request->get('element_type'), $filters);
 
-        $campaign = Campaign::getRandomActive($request->get('element_type'), $request->get('element_filters'));
         if (!$campaign) throw new ResourceException('Nenhuma campanha ativada');
 
         /** @var CampaignElement $campaign_element */
