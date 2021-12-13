@@ -85,26 +85,5 @@ class SubscriptionControllerTest extends RequestTestCase
         $this->callIndexByUri($this->user, 200, 'v1/subscriptions', ['page' => 1, 'per_page' => 2], 2)
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
     }
-//
-//    public function testShowSubscriptions()
-//    {
-//        $subscription = factory(Subscription::class)->create(['active' => true, 'title' => 'Teste']);
-//
-//        $this->callIndexByUri($this->user, 200, '/v1/subscriptions/' . $subscription->id)
-//            ->assertJsonStructure(['data' => [
-//                'id',// => (int)$subscription->id,
-//                'title',// => (string)$subscription->title,
-//                'object_id',// => (int)$subscription->object_id,
-//                'object_type',// => (string)$subscription->object_type,
-//                'active',// => (boolean)$subscription->active,
-//                'link_url',// => (string)$subscription->link_url,
-//                'image',// => (string)$subscription->image,
-//                'position',// => (string)$subscription->position,
-//                'medias',// => $this->transformMedias($subscription),
-//                'created_at',// => (string)$subscription->created_at,
-//                'updated_at',// => (string)$subscription->updated_at,
-//                'deleted_at',// => isset($subscription->deleted_at) ? (string)$subscription->deleted_at : null,
-//            ]]);
-//    }
 
 }
