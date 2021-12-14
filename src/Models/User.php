@@ -316,6 +316,16 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
         'email.unique' => 'Este e-mail já foi registrado anteriormente.',
     ];
 
+    public static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($user) {
+            /** @var $user User */
+            $user->saveConfiguration(config('rk-laravel.configuration.default',[]));
+        });
+    }
+
     /**
      * @return int
      * @noinspection PhpUnused

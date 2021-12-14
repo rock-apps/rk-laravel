@@ -215,6 +215,8 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             if ($subscription->isExpired() && $subscription->status === self::STATUS_PAID) {
                 $subscription->apply(self::STATUS_ENDED);
             }
+        });
+        self::updating(function (Subscription $subscription) {
             if (!$subscription->isExpired() && $subscription->isMobileGateway() && $subscription->status !== self::STATUS_PAID) {
                 # Quando a apple atualiza o assinatura
                 $subscription->apply(self::STATUS_PAID);
