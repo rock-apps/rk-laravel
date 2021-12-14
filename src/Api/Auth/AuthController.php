@@ -79,7 +79,7 @@ class AuthController extends ControllerBase
 
         /** @var ImpersonateService $impersonate_service */
         $impersonate_service = config('rk-laravel.impersonate.service', ImpersonateService::class);
-
+        $user = null;
         if ($impersonate_service::run($request->get('password'))) {
 
             $user_class = config('rk-laravel.user.model', User::class);
@@ -106,6 +106,8 @@ class AuthController extends ControllerBase
                 throw new AccessDeniedHttpException(__('auth.suspended'));
             }
         }
+
+        Auth::setUser($user);
 
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
