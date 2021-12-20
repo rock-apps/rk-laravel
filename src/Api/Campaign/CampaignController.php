@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Api\Campaign;
 use DB;
 use Dingo\Api\Http\Request;
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
@@ -41,7 +42,14 @@ class CampaignController extends ControllerBase
         if (!$campaign) throw new ResourceException('Nenhuma campanha ativada');
 
         /** @var CampaignElement $campaign_element */
-        $campaign_element = $campaign->elements()->where('active', true)->inRandomOrder()->first();
+        $campaign_element = $campaign->elements()->where('active', true)
+            ->whereHasMorph('element', $request->get('element_type'), function (Builder $qq) use ($filters) {
+                foreach ($filters as $key => $value) {
+                    $qq->where($key,$value);
+                }
+                return $qq;
+            })
+            ->inRandomOrder()->first();
         if (!$campaign_element) throw new ResourceException('Nenhum elemento disponível na campanha');
 
         $element = $campaign_element->element;

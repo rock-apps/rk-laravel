@@ -144,45 +144,43 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     {
         $campaigns = Campaign::query()
             ->where('active', true)
-//            ->whereHas('elements')
             ->whereHas('elements', function (Builder $q) use ($element_type, $element_filters) {
                 if ($element_type) {
                     return $q->whereHasMorph('element', $element_type, function (Builder $qq) use ($element_filters) {
-                        return $qq->where($element_filters);
+                        foreach ($element_filters as $key => $value) {
+                            $qq->where($key, $value);
+                        }
+                        return $qq;
                     });
                 }
                 return $q;
             })
+            ->with('elements')
             ->get();
 
         $campaigns = $campaigns->filter(function (Campaign $campaign) {
-
             return $campaign->actual_views <= $campaign->max_views || $campaign->max_views === 0;
-
         });
-        $campaigns = $campaigns->filter(function (Campaign $campaign) {
 
+        $campaigns = $campaigns->filter(function (Campaign $campaign) {
             return $campaign->actual_clicks <= $campaign->max_clicks || $campaign->max_clicks === 0;
-
         });
-        $campaigns = $campaigns->filter(function (Campaign $campaign) {
 
+        $campaigns = $campaigns->filter(function (Campaign $campaign) {
             if (!$campaign->start_at) return true;
             return $campaign->start_at->isPast();
-
         });
-        $campaigns = $campaigns->filter(function (Campaign $campaign) {
 
+        $campaigns = $campaigns->filter(function (Campaign $campaign) {
             if (!$campaign->end_at) return true;
             return $campaign->end_at->isFuture();
-
         });
 
         if ($campaigns->count()) {
             return $campaigns->random(1)->first();
         }
-        return false;
 
+        return false;
     }
 
     public function company()

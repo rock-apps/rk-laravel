@@ -62,6 +62,63 @@ class CampaignUnitTest extends UnitTestCase
         $this->assertEquals($campaign->actual_clicks, $campaign->hits()->onlyClicks()->count());
     }
 
+
+    public function testCampaignRandomActive()
+    {
+        $user = User::factory();
+
+        $this->assertFalse(Campaign::getRandomActive());
+
+        /** @var Campaign $campaign */
+        $campaign = Campaign::factory([
+            'company_id' => factory(Company::class)->create()->id,
+            'start_at' => null,
+            'end_at' => null,
+            'active' => true,
+        ], 1, ['with-elements']);
+
+        $campaign->max_clicks = 1;
+        $campaign->max_views = 0;
+        $campaign->save();
+
+        $this->assertTrue((bool)Campaign::getRandomActive());
+
+        $campaign->addHit($user, $campaign->elements[0], CampaignHit::METHOD_CLICK);
+        $campaign->addHit($user, $campaign->elements[0], CampaignHit::METHOD_CLICK);
+
+        $this->assertFalse((bool)Campaign::getRandomActive());
+
+        $campaign->max_clicks = 0;
+        $campaign->max_views = 1;
+        $campaign->save();
+
+        $this->assertTrue((bool)Campaign::getRandomActive());
+
+        $campaign->addHit($user, $campaign->elements[0], CampaignHit::METHOD_VIEW);
+        $campaign->addHit($user, $campaign->elements[0], CampaignHit::METHOD_VIEW);
+
+        $this->assertFalse((bool)Campaign::getRandomActive());
+
+        $campaign->max_clicks = 0;
+        $campaign->max_views = 0;
+        $campaign->save();
+
+        $this->assertTrue((bool)Campaign::getRandomActive());
+
+        $campaign->start_at = now()->subDays(2);
+        $campaign->end_at = now()->subDays(1);
+        $campaign->save();
+
+        $this->assertFalse((bool)Campaign::getRandomActive());
+
+        $campaign->start_at = now()->subDays(2);
+        $campaign->end_at = now()->addDay();
+        $campaign->save();
+
+        $this->assertTrue((bool)Campaign::getRandomActive());
+
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
