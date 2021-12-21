@@ -189,7 +189,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
     {
         $c = collect($attributes);
 
-        if ($delete) $this->$relation()->whereNotIn('id', $c->pluck('id'), 'or')->delete();
+        if ($delete) $this->$relation()->whereNotIn('id', $c->pluck('id'))->delete();
 
         $model = $this->$relation()->getModel();
         $this->$relation()->saveMany($c->map(function ($data) use ($model) {

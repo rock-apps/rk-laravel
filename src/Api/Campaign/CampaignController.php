@@ -39,7 +39,10 @@ class CampaignController extends ControllerBase
         if(!is_array($filters)) $filters = $request->get('element_filters');
         $campaign = Campaign::getRandomActive($request->get('element_type'), $filters);
 
-        if (!$campaign) throw new ResourceException('Nenhuma campanha ativada');
+        if (!$campaign) {
+            return $this->showData(collect([]));
+//            throw new ResourceException('Nenhuma campanha ativada');
+        }
 
         /** @var CampaignElement $campaign_element */
         $campaign_element = $campaign->elements()->where('active', true)
@@ -50,10 +53,16 @@ class CampaignController extends ControllerBase
                 return $qq;
             })
             ->inRandomOrder()->first();
-        if (!$campaign_element) throw new ResourceException('Nenhum elemento disponível na campanha');
+        if (!$campaign_element) {
+            return $this->showData(collect([]));
+//            throw new ResourceException('Nenhum elemento disponível na campanha');
+        }
 
         $element = $campaign_element->element;
-        if (!$element) throw new ResourceException('O elemento não está disponível');
+        if (!$element) {
+            return $this->showData(collect([]));
+            throw new ResourceException('O elemento não está disponível');
+        }
 
         DB::beginTransaction();
 

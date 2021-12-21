@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\CampaignFilter;
@@ -144,43 +143,59 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     {
         $campaigns = Campaign::query()
             ->where('active', true)
-            ->whereHas('elements', function (Builder $q) use ($element_type, $element_filters) {
-                if ($element_type) {
-                    return $q->whereHasMorph('element', $element_type, function (Builder $qq) use ($element_filters) {
-                        foreach ($element_filters as $key => $value) {
-                            $qq->where($key, $value);
-                        }
-                        return $qq;
-                    });
-                }
-                return $q;
-            })
+//            ->whereHas('elements', function (Builder $q) use ($element_type, $element_filters) {
+//                if ($element_type) {
+//                    return $q->whereHasMorph('element', $element_type, function (Builder $qq) use ($element_filters) {
+//                        foreach ($element_filters as $key => $value) {
+//                            $qq->where($key, $value);
+//                        }
+//                        return $qq;
+//                    });
+//                }
+//                return $q;
+//            })
             ->with('elements')
             ->get();
 
-        $campaigns = $campaigns->filter(function (Campaign $campaign) {
-            return $campaign->actual_views <= $campaign->max_views || $campaign->max_views === 0;
+//        dump($campaigns->toArray());
+//        dump($campaigns[0]->elements->toArray());
+        $campaigns = $campaigns->filter(function (Campaign $campaign) use ($element_type) {
+            if ($campaign->elements()->where('element_type', $element_type)->count()) return true;
         });
 
+//        dump($campaigns->toArray());
         $campaigns = $campaigns->filter(function (Campaign $campaign) {
-            return $campaign->actual_clicks <= $campaign->max_clicks || $campaign->max_clicks === 0;
+            return $campaign->actual_views < $campaign->max_views || $campaign->max_views === 0;
         });
 
+//        dump($campaigns->toArray());
+        $campaigns = $campaigns->filter(function (Campaign $campaign) {
+            return $campaign->actual_clicks < $campaign->max_clicks || $campaign->max_clicks === 0;
+        });
+
+//        dump($campaigns->toArray());
         $campaigns = $campaigns->filter(function (Campaign $campaign) {
             if (!$campaign->start_at) return true;
             return $campaign->start_at->isPast();
         });
 
+//        dump($campaigns->toArray());
         $campaigns = $campaigns->filter(function (Campaign $campaign) {
             if (!$campaign->end_at) return true;
             return $campaign->end_at->isFuture();
         });
 
+//        dump($campaigns->toArray());
         if ($campaigns->count()) {
             return $campaigns->random(1)->first();
         }
 
         return false;
+    }
+
+    public function elements()
+    {
+        return $this->hasMany(config('rk-laravel.campaign_element.model', CampaignElement::class), 'campaign_id', 'id');
     }
 
     public function company()
@@ -191,11 +206,6 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public function hits()
     {
         return $this->hasMany(config('rk-laravel.campaign_hits.model', CampaignHit::class), 'campaign_id', 'id');
-    }
-
-    public function elements()
-    {
-        return $this->hasMany(config('rk-laravel.campaign_element.model', CampaignElement::class), 'campaign_id', 'id');
     }
 
     public function modelFilter()
@@ -227,4 +237,7 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     {
         return $this->hasMany(config('rk-laravel.campaign_hit.model', CampaignHit::class), 'campaign_id', 'id');
     }
+
+
+
 }
