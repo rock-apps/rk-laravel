@@ -30,6 +30,7 @@ class MediaTransformer extends TransformerAbstract
             'size' => (integer)$media->size,
             'mime_type' => (string)$media->mime_type,
             "file_name" => (string)$media->file_name,
+            "name" => (string)$media->name,
         ];
     }
 }
