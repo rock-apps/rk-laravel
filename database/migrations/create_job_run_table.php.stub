@@ -1,0 +1,49 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class CreateJobRunTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('job_run', function (Blueprint $table) {
+            $table->bigIncrements('id');
+
+            $table->string('name');
+            $table->string('status');
+            $table->nullableMorphs('owner');
+            $table->nullableMorphs('related');
+            $table->integer('duration')->nullable();
+            $table->longText('log')->nullable();
+            $table->text('description')->nullable();
+            $table->text('error')->nullable();
+            $table->decimal('progress')->nullable();
+            $table->text('progress_text')->nullable();
+            $table->boolean('log_echo')->default(false);
+            $table->string('log_name')->default('DEFAULT');
+            $table->string('log_file',1000)->nullable();
+            $table->dateTime('started_at')->nullable();
+            $table->dateTime('finished_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::table('job_run', function (Blueprint $table) {
+            //
+        });
+    }
+}

@@ -138,6 +138,8 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_company_to_acl',
             'create_employees_table',
             'create_log_requests_table',
+            'create_log_requests_table',
+            'create_job_run_table',
         ];
 
         $publish = [];

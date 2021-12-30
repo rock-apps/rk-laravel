@@ -86,6 +86,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_company_to_acl.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_employees_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_log_requests_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_job_run_table.php.stub';
 
         // run the up() method of that migration class
         (new \CreateParametersTable)->up();
@@ -157,6 +158,7 @@ trait MigrationTestTrait
         (new \AddCompanyToAcl())->up();
         (new \CreateEmployeesTable())->up();
         (new \CreateLogRequestsTable())->up();
+        (new \CreateJobRunTable())->up();
 
     }
 }

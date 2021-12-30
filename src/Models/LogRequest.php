@@ -5,6 +5,53 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\Services\LogRequestService;
 
+/**
+ * Rockapps\RkLaravel\Models\LogRequest
+ *
+ * @property int $id
+ * @property int|null $user_id
+ * @property string|null $level
+ * @property int|null $port
+ * @property string|null $url
+ * @property string|null $method
+ * @property array|null $headers
+ * @property string|null $querystring
+ * @property array|null $body
+ * @property int|null $response_code
+ * @property array|null $response_body
+ * @property float|null $duration
+ * @property array|null $extra
+ * @property string|null $curl
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Rockapps\RkLaravel\Models\User|null $user
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest filter($input = [], $filter = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest query()
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereBody($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereCurl($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereDuration($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereEndsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereExtra($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereHeaders($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereLevel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereLike($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereMethod($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest wherePort($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereQuerystring($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereResponseBody($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereResponseCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereUrl($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereUserId($value)
+ * @mixin \Eloquent
+ */
 class LogRequest extends ModelBase
 {
     use Filterable;
