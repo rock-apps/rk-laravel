@@ -138,6 +138,15 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             }
         }
 
+
+        $redundant_cat = self::query()
+            ->where('name', $this->name)
+            ->where('model_type', $this->model_type)
+            ->first();
+
+        if ($redundant_cat) throw new ResourceException('Já existe uma categoria com este nome para este objeto');
+
+
         // Verifica se a caregotia atual é filha em uma das sua categorias filha.
         // Garante o erro de recursividade
         $category = $this;
