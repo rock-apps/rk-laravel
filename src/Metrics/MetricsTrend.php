@@ -3,7 +3,7 @@
 namespace Rockapps\RkLaravel\Metrics;
 
 use Illuminate\Database\Eloquent\Builder;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Illuminate\Support\Collection;
 
 class MetricsTrend extends MetricsBase
 {
@@ -11,17 +11,20 @@ class MetricsTrend extends MetricsBase
     const GROUP_BY_MONTHS = 'MONTHS';
     const GROUP_BY_YEARS = 'YEARS';
 
-    private $range;
-    private $group_by;
-    private $range_column;
+    public string $prefix;
+    public string $title;
+    public string $subtitle;
+    public string $tooltip;
+    public float $decimals = 0;
+    private Collection $extra_data;
+
+    private array $range;
+    private string $group_by;
+    private string $range_column;
     /**
      * @var Builder
      */
-    private $query_actual;
-    /**
-     * @var array
-     */
-    private $extra_data;
+    private $query;
 
     public function __construct(Builder $query, $range, $range_column, $group_by, $extra_data = [])
     {
@@ -29,7 +32,7 @@ class MetricsTrend extends MetricsBase
         $this->range_column = $range_column;
         $this->query = $query;
         $this->group_by = $group_by;
-        $this->extra_data = $extra_data;
+        $this->extra_data = collect($extra_data);
     }
 
     public function count()
@@ -41,6 +44,8 @@ class MetricsTrend extends MetricsBase
 
     private function calculate($function, $column, $range_start, $range_end)
     {
+        $format = '';
+        $group_by = '';
         switch ($this->group_by) {
             case self::GROUP_BY_DAYS:
                 $format = 'Y-m-d';
@@ -80,6 +85,12 @@ class MetricsTrend extends MetricsBase
 
     private function transformResult($actual, $compare, $action)
     {
+        if (!$this->extra_data->offsetExists('tooltip')) $this->extra_data->offsetSet('tooltip', $this->tooltip);
+        if (!$this->extra_data->offsetExists('prefix')) $this->extra_data->offsetSet('prefix', $this->prefix);
+        if (!$this->extra_data->offsetExists('title')) $this->extra_data->offsetSet('title', $this->title);
+        if (!$this->extra_data->offsetExists('subtitle')) $this->extra_data->offsetSet('subtitle', $this->subtitle);
+        if (!$this->extra_data->offsetExists('decimals')) $this->extra_data->offsetSet('decimals', $this->decimals);
+
         return [
             'type' => 'trend',
             'range' => $this->range,
@@ -87,7 +98,7 @@ class MetricsTrend extends MetricsBase
             'compare' => $compare,
             'group_by' => $this->group_by,
             'action' => $action,
-            'extra_data' => $this->extra_data,
+            'extra_data' => $this->extra_data->toArray(),
         ];
     }
 

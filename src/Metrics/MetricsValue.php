@@ -3,26 +3,40 @@
 namespace Rockapps\RkLaravel\Metrics;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class MetricsValue extends MetricsBase
 {
-    private $range;
-    private $range_column;
+    public string $prefix;
+    public string $title;
+    public string $subtitle;
+    public string $tooltip;
+    public float $decimals = 0;
+    public float $decimals_ratio = 1;
+    private array $range;
+    private string $range_column;
+    private Collection $extra_data;
     /**
      * @var Builder
      */
     private $query;
-    /**
-     * @var array
-     */
-    private $extra_data;
 
+    /**
+     *
+     * Passar as propriedades no extra data
+     *
+     *
+     * @param Builder $query
+     * @param $range
+     * @param $range_column
+     * @param array $extra_data
+     */
     public function __construct(Builder $query, $range, $range_column, $extra_data = [])
     {
         $this->range = $this->setRange($range);
         $this->range_column = $range_column;
         $this->query = $query;
-        $this->extra_data = $extra_data;
+        $this->extra_data = collect($extra_data);
     }
 
     public function count()
@@ -42,13 +56,20 @@ class MetricsValue extends MetricsBase
 
     private function transformResult($actual, $compare, $action)
     {
+        if (!$this->extra_data->offsetExists('tooltip')) $this->extra_data->offsetSet('tooltip', $this->tooltip);
+        if (!$this->extra_data->offsetExists('prefix')) $this->extra_data->offsetSet('prefix', $this->prefix);
+        if (!$this->extra_data->offsetExists('title')) $this->extra_data->offsetSet('title', $this->title);
+        if (!$this->extra_data->offsetExists('subtitle')) $this->extra_data->offsetSet('subtitle', $this->subtitle);
+        if (!$this->extra_data->offsetExists('decimals')) $this->extra_data->offsetSet('decimals', $this->decimals);
+        if (!$this->extra_data->offsetExists('decimals_ratio')) $this->extra_data->offsetSet('prefix', $this->decimals_ratio);
+
         return [
             'type' => 'value',
             'range' => $this->range,
             'actual' => (float)$actual,
             'compare' => (float)$compare,
             'ratio' => (float)(!$compare ? 0 : round(($actual / $compare - 1) * 100, 2)),
-            'extra_data' => $this->extra_data,
+            'extra_data' => $this->extra_data->toArray(),
             'action' => $action,
         ];
     }
