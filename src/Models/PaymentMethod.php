@@ -162,6 +162,9 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
                 Payment::GATEWAY_PAGARME_CC,
             ])];
 
+            if(!$this->gateway_webhook) $this->gateway_webhook = url().'/v1/webhooks-pagarme';
+
+
         } else if ($this->gateway === self::GATEWAY_MANUAL) {
             $rules['method'] = ['required', Rule::in([
                 Payment::GATEWAY_FATURA,
@@ -176,6 +179,44 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
 
             if ($this->method === Payment::GATEWAY_BANK_TRANSFER) {
                 $rules['bank_account_id'] = ['required', 'exists:bank_accounts,id'];
+            }
+        }
+
+        if (!$this->title) {
+            switch ($this->method) {
+                case Payment::GATEWAY_FATURA:
+                    $this->title = 'Fatura';
+                    break;
+                case Payment::GATEWAY_CASH:
+                    $this->title = 'Dinheiro';
+                    break;
+                case Payment::GATEWAY_BANK_TRANSFER:
+                    $this->title = 'Depósito Bancário';
+                    break;
+                case Payment::GATEWAY_BALANCE:
+                    $this->title = 'Saldo';
+                    break;
+                case Payment::GATEWAY_METHOD_IAP_APPLE:
+                    $this->title = 'IAP Apple';
+                    break;
+                case Payment::GATEWAY_METHOD_IAP_GOOGLE:
+                    $this->title = 'IAP Google';
+                    break;
+                case Payment::GATEWAY_MANUAL:
+                    $this->title = 'Manual';
+                    break;
+                case Payment::GATEWAY_VOUCHER:
+                    $this->title = 'Voucher';
+                    break;
+                case Payment::GATEWAY_PAGARME_PIX:
+                    $this->title = 'PIX (PagarMe)';
+                    break;
+                case Payment::GATEWAY_PAGARME_BOLETO:
+                    $this->title = 'Boleto (PagarMe)';
+                    break;
+                case Payment::GATEWAY_PAGARME_CC:
+                    $this->title = 'Cartão de Crédito (PagarMe)';
+                    break;
             }
         }
 

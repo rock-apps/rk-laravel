@@ -167,6 +167,24 @@ $api->version('v1', function (Router $api) {
 
     $api->get('maintenance/force', function () {
         return ['data' => 'ok'];
+
+
+
+
+    });
+
+    $api->get('kpis/new-users', function () {
+        return ['data' => 'ok'];
+
+        $query = \Rockapps\RkLaravel\Models\ORder::query();
+
+        $t = new \Rockapps\RkLaravel\Metrics\MetricsTrend($query,\Rockapps\RkLaravel\Metrics\MetricsTrend::RANGE_P1M,'created_at',\Rockapps\RkLaravel\Metrics\MetricsTrend::GROUP_BY_DAYS,[
+            'title' => 'Novos usuários Ativos'
+        ]);
+
+        return ['data' => $t->sum('total_value')];
+
+
     });
 
 });

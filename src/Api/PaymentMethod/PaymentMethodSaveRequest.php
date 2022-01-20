@@ -36,7 +36,7 @@ class PaymentMethodSaveRequest extends RequestBase
             'bank_account_id' => 'nullable|exists:bank_accounts,id',
             'active' => 'required|bool',
             'image' => 'nullable',
-            'title' => 'required',
+            'title' => 'nullable', // Será auto preenchido no model
             'description' => 'nullable',
             'gateway_soft_descriptor' => 'nullable',
             'company_id' => 'nullable',
