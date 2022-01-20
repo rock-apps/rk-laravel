@@ -3,8 +3,10 @@
 namespace Rockapps\RkLaravel\Api\PaymentMethod;
 
 use DB;
+use Dingo\Api\Http\Request;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\PaymentMethod;
 use Rockapps\RkLaravel\Transformers\PaymentMethodTransformer;
 
@@ -30,6 +32,46 @@ class PaymentMethodController extends ControllerBase
         $payment_methods = PaymentMethod::filter($request->all())->get();
 
         return $this->showAll($payment_methods, 200, PaymentMethodTransformer::class);
+    }
+
+    /**
+     * Get All PaymentMethods
+     *
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\PaymentMethodTransformer
+     * @param PaymentMethodIndexRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     * @authenticated
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function getOptionsGateways(Request $request)
+    {
+        $gateways = config('rk-laravel.payment.methods', [
+            [
+                'value' => PaymentMethod::GATEWAY_MANUAL,
+                'label' => PaymentMethod::GATEWAY_NAME[PaymentMethod::GATEWAY_MANUAL],
+                'methods' => [
+                    ['value' => Payment::GATEWAY_CASH, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_CASH]],
+                    ['value' => Payment::GATEWAY_FATURA, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_FATURA]],
+                    ['value' => Payment::GATEWAY_BANK_TRANSFER, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_BANK_TRANSFER]],
+                    ['value' => Payment::GATEWAY_BALANCE, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_BALANCE]],
+                    ['value' => Payment::GATEWAY_MANUAL, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_MANUAL]],
+                    ['value' => Payment::GATEWAY_METHOD_IAP_APPLE, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_METHOD_IAP_APPLE]],
+                    ['value' => Payment::GATEWAY_METHOD_IAP_GOOGLE, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_METHOD_IAP_GOOGLE]],
+                    ['value' => Payment::GATEWAY_VOUCHER, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_VOUCHER]],
+                ],
+            ],
+            [
+                'value' => PaymentMethod::GATEWAY_PGM,
+                'label' => PaymentMethod::GATEWAY_NAME[PaymentMethod::GATEWAY_PGM],
+                'methods' => [
+                    ['value' => Payment::GATEWAY_PAGARME_CC, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_PAGARME_CC]],
+                    ['value' => Payment::GATEWAY_PAGARME_BOLETO, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_PAGARME_BOLETO]],
+                    ['value' => Payment::GATEWAY_PAGARME_PIX, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_PAGARME_PIX]],
+                ]
+            ]
+        ]);
+
+        return $this->showData(collect($gateways));
     }
 
     /**

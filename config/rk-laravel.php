@@ -3,6 +3,8 @@
 use Rockapps\RkLaravel\Events\ChatMessageSent;
 use Rockapps\RkLaravel\Events\PaymentPaid;
 use Rockapps\RkLaravel\Events\PaymentRefused;
+use Rockapps\RkLaravel\Models\Payment;
+use Rockapps\RkLaravel\Models\PaymentMethod;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Transformers\ChatConversationTransformer;
 use Rockapps\RkLaravel\Transformers\ChatMessageTransformer;
@@ -80,6 +82,31 @@ return [
         'event_payment_paid_transformer' => PaymentTransformer::class,
         'event_payment_refused' => PaymentRefused::class,
         'event_payment_refused_transformer' => PaymentTransformer::class,
+        'methods' => [
+            [
+                'value' => PaymentMethod::GATEWAY_MANUAL,
+                'label' => PaymentMethod::GATEWAY_NAME[PaymentMethod::GATEWAY_MANUAL],
+                'methods' => [
+                    ['value' => Payment::GATEWAY_CASH, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_CASH]],
+                    ['value' => Payment::GATEWAY_FATURA, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_FATURA]],
+                    ['value' => Payment::GATEWAY_BANK_TRANSFER, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_BANK_TRANSFER]],
+                    ['value' => Payment::GATEWAY_BALANCE, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_BALANCE]],
+                    ['value' => Payment::GATEWAY_MANUAL, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_MANUAL]],
+                    ['value' => Payment::GATEWAY_METHOD_IAP_APPLE, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_METHOD_IAP_APPLE]],
+                    ['value' => Payment::GATEWAY_METHOD_IAP_GOOGLE, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_METHOD_IAP_GOOGLE]],
+                    ['value' => Payment::GATEWAY_VOUCHER, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_VOUCHER]],
+                ],
+            ],
+            [
+                'value' => PaymentMethod::GATEWAY_PGM,
+                'label' => PaymentMethod::GATEWAY_NAME[PaymentMethod::GATEWAY_PGM],
+                'methods' => [
+                    ['value' => Payment::GATEWAY_PAGARME_CC, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_PAGARME_CC]],
+                    ['value' => Payment::GATEWAY_PAGARME_BOLETO, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_PAGARME_BOLETO]],
+                    ['value' => Payment::GATEWAY_PAGARME_PIX, 'label' => Payment::GATEWAY_NAME[Payment::GATEWAY_PAGARME_PIX]],
+                ]
+            ]
+        ]
     ],
     'bank_transfer' => [
         'trigger_events' => false,

@@ -85,6 +85,10 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         self::GATEWAY_PGM,
         self::GATEWAY_MANUAL,
     ];
+    const GATEWAY_NAME = [
+        self::GATEWAY_PGM => 'Pagar.Me',
+        self::GATEWAY_MANUAL => 'Manual',
+    ];
 
     public $transformer = PaymentMethodTransformer::class;
 
@@ -146,6 +150,11 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         'company_id.required' => 'A empresa é obrigatória',
     ];
 
+    public static function translate()
+    {
+
+    }
+
     public function validate(array $rules = array())
     {
         $rules['gateway'] = ['required', Rule::in(self::GATEWAYS)];
@@ -183,41 +192,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         }
 
         if (!$this->title) {
-            switch ($this->method) {
-                case Payment::GATEWAY_FATURA:
-                    $this->title = 'Fatura';
-                    break;
-                case Payment::GATEWAY_CASH:
-                    $this->title = 'Dinheiro';
-                    break;
-                case Payment::GATEWAY_BANK_TRANSFER:
-                    $this->title = 'Depósito Bancário';
-                    break;
-                case Payment::GATEWAY_BALANCE:
-                    $this->title = 'Saldo';
-                    break;
-                case Payment::GATEWAY_METHOD_IAP_APPLE:
-                    $this->title = 'IAP Apple';
-                    break;
-                case Payment::GATEWAY_METHOD_IAP_GOOGLE:
-                    $this->title = 'IAP Google';
-                    break;
-                case Payment::GATEWAY_MANUAL:
-                    $this->title = 'Manual';
-                    break;
-                case Payment::GATEWAY_VOUCHER:
-                    $this->title = 'Voucher';
-                    break;
-                case Payment::GATEWAY_PAGARME_PIX:
-                    $this->title = 'PIX (PagarMe)';
-                    break;
-                case Payment::GATEWAY_PAGARME_BOLETO:
-                    $this->title = 'Boleto (PagarMe)';
-                    break;
-                case Payment::GATEWAY_PAGARME_CC:
-                    $this->title = 'Cartão de Crédito (PagarMe)';
-                    break;
-            }
+            $this->title = Payment::GATEWAY_NAME[$this->method];
         }
 
         return parent::validate($rules);

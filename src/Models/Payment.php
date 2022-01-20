@@ -167,6 +167,20 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::GATEWAY_VOUCHER,
     ];
 
+    const GATEWAY_NAME = [
+        self::GATEWAY_PAGARME_CC => 'Cartão de Crédito (Pagar.Me)',
+        self::GATEWAY_PAGARME_BOLETO => 'Boleto (Pagar.Me)',
+        self::GATEWAY_PAGARME_PIX => 'PIX (Pagar.Me)',
+        self::GATEWAY_FATURA => 'Fatura',
+        self::GATEWAY_CASH => 'Dinheiro',
+        self::GATEWAY_BANK_TRANSFER => 'Transferência Bancária',
+        self::GATEWAY_BALANCE => 'Saldo me Conta',
+        self::GATEWAY_METHOD_IAP_APPLE => 'IAP Apple',
+        self::GATEWAY_METHOD_IAP_GOOGLE => 'IAP Google',
+        self::GATEWAY_MANUAL => 'Manual',
+        self::GATEWAY_VOUCHER => 'Voucher',
+    ];
+
     const DIRECTION_INCOME = 'INCOME';
     const DIRECTION_OUTCOME = 'OUTCOME';
     const DIRECTIONS = [

@@ -360,6 +360,7 @@ class Api
     public static function paymentMethods(Router $api, $class = PaymentMethodController::class)
     {
         $api->get('payment-methods', $class . '@index');
+        $api->get('payment-methods/options/gateways', $class . '@getOptionsGateways');
         $api->get('payment-methods/{id}', $class . '@show');
         $api->post('payment-methods', $class . '@store');
         $api->put('payment-methods/{id}', $class . '@update');
