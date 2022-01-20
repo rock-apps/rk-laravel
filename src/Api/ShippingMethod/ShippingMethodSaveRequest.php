@@ -37,7 +37,7 @@ class ShippingMethodSaveRequest extends RequestBase
             'address_id' => 'nullable|exists:addresses,id',
             'active' => 'required|bool',
             'image' => 'nullable',
-            'title' => 'required',
+            'title' => 'nullable',
             'description' => 'nullable',
             'fixed_value' => 'nullable|numeric',
         ];

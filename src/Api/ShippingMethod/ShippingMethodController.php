@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Api\ShippingMethod;
 
 use DB;
+use Dingo\Api\Http\Request;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Models\ShippingMethod;
@@ -30,6 +31,29 @@ class ShippingMethodController extends ControllerBase
         $shipping_methods = ShippingMethod::filter($request->all())->get();
 
         return $this->showAll($shipping_methods, 200, ShippingMethodTransformer::class);
+    }
+
+    /**
+     * Get Options Carriers
+     *
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\PaymentMethodTransformer
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     * @authenticated
+     */
+    public function getOptionsCarriers(Request $request)
+    {
+        $gateways = config('rk-laravel.shipping.carriers', [
+            ['value' => ShippingMethod::CARRIER_FIXED, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_FIXED]],
+            ['value' => ShippingMethod::CARRIER_MANUAL, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_MANUAL]],
+            ['value' => ShippingMethod::CARRIER_SYSTEM_CALCULATION, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_SYSTEM_CALCULATION]],
+            ['value' => ShippingMethod::CARRIER_CORREIOS_PAC, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_CORREIOS_PAC]],
+            ['value' => ShippingMethod::CARRIER_CORREIOS_SEDEX, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_CORREIOS_SEDEX]],
+            ['value' => ShippingMethod::CARRIER_LALAMOVE, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_LALAMOVE]],
+            ['value' => ShippingMethod::CARRIER_ADDRESS_PICKUP, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_ADDRESS_PICKUP]],
+        ]);
+
+        return $this->showData(collect($gateways));
     }
 
     /**

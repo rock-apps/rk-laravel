@@ -35,13 +35,12 @@ class PaymentMethodController extends ControllerBase
     }
 
     /**
-     * Get All PaymentMethods
+     * Get Options Gateway
      *
      * @transformerCollection \Rockapps\RkLaravel\Transformers\PaymentMethodTransformer
-     * @param PaymentMethodIndexRequest $request
+     * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      * @authenticated
-     * @throws \Illuminate\Validation\ValidationException
      */
     public function getOptionsGateways(Request $request)
     {

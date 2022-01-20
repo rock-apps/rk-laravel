@@ -5,6 +5,7 @@ use Rockapps\RkLaravel\Events\PaymentPaid;
 use Rockapps\RkLaravel\Events\PaymentRefused;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\PaymentMethod;
+use Rockapps\RkLaravel\Models\ShippingMethod;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Transformers\ChatConversationTransformer;
 use Rockapps\RkLaravel\Transformers\ChatMessageTransformer;
@@ -453,6 +454,15 @@ return [
             'api_key_prod' => env('LALAMOVE_API_KEY_PROD'),
             'api_secret_prod' => env('LALAMOVE_API_SECRET_PROD'),
         ],
+        'carriers' => [
+            ['value' => ShippingMethod::CARRIER_FIXED, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_FIXED]],
+            ['value' => ShippingMethod::CARRIER_MANUAL, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_MANUAL]],
+            ['value' => ShippingMethod::CARRIER_SYSTEM_CALCULATION, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_SYSTEM_CALCULATION]],
+            ['value' => ShippingMethod::CARRIER_CORREIOS_PAC, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_CORREIOS_PAC]],
+            ['value' => ShippingMethod::CARRIER_CORREIOS_SEDEX, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_CORREIOS_SEDEX]],
+            ['value' => ShippingMethod::CARRIER_LALAMOVE, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_LALAMOVE]],
+            ['value' => ShippingMethod::CARRIER_ADDRESS_PICKUP, 'label' => ShippingMethod::CARRIER_NAME[ShippingMethod::CARRIER_ADDRESS_PICKUP]],
+        ]
     ],
     'subscription' => [
         'model' => \Rockapps\RkLaravel\Models\Subscription::class,

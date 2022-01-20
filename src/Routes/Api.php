@@ -370,6 +370,7 @@ class Api
     public static function shippingMethods(Router $api, $class = ShippingMethodController::class)
     {
         $api->get('shipping-methods', $class . '@index');
+        $api->get('shipping-methods/options/carriers', $class . '@getOptionsCarriers');
         $api->get('shipping-methods/{id}', $class . '@show');
         $api->post('shipping-methods', $class . '@store');
         $api->put('shipping-methods/{id}', $class . '@update');

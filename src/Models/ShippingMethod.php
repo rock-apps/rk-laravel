@@ -87,6 +87,16 @@ class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
         self::CARRIER_ADDRESS_PICKUP,
     ];
 
+    const CARRIER_NAME = [
+        self::CARRIER_FIXED => 'Frete Fixo',
+        self::CARRIER_MANUAL => 'Valor Manual',
+        self::CARRIER_SYSTEM_CALCULATION => 'Cálculo pelo Sistema',
+        self::CARRIER_CORREIOS_PAC => 'Correios - PAC',
+        self::CARRIER_CORREIOS_SEDEX => 'Correios - Sedex',
+        self::CARRIER_LALAMOVE => 'Lalamove',
+        self::CARRIER_ADDRESS_PICKUP => 'Retirada no Endereço',
+    ];
+
     public $transformer = ShippingMethodTransformer::class;
 
     protected $attributes = [
@@ -160,6 +170,10 @@ class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
         }
         if ($this->carrier === self::CARRIER_FIXED) {
             $rules['fixed_value'] = ['required', 'numeric'];
+        }
+
+        if (!$this->title) {
+            $this->title = ShippingMethod::CARRIER_NAME[$this->carrier];
         }
 
         return parent::validate($rules);
