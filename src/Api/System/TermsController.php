@@ -22,7 +22,7 @@ class TermsController extends ControllerBase
      */
     public function tos()
     {
-        $param = Parameter::whereKey(Constants::URL_TOS_TERMS)->first();
+        $param = Parameter::where('key',Constants::URL_TOS_TERMS)->first();
         $url = 'https://api.services.rockapps.com.br/termos-de-uso.pdf';
         if ($param) {
             $url = $param->value;
@@ -38,7 +38,7 @@ class TermsController extends ControllerBase
      */
     public function privacy()
     {
-        $param = Parameter::whereKey(Constants::URL_PRIVACY_TERMS)->first();
+        $param = Parameter::where('key',Constants::URL_PRIVACY_TERMS)->first();
         $url = 'https://api.services.rockapps.com.br/politica-de-privacidade.pdf';
         if ($param) {
             $url = $param->value;
