@@ -7,10 +7,10 @@ use Illuminate\Support\Collection;
 
 class MetricsValue extends MetricsBase
 {
-    public string $prefix;
-    public string $title;
-    public string $subtitle;
-    public string $tooltip;
+    public string $prefix = '';
+    public string $title = '';
+    public string $subtitle = '';
+    public string $tooltip = '';
     public float $decimals = 0;
     public float $decimals_ratio = 1;
     private array $range;

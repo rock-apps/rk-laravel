@@ -11,10 +11,10 @@ class MetricsTrend extends MetricsBase
     const GROUP_BY_MONTHS = 'MONTHS';
     const GROUP_BY_YEARS = 'YEARS';
 
-    public string $prefix;
-    public string $title;
-    public string $subtitle;
-    public string $tooltip;
+    public string $prefix = '';
+    public string $title = '';
+    public string $subtitle = '';
+    public string $tooltip = '';
     public float $decimals = 0;
     private Collection $extra_data;
 
