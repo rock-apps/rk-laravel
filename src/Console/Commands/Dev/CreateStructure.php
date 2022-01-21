@@ -127,7 +127,7 @@ class CreateStructure extends Command
         $this->line('= Caso o comando falhe, execute o composer dumto-autoload =');
         $this->line('=                                                         =');
         $this->line('===========================================================');
-        \Artisan::call("make:migration create_{$this->singular}_table --table={$this->singular}");
+        \Artisan::call("make:migration create_{$this->singular}_table");
     }
 
     public function createModel()
