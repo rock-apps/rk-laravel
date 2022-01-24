@@ -45,6 +45,13 @@ class BaseModelFilter extends ModelFilter
         return $this->where('id', $value);
     }
 
+    public function whereBool($column, $value)
+    {
+        if (filter_var($value, FILTER_VALIDATE_BOOLEAN)) {
+            return $this->where($column, filter_var($value, FILTER_VALIDATE_BOOLEAN));
+        }
+    }
+
     public function category($value)
     {
         if (!method_exists($this->getModel(), 'categories')) throw new RequestValidationException('Este recurso não possui categorias');

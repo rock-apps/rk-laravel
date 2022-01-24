@@ -127,7 +127,7 @@ class CreateStructure extends Command
         $this->line('= Caso o comando falhe, execute o composer dumto-autoload =');
         $this->line('=                                                         =');
         $this->line('===========================================================');
-        \Artisan::call("make:migration create_{$this->singular}_table");
+        \Artisan::call("make:migration create_{$this->plural}_table");
     }
 
     public function createModel()
@@ -206,9 +206,9 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
 
 namespace App\ModelFilters;
 
-use EloquentFilter\ModelFilter;
+use Rockapps\RkLaravel\ModelFilters\BaseModelFilter;
 
-class ' . $this->singular_case . 'Filter extends ModelFilter
+class ' . $this->singular_case . 'Filter extends BaseModelFilter
 {
     protected $blacklist = [];
 
@@ -411,7 +411,7 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
      *
      * @param int $id
      * @queryParam '.$this->singular_case.' required The id of the '.$this->singular_case.'.
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      * @urlParam '.$this->singular_case.' required '.$this->singular_case.' ID
      * @throws Exception
      */
@@ -480,9 +480,6 @@ class '.$this->singular_case.'IndexRequest extends RequestBase
         $content = '<?php
 
 namespace App\Api\\'.$this->singular_case.';
-<?php
-
-namespace App\Api\\'.$this->singular_case.';
 
 use Rockapps\RkLaravel\Api\RequestBase;
 
@@ -531,7 +528,7 @@ class '.$this->singular_case.'UnitTest extends TestCase
 
     public function test'.$this->singular_case.'()
     {
-        $sample = '.$this->singular_case.'::factory([
+        $'.$this->singular.' = '.$this->singular_case.'::factory([
             \'registration_id\' => $registration->id,
        ]);
 
@@ -571,12 +568,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
-use Rockapps\RkLaravel\Models\\'.$this->singular_case.';
+use App\Models\\'.$this->singular_case.';
 use Rockapps\RkLaravel\Models\Category;
 use Rockapps\RkLaravel\Models\Role;
 use Tests\ApiTestCase;
 
-class '.$this->singular_case.'ControllerTest extends ApiTestCase
+class '.$this->singular_case.'ApiTest extends ApiTestCase
 {
     use RefreshDatabase;
     use ApiCrudTestTrait;
@@ -620,11 +617,11 @@ class '.$this->singular_case.'ControllerTest extends ApiTestCase
 
         $this->assertDatabaseHas(\'media\', [
             \'model_type\' => '.$this->singular_case.'::class,
-            \'model_id\' => '.$this->singular.'[\'id\']
+            \'model_id\' => $'.$this->singular.'[\'id\']
         ]);
 
         $this->assertDatabaseHas(\''.$this->singular.'s\', [
-            \'id\' => '.$this->singular.'[\'id\'],
+            \'id\' => $'.$this->singular.'[\'id\'],
             \'object_type\' => get_class($this->category),
             \'object_id\' => $this->category->id,
             \'active\' => false,
@@ -641,13 +638,13 @@ class '.$this->singular_case.'ControllerTest extends ApiTestCase
             \'title\' => \'Novo nome\',
             \'active\' => true,
             \'image_upload\' => Constants::LOGO_RK_B64
-        ], true)->assertJsonFragment([
+        ], false)->assertJsonFragment([
             \'id\' => $'.$this->singular.'->id,
             \'title\' => \'Novo nome\',
             \'active\' => true
         ]);
 
-        $this->assertDatabaseHas(\''.$url.'\', [
+        $this->assertDatabaseHas(\''.$this->plural.'\', [
             \'id\' => $'.$this->singular.'->id,
             \'title\' => \'Novo nome\',
             \'active\' => true
