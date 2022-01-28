@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Http\Middleware;
 
 use Closure;
+use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Services\LogRequestService;
 
 class LogRequestBefore
@@ -38,7 +39,10 @@ class LogRequestBefore
             'curl',
         ]);
 
-        $log->save();
+        if (!Str::contains($request->url(), 'log-requests')) {
+            $log->save();
+        }
+
         $log->start_microtime = microtime(true); // Não salva na base, somente no objeto para cálculo
 
         return $next($request);

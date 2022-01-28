@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Services\LogRequestService;
 
 class LogRequestAfter
@@ -39,8 +40,11 @@ class LogRequestAfter
 
         unset($log->start_microtime);
 
-        $log->save();
-
+        if (Str::contains($request->url(), 'log-requests')) {
+            $log->delete();
+        } else {
+            $log->save();
+        }
 
         return $response;
     }
