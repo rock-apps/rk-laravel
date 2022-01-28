@@ -12,12 +12,13 @@ use Rockapps\RkLaravel\Models\User;
 
 $factory->define(User::class, function (Faker $faker) {
     $faker->addProvider(new \Faker\Provider\pt_BR\Person($faker));
+
     return [
-        'name' => $faker->name,
-        'email' => $faker->email,
-        'password' => '12345678',
-        'document' => $faker->cpf,
-        'birth_date' => '1990-01-01',
+        'name' => trim(str_replace(['Sr.','Sra.','Dr.','Dra','Srta.'],'',$faker->name)),
+        'email' => $faker->unique()->safeEmail,
+        'password' => Hash::make('rockapps'),
+        'document' => $faker->cpf(false),
+        'birth_date' => $faker->dateTimeBetween('1970-01-01', '2000-12-31')->format('Y-m-d'),
         'mobile' => $faker->numerify('###########'),
         'telephone' => $faker->numerify('###########'),
         'gender' => $faker->randomElement([User::GENDER_MALE, User::GENDER_MALE]),

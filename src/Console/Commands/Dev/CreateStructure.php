@@ -254,6 +254,7 @@ class ' . $this->singular_case . 'Transformer extends TransformerBase
             \'prop\' => (string)$' . $this->singular . '->prop,
             \'prop\' => (float)$' . $this->singular . '->prop,
             \'prop\' => (boolean)$' . $this->singular . '->prop,
+            \'deleted_at\' => (string)$' . $this->singular . '->deleted_at,
             \'created_at\' => (string)$' . $this->singular . '->created_at,
             \'updated_at\' => (string)$' . $this->singular . '->updated_at,
         ];
