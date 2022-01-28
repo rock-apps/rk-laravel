@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
-  <component name="PublishConfigData" serverName="Hipermoda Local" uploadOnCheckin="038fd4a3-a133-450d-b512-2687e49ac5e6">
+  <component name="PublishConfigData" serverName="Hipermoda Local">
     <serverData>
       <paths name="Arena Local">
+        <serverdata>
+          <mappings>
+            <mapping deploy="/" local="$PROJECT_DIR$" web="/" />
+          </mappings>
+        </serverdata>
+      </paths>
+      <paths name="GWL Local">
         <serverdata>
           <mappings>
             <mapping deploy="/" local="$PROJECT_DIR$" web="/" />
@@ -59,6 +66,5 @@
         </serverdata>
       </paths>
     </serverData>
-    <option name="myUploadOnCheckinName" value="Hipermoda Local" />
   </component>
 </project>

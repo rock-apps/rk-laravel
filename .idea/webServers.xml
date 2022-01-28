@@ -26,6 +26,9 @@
       <webServer id="30eab2aa-e235-4d49-8d23-1df1f596b089" name="Xtratus Local" url="http://localhost">
         <fileTransfer mountedRoot="C:\webserver\xtratus-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
       </webServer>
+      <webServer id="87cf946e-31ba-4885-bd6a-1843db2c9801" name="GWL Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\gwl-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
     </option>
   </component>
 </project>

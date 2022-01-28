@@ -20,6 +20,7 @@ use Rockapps\RkLaravel\Api\Company\CompanyController;
 use Rockapps\RkLaravel\Api\Configuration\ConfigurationController;
 use Rockapps\RkLaravel\Api\Contact\ContactController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
+use Rockapps\RkLaravel\Api\LogRequest\LogRequestController;
 use Rockapps\RkLaravel\Api\Media\MediaController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
 use Rockapps\RkLaravel\Api\Order\OrderVirtualUnitController;
@@ -407,7 +408,7 @@ class Api
         $api->post('vouchers', $class . '@store');
         $api->put('vouchers/{id}', $class . '@update');
     }
-    public static function logRequestSupport(Router $api, $class = VoucherController::class)
+    public static function logRequestSupport(Router $api, $class = LogRequestController::class)
     {
         $api->get('log-requests', $class . '@index');
         $api->get('log-requests/{id}', $class . '@show');
