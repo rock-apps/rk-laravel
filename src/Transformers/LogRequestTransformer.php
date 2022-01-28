@@ -1,0 +1,37 @@
+<?php
+
+namespace Rockapps\RkLaravel\Transformers;
+
+use League\Fractal\TransformerAbstract;
+use Rockapps\RkLaravel\Models\LogRequest;
+
+class LogRequestTransformer extends TransformerAbstract
+{
+    /**
+     * A Fractal transformer.
+     *
+     * @param LogRequest $LogRequest
+     * @return array
+     */
+    public function transform(LogRequest $LogRequest)
+    {
+        return [
+            'id' => (int)$LogRequest->id,
+            'user_id' => $LogRequest->user_id,
+            'level' => $LogRequest->level,
+            'port' => $LogRequest->port,
+            'url' => $LogRequest->url,
+            'method' => $LogRequest->method,
+            'headers' => $LogRequest->headers,
+            'querystring' => $LogRequest->querystring,
+            'body' => $LogRequest->body,
+            'response_code' => $LogRequest->response_code,
+            'response_body' => $LogRequest->response_body,
+            'duration' => $LogRequest->duration,
+            'extra' => $LogRequest->extra,
+            'curl' => $LogRequest->curl,
+            'created_at' => (string)$LogRequest->created_at,
+            'updated_at' => (string)$LogRequest->updated_at,
+        ];
+    }
+}

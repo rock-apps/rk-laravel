@@ -120,6 +120,13 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const GATEWAY_GOOGLE = 'GOOGLE';
     const GATEWAY_MANUAL = 'MANUAL';
     const GATEWAY_BALANCE = 'BALANCE';
+    const GATEWAY_NAME = [
+        self::GATEWAY_PAGARME => 'Pagar.Me',
+        self::GATEWAY_APPLE => 'Apple',
+        self::GATEWAY_GOOGLE => 'Google',
+        self::GATEWAY_MANUAL => 'Manual',
+        self::GATEWAY_BALANCE => 'Saldo',
+    ];
 
     const PAYMENT_METHOD_CREDIT_CARD = 'CREDIT_CARD';
     const PAYMENT_METHOD_PIX = 'PIX';
@@ -128,6 +135,15 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const PAYMENT_METHOD_BALANCE = 'BALANCE'; // reutilização de pontos ou saldo acumulado
     const PAYMENT_METHOD_IAP = 'IAP';
     const PAYMENT_METHOD_BANK_TRANSFER = 'BANK_TRANSFER';
+    const PAYMENT_METHOD_NAME = [
+        self::PAYMENT_METHOD_CREDIT_CARD => 'Cartão de Crédito',
+        self::PAYMENT_METHOD_PIX => 'PIX',
+        self::PAYMENT_METHOD_BOLETO => 'Boleto',
+        self::PAYMENT_METHOD_FREE => 'Gratuito',
+        self::PAYMENT_METHOD_BALANCE => 'Saldo',
+        self::PAYMENT_METHOD_IAP => 'IAP',
+        self::PAYMENT_METHOD_BANK_TRANSFER => 'Transferência Bancária',
+    ];
 
     const STATUS_NOT_STARTED = 'NOT_STARTED';
     const STATUS_ACTIVE_MANUAL = 'ACTIVE_MANUAL';
@@ -137,10 +153,25 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const STATUS_UNPAID = 'UNPAID';
     const STATUS_CANCELED = 'CANCELED';
     const STATUS_ENDED = 'ENDED';
+    const STATUS_NAME = [
+        self::STATUS_NOT_STARTED => 'Não Iniciado',
+        self::STATUS_ACTIVE_MANUAL => 'Ativado Manualmente',
+        self::STATUS_TRIALING => 'Trial',
+        self::STATUS_PAID => 'Pago',
+        self::STATUS_PENDING_PAYMENT => 'Pagamento Pendente',
+        self::STATUS_UNPAID => 'Não Pago',
+        self::STATUS_CANCELED => 'Cancelado',
+        self::STATUS_ENDED => 'Finalizado',
+    ];
 
     const MODE_RECURRENT = 'RECURRENT';
     const MODE_SINGLE = 'SINGLE';
     const MODE_LIFETIME = 'LIFETIME';
+    const MODE_NAME = [
+        self::MODE_RECURRENT => 'Recorrente',
+        self::MODE_SINGLE => 'Único',
+        self::MODE_LIFETIME => 'Vitalício',
+    ];
 
     protected $transformer = SubscriptionTransformer::class;
 
@@ -237,6 +268,16 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             $event = config('rk-laravel.subscription.event_created', SubscriptionCreated::class);
             if ($event) event(new $event($subscription));
         });
+    }
+
+    public function isExpired()
+    {
+        return $this->current_period_end && $this->current_period_end->isPast();
+    }
+
+    public function isMobileGateway()
+    {
+        return in_array($this->gateway, [self::GATEWAY_APPLE, self::GATEWAY_GOOGLE]);
     }
 
     public function validate($rules = [])
@@ -390,11 +431,6 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return $this;
     }
 
-    public function isMobileGateway()
-    {
-        return in_array($this->gateway,[self::GATEWAY_APPLE,self::GATEWAY_GOOGLE]);
-    }
-
     public function checkRenewed()
     {
         if ($this->current_period_end->isFuture() && $this->renewed_at->addDays($this->plan->days)->isPast()) {
@@ -409,11 +445,6 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             return true;
         }
         return false;
-    }
-
-    public function isExpired()
-    {
-        return $this->current_period_end && $this->current_period_end->isPast();
     }
 
     /**

@@ -3,7 +3,9 @@
 namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
+use Rockapps\RkLaravel\ModelFilters\LogRequestFilter;
 use Rockapps\RkLaravel\Services\LogRequestService;
+use Rockapps\RkLaravel\Transformers\LogRequestTransformer;
 
 /**
  * Rockapps\RkLaravel\Models\LogRequest
@@ -56,7 +58,7 @@ class LogRequest extends ModelBase
 {
     use Filterable;
 
-//    public $transformer = CampaignTransformer::class;
+    public $transformer = LogRequestTransformer::class;
 
 //    protected $table = 'log_requests';
 
@@ -123,5 +125,10 @@ class LogRequest extends ModelBase
     public function user()
     {
         return $this->belongsTo(config('rk-laravel.user.model', \Rockapps\RkLaravel\Models\User::class), 'user_id');
+    }
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(LogRequestFilter::class);
     }
 }

@@ -407,6 +407,12 @@ class Api
         $api->post('vouchers', $class . '@store');
         $api->put('vouchers/{id}', $class . '@update');
     }
+    public static function logRequestSupport(Router $api, $class = VoucherController::class)
+    {
+        $api->get('log-requests', $class . '@index');
+        $api->get('log-requests/{id}', $class . '@show');
+        $api->delete('log-requests/{id}', $class . '@destroy');
+    }
 
     public static function plans(Router $api, $class = PlanController::class)
     {
