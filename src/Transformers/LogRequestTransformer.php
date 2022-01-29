@@ -20,7 +20,7 @@ class LogRequestTransformer extends TransformerAbstract
             'user_id' => $LogRequest->user_id,
             'level' => $LogRequest->level,
             'port' => $LogRequest->port,
-            'url' => $LogRequest->url,
+            'url' => str_replace(env('APP_URL'),'',$LogRequest->url),
             'method' => $LogRequest->method,
             'headers' => $LogRequest->headers,
             'querystring' => $LogRequest->querystring,
