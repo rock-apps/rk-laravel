@@ -179,6 +179,11 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
         \'active\' => true,
     ];
 
+    protected $validationMessages = [
+        \'error.save\' => \'Erro ao salvar ' . $this->singular_case . '.\',
+        \'error.not_found\' => \'' . $this->singular_case . ' não encontrado.\',
+    ];
+
     public function object()
     {
         return $this->morphTo(\'object\');
