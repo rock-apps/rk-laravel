@@ -475,18 +475,18 @@ return [
         'event_created' => \Rockapps\RkLaravel\Events\SubscriptionCreated::class,
         'event_ended' => \Rockapps\RkLaravel\Events\SubscriptionEnded::class,
         'event_paid' => \Rockapps\RkLaravel\Events\SubscriptionPaid::class,
-        'modes' => [
-            ['value' => Subscription::MODE_RECURRENT, 'label' => Subscription::MODE_NAME[Subscription::MODE_RECURRENT]],
-            ['value' => Subscription::MODE_SINGLE, 'label' => Subscription::MODE_NAME[Subscription::MODE_SINGLE]],
-            ['value' => Subscription::MODE_LIFETIME, 'label' => Subscription::MODE_NAME[Subscription::MODE_LIFETIME]],
-        ],
-        'gateways' => [
-            ['value' => Subscription::GATEWAY_PAGARME, 'label' => Subscription::MODE_NAME[Subscription::GATEWAY_PAGARME]],
-            ['value' => Subscription::GATEWAY_APPLE, 'label' => Subscription::MODE_NAME[Subscription::GATEWAY_APPLE]],
-            ['value' => Subscription::GATEWAY_GOOGLE, 'label' => Subscription::MODE_NAME[Subscription::GATEWAY_GOOGLE]],
-            ['value' => Subscription::GATEWAY_MANUAL, 'label' => Subscription::MODE_NAME[Subscription::GATEWAY_MANUAL]],
-            ['value' => Subscription::GATEWAY_BALANCE, 'label' => Subscription::MODE_NAME[Subscription::GATEWAY_BALANCE]],
-        ],
+//        'modes' => [
+//            ['value' => Subscription::MODE_RECURRENT, 'label' => Subscription::MODE_NAME[Subscription::MODE_RECURRENT]],
+//            ['value' => Subscription::MODE_SINGLE, 'label' => Subscription::MODE_NAME[Subscription::MODE_SINGLE]],
+//            ['value' => Subscription::MODE_LIFETIME, 'label' => Subscription::MODE_NAME[Subscription::MODE_LIFETIME]],
+//        ],
+//        'gateways' => [
+//            ['value' => Subscription::GATEWAY_PAGARME, 'label' => Subscription::MODE_NAME[Subscription::GATEWAY_PAGARME]],
+//            ['value' => Subscription::GATEWAY_APPLE, 'label' => Subscription::MODE_NAME[Subscription::GATEWAY_APPLE]],
+//            ['value' => Subscription::GATEWAY_GOOGLE, 'label' => Subscription::MODE_NAME[Subscription::GATEWAY_GOOGLE]],
+//            ['value' => Subscription::GATEWAY_MANUAL, 'label' => Subscription::MODE_NAME[Subscription::GATEWAY_MANUAL]],
+//            ['value' => Subscription::GATEWAY_BALANCE, 'label' => Subscription::MODE_NAME[Subscription::GATEWAY_BALANCE]],
+//        ],
     ],
     'order_virtual_unit' => [
         'model' => \Rockapps\RkLaravel\Models\OrderVirtualUnit::class,
