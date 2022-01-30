@@ -1,0 +1,183 @@
+<?php
+
+namespace Rockapps\RkLaravel\Console\Commands\Dev;
+
+use Illuminate\Console\Command;
+use Rockapps\RkLaravel\Traits\CustomLogTrait;
+
+class ExportModelColumns extends Command
+{
+    use CustomLogTrait;
+
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'dev:export-model-columns {table?}';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Export Model Columns';
+
+    /**
+     * Create a new command instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return mixed
+     * @throws \Exception
+     */
+    public function handle()
+    {
+        \Artisan::call('migrate:fresh');
+
+        $table = $this->argument('table');
+
+        $tables = [];
+        foreach (\Schema::getConnection()->getDoctrineSchemaManager()->listTables() as $table_item)
+            $tables[] = $table_item->getName();
+        if ($table) {
+            if (!in_array($table, $tables)) {
+                throw new \Exception("A table $table não está disponível!");
+            }
+        } else {
+            $table = $this->choice('Escolha uma tabela', $tables);
+        }
+
+        // Inicia o logger
+        $this->log_echo = true;
+        $this->log_file = storage_path('/logs/model_columns/' . "$table.log");
+        file_put_contents($this->log_file, 'Início'); // Limpa o arquivo
+        $this->initLog();
+
+        $columns = \Schema::getConnection()->getDoctrineSchemaManager()->listTableColumns($table);
+
+        $request_save_rules = collect([]);
+        $request_save_docs = collect([]);
+        $request_index_docs = collect([]);
+        $model_fillable = collect([]);
+        $model_rules = collect([]);
+        $model_cast = collect([]);
+        $model_transfomer = collect([]);
+        $factory = collect([]);
+        foreach ($columns as $column) {
+            $cast = null;
+            $faker = null;
+            switch (get_class($column->getType())) {
+                case \Doctrine\DBAL\Types\DateTimeType::class:
+                case \Doctrine\DBAL\Types\DateType::class:
+                    $type = 'date';
+                    $faker = '$faker->dateTimeBetween(\'1990-01-01\',\'2000-01-01\')';
+                    break;
+                case \Doctrine\DBAL\Types\FloatType::class:
+                    $cast = 'float';
+                    $type = 'numeric';
+                    $faker = '$faker->randomFloat(null,0,10000)';
+                    break;
+                case \Doctrine\DBAL\Types\IntegerType::class:
+                case \Doctrine\DBAL\Types\SmallIntType::class:
+                case \Doctrine\DBAL\Types\BigIntType::class:
+                    $type = 'numeric';
+                    $cast = 'int';
+                    $faker = '$faker->numberBetween(0,10000)';
+                    break;
+                case \Doctrine\DBAL\Types\DecimalType::class:
+                    $type = 'numeric';
+                    $cast = 'decimal:10,2';
+                    $faker = '$faker->randomFloat(2,0,10000)';
+                    break;
+                case \Doctrine\DBAL\Types\ArrayType::class:
+                    $type = 'array';
+                    $cast = 'array';
+                    break;
+                case \Doctrine\DBAL\Types\BooleanType::class:
+                    $type = 'bool';
+                    $cast = 'bool';
+                    $faker = '$faker->boolean()';
+                    break;
+                case \Doctrine\DBAL\Types\StringType::class:
+                default:
+                    $type = 'string';
+                    $faker = '$faker->words(3,true)';
+                    break;
+            }
+
+            $cast ? ($model_cast[$column->getName()] = $cast) : null;
+            $model_fillable[] = $column->getName();
+            $model_rules[$column->getName()] = ($column->getNotnull() ? 'required' : 'nullable') . "|$type";
+            $request_save_rules[$column->getName()] = "nullable|$type";
+            $request_save_docs[$column->getName()] = " * @bodyParam {$column->getName()} $type";
+            $request_index_docs[$column->getName()] = " * @queryParam {$column->getName()} $type";
+            $model_transfomer[$column->getName()] = $type;
+            $factory[$column->getName()] = $faker;
+        }
+
+
+        $this->log->info('Model Cast');
+        foreach ($model_cast as $column => $cast)
+            file_put_contents($this->log_file, "'$column' => '$cast'," . PHP_EOL, FILE_APPEND | LOCK_EX);
+
+
+        $this->log->info('Model Fillable');
+        foreach ($model_fillable as $column) {
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            file_put_contents($this->log_file, "'$column'," . PHP_EOL, FILE_APPEND | LOCK_EX);
+        }
+
+
+        $this->log->info('Model Rules');
+        foreach ($model_rules as $column => $rules) {
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            file_put_contents($this->log_file, "'$column' => '$rules'," . PHP_EOL, FILE_APPEND | LOCK_EX);
+        }
+
+
+        $this->log->info('Model Transformer');
+        foreach ($model_transfomer as $column => $type) {
+            if ($type === 'date') {
+                file_put_contents($this->log_file, "'$column' => " . '(string) $' . $table . "->$column," . PHP_EOL, FILE_APPEND | LOCK_EX);
+            } else {
+                file_put_contents($this->log_file, "'$column' => " . '$object' . "->$column," . PHP_EOL, FILE_APPEND | LOCK_EX);
+            }
+        }
+
+
+        $this->log->info('Factory');
+        foreach ($factory as $column => $faker) {
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            file_put_contents($this->log_file, "'$column' => $faker," . PHP_EOL, FILE_APPEND | LOCK_EX);
+        }
+
+
+        $this->log->info('Request Save Rules');
+        foreach ($request_save_rules as $column => $rules) {
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            file_put_contents($this->log_file, "'$column' => '$rules'," . PHP_EOL, FILE_APPEND | LOCK_EX);
+        }
+
+
+        $this->log->info('Request Save Docs');
+        foreach ($request_save_docs as $line)
+            file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
+
+
+        $this->log->info('Request Index Docs');
+        foreach ($request_index_docs as $line)
+            file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
+
+
+        return 0;
+    }
+}
