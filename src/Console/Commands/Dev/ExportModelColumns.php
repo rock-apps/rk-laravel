@@ -169,13 +169,17 @@ class ExportModelColumns extends Command
 
 
         $this->log->info('Request Save Docs');
-        foreach ($request_save_docs as $line)
+        foreach ($request_save_docs as $column => $line) {
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
+        }
 
 
         $this->log->info('Request Index Docs');
-        foreach ($request_index_docs as $line)
+        foreach ($request_index_docs as $column => $line) {
+            if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
+        }
 
 
         return 0;
