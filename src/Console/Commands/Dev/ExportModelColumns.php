@@ -62,6 +62,8 @@ class ExportModelColumns extends Command
         file_put_contents($this->log_file, 'Início'); // Limpa o arquivo
         $this->initLog();
 
+        $this->log->info("LOG File: $this->log_file");
+
         $columns = \Schema::getConnection()->getDoctrineSchemaManager()->listTableColumns($table);
 
         $request_save_rules = collect([]);
@@ -145,6 +147,7 @@ class ExportModelColumns extends Command
 
 
         $this->log->info('Model Transformer');
+        $model_transfomer[] = '\'medias\'=> $this->transformMedias($' . $table . "),";
         foreach ($model_transfomer as $column => $type) {
             if ($type === 'date') {
                 file_put_contents($this->log_file, "'$column' => " . '(string) $' . $table . "->$column," . PHP_EOL, FILE_APPEND | LOCK_EX);
@@ -162,20 +165,22 @@ class ExportModelColumns extends Command
 
 
         $this->log->info('Request Save Rules');
+        $request_save_rules['medias_upload'] = ' * @bodyParam medias_upload nullable';
         foreach ($request_save_rules as $column => $rules) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
             file_put_contents($this->log_file, "'$column' => '$rules'," . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
 
 
-        $this->log->info('Request Save Docs');
+        $this->log->info('Request Save Doc Block');
+        $request_save_docs['medias_upload'] = "'medias_upload' => 'nullable|array'";
         foreach ($request_save_docs as $column => $line) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
 
 
-        $this->log->info('Request Index Docs');
+        $this->log->info('Request Index Doc Block');
         foreach ($request_index_docs as $column => $line) {
             if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);

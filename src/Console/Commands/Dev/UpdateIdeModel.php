@@ -5,16 +5,17 @@ namespace Rockapps\RkLaravel\Console\Commands\Dev;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Traits\ConsoleLogTrait;
 
 class UpdateIdeModel extends Command
 {
-
+use ConsoleLogTrait;
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'dev:update-models';
+    protected $signature = 'dev:update-ide-models';
     /**
      * The console command description.
      *
@@ -47,12 +48,12 @@ class UpdateIdeModel extends Command
         $new_content2 = str_replace("DB_DATABASE=" . env('DB_DATABASE'), 'DB_DATABASE=:memory:', $new_content1);
         file_put_contents($filename, $new_content2);
 
-        echo "Migrate:fresh\n";
+        $this->logSuccess("Executando Migrate:fresh");
         $output = [];
         exec('php artisan migrate:fresh 2>&1', $output);
         dump($output);
 
-        echo "ide-helper:models -W\n";
+        $this->logSuccess("Executando ide-helper:models -W");
         $output = [];
         exec('php artisan ide-helper:models -W 2>&1', $output);
         dump($output);
