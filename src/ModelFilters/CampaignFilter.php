@@ -36,5 +36,10 @@ class CampaignFilter extends ModelFilter
     {
         return $this->where('active', '=', filter_var($value, FILTER_VALIDATE_BOOLEAN));
     }
+
+    public function company($value)
+    {
+        return $this->where('company_id', $value);
+    }
 }
 

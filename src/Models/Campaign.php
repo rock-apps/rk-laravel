@@ -79,7 +79,7 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
     use SoftDeletes, Auditable, Filterable, HasCategories;
 
-    public $transformer = CampaignTransformer::class;
+    public string $transformer = CampaignTransformer::class;
 
     protected $table = 'campaigns';
 

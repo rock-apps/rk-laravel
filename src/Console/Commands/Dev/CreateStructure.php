@@ -111,7 +111,7 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
 
     const CONSTA = \'CONSTA\';
 
-    public $transformer = ' . $this->singular_case . 'Transformer::class;
+    public string $transformer = ' . $this->singular_case . 'Transformer::class;
 
     protected $table = \'' . $this->plural . '\';
 

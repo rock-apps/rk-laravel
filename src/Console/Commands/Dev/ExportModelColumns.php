@@ -83,7 +83,7 @@ class ExportModelColumns extends Command
                 case \Doctrine\DBAL\Types\DateTimeType::class:
                 case \Doctrine\DBAL\Types\DateType::class:
                     $type = 'date';
-                    $faker = '$faker->dateTimeBetween(\'1990-01-01\',\'2000-01-01\')';
+                    $faker = '$faker->dateTimeBetween(\'1990-01-01\',\'2000-01-01\')->format(\'Y-m-d\')';
                     break;
                 case \Doctrine\DBAL\Types\FloatType::class:
                     $cast = 'float';
@@ -165,20 +165,20 @@ class ExportModelColumns extends Command
         $this->log->info('Model Filter');
         foreach ($model_transfomer as $column => $type) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
-            $column = Str::camel(str_replace('_id','',$column));
+            $function_name = Str::camel(str_replace('_id','',$column));
 
             switch($type) {
                 case 'date':
-                    $function = "public function $column(\$value){ return \$this->whereDate('$column',\$value); }";
+                    $function = "public function $function_name(\$value){ return \$this->whereDate('$column',\$value); }";
                     break;
                 case 'string':
-                    $function = "public function $column(\$value){ return \$this->whereLike('$column',\$value); }";
+                    $function = "public function $function_name(\$value){ return \$this->whereLike('$column',\$value); }";
                     break;
                 case 'numeric':
-                    $function = "public function $column(\$value){ return \$this->where('$column',\$value); }";
+                    $function = "public function $function_name(\$value){ return \$this->where('$column',\$value); }";
                     break;
                 case 'bool':
-                    $function = "public function $column(\$value){ return \$this->whereBool('$column',\$value); }";
+                    $function = "public function $function_name(\$value){ return \$this->whereBool('$column',\$value); }";
                     break;
                 default:
                     $function = null;

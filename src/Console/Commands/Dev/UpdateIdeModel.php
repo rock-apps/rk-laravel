@@ -9,7 +9,7 @@ use Rockapps\RkLaravel\Traits\ConsoleLogTrait;
 
 class UpdateIdeModel extends Command
 {
-use ConsoleLogTrait;
+    use ConsoleLogTrait;
     /**
      * The name and signature of the console command.
      *
@@ -42,13 +42,24 @@ use ConsoleLogTrait;
     public function handle()
     {
         $filename = '.env.local';
-        if(!file_exists($filename)) $this->logException(new \Exception('Arquivo .env.local não encontrado'));
+        if(!file_exists($filename)) {
+            $this->logError('Arquivo .env.local não encontrado');
+            return 1;
+        }
 
-        $contents = file_get_contents($filename);
+        if(env('DB_CONNECTION')!=='sqlite' || env('DB_DATABASE')!=='db_dump.sqlite') {
+            $this->logError('É necessário adicionar as variáveis no aquivo .env.local');
+            dump(["DB_CONNECTION=sqlite\nDB_DATABASE=db_dump.sqlite"]);
+            return 1;
+        }
 
-        $new_content1 = str_replace('DB_CONNECTION=mysql', 'DB_CONNECTION=sqlite', $contents);
-        $new_content2 = str_replace("DB_DATABASE=" . env('DB_DATABASE'), 'DB_DATABASE=:memory:', $new_content1);
-        file_put_contents($filename, $new_content2);
+        /*
+         * Tive que remover pois os comandos não estavam sendo executados com a variáveis novas
+         * Tentei remover o cache na mão, etc. Não adiantou.
+         */
+//        $original_contents = file_get_contents($filename);
+//        file_put_contents($filename, PHP_EOL.'DB_CONNECTION=sqlite' . PHP_EOL, FILE_APPEND | LOCK_EX);
+//        file_put_contents($filename, 'DB_DATABASE=db_dump.sqlite' . PHP_EOL, FILE_APPEND | LOCK_EX);
 
         $this->logSuccess("Executando Migrate:fresh");
         $output = [];
@@ -60,7 +71,7 @@ use ConsoleLogTrait;
         exec('php artisan ide-helper:models -W 2>&1', $output);
         dump($output);
 
-        file_put_contents($filename, $contents);
+//        file_put_contents($filename, $original_contents);
 
         return 0;
     }

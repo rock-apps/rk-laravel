@@ -5,7 +5,7 @@ namespace Rockapps\RkLaravel\Api\Campaign;
 use Rockapps\RkLaravel\Api\RequestBase;
 
 /**
- * @bodyParam name string required
+ * @bodyParam company numeric
  */
 class CampaignIndexRequest extends RequestBase
 {
@@ -17,7 +17,7 @@ class CampaignIndexRequest extends RequestBase
     public function rules()
     {
         return [
-            'name' => 'nullable|string',
+            'company' => 'nullable|numeric',
         ];
     }
 }
