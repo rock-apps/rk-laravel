@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Console\Commands\Dev;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Traits\CustomLogTrait;
 
 class ExportModelColumns extends Command
@@ -70,6 +71,7 @@ class ExportModelColumns extends Command
         $request_save_docs = collect([]);
         $request_index_docs = collect([]);
         $model_fillable = collect([]);
+        $model_filter = collect([]);
         $model_rules = collect([]);
         $model_cast = collect([]);
         $model_transfomer = collect([]);
@@ -123,6 +125,7 @@ class ExportModelColumns extends Command
             $request_save_docs[$column->getName()] = " * @bodyParam {$column->getName()} $type";
             $request_index_docs[$column->getName()] = " * @queryParam {$column->getName()} $type";
             $model_transfomer[$column->getName()] = $type;
+            $model_filter[$column->getName()] = $type;
             $factory[$column->getName()] = $faker;
         }
 
@@ -147,13 +150,42 @@ class ExportModelColumns extends Command
 
 
         $this->log->info('Model Transformer');
-        $model_transfomer[] = '\'medias\'=> $this->transformMedias($' . $table . "),";
+        $model_transfomer['medias'] = '$this->transformMedias($' . $table . "),";
         foreach ($model_transfomer as $column => $type) {
             if ($type === 'date') {
                 file_put_contents($this->log_file, "'$column' => " . '(string) $' . $table . "->$column," . PHP_EOL, FILE_APPEND | LOCK_EX);
+            } else if ($column === 'medias') {
+                file_put_contents($this->log_file, "'$column' => $type" . PHP_EOL, FILE_APPEND | LOCK_EX);
             } else {
-                file_put_contents($this->log_file, "'$column' => " . '$object' . "->$column," . PHP_EOL, FILE_APPEND | LOCK_EX);
+                file_put_contents($this->log_file, "'$column' => " . '$' . $table . "->$column," . PHP_EOL, FILE_APPEND | LOCK_EX);
             }
+        }
+
+
+        $this->log->info('Model Filter');
+        foreach ($model_transfomer as $column => $type) {
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            $column = Str::camel(str_replace('_id','',$column));
+
+            switch($type) {
+                case 'date':
+                    $function = "public function $column(\$value){ return \$this->whereDate('$column',\$value); }";
+                    break;
+                case 'string':
+                    $function = "public function $column(\$value){ return \$this->whereLike('$column',\$value); }";
+                    break;
+                case 'numeric':
+                    $function = "public function $column(\$value){ return \$this->where('$column',\$value); }";
+                    break;
+                case 'bool':
+                    $function = "public function $column(\$value){ return \$this->whereBool('$column',\$value); }";
+                    break;
+                default:
+                    $function = null;
+            }
+
+            if($function) file_put_contents($this->log_file, $function . PHP_EOL, FILE_APPEND | LOCK_EX);
+
         }
 
 
@@ -165,7 +197,7 @@ class ExportModelColumns extends Command
 
 
         $this->log->info('Request Save Rules');
-        $request_save_rules['medias_upload'] = ' * @bodyParam medias_upload nullable';
+        $request_save_rules['medias_upload'] = "nullable|array";
         foreach ($request_save_rules as $column => $rules) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
             file_put_contents($this->log_file, "'$column' => '$rules'," . PHP_EOL, FILE_APPEND | LOCK_EX);
@@ -173,7 +205,7 @@ class ExportModelColumns extends Command
 
 
         $this->log->info('Request Save Doc Block');
-        $request_save_docs['medias_upload'] = "'medias_upload' => 'nullable|array'";
+        $request_save_docs['medias_upload'] = ' * @bodyParam medias_upload nullable';
         foreach ($request_save_docs as $column => $line) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);

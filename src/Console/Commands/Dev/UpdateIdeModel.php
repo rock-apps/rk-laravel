@@ -42,6 +42,8 @@ use ConsoleLogTrait;
     public function handle()
     {
         $filename = '.env.local';
+        if(!file_exists($filename)) $this->logException(new \Exception('Arquivo .env.local não encontrado'));
+
         $contents = file_get_contents($filename);
 
         $new_content1 = str_replace('DB_CONNECTION=mysql', 'DB_CONNECTION=sqlite', $contents);

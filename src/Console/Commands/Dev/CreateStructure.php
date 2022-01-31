@@ -24,40 +24,6 @@ class CreateStructure extends Command
      * @var mixed
      */
     public $plural_case;
-    /**
-     * @var bool
-     */
-    public $create_migration;
-    /**
-     * @var bool
-     */
-    public $create_model;
-    /**
-     * @var bool
-     */
-    public $create_controller;
-    /**
-     * @var bool
-     */
-    public $create_model_factory;
-    /**
-     * @var bool
-     */
-    public $create_model_filter;
-    /**
-     * @var bool
-     */
-    public $create_model_transformer;
-
-    /**
-     * @var bool
-     */
-    public $create_tests_unit;
-    /**
-     * @var bool
-     */
-    public $create_tests_api;
-
 
     /**
      * The name and signature of the console command.
@@ -85,7 +51,7 @@ class CreateStructure extends Command
     /**
      * Execute the console command.
      *
-     * @return mixed
+     * @return int
      * @throws \Exception
      */
     public function handle()
@@ -96,24 +62,14 @@ class CreateStructure extends Command
         $this->singular_case = $this->ask('Digite o nome no singular com case. Ex.: Post, UserPost','UserPost');
         $this->plural_case = $this->ask('Digite o nome no plural com case. Ex.: Post, UserPosts','UserPosts');
 
-        $this->line('Defina os arquivos que serão gerados');
-        $this->create_migration = $this->askWithCompletion('Migration', ['S', 'N'], 'S') === 'S';
-        $this->create_model = $this->askWithCompletion('Model', ['S', 'N'], 'S') === 'S';
-        $this->create_model_filter = $this->askWithCompletion('Model Filter', ['S', 'N'], 'S') === 'S';
-        $this->create_model_transformer = $this->askWithCompletion('Model Transformer', ['S', 'N'], 'S') === 'S';
-        $this->create_model_factory = $this->askWithCompletion('Model Factory', ['S', 'N'], 'S') === 'S';
-        $this->create_controller = $this->askWithCompletion('Controller', ['S', 'N'], 'S') === 'S';
-        $this->create_tests_unit = $this->askWithCompletion('Tests Unit', ['S', 'N'], 'S') === 'S';
-        $this->create_tests_api = $this->askWithCompletion('Tests API', ['S', 'N'], 'S') === 'S';
-
-        if ($this->create_migration) $this->createMigration();
-        if ($this->create_model) $this->createModel();
-        if ($this->create_model_filter) $this->createModelFilter();
-        if ($this->create_model_transformer) $this->createModelTransformer();
-        if ($this->create_model_factory) $this->createModelFactory();
-        if ($this->create_controller) $this->createController();
-        if ($this->create_tests_unit) $this->createTestsUnit();
-        if ($this->create_tests_api) $this->createTestsApi();
+        $this->createMigration();
+        $this->createModel();
+        $this->createModelFilter();
+        $this->createModelTransformer();
+        $this->createModelFactory();
+        $this->createController();
+        $this->createTestsUnit();
+        $this->createTestsApi();
 
         return 0;
     }
@@ -157,7 +113,7 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
 
     public $transformer = ' . $this->singular_case . 'Transformer::class;
 
-    protected $table = \'' . $this->singular . '\';
+    protected $table = \'' . $this->plural . '\';
 
     protected $casts = [
         \'object_id\' => \'int\',
