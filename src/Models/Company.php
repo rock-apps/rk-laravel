@@ -392,7 +392,7 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 
     public function modelFilter()
     {
-        return $this->provideFilter(CompanyFilter::class);
+        return $this->provideFilter(config('rk-laravel.company.filter', CompanyFilter::class));
     }
 
 }
