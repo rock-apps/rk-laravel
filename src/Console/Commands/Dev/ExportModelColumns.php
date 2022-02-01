@@ -99,7 +99,7 @@ class ExportModelColumns extends Command
                     break;
                 case \Doctrine\DBAL\Types\DecimalType::class:
                     $type = 'numeric';
-                    $cast = 'decimal:10,2';
+                    $cast = 'float';
                     $faker = '$faker->randomFloat(2,0,10000)';
                     break;
                 case \Doctrine\DBAL\Types\ArrayType::class:

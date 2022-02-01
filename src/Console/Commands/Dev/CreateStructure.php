@@ -593,7 +593,7 @@ class '.$this->singular_case.'ApiTest extends ApiTestCase
 
     public function testAdminUpdate'.$this->singular_case.'()
     {
-        /** @var '.$this->singular_case.' '.$this->singular.' */
+        /** @var '.$this->singular_case.' $'.$this->singular.' */
         $'.$this->singular.' = '.$this->singular_case.'::factory();
 
         $this->callUpdateByUri($this->admin, 200, \'/v1/'.$url.'/\' . $'.$this->singular.'->id, [
@@ -615,7 +615,7 @@ class '.$this->singular_case.'ApiTest extends ApiTestCase
 
     public function testAdminDestroy'.$this->singular_case.'()
     {
-        /** @var '.$this->singular_case.' '.$this->singular.' */
+        /** @var '.$this->singular_case.' $'.$this->singular.' */
         $'.$this->singular.' = '.$this->singular_case.'::factory();
 
         $this->callDestroyByUri($this->admin, 200, \'/v1/'.$url.'/\' . $'.$this->singular.'->id)
