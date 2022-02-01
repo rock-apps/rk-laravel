@@ -53,6 +53,10 @@ use Rockapps\RkLaravel\Transformers\LogRequestTransformer;
  * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereUserId($value)
  * @mixin \Eloquent
+ * @property float|null $request_size
+ * @property float|null $response_size
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereRequestSize($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|LogRequest whereResponseSize($value)
  */
 class LogRequest extends ModelBase
 {
