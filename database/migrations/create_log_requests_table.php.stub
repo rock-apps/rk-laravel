@@ -27,6 +27,8 @@ class CreateLogRequestsTable extends Migration
             $table->integer('response_code')->nullable();
             $table->longText('response_body')->nullable();
             $table->float('duration')->nullable();
+            $table->float('request_size')->nullable();
+            $table->float('response_size')->nullable();
 
             $table->longText('extra')->nullable();
 

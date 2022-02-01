@@ -32,9 +32,13 @@ class LogRequestAfter
         /** @var \Rockapps\RkLaravel\Models\LogRequest $log */
         $log = app('log-request');
 
+        $response_json = method_exists($response, 'getData') ? $response->getData() : $response->content();
+        $size = (float)mb_strlen(json_encode($response_json, JSON_NUMERIC_CHECK), '8bit');
+
         $log->fill([
             'response_code' => $response->getStatusCode(),
-            'response_body' => method_exists($response, 'getData') ? $response->getData() : $response->content(),
+            'response_body' => $response_json,
+            'response_size' => $size,
             'duration' => microtime(true) - $log->start_microtime,
         ]);
 

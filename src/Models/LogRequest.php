@@ -71,6 +71,8 @@ class LogRequest extends ModelBase
         'response_body' => 'array',
         'duration' => 'float',
         'extra' => 'array',
+        'request_size' => 'float',
+        'response_size' => 'float',
     ];
 
     protected $attributes = [
@@ -88,6 +90,8 @@ class LogRequest extends ModelBase
         'body',
         'response_code',
         'response_body',
+        'request_size',
+        'response_size',
         'duration',
         'extra',
         'curl',

@@ -26,6 +26,9 @@ class LogRequestBefore
         /** @var \Rockapps\RkLaravel\Models\LogRequest $log */
         $log = app('log-request');
 
+        $request_data = json_decode(json_encode($request->all()));
+        $request_size = (float)mb_strlen(json_encode($request_data, JSON_NUMERIC_CHECK), '8bit');
+
         $log->fill([
             'port' => $request->getPort(),
             'user_id' => \Auth::getUser() ? \Auth::getUser()->id : null,
@@ -35,8 +38,9 @@ class LogRequestBefore
             'headers' => $request->headers->all(),
             'querystring' => $request->getQueryString(),
             'body' => $request->all(),
-            'extra',
-            'curl',
+            'request_size' => $request_size,
+//            'extra',
+//            'curl',
         ]);
 
         if (!Str::contains($request->url(), 'log-requests')) {
