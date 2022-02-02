@@ -50,7 +50,7 @@ class OrderApprovedDeliverToday extends Notification
      */
     public function toExpo($notifiable)
     {
-        $title = "Olá! Você tem um pedido no Aplicativo Vizinhança para entrega HOJE!";
+        $title = "Olá! Você tem um pedido no Aplicativo RockApps para entrega HOJE!";
         $body = "Para ver, acesse o Aplicativo, Pedidos, e na aba de Aprovados.";
         return (new ExpoPushMessage())
             ->setTitle($title)

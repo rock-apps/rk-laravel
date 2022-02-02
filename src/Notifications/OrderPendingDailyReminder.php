@@ -41,7 +41,7 @@ class OrderPendingDailyReminder extends Notification
             ->subject('Lembrete de Pedido Pendente')
             ->greeting('Olá ' . $notifiable->getFirstName() . ',')
             ->line('Identificamos que você recebeu um pedido e ainda não aceitou.')
-//            ->line('Para fechar a venda é necessário abrir o aplicativo Vizinhança, em "Pedidos" click na aba "Pendente", click no pedido e aceite.')
+//            ->line('Para fechar a venda é necessário abrir o aplicativo RockApps, em "Pedidos" click na aba "Pendente", click no pedido e aceite.')
             ->line('Não perca venda.')
             ->salutation(config('rk-laravel.email.salutation'));
     }
