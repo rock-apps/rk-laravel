@@ -20,7 +20,7 @@ class VoucherController extends ControllerBase
      * @param VoucherIndexRequest $request
      * @return \Illuminate\Http\JsonResponse
      * @throws \Illuminate\Validation\ValidationException
-     * @transformerCollection \Rockapps\Transformers\VoucherTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\VoucherTransformer
      */
     public function index(VoucherIndexRequest $request)
     {
@@ -34,7 +34,7 @@ class VoucherController extends ControllerBase
      *
      * @param VoucherSaveRequest $request
      * @return \Illuminate\Http\JsonResponse
-     * @transformer \Rockapps\Transformers\VoucherTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\VoucherTransformer
      * @throws \Illuminate\Validation\ValidationException
      */
     public function store(VoucherSaveRequest $request)
@@ -57,7 +57,7 @@ class VoucherController extends ControllerBase
     /**
      * Get specific Voucher
      *
-     * @transformer \Rockapps\Transformers\VoucherTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\VoucherTransformer
      * @param int $id
      * @urlParam voucher required Voucher ID
      * @return \Illuminate\Http\JsonResponse
@@ -72,7 +72,7 @@ class VoucherController extends ControllerBase
     /**
      * Update Voucher
      *
-     * @transformer \Rockapps\Transformers\VoucherTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\VoucherTransformer
      * @param VoucherSaveRequest $request
      * @param int $id
      * @return \Illuminate\Http\JsonResponse
@@ -92,7 +92,7 @@ class VoucherController extends ControllerBase
     /**
      * Use specific Voucher
      *composer require pragmarx/tracker
-     * @transformer \Rockapps\Transformers\VoucherTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\VoucherTransformer
      * @param string $code
      * @urlParam code required Voucher Code
      * @return \Illuminate\Http\JsonResponse

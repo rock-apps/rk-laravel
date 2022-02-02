@@ -31,7 +31,7 @@ class CampaignController extends ControllerBase
      * @bodyParam element_filters
      * @return JsonResponse
      * @throws Exception
-     * @transformerCollection \Rockapps\Transformers\CampaignTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\CampaignTransformer
      */
     public function actionView(Request $request)
     {
@@ -111,7 +111,7 @@ class CampaignController extends ControllerBase
      * @queryParam campaign_id
      * @queryParam campaign_element_id
      * @return \Illuminate\Http\RedirectResponse
-     * @transformerCollection \Rockapps\Transformers\CampaignTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\CampaignTransformer
      * @throws Exception
      */
     public function actionClick($campaign_id, $campaign_element_id)
@@ -150,7 +150,7 @@ class CampaignController extends ControllerBase
      * @param CampaignIndexRequest $request
      * @return JsonResponse
      * @throws ValidationException
-     * @transformerCollection \Rockapps\Transformers\CampaignTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\CampaignTransformer
      */
     public function index(CampaignIndexRequest $request)
     {
@@ -166,7 +166,7 @@ class CampaignController extends ControllerBase
      * @param CampaignSaveRequest $request
      * @return JsonResponse
      * @throws Exception
-     * @transformer \Rockapps\Transformers\CampaignTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CampaignTransformer
      */
     public function store(CampaignSaveRequest $request)
     {
@@ -191,7 +191,7 @@ class CampaignController extends ControllerBase
     /**
      * Get specific Campaign
      *
-     * @transformer \Rockapps\Transformers\CampaignTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CampaignTransformer
      * @queryParam Campaign required The id of the Campaign.
      * @param int $id
      * @return JsonResponse
@@ -206,7 +206,7 @@ class CampaignController extends ControllerBase
     /**
      * Update Campaign
      *
-     * @transformer \Rockapps\Transformers\CampaignTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CampaignTransformer
      * @queryParam Campaign required The id of the Campaign.
      * @param CampaignSaveRequest $request
      * @param int $id

@@ -14,7 +14,7 @@ class BannerFilter extends BaseModelFilter
     {
         /** @var User $user */
         $user = \Auth::getUser();
-        if ($user->hasRole('admin')) {
+        if ($user && $user->hasRole('admin')) {
             $this->whitelistMethod('active');
         }else{
             $this->where('active', true);

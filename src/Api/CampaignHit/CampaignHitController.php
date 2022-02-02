@@ -22,7 +22,7 @@ class CampaignHitController extends ControllerBase
      * @param CampaignHitIndexRequest $request
      * @return JsonResponse
      * @throws ValidationException
-     * @transformerCollection \Rockapps\Transformers\CampaignHitTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\CampaignHitTransformer
      */
     public function index(CampaignHitIndexRequest $request)
     {
@@ -38,7 +38,7 @@ class CampaignHitController extends ControllerBase
      * @param CampaignHitSaveRequest $request
      * @return JsonResponse
      * @throws Exception
-     * @transformer \Rockapps\Transformers\CampaignHitTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CampaignHitTransformer
      */
     public function store(CampaignHitSaveRequest $request)
     {
@@ -56,7 +56,7 @@ class CampaignHitController extends ControllerBase
     /**
      * Get specific CampaignHit
      *
-     * @transformer \Rockapps\Transformers\CampaignHitTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CampaignHitTransformer
      * @queryParam CampaignHit required The id of the CampaignHit.
      * @param int $id
      * @return JsonResponse
@@ -71,7 +71,7 @@ class CampaignHitController extends ControllerBase
     /**
      * Update CampaignHit
      *
-     * @transformer \Rockapps\Transformers\CampaignHitTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CampaignHitTransformer
      * @queryParamCampaignHitrequired The id of the CampaignHit.
      * @param CampaignHitSaveRequest $request
      * @param int $id

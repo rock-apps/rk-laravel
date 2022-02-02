@@ -24,7 +24,7 @@ class CampaignElementController extends ControllerBase
      * @param CampaignElementSaveRequest $request
      * @return JsonResponse
      * @throws Exception
-     * @transformer \Rockapps\Transformers\CampaignElementTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CampaignElementTransformer
      */
     public function store(CampaignElementSaveRequest $request)
     {
@@ -41,7 +41,7 @@ class CampaignElementController extends ControllerBase
     /**
      * Get specific CampaignElement
      *
-     * @transformer \Rockapps\Transformers\CampaignElementTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CampaignElementTransformer
      * @queryParam CampaignElement required The id of the CampaignElement.
      * @param int $id
      * @return JsonResponse
@@ -56,7 +56,7 @@ class CampaignElementController extends ControllerBase
     /**
      * Update CampaignElement
      *
-     * @transformer \Rockapps\Transformers\CampaignElementTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\CampaignElementTransformer
      * @queryParamCampaignElementrequired The id of the CampaignElement.
      * @param CampaignElementSaveRequest $request
      * @param int $id
