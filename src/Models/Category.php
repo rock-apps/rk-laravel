@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
@@ -138,10 +139,13 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             }
         }
 
-
+        $id = $this->id;
         $redundant_cat = self::query()
             ->where('name', $this->name)
             ->where('model_type', $this->model_type)
+            ->when($this->id, function (Builder $q) use ($id) {
+                return $q->where('id', '<>', $id);
+            })
             ->first();
 
         if ($redundant_cat) throw new ResourceException('Já existe uma categoria com este nome para este objeto');
