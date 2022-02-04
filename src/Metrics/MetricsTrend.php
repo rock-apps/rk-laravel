@@ -16,6 +16,9 @@ class MetricsTrend extends MetricsBase
     public string $subtitle = '';
     public string $tooltip = '';
     public float $decimals = 0;
+    private array $span = ['xs' => 24, 'sm' => 24, 'md' => 24, 'lg' => 24];
+    private array $offset = ['xs' => 0, 'sm' => 0, 'md' => 0, 'lg' => 0];
+    private int $position = 1;
     private Collection $extra_data;
 
     private array $range;
@@ -90,6 +93,9 @@ class MetricsTrend extends MetricsBase
         if (!$this->extra_data->offsetExists('title')) $this->extra_data->offsetSet('title', $this->title);
         if (!$this->extra_data->offsetExists('subtitle')) $this->extra_data->offsetSet('subtitle', $this->subtitle);
         if (!$this->extra_data->offsetExists('decimals')) $this->extra_data->offsetSet('decimals', $this->decimals);
+        if (!$this->extra_data->offsetExists('span')) $this->extra_data->offsetSet('span', $this->span);
+        if (!$this->extra_data->offsetExists('position')) $this->extra_data->offsetSet('position', $this->position);
+        if (!$this->extra_data->offsetExists('offset')) $this->extra_data->offsetSet('offset', $this->offset);
 
         return [
             'type' => 'trend',

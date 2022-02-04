@@ -14,6 +14,9 @@ class MetricsValue extends MetricsBase
     public float $decimals = 0;
     public float $decimals_ratio = 1;
     private array $range;
+    private array $span = ['xs' => 6, 'sm' => 6, 'md' => 6, 'lg' => 6];
+    private array $offset = ['xs' => 0, 'sm' => 0, 'md' => 0, 'lg' => 0];
+    private int $position = 1;
     private string $range_column;
     private Collection $extra_data;
     /**
@@ -62,6 +65,9 @@ class MetricsValue extends MetricsBase
         if (!$this->extra_data->offsetExists('subtitle')) $this->extra_data->offsetSet('subtitle', $this->subtitle);
         if (!$this->extra_data->offsetExists('decimals')) $this->extra_data->offsetSet('decimals', $this->decimals);
         if (!$this->extra_data->offsetExists('decimals_ratio')) $this->extra_data->offsetSet('prefix', $this->decimals_ratio);
+        if (!$this->extra_data->offsetExists('span')) $this->extra_data->offsetSet('span', $this->span);
+        if (!$this->extra_data->offsetExists('position')) $this->extra_data->offsetSet('position', $this->position);
+        if (!$this->extra_data->offsetExists('offset')) $this->extra_data->offsetSet('offset', $this->offset);
 
         return [
             'type' => 'value',
