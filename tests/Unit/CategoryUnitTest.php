@@ -119,8 +119,8 @@ class CategoryUnitTest extends UnitTestCase
 //            $this->expectExceptionMessage('A categoria pai não pode ser uma subcategoria');
             $category_lvl_0->parent_category_id = $category_lvl_1->id;
             $category_lvl_0->save();
-        }catch (\Exception $e) {
-            $this->assertEquals('A categoria pai não pode ser uma subcategoria',$e->getMessage());
+        } catch (\Exception $e) {
+            $this->assertEquals('A categoria pai não pode ser uma subcategoria', $e->getMessage());
         }
 
         try {
@@ -128,11 +128,12 @@ class CategoryUnitTest extends UnitTestCase
 //            $this->expectExceptionMessage('A categoria pai não pode ser uma subcategoria');
             $category_lvl_0->parent_category_id = $category_lvl_2->id;
             $category_lvl_0->save();
-        }catch (\Exception $e) {
-            $this->assertEquals('A categoria pai não pode ser uma subcategoria',$e->getMessage());
+        } catch (\Exception $e) {
+            $this->assertEquals('A categoria pai não pode ser uma subcategoria', $e->getMessage());
         }
     }
 
+    /** @test */
     function category_subcategory_nested()
     {
         $category = factory(Category::class)->create(['model_type' => Post::class]);
@@ -163,4 +164,13 @@ class CategoryUnitTest extends UnitTestCase
         $this->assertEquals(2, $post->categories->count());
     }
 
+    /** @test */
+    function category_fail_to_add_same_name()
+    {
+        Category::factory(['name' => 'Teste', 'model_type' => User::class,]);
+
+        $this->expectExceptionMessage('Já existe uma categoria com este nome para este objeto');
+
+        Category::factory(['name' => 'Teste', 'model_type' => User::class,]);
+    }
 }

@@ -14,7 +14,7 @@ class MetricsValue extends MetricsBase
     public float $decimals = 0;
     public float $decimals_ratio = 1;
     private array $range;
-    private array $span = ['xs' => 6, 'sm' => 6, 'md' => 6, 'lg' => 6];
+    private array $span = ['xs' => 24, 'sm' => 12, 'md' => 6, 'lg' => 6];
     private array $offset = ['xs' => 0, 'sm' => 0, 'md' => 0, 'lg' => 0];
     private int $position = 1;
     private string $range_column;
