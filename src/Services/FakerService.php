@@ -48,4 +48,28 @@ class FakerService
 
         return file_get_contents($image_url);
     }
+
+    public static function convertJpgToTxt()
+    {
+        // Função utilizada inicialmente. Precisa ser adapatada para reutilização
+//        foreach (Storage::disk('local')->directories('temp') as $folder) {
+//            foreach (Storage::disk('local')->files($folder) as $key => $file) {
+//                $file_path = storage_path('app/') . $file;
+//                if (\Illuminate\Support\Str::contains($file, ['txt'])) {
+//                    unlink($file_path);
+//                }
+//            }
+//            foreach (Storage::disk('local')->files($folder) as $key => $file) {
+//                $file_path = storage_path('app/') . $file;
+//                if (\Illuminate\Support\Str::contains($file, ['png', 'jpg', 'jpeg'])) {
+////                    dump($file_path);
+//                    $new_name = storage_path('app/') . $folder . '/' . $key . '.jpg';
+//                    rename($file_path, $new_name);
+//                    $data = \Illuminate\Support\Str::limit(base64_encode(file_get_contents($new_name)), 40);
+//                    $new_vile = storage_path('app/') . $folder . '/' . $key . '.txt';
+//                    file_put_contents($new_vile, 'data:/jpeg;base64,' . $data);
+//                }
+//            }
+//        }
+    }
 }
