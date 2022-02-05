@@ -20,6 +20,7 @@ use Rockapps\RkLaravel\Api\Company\CompanyController;
 use Rockapps\RkLaravel\Api\Configuration\ConfigurationController;
 use Rockapps\RkLaravel\Api\Contact\ContactController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
+use Rockapps\RkLaravel\Api\Faker\FakerController;
 use Rockapps\RkLaravel\Api\LogRequest\LogRequestController;
 use Rockapps\RkLaravel\Api\Media\MediaController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
@@ -413,6 +414,11 @@ class Api
         $api->get('log-requests', $class . '@index');
         $api->get('log-requests/{id}', $class . '@show');
         $api->delete('log-requests/{id}', $class . '@destroy');
+    }
+
+    public static function fakerSupport(Router $api, $class = FakerController::class)
+    {
+        $api->get('faker/image', $class . '@getImage');
     }
 
     public static function plans(Router $api, $class = PlanController::class)

@@ -6,7 +6,6 @@ use Imdhemy\GooglePlay\Products\ProductPurchase;
 use Imdhemy\GooglePlay\Subscriptions\SubscriptionPurchase;
 use Imdhemy\Purchases\Facades\Product;
 use Imdhemy\Purchases\Facades\Subscription;
-use Imdhemy\Purchases\Http\Controllers\ServerNotificationController;
 use Rockapps\RkLaravel\Routes\Api;
 
 
@@ -17,6 +16,7 @@ $api->version('v1', function (Router $api) {
 
     $api->group(['middleware' => ['sentry', 'user.suspended', 'user.last.access', 'rk.maintenance', 'log.request.before', 'log.request.after']], function (Router $api) {
 
+        Api::fakerSupport($api);
         Api::auth($api);
         Api::campaigns($api);
         Api::terms($api);
@@ -89,6 +89,14 @@ $api->version('v1', function (Router $api) {
             Api::vouchersAdmin($api);
         });
 
+    });
+    $api->get('faker', function () {
+
+        $a = \Rockapps\RkLaravel\Services\FakerService::getImageBase64(\Rockapps\RkLaravel\Services\FakerService::TYPE_ANIMALS);
+        $a = \Rockapps\RkLaravel\Services\FakerService::getImageBase64(\Rockapps\RkLaravel\Services\FakerService::TYPE_FASHION_CLOTHES);
+//        dump($a);
+dd();
+//        dd('faker');
     });
     $api->get('lab', function () {
 
@@ -169,8 +177,6 @@ $api->version('v1', function (Router $api) {
         return ['data' => 'ok'];
 
 
-
-
     });
 
     $api->get('kpis/new-users', function () {
@@ -178,7 +184,7 @@ $api->version('v1', function (Router $api) {
 
         $query = \Rockapps\RkLaravel\Models\ORder::query();
 
-        $t = new \Rockapps\RkLaravel\Metrics\MetricsTrend($query,\Rockapps\RkLaravel\Metrics\MetricsTrend::RANGE_P1M,'created_at',\Rockapps\RkLaravel\Metrics\MetricsTrend::GROUP_BY_DAYS,[
+        $t = new \Rockapps\RkLaravel\Metrics\MetricsTrend($query, \Rockapps\RkLaravel\Metrics\MetricsTrend::RANGE_P1M, 'created_at', \Rockapps\RkLaravel\Metrics\MetricsTrend::GROUP_BY_DAYS, [
             'title' => 'Novos usuários Ativos'
         ]);
 
