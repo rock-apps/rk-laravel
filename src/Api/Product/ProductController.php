@@ -45,6 +45,7 @@ class ProductController extends ControllerBase
     {
         DB::beginTransaction();
 
+        /** @var Product $product */
         $class = config('rk-laravel.product.model', Product::class);
         $product = new $class();
         $product->fill($request->except(['medias_upload', 'image_upload', 'variants']));
@@ -54,6 +55,8 @@ class ProductController extends ControllerBase
         if ($request->has('image_upload'))
             $product->image = $this->addMedia($product, $request->get('image_upload'));
         $product->save();
+
+        $product->syncCategories($request->get('categories'));
 
         DB::commit();
         return $this->showOne($product, 201, config('rk-laravel.product.transformer', ProductTransformer::class));
@@ -103,6 +106,8 @@ class ProductController extends ControllerBase
         $product->save();
         $this->syncVariants($product->variants(), $request->get('variants'), $class);
         $product->save();
+
+        $product->syncCategories($request->get('categories'));
 
         DB::commit();
         return $this->showOne($product, 200, config('rk-laravel.product.transformer', ProductTransformer::class));
