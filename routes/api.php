@@ -21,6 +21,7 @@ $api->version('v1', function (Router $api) {
         Api::campaigns($api);
         Api::terms($api);
         Api::webhooks($api);
+        Api::validation($api);
 
 
         $api->get('sample/test', \App\Api\Sample\SampleController::class . '@test');

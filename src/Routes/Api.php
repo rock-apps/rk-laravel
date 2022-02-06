@@ -40,6 +40,7 @@ use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
 use Rockapps\RkLaravel\Api\System\PermissionController;
 use Rockapps\RkLaravel\Api\System\RoleController;
 use Rockapps\RkLaravel\Api\System\TermsController;
+use Rockapps\RkLaravel\Api\System\ValidationController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
 use Rockapps\RkLaravel\Api\Variant\VariantController;
@@ -81,6 +82,10 @@ class Api
     {
         $api->get('roles', $class . '@index');
         $api->get('roles/{id}', $class . '@show');
+    }
+    public static function validation(Router $api, $class = ValidationController::class)
+    {
+        $api->get('validations/rules/model', $class . '@modelRules');
     }
 
     public static function search(Router $api, $class = SearchController::class)
