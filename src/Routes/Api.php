@@ -20,6 +20,7 @@ use Rockapps\RkLaravel\Api\Company\CompanyController;
 use Rockapps\RkLaravel\Api\Configuration\ConfigurationController;
 use Rockapps\RkLaravel\Api\Contact\ContactController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
+use Rockapps\RkLaravel\Api\CustomAttributes\CustomAttributesController;
 use Rockapps\RkLaravel\Api\Faker\FakerController;
 use Rockapps\RkLaravel\Api\LogRequest\LogRequestController;
 use Rockapps\RkLaravel\Api\Media\MediaController;
@@ -38,13 +39,11 @@ use Rockapps\RkLaravel\Api\ShippingMethod\ShippingMethodController;
 use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
 use Rockapps\RkLaravel\Api\System\PermissionController;
 use Rockapps\RkLaravel\Api\System\RoleController;
-use Rockapps\RkLaravel\Api\CustomAttributes\CustomAttributesController;
 use Rockapps\RkLaravel\Api\System\TermsController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
 use Rockapps\RkLaravel\Api\Variant\VariantController;
 use Rockapps\RkLaravel\Api\Voucher\VoucherController;
-use Rockapps\RkLaravel\Models\PaymentMethod;
 
 class Api
 {
@@ -444,6 +443,7 @@ class Api
     {
         $api->get('subscriptions', $class . '@index');
         $api->get('subscriptions/{id}', $class . '@show');
+        $api->get('subscriptions/select/gateways', $class . '@getOptionsGateways');
         $api->post('subscriptions/subscribe', $class . '@subscribe');
         $api->post('subscriptions/subscribe-balance', $class . '@subscribeBalance');
         $api->post('subscriptions/subscribe-iap-ios', $class . '@subscribeIapIos');

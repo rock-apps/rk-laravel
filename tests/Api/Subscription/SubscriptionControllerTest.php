@@ -32,14 +32,13 @@ class SubscriptionControllerTest extends RequestTestCase
 
         (new \RkRoleTableSeeder())->run();
 
-        $this->user = factory(User::class)->state('pgm')->create(['email' => 'test@email.com', 'password' => '123456']);
-        $this->plan = factory(Plan::class)->state('pgm')->create();
-
-
     }
 
     public function testSubscribePgmWithCrediCard()
     {
+        $this->user = factory(User::class)->state('pgm')->create(['email' => 'test@email.com', 'password' => '123456']);
+        $this->plan = factory(Plan::class)->state('pgm')->create();
+
         /** @var CreditCard $card */
         $card = factory(CreditCard::class)->state('pgm')->create([
             'owner_type' => get_class($this->user),
@@ -67,23 +66,44 @@ class SubscriptionControllerTest extends RequestTestCase
 
     public function testSubscribeWithBalance()
     {
-        $this->callStoreByUri($this->user, 422, 'v1/subscriptions/subscribe-balance', [
-            'plan_id' => $this->plan->id
+        /** @var User $user */
+        /** @var Plan $planr */
+        $user = User::factory();
+        $plan = Plan::factory();
+        $this->callStoreByUri($user, 422, 'v1/subscriptions/subscribe-balance', [
+            'plan_id' => $plan->id
         ])->assertJsonFragment(['message' => 'Saldo suficiente para assinar este plano']);
     }
 
 
     public function testIndexSubscriptions()
     {
+        /** @var User $user */
+        $user = User::factory();
         factory(Subscription::class, 2)->states('free-lifetime-active')->create([
-            'subscriber_type' => get_class($this->user),
-            'subscriber_id' => $this->user->id,
+            'subscriber_type' => get_class($user),
+            'subscriber_id' => $user->id,
         ]);
 
-        $this->callIndexByUri($this->user, 200, '/v1/subscriptions', null, 2);
+        $this->callIndexByUri($user, 200, '/v1/subscriptions', null, 2);
 
-        $this->callIndexByUri($this->user, 200, 'v1/subscriptions', ['page' => 1, 'per_page' => 2], 2)
+        $this->callIndexByUri($user, 200, 'v1/subscriptions', ['page' => 1, 'per_page' => 2], 2)
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
+    }
+
+
+    public function testGetSubscriptionSelectGateway()
+    {
+        /** @var User $user */
+        $user = User::factory();
+        $this->callIndexByUri($user, 200, 'v1/subscriptions/select/gateways')
+            ->assertJsonFragment(["error" => ["errors" =>
+                [
+                    "message" => ["The message field is required."],
+                    "message.data" => ["The message.data field is required."]
+                ],
+                "message" => "The given data was invalid.", "status_code" => 422
+            ]]);
     }
 
 }

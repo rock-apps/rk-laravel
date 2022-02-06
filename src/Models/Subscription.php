@@ -120,6 +120,13 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const GATEWAY_GOOGLE = 'GOOGLE';
     const GATEWAY_MANUAL = 'MANUAL';
     const GATEWAY_BALANCE = 'BALANCE';
+    const GATEWAYS = [
+        self::GATEWAY_PAGARME,
+        self::GATEWAY_APPLE,
+        self::GATEWAY_GOOGLE,
+        self::GATEWAY_MANUAL,
+        self::GATEWAY_BALANCE,
+    ];
     const GATEWAY_NAME = [
         self::GATEWAY_PAGARME => 'Pagar.Me',
         self::GATEWAY_APPLE => 'Apple',
@@ -135,6 +142,15 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const PAYMENT_METHOD_BALANCE = 'BALANCE'; // reutilização de pontos ou saldo acumulado
     const PAYMENT_METHOD_IAP = 'IAP';
     const PAYMENT_METHOD_BANK_TRANSFER = 'BANK_TRANSFER';
+    const PAYMENT_METHODS = [
+        self::PAYMENT_METHOD_CREDIT_CARD,
+        self::PAYMENT_METHOD_PIX,
+        self::PAYMENT_METHOD_BOLETO,
+        self::PAYMENT_METHOD_FREE,
+        self::PAYMENT_METHOD_BALANCE,
+        self::PAYMENT_METHOD_IAP,
+        self::PAYMENT_METHOD_BANK_TRANSFER,
+    ];
     const PAYMENT_METHOD_NAME = [
         self::PAYMENT_METHOD_CREDIT_CARD => 'Cartão de Crédito',
         self::PAYMENT_METHOD_PIX => 'PIX',
