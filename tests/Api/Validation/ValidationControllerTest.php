@@ -24,7 +24,7 @@ class ValidationControllerTest extends RequestTestCase
 
         (new \RkRoleTableSeeder())->run();
 
-        $this->user = factory(\Rockapps\RkLaravel\Models\User::class)->create(['email' => 'user@email.com', 'password' => '123456']);
+//        $this->user = factory(\Rockapps\RkLaravel\Models\User::class)->create(['email' => 'user@email.com', 'password' => '123456']);
     }
 
     public function test_model_validation_rules()
@@ -32,7 +32,8 @@ class ValidationControllerTest extends RequestTestCase
         $this->callIndexByUri($this->user, 200, '/v1/validations/rules/model', [
             'model' => User::class
         ])
-            ->assertJsonStructure(['data' => ['rules', 'messages']]);
+            ->assertJsonStructure(['data' => ['password', 'email']])
+        ;
     }
 
     public function test_model_validation_rules_fail()
