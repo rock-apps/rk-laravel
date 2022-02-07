@@ -16,7 +16,6 @@ use JWTAuth;
 use Rockapps\RkLaravel\Exceptions\RequestValidationException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
-use Rockapps\RkLaravel\Helpers\Meta\MetaMessage;
 use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Services\AuditService;
@@ -97,6 +96,38 @@ class ControllerBase extends BaseController
         }
 
         return $media_obj;
+    }
+
+    /**
+     * @param ModelBase|HasMediaTrait|HasMedia $object
+     * @param array $medias_collection_upload
+     * @return array|null
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     */
+    public function addMediasCollection($object, $medias_collection_upload)
+    {
+        if (!$medias_collection_upload) return null;
+        if (!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
+
+        $images = [];
+        foreach ($medias_collection_upload as $item) {
+            $item = collect($item);
+            $images[] = Image::storeMediable(
+                $item->get('base64'),
+                $object,
+                $item->get('collection'),
+                $item->get('extension'),
+                $item->get('name'),
+                $item->get('width'),
+                $item->get('height'),
+                $item->get('sharpen')
+            );
+        }
+        return $images;
     }
 
     /**
