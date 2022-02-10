@@ -76,19 +76,21 @@ class UserLoggedController extends ControllerBase
             $device->save();
             $device->restore();
         } else {
-            UserDevice::create([
+            $device = UserDevice::create([
                 'user_id' => $user->id,
                 'registration_id' => $registration_id,
-                'provider' => $request->get('provider'),
-                'os' => $request->get('os'),
-                'brand' => $request->get('brand'),
-                'manufacturer' => $request->get('manufacturer'),
-                'model' => $request->get('model'),
-                'release' => $request->get('release'),
-                'version' => $request->get('version'),
-                'is_admin' => $user->hasRole(Constants::ROLE_ADMIN),
             ]);
         }
+        $device->update([
+            'provider' => $request->get('provider'),
+            'os' => $request->get('os'),
+            'brand' => $request->get('brand'),
+            'manufacturer' => $request->get('manufacturer'),
+            'model' => $request->get('model'),
+            'release' => $request->get('release'),
+            'version' => $request->get('version'),
+            'is_admin' => $user->hasRole(Constants::ROLE_ADMIN),
+        ]);
 
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
