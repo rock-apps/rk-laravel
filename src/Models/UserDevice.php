@@ -35,6 +35,23 @@ use Rockapps\RkLaravel\Constants\Constants;
  * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\UserDevice whereDeletedAt($value)
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\UserDevice withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\UserDevice withoutTrashed()
+ * @property string|null $provider
+ * @property int|null $is_admin
+ * @property string|null $os
+ * @property string|null $brand
+ * @property string|null $manufacturer
+ * @property string|null $model
+ * @property string|null $release
+ * @property string|null $version
+ * @property-read \Rockapps\RkLaravel\Models\User|null $user
+ * @method static \Illuminate\Database\Eloquent\Builder|UserDevice whereBrand($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UserDevice whereIsAdmin($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UserDevice whereManufacturer($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UserDevice whereModel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UserDevice whereOs($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UserDevice whereProvider($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UserDevice whereRelease($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UserDevice whereVersion($value)
  */
 class UserDevice extends ModelBase
 {
