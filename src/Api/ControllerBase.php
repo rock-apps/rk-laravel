@@ -90,12 +90,27 @@ class ControllerBase extends BaseController
 
         if (!$media_uploads || !is_array($media_uploads)) return $media_obj;
 
+        $images = [];
         foreach ($media_uploads as $media_upload) {
-            $obj = Image::storeMediable($media_upload, $object);
-            if ($obj) $media_obj[] = $obj;
+            if (is_array($media_upload)) {
+                $item = collect($media_upload);
+                $new_image = Image::storeMediable(
+                    $item->get('base64'),
+                    $object,
+                    $item->get('collection','default'),
+                    $item->get('extension'),
+                    $item->get('name'),
+                    $item->get('width'),
+                    $item->get('height'),
+                    $item->get('sharpen')
+                );
+            } else {
+                $new_image = Image::storeMediable($media_upload, $object);
+            }
+            if ($new_image) $images[] = $new_image;
         }
 
-        return $media_obj;
+        return $images;
     }
 
     /**
