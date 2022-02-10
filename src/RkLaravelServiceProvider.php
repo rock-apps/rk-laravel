@@ -140,6 +140,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_log_requests_table',
             'create_log_requests_table',
             'create_job_run_table',
+            'add_platform_to_user_device',
         ];
 
         $publish = [];

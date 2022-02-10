@@ -34,13 +34,14 @@ class ValidationController extends ControllerBase
 
         $model = new $class();
 
-        $result = $this->adjustValidationToReact($model->getRules());
+//        $model->getAttributes();
+        $result = $this->adjustValidationToReact($model->getRules(),$model->attributesToArray());
 
         return $this->showData(collect($result), 200);
 
     }
 
-    private function adjustValidationToReact(array $rules_input = [])
+    private function adjustValidationToReact(array $rules_input = [],array $initial_values = [])
     {
         $result=[];
 
@@ -114,12 +115,6 @@ class ValidationController extends ControllerBase
                         $rule_item['input']['maxLength'] = (int)$value;
                         break;
 
-                    case Str::contains($item, 'exists'):
-//                        $exists = explode(':', $item);
-//                        $table = explode(',', $exists[1])[0];
-//                        $message = "Tabela $table";
-//                        break;
-
                     case 'cnpj':
                         $rule_item['formItem']['rules'][] = ['len' => 14, 'message' => "CNPJ inválido"];
                         $rule_item['input']['maxLength'] = 14;
@@ -132,7 +127,13 @@ class ValidationController extends ControllerBase
                         $rule_item['formItem']['rules'][] = ['min' => 11, 'message' => "CPF/CNPJ inválido"];
                         $rule_item['formItem']['rules'][] = ['max' => 14, 'message' => "CPF/CNPJ inválido"];
                         break;
+
                     case 'nullable':
+                    case Str::contains($item, 'exists'):
+//                        $exists = explode(':', $item);
+//                        $table = explode(',', $exists[1])[0];
+//                        $message = "Tabela $table";
+//                        break;
                     default:
                         break;
 
@@ -140,6 +141,10 @@ class ValidationController extends ControllerBase
                 if ($message) $rule_item['messages'] = $message;
             }
             $result[$field] = $rule_item;
+        }
+
+        foreach ($initial_values as $field => $initial_value) {
+            $result[$field]['formItem']['initialValue'] = $initial_value;
         }
 
         return $result;
