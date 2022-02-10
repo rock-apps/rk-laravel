@@ -83,7 +83,7 @@ class ControllerBase extends BaseController
      * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
      * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      */
-    public function addMedias(ModelBase $object, $media_uploads = [])
+    public function addMedias($object, $media_uploads = [])
     {
         $media_obj = [];
         if (!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
