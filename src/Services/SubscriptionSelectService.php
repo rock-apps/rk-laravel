@@ -44,7 +44,7 @@ class SubscriptionSelectService
                 case Subscription::GATEWAY_MANUAL:
                     $data = array_merge($data, [
                         'modes' => [
-                            self::buildMode(Subscription::MODE_RECURRENT, true),
+                            self::buildMode(Subscription::MODE_RECURRENT, false),
                             self::buildMode(Subscription::MODE_SINGLE, true),
                             self::buildMode(Subscription::MODE_LIFETIME, true),
                         ],
@@ -70,10 +70,10 @@ class SubscriptionSelectService
                 break;
             case Subscription::GATEWAY_APPLE:
             case Subscription::GATEWAY_GOOGLE:
-                $payment_methods[]= self::buildPaymentMethod(Subscription::PAYMENT_METHOD_IAP, false);
+                $payment_methods[] = self::buildPaymentMethod(Subscription::PAYMENT_METHOD_IAP, false);
                 break;
             case Subscription::GATEWAY_PAGARME:
-                $payment_methods[] =  self::buildPaymentMethod(Subscription::PAYMENT_METHOD_PIX, false);
+                $payment_methods[] = self::buildPaymentMethod(Subscription::PAYMENT_METHOD_PIX, false);
                 $payment_methods[] = self::buildPaymentMethod(Subscription::PAYMENT_METHOD_BOLETO, false);
                 $payment_methods[] = self::buildPaymentMethod(Subscription::PAYMENT_METHOD_CREDIT_CARD, false);
                 break;
@@ -94,12 +94,43 @@ class SubscriptionSelectService
             'disabled' => !$enabled,
         ];
     }
+
     public static function buildMode($mode, $enabled = true)
     {
         return [
             'value' => $mode,
             'label' => Subscription::MODE_NAME[$mode],
             'disabled' => !$enabled,
+            'current_period' => self::buildCurrentPeriod($mode)
         ];
+    }
+
+    public static function buildCurrentPeriod($mode)
+    {
+        switch ($mode) {
+            case Subscription::MODE_LIFETIME:
+                return [
+                    'start' => [
+                        'disabled' => false
+                    ],
+                    'end' => [
+                        'disabled' => true
+                    ]
+                ];
+                break;
+            case Subscription::MODE_SINGLE:
+            case Subscription::MODE_RECURRENT:
+                return [
+                    'start' => [
+                        'disabled' => false
+                    ],
+                    'end' => [
+                        'disabled' => false
+                    ]
+                ];
+
+            default:
+                break;
+        }
     }
 }

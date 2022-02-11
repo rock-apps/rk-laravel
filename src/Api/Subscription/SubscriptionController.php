@@ -252,7 +252,7 @@ class SubscriptionController extends ControllerBase
         /** @var SubscriptionSelectService $class */
         $class = config('rk-laravel.subscription.select_service', SubscriptionSelectService::class);
         $data = $class::run();
-dd($data);
+
         return $this->showData($data);
     }
 }
