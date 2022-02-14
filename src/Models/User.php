@@ -366,7 +366,7 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
      * @param array $states
      * @param bool $create
      * @param int $qty
-     * @return self[]|self
+     * @return self[]|self|$this|$this[]
      */
     public static function factory(array $attributes = [], int $qty = 1,array $states = [], bool $create = true)
     {

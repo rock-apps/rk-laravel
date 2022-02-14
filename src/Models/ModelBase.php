@@ -50,7 +50,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
      * @param array $states
      * @param bool $create
      * @param int $qty
-     * @return self[]|self
+     * @return self[]|self|$this|$this[]
      */
     public static function factory(array $attributes = [], int $qty = 1, array $states = [], bool $create = true)
     {
@@ -65,6 +65,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
 
         return \count($results) === 1 ? $results[0] : $results;
     }
+
 
     public function save(array $options = [])
     {
