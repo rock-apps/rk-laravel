@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Rockapps\RkLaravel\Exceptions\AccessModelDeniedException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Exceptions\StoreResourceException;
@@ -185,13 +186,13 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
      * @param $relation
      * @param bool $delete
      * @param array $fillable
-     * @return mixed
+     * @return Relation
      */
     public function syncRelationHasMany($attributes, $relation, $delete = true, $fillable = [])
     {
         $c = collect($attributes);
 
-        if ($delete) $d = $this->$relation()->whereNotIn('id', $c->pluck('id')->filter()->toArray())->delete();
+        if ($delete) $this->$relation()->whereNotIn('id', $c->pluck('id')->filter()->toArray())->delete();
 
         $model = $this->$relation()->getModel();
         $this->$relation()->saveMany($c->map(function ($data) use ($model, $fillable) {
