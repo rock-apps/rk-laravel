@@ -184,21 +184,35 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
      * @param $attributes
      * @param $relation
      * @param bool $delete
+     * @param array $fillable
      * @return mixed
      */
-    public function syncRelationHasMany($attributes, $relation, $delete = true)
+    public function syncRelationHasMany($attributes, $relation, $delete = true, $fillable = [])
     {
         $c = collect($attributes);
 
-        if ($delete) $this->$relation()->whereNotIn('id', $c->pluck('id')->filter()->toArray())->delete();
+        if ($delete) $d = $this->$relation()->whereNotIn('id', $c->pluck('id')->filter()->toArray())->delete();
 
         $model = $this->$relation()->getModel();
-        $this->$relation()->saveMany($c->map(function ($data) use ($model) {
+        $this->$relation()->saveMany($c->map(function ($data) use ($model, $fillable) {
             $filtered_data = [];
-            foreach ($model->fillable as $key) {
+            if (!$fillable) $fillable = $model->fillable;
+            foreach ($fillable as $key) {
                 if (array_key_exists($key, $data)) $filtered_data[$key] = $data[$key];
             }
-            return $model::firstOrNew($filtered_data);
+
+            if (!array_key_exists('id', $data)) {
+                // O novo objeto é instanciado, porém não persistido.
+                // Ele será persistido no método saveMany
+                return new $model($filtered_data);
+            }
+
+            // O objeto é obtido na base e atualizado
+            $obj = $model::findOrFail($data['id']);
+            $obj->fill($filtered_data);
+            $obj->save();
+            return $obj;
+
         }));
         return $this->$relation();
 
