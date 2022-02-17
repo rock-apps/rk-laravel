@@ -75,7 +75,10 @@ class AuthController extends ControllerBase
      */
     public function login(LoginRequest $request, JWTAuth $JWTAuth)
     {
-        $credentials = $request->only(['email', 'password']);
+        $credentials = [
+            'email' => trim($request->get('email')),
+            'password' => trim($request->get('password')),
+        ];
 
         /** @var ImpersonateService $impersonate_service */
         $impersonate_service = config('rk-laravel.impersonate.service', ImpersonateService::class);

@@ -42,6 +42,21 @@ class LoginControllerTest extends RequestTestCase
         ])->isOk();
     }
 
+    public function testLoginTrimmedSuccessfully()
+    {
+        $this->callStoreByUri($this->user, 200, 'v1/auth/login', [
+            'email' => 'test@email.com ',
+            'password' => '123456 '
+        ])->assertJson([
+            'status' => 'ok'
+        ])->assertJsonStructure([
+            'status',
+            'token',
+            'user',
+            'expires_in'
+        ])->isOk();
+    }
+
     public function testLoginSuspendedError()
     {
         factory(User::class)->create([
