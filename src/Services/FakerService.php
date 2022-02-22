@@ -29,8 +29,12 @@ class FakerService
 
     public static function getImageBase64($type = null, $id = null)
     {
-        if(!in_array($type,self::IMAGE_TYPES)){
-            throw new ResourceException('Tipo de imagem inválido no Faker. Opções: '.implode(',',self::IMAGE_TYPES));
+        if(!$type) {
+            $type = self::IMAGE_TYPES[array_rand(self::IMAGE_TYPES)];
+        }
+
+        if (!in_array($type, self::IMAGE_TYPES)) {
+            throw new ResourceException('Tipo de imagem inválido no Faker. Opções: ' . implode(',', self::IMAGE_TYPES));
         }
 
         $self = __DIR__;
@@ -71,5 +75,12 @@ class FakerService
 //                }
 //            }
 //        }
+    }
+
+
+    public static function getUserName()
+    {
+        $faker = \Faker\Factory::create();
+        return trim(str_replace(['Sr.', 'Sra.', 'Dr.', 'Dra', 'Srta.'], '', $faker->name));
     }
 }
