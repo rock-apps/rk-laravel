@@ -41,6 +41,30 @@ class ValidationController extends ControllerBase
 
     }
 
+    /**
+     * Get Request Validation Rules
+     *
+     * @param ValidationRulesRequestRequest $request
+     * @return JsonResponse
+     * @authenticated
+     */
+    public function modelRequest(ValidationRulesRequestRequest $request)
+    {
+        $class = $request->get('request');
+
+        if (!class_exists($class)) {
+            throw new ResourceException('Requisição não encontrada.');
+        }
+
+        /** @var ValidationRulesRequestRequest $model */
+        $model = new $class();
+
+        $result = $this->adjustValidationToReact($model->rules());
+
+        return $this->showData(collect($result), 200);
+
+    }
+
     private function adjustValidationToReact(array $rules_input = [],array $initial_values = [])
     {
         $result=[];
