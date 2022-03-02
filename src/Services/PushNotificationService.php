@@ -11,6 +11,7 @@ class PushNotificationService
     {
         return collect([
             ['id' => 1, 'key' => 'USERS_ALL', 'label' => 'Todos os Usuários'],
+            ['id' => 2, 'key' => 'USERS_ADMIN', 'label' => 'Todos os Administradores'],
         ]);
     }
 
@@ -19,6 +20,8 @@ class PushNotificationService
         switch ($key) {
             case 'USERS_ALL':
                 return User::all();
+            case 'USERS_ADMIN':
+                return User::withRole('admin')->all();
             default:
 
         }

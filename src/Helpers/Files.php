@@ -268,4 +268,47 @@ class Files
 
     }
 
+    private static function validate($data64)
+    {
+        if (!$data64) return false;
+
+        $meta_type = explode(',', $data64) [0]; //getting the meta type of the file
+        $meta_type = str_replace('data:', '', $meta_type);
+        $meta_type = str_replace(';base64', '', $meta_type);
+        $file = explode(',', $data64) [1];
+        $file = base64_decode($file); //decoding the base64 string
+
+        if (!self::mime2ext($meta_type)) {
+            throw new ResourceException('O arquivo não é suportado (' . $meta_type . ')');
+        }
+        return $file;
+    }
+
+    /**
+     * @param $data64
+     * @return bool|string
+     */
+    public static function storeB64TempProject($data64)
+    {
+        if (!$data64) return false;
+
+        $meta_type = explode(',', $data64) [0]; //getting the meta type of the file
+        $meta_type = str_replace('data:', '', $meta_type);
+        $meta_type = str_replace(';base64', '', $meta_type);
+
+        if (!self::mime2ext($meta_type)) {
+            throw new ResourceException('O arquivo não é suportado (' . $meta_type . ')');
+        }
+        $file = explode(',', $data64) [1];
+        $file = base64_decode($file); //decoding the base64 string
+
+        $file_path = storage_path('tmp/tmp_file_' . date('Ymdhis') . '.' . self::mime2ext($meta_type));
+
+        if (file_put_contents($file_path, $file)) {
+            return $file_path;
+        }
+
+        throw new ResourceException('Não foi possível gravar o arquivo no servidor.');
+
+    }
 }

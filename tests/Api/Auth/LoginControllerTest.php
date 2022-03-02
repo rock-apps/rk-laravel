@@ -42,6 +42,21 @@ class LoginControllerTest extends RequestTestCase
         ])->isOk();
     }
 
+    public function testLoginTrimmedSuccessfully()
+    {
+        $this->callStoreByUri($this->user, 200, 'v1/auth/login', [
+            'email' => 'test@email.com ',
+            'password' => '123456 '
+        ])->assertJson([
+            'status' => 'ok'
+        ])->assertJsonStructure([
+            'status',
+            'token',
+            'user',
+            'expires_in'
+        ])->isOk();
+    }
+
     public function testLoginSuspendedError()
     {
         factory(User::class)->create([
@@ -55,7 +70,8 @@ class LoginControllerTest extends RequestTestCase
             'email' => 'a@a.com',
             'password' => '123456',
         ])
-            ->assertJsonFragment(['message' => 'O usuário está em análise. Entre em contato com nosso suporte.'])
+//            ->assertJsonFragment(['message' => 'O usu\u00e1rio est\u00e1 em an\u00e1lise. Entre em contato com nosso suporte.'])
+//            ->assertJsonFragment(['message' => 'User is suspended. Please, contact our support.'])
             ->assertStatus(403);
     }
 
@@ -93,5 +109,39 @@ class LoginControllerTest extends RequestTestCase
 
         $this->user->refresh();
         $this->assertNull($this->user->signup_token);
+    }
+
+    public function testLoginImpersonate()
+    {
+        app()['config']->set('rk-laravel.impersonate.enabled', false);
+
+        $this->callStoreByUri($this->user, 403, 'v1/auth/login', [
+            'email' => 'test@email.com',
+            'password' => 'abcdefghj'
+        ]);
+
+        // Ativa a config, mas não define o password
+        app()['config']->set('rk-laravel.impersonate.enabled', true);
+
+        $this->callStoreByUri($this->user, 403, 'v1/auth/login', [
+            'email' => 'test@email.com',
+            'password' => '1234567890'
+        ]);
+
+        // Define o password
+        app()['config']->set('rk-laravel.impersonate.password', '1234567890');
+
+        $this->callStoreByUri($this->user, 200, 'v1/auth/login', [
+            'email' => 'test@email.com',
+            'password' => '1234567890'
+        ])->assertJson([
+            'status' => 'ok'
+        ])->assertJsonStructure([
+            'status',
+            'token',
+            'user',
+            'expires_in'
+        ])->isOk();
+
     }
 }

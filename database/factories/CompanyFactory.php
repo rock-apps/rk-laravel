@@ -38,6 +38,14 @@ $factory->afterCreatingState(Company::class, 'with-products', function (Company 
 
 });
 
+$factory->afterCreatingState(Company::class, 'with-employees', function (Company $company) {
+
+    factory(\Rockapps\RkLaravel\Models\Employee::class, 2)->create([
+        'company_id' => $company->id
+    ]);
+
+});
+
 $factory->afterCreatingState(Company::class, 'with-bank', function (Company $company) {
 
     /** @var \Rockapps\RkLaravel\Models\BankAccount $bank */
@@ -79,3 +87,44 @@ $factory->afterCreating(Company::class, function (Company $company) {
     }
 
 });
+
+
+
+$factory->afterCreatingState(Company::class, 'with-shipping-methods', function (Company $company) {
+    factory(\Rockapps\RkLaravel\Models\ShippingMethod::class)->create([
+        'carrier'=>\Rockapps\RkLaravel\Models\ShippingMethod::CARRIER_MANUAL,
+        'company_id' => $company->id
+    ]);
+    factory(\Rockapps\RkLaravel\Models\ShippingMethod::class)->create([
+        'carrier'=>\Rockapps\RkLaravel\Models\ShippingMethod::CARRIER_FIXED,
+        'fixed_value' => 10.5,
+        'company_id' => $company->id,
+    ]);
+});
+
+$factory->afterCreatingState(Company::class, 'with-payment-methods', function (Company $company) {
+    factory(\Rockapps\RkLaravel\Models\PaymentMethod::class)->create([
+        'company_id' => $company->id,
+        'gateway' => \Rockapps\RkLaravel\Models\PaymentMethod::GATEWAY_PGM,
+        'method' => \Rockapps\RkLaravel\Models\Payment::GATEWAY_PAGARME_CC,
+        'gateway_key' => 'ak_test_WESiANQmfyLnqC0zRHur1hDwXjoNB0',
+        'gateway_secret' => 'ek_test_KdlvzKbho7kQS3jvVvsuNbPxk8svEY',
+        'gateway_sandbox' => true,
+        'gateway_webhook' => 'https://webhook.site/4f9a323d-fee3-4704-a66e-90d8f43ab687/',
+    ]);
+    factory(\Rockapps\RkLaravel\Models\PaymentMethod::class)->create([
+        'company_id' => $company->id,
+        'gateway' => \Rockapps\RkLaravel\Models\PaymentMethod::GATEWAY_PGM,
+        'method' => \Rockapps\RkLaravel\Models\Payment::GATEWAY_PAGARME_BOLETO,
+        'gateway_key' => 'ak_test_WESiANQmfyLnqC0zRHur1hDwXjoNB0',
+        'gateway_secret' => 'ek_test_KdlvzKbho7kQS3jvVvsuNbPxk8svEY',
+        'gateway_sandbox' => true,
+        'gateway_webhook' => 'https://webhook.site/4f9a323d-fee3-4704-a66e-90d8f43ab687/',
+    ]);
+    factory(\Rockapps\RkLaravel\Models\PaymentMethod::class)->create([
+        'company_id' => $company->id,
+        'gateway' => \Rockapps\RkLaravel\Models\PaymentMethod::GATEWAY_MANUAL,
+        'method' => \Rockapps\RkLaravel\Models\Payment::GATEWAY_CASH,
+    ]);
+});
+

@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Http\Middleware;
 
 use Closure;
+use Rockapps\RkLaravel\Services\SentrySendUserToken;
 use Sentry\Laravel\SentryHandler;
 use Sentry\State\Scope;
 
@@ -36,10 +37,14 @@ class SentryContext
                 // Add user context
                 if (\Auth::getUser()) {
                     $user = \Auth::getUser();
+
+                    /** @var SentrySendUserToken $sentry_token_user */
+                    $sentry_token_user = config('rk-laravel.sentry.send_user_token', SentrySendUserToken::class);
                     $scope->setUser([
                         'id' => $user->id,
                         'email' => $user->email,
-                        'name' => $user->name
+                        'name' => $user->name,
+                        'token' => $sentry_token_user::run($user) ? 'Bearer ' . \JWTAuth::getToken() : 'Ativar em SentrySendUserToken',
                     ]);
                 }
             });

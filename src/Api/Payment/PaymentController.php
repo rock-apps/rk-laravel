@@ -11,10 +11,13 @@ use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Iap\IosPayment;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeTransaction;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Services\MarketplaceSplitService;
+use Rockapps\RkLaravel\Services\PaymentGatewayService;
 use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 
 /**
@@ -83,9 +86,9 @@ class PaymentController extends ControllerBase
     }
 
     /**
-     * Create new Plan
+     * Create new Payment
      *
-     * @transformer \Rockapps\RkLaravel\Transformers\PlanTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\PaymentTransformer
      * @authenticated
      * @param PaymentCreateRequest $request
      * @return \Illuminate\Http\JsonResponse
@@ -96,7 +99,25 @@ class PaymentController extends ControllerBase
         DB::beginTransaction();
         $payment = new Payment($request->all());
         $payment->save();
-        $payment->charge($request->get('item_title', 'Pagamento Individual'));
+
+        if (config('rk-laravel.marketplace.mode') === Constants::MARKETPLACE_MODE_MULTIPLE) {
+            if ($payment->purchaseable && property_exists($payment->purchaseable, 'company') && $payment->purchaseable->company) {
+
+                /** @var PaymentGatewayService $service */
+                $service = config('rk-laravel.payment.service', PaymentGatewayService::class);
+                $service->setCredentials($payment->purchaseable->company, $payment->gateway);
+
+                $payment->company_id = $payment->purchaseable->company_id;
+                $payment->save();
+            }
+        }
+
+        /** @var MarketplaceSplitService $split_service */
+        $split_service = config('rk-laravel.marketplace.split_service', MarketplaceSplitService::class);
+        $split = $split_service::calculate($payment, []); // TODO: Definir o split data
+
+        $payment->charge($request->get('item_title', 'Pagamento Individual'), $split, $request->all());
+
         DB::commit();
 
         return $this->showOne($payment, 201, PaymentTransformer::class);
@@ -117,6 +138,10 @@ class PaymentController extends ControllerBase
     {
         DB::beginTransaction();
         $payment = Payment::filter()->whereId($id)->firstOrFail();
+        if ($payment->purchaseable && $payment->purchaseable->company) {
+            $service = config('rk-laravel.payment.service', PaymentGatewayService::class);
+            $service->setCredentials($payment->purchaseable->company, $payment->gateway);
+        }
 
         $payment->fill($request->except(['payer_type', 'payer_id', 'purchaseable_type', 'purchaseable_id']));
         $payment->save();
@@ -136,9 +161,42 @@ class PaymentController extends ControllerBase
     public function webhooksPagarMe(Request $request)
     {
         DB::beginTransaction();
+        // O setCredentials está dentro do hook, pois o objeto é iniciado lá
         PagarMe::webhook($request);
         DB::commit();
         return $this->successResponse('OK', 200);
+    }
+
+    /**
+     * Simulate PagarMe Status
+     *
+     * Essa request só pode ser utilizada em ambiente de homologação. Não funcionará em produção.
+     *
+     * @param Request $request
+     * @param $id
+     * @return \Illuminate\Http\JsonResponse
+     * @throws Exception
+     * @response OK
+     * @queryParam id integer Payment ID
+     * @queryParam status string Status do pagamento. Utilizar o queryparam ?status=paid. Se não for enviado, será utilizado o 'paid'
+     */
+    public function simulatePagarmeStatus(Request $request, $id)
+    {
+        DB::beginTransaction();
+
+        $payment = Payment::findOrFail($id);
+
+        /** @var PaymentGatewayService $service */
+        $service = config('rk-laravel.payment.service', PaymentGatewayService::class);
+
+        if ($payment->purchaseable && $payment->purchaseable->company) {
+            $service::setCredentials($payment->purchaseable->company, $payment->gateway);
+        }
+
+        $payment = PagarMeTransaction::simulateStatus($payment, $request->get('status','paid'));
+
+        DB::commit();
+        return $this->showOne($payment, 200);
     }
 
     /**
@@ -169,6 +227,7 @@ class PaymentController extends ControllerBase
         $payment->refresh();
         return $this->showOne($payment, 201, PaymentTransformer::class);
     }
+
 
     /**
      * Create new Payment Provision

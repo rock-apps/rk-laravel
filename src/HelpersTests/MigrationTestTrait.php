@@ -2,13 +2,9 @@
 
 namespace Rockapps\RkLaravel\HelpersTests;
 
-use Exception;
-use Illuminate\Foundation\Testing\TestResponse;
-use Rockapps\RkLaravel\Models\ModelBase;
-use Rockapps\RkLaravel\Models\User;
-
 trait MigrationTestTrait
 {
+    /** @noinspection PhpIncludeInspection */
     public function setupMigration($prefix = null)
     {
         // import the CreatePostsTable class from the migration
@@ -77,7 +73,16 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_last_access_at_to_users.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_android_transaction_to_subscription.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_vouchers_redeemed_model.php.stub';
-
+        include_once __DIR__ . $prefix . '/database/migrations/create_payment_methods_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_shipping_methods_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_custom_attributes_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_company_to_payment.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_campaign_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_company_to_acl.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_employees_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_log_requests_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_job_run_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_platform_to_user_device.php.stub';
 
         // run the up() method of that migration class
         (new \CreateParametersTable)->up();
@@ -141,6 +146,16 @@ trait MigrationTestTrait
         (new \AddLastAccessAtToUsers())->up();
         (new \AddAndroidTransactionToSubscription())->up();
         (new \AddVouchersRedeemedModel())->up();
+        (new \CreatePaymentMethodsTable())->up();
+        (new \CreateShippingMethodsTable())->up();
+        (new \CreateCustomAttributesTable())->up();
+        (new \AddCompanyToPayment())->up();
+        (new \CreateCampaignTable())->up();
+        (new \AddCompanyToAcl())->up();
+        (new \CreateEmployeesTable())->up();
+        (new \CreateLogRequestsTable())->up();
+        (new \CreateJobRunTable())->up();
+        (new \AddPlatformToUserDevice())->up();
 
     }
 }

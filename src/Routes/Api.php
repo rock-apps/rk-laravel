@@ -4,12 +4,15 @@
 namespace Rockapps\RkLaravel\Routes;
 
 use Dingo\Api\Routing\Router;
+use Imdhemy\Purchases\Http\Controllers\ServerNotificationController;
 use Rockapps\RkLaravel\Api\Address\AddressController;
 use Rockapps\RkLaravel\Api\Audit\AuditController;
 use Rockapps\RkLaravel\Api\Auth\AuthController;
 use Rockapps\RkLaravel\Api\BankAccount\BankAccountController;
 use Rockapps\RkLaravel\Api\BankTransfer\BankTransferController;
 use Rockapps\RkLaravel\Api\Banner\BannerController;
+use Rockapps\RkLaravel\Api\Campaign\CampaignController;
+use Rockapps\RkLaravel\Api\Campaign\CampaignElementController;
 use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
@@ -17,20 +20,27 @@ use Rockapps\RkLaravel\Api\Company\CompanyController;
 use Rockapps\RkLaravel\Api\Configuration\ConfigurationController;
 use Rockapps\RkLaravel\Api\Contact\ContactController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
+use Rockapps\RkLaravel\Api\CustomAttributes\CustomAttributesController;
+use Rockapps\RkLaravel\Api\Faker\FakerController;
+use Rockapps\RkLaravel\Api\LogRequest\LogRequestController;
 use Rockapps\RkLaravel\Api\Media\MediaController;
 use Rockapps\RkLaravel\Api\Notification\NotificationController;
 use Rockapps\RkLaravel\Api\Order\OrderVirtualUnitController;
 use Rockapps\RkLaravel\Api\Parameter\ParameterController;
 use Rockapps\RkLaravel\Api\Payment\PaymentController;
+use Rockapps\RkLaravel\Api\PaymentMethod\PaymentMethodController;
 use Rockapps\RkLaravel\Api\Plan\PlanController;
 use Rockapps\RkLaravel\Api\Post\PostBlockController;
 use Rockapps\RkLaravel\Api\Post\PostController;
 use Rockapps\RkLaravel\Api\Product\ProductController;
 use Rockapps\RkLaravel\Api\PushNotification\PushNotificationController;
 use Rockapps\RkLaravel\Api\Search\SearchController;
+use Rockapps\RkLaravel\Api\ShippingMethod\ShippingMethodController;
 use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
 use Rockapps\RkLaravel\Api\System\PermissionController;
 use Rockapps\RkLaravel\Api\System\RoleController;
+use Rockapps\RkLaravel\Api\System\TermsController;
+use Rockapps\RkLaravel\Api\System\ValidationController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
 use Rockapps\RkLaravel\Api\Variant\VariantController;
@@ -72,6 +82,11 @@ class Api
     {
         $api->get('roles', $class . '@index');
         $api->get('roles/{id}', $class . '@show');
+    }
+    public static function validation(Router $api, $class = ValidationController::class)
+    {
+        $api->get('validations/rules/model', $class . '@modelRules');
+        $api->get('validations/rules/request', $class . '@requestRules');
     }
 
     public static function search(Router $api, $class = SearchController::class)
@@ -173,6 +188,28 @@ class Api
         $api->post('banners', $class . '@store');
         $api->put('banners/{id}', $class . '@update');
         $api->delete('banners/{id}', $class . '@destroy');
+    }
+
+    public static function campaigns(Router $api, $class = CampaignController::class)
+    {
+        $api->get('campaigns/action/view', $class . '@actionView');
+        $api->get('campaigns/action/click/{campaign_id}/{campaign_element_id}', $class . '@actionClick');
+    }
+
+    public static function campaignsAdmin(Router $api, $class = CampaignController::class)
+    {
+        $api->get('campaigns', $class . '@index');
+        $api->get('campaigns/{id}', $class . '@show');
+        $api->post('campaigns', $class . '@store');
+        $api->put('campaigns/{id}', $class . '@update');
+        $api->delete('campaigns/{id}', $class . '@destroy');
+    }
+    public static function campaignElementsAdmin(Router $api, $class = CampaignElementController::class)
+    {
+        $api->get('campaign-elements/{id}', $class . '@show');
+        $api->post('campaign-elements', $class . '@store');
+        $api->put('campaign-elements/{id}', $class . '@update');
+        $api->delete('campaign-elements/{id}', $class . '@destroy');
     }
 
     public static function companies(Router $api, $class = CompanyController::class)
@@ -298,7 +335,16 @@ class Api
     public static function webhooks(Router $api, $class = PaymentController::class)
     {
         $api->get('webhooks-pagarme', $class . '@webhooksPagarMe');
-        $api->post('webhooks-pagarme', $class . '@webhooksPagarMe');
+
+        $api->post('webhooks-iap/subscriptions/google',
+            [ServerNotificationController::class, 'google']
+        )->name('purchase.serverNotifications.google');
+
+        $api->post(
+            'webhooks-iap/subscriptions/apple',
+            [ServerNotificationController::class, 'apple']
+        )->name('purchase.serverNotifications.apple');
+
     }
 
     public static function payments(Router $api, $class = PaymentController::class)
@@ -306,6 +352,7 @@ class Api
         $api->get('payments', $class . '@index');
         $api->get('payments/{id}', $class . '@show');
         $api->post('payments/payment-iap-ios', $class . '@paymentIapIos');
+        $api->get('payments-helper/{id}/simulate-pgm-status', $class . '@simulatePagarmeStatus');
     }
 
     public static function paymentsAdmin(Router $api, $class = PaymentController::class)
@@ -317,11 +364,41 @@ class Api
         $api->put('payments/{id}/status/{status}', $class . '@changeStatus');
     }
 
+    public static function paymentMethods(Router $api, $class = PaymentMethodController::class)
+    {
+        $api->get('payment-methods', $class . '@index');
+        $api->get('payment-methods/options/gateways', $class . '@getOptionsGateways');
+        $api->get('payment-methods/{id}', $class . '@show');
+        $api->post('payment-methods', $class . '@store');
+        $api->put('payment-methods/{id}', $class . '@update');
+        $api->delete('payment-methods/{id}', $class . '@destroy');
+    }
+
+    public static function shippingMethods(Router $api, $class = ShippingMethodController::class)
+    {
+        $api->get('shipping-methods', $class . '@index');
+        $api->get('shipping-methods/options/carriers', $class . '@getOptionsCarriers');
+        $api->get('shipping-methods/{id}', $class . '@show');
+        $api->post('shipping-methods', $class . '@store');
+        $api->put('shipping-methods/{id}', $class . '@update');
+        $api->delete('shipping-methods/{id}', $class . '@destroy');
+    }
+
+    public static function customAttributes(Router $api, $class = CustomAttributesController::class)
+    {
+        $api->get('custom-attributes', $class . '@index');
+        $api->get('custom-attributes/{id}', $class . '@show');
+        $api->post('custom-attributes', $class . '@store');
+        $api->put('custom-attributes/{id}', $class . '@update');
+        $api->delete('custom-attributes/{id}', $class . '@destroy');
+    }
+
     public static function chats(Router $api, $class = ChatController::class)
     {
         $api->get('chats', $class . '@index');
         $api->get('chats/{chat_id}', $class . '@show');
         $api->post('chats/{chat_id}/messages', $class . '@storeMessage');
+        $api->put('chats/{chat_id}/read-all', $class . '@markAsRead');
         $api->get('chats/{chat_id}/messages', $class . '@showMessages');
     }
 
@@ -336,6 +413,17 @@ class Api
         $api->get('vouchers/{id}', $class . '@show');
         $api->post('vouchers', $class . '@store');
         $api->put('vouchers/{id}', $class . '@update');
+    }
+    public static function logRequestSupport(Router $api, $class = LogRequestController::class)
+    {
+        $api->get('log-requests', $class . '@index');
+        $api->get('log-requests/{id}', $class . '@show');
+        $api->delete('log-requests/{id}', $class . '@destroy');
+    }
+
+    public static function fakerSupport(Router $api, $class = FakerController::class)
+    {
+        $api->get('faker/image', $class . '@getImage');
     }
 
     public static function plans(Router $api, $class = PlanController::class)
@@ -361,6 +449,7 @@ class Api
     {
         $api->get('subscriptions', $class . '@index');
         $api->get('subscriptions/{id}', $class . '@show');
+        $api->get('subscriptions/select/gateways', $class . '@getOptionsGateways');
         $api->post('subscriptions/subscribe', $class . '@subscribe');
         $api->post('subscriptions/subscribe-balance', $class . '@subscribeBalance');
         $api->post('subscriptions/subscribe-iap-ios', $class . '@subscribeIapIos');
@@ -383,6 +472,12 @@ class Api
     {
         $api->get('users', $class . '@index');
         $api->get('users/{id}', $class . '@show');
+    }
+
+    public static function terms(Router $api, $class = TermsController::class)
+    {
+        $api->get('terms/tos', $class . '@tos');
+        $api->get('terms/privacy', $class . '@privacy');
     }
 
     public static function usersAdmin(Router $api, $class = UserController::class)

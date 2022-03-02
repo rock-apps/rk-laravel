@@ -21,7 +21,8 @@
         "ext-json": "*",
         "alymosul/laravel-exponent-push-notifications": "^2.0",
         "aporat/store-receipt-validator": "^3.4",
-        "barryvdh/laravel-ide-helper": "^2",
+        "barryvdh/laravel-cors": "0.11.*",
+        "barryvdh/laravel-ide-helper": "^2.6",
         "beyondcode/laravel-vouchers": "^1.2",
         "beyondcode/laravel-websockets": "2.0.0-beta.36",
         "coderello/laravel-passport-social-grant": "^3",
@@ -62,7 +63,9 @@
     },
     "require-dev": {
         "brianium/paratest": "^4",
-        "phpunit/phpunit": "^8.0"
+        "orchestra/testbench": "3.8.*",
+        "phpunit/phpunit": "^8.0",
+        "reliese/laravel": "^0.0.13"
     },
     "autoload": {
         "classmap": [

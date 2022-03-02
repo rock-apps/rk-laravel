@@ -4,6 +4,8 @@ namespace Rockapps\RkLaravel;
 
 use Illuminate\Database\Eloquent\Factory;
 use Illuminate\Support\ServiceProvider;
+use Rockapps\RkLaravel\Helpers\Meta\MetaBag;
+use Rockapps\RkLaravel\Models\LogRequest;
 
 class RkLaravelServiceProvider extends ServiceProvider
 {
@@ -128,6 +130,17 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_last_access_at_to_users',
             'add_android_transaction_to_subscription',
             'add_vouchers_redeemed_model',
+            'create_payment_methods_table',
+            'create_shipping_methods_table',
+            'create_custom_attributes_table',
+            'add_company_to_payment',
+            'create_campaign_table',
+            'add_company_to_acl',
+            'create_employees_table',
+            'create_log_requests_table',
+            'create_log_requests_table',
+            'create_job_run_table',
+            'add_platform_to_user_device',
         ];
 
         $publish = [];
@@ -155,6 +168,13 @@ class RkLaravelServiceProvider extends ServiceProvider
         // Register the main class to use with the facade
         $this->app->singleton('rk-laravel', function () {
             return new RkLaravel;
+        });
+
+        $this->app->singleton('meta-bag', function () {
+            return new MetaBag();
+        });
+        $this->app->singleton('log-request', function () {
+            return new LogRequest();
         });
     }
 }

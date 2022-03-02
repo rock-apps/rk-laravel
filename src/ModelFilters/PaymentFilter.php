@@ -69,4 +69,8 @@ class PaymentFilter extends BaseModelFilter
         return $this->where('purchaseable_type', $value);
     }
 
+    public function company($value)
+    {
+        return $this->where('company_id', $value);
+    }
 }

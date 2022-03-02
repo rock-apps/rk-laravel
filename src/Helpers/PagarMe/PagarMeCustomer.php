@@ -5,7 +5,7 @@ namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
 use Carbon\Carbon;
 use Dingo\Api\Exception\ResourceException;
-use PagarMe\Exceptions\PagarMeException;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\User;
@@ -18,9 +18,12 @@ class PagarMeCustomer
      */
     public static function save($payer)
     {
-        if ($payer->pgm_customer_id) {
+        if (Constants::isMarketplaceMultiple()) {
             return $payer;
         }
+
+        if ($payer->pgm_customer_id) return $payer;
+
 
         $data = self::buildCreateData($payer);
         try {
@@ -29,7 +32,7 @@ class PagarMeCustomer
             $payer->save();
             return $payer;
 
-        } catch (PagarMeException $e) {
+        } catch (\Exception $e) {
             PagarMe::processException($e, $data);
         }
 

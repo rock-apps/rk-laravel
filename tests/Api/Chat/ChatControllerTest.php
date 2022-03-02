@@ -7,6 +7,7 @@ use Musonza\Chat\Models\Message;
 use Rockapps\RkLaravel\Helpers\Chat;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
+use Rockapps\RkLaravel\Models\Conversation;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
@@ -38,7 +39,7 @@ class ChatControllerTest extends RequestTestCase
     {
         $room = Chat::createConversation("CANAL1", "Chat Canal 1", null, [$this->user_a]);
 
-        $this->callIndexByUri($this->user_a, 200, 'v1/chats')
+        $this->callIndexByUri($this->user_a, 200, 'v1/chats','')
             ->assertJsonStructure(['data' => [['id', 'data' => ['title', 'channel']]]]);
 
         $this->assertDatabaseHas('mc_conversations', ['id' => $room->id]);
@@ -49,8 +50,8 @@ class ChatControllerTest extends RequestTestCase
 
     public function testPostChatMessage()
     {
-        $room = Chat::createConversation("CANAL1", "Chat Canal 1", null, [$this->user_a]);
-        Chat::addParticipants($room->id, $this->user_b->id);
+        $room = Conversation::createConversation("CANAL1", "Chat Canal 1", null, [$this->user_a]);
+        $room->addParticipants($this->user_b->id);
 
         app()['config']->set('rk-laravel.chat.trigger_events', true);
         app()['config']->set('musonza_chat.broadcasts', true);
@@ -61,12 +62,20 @@ class ChatControllerTest extends RequestTestCase
         $msg1 = $this->callStoreByUri($this->user_a, 201, "v1/chats/$room->id/messages", [
             'message' => 'Teste Message',
             'chat_id' => $room->id
-        ], true)
+        ])
             ->assertJsonStructure(['data' => ['id', 'message', 'user' => ['id', 'name']]])
             ->decodeResponseJson()['data'];
         $this->assertDatabaseHas('mc_messages', ['id' => $msg1['id']]);
         $this->assertDatabaseHas('mc_message_notification', ['user_id' => $this->user_b->id, 'message_id' => $msg1['id']]);
 
+
+        // Teste de marcar como lida
+        $this->callIndexByUri($this->user_b, 200, 'v1/chats/' . $room->id,null,null,0)
+            ->assertJsonFragment(['unread' => 1])
+        ;
+        $this->callUpdateByUri($this->user_b, 200, "v1/chats/{$room->id}/read-all",[],0)
+            ->assertJsonFragment(['unread' => 0])
+        ;
     }
 
     public function testGetChatMessages()

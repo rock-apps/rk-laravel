@@ -26,7 +26,7 @@ class AddPixCodeOnBankAccountsTable extends Migration
             $table->string('legal_name')->nullable()->change();
 //            $table->string('type');
 
-            $table->string('pix_key')->nullable();
+            $table->text('pix_key')->nullable();
             $table->string('gateway')->nullable();
 
         });

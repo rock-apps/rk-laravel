@@ -171,7 +171,7 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
 
     public static function bankList()
     {
-        return collect([
+        $list = config('rk-laravel.bank_transfer.bank_list',[
             ['value' => 1, 'label' => 'Banco do Brasil S.A.', 'label_short' => 'BCO DO BRASIL S.A.'],
             ['value' => 3, 'label' => 'BANCO DA AMAZONIA S.A.', 'label_short' => 'BCO DA AMAZONIA S.A.'],
             ['value' => 4, 'label' => 'Banco do Nordeste do Brasil S.A.', 'label_short' => 'BCO DO NORDESTE DO BRASIL S.A.'],
@@ -430,6 +430,7 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
             ['value' => 756, 'label' => 'BANCO COOPERATIVO DO BRASIL S.A. - BANCOOB', 'label_short' => 'BANCOOB'],
             ['value' => 757, 'label' => 'BANCO KEB HANA DO BRASIL S.A.', 'label_short' => 'BCO KEB HANA DO BRASIL S.A.'],
         ]);
+        return collect($list);
     }
 
     public function syncWithBankRecipient()

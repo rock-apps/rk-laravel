@@ -14,6 +14,10 @@ use Rockapps\RkLaravel\Api\RequestBase;
  * @bodyParam comments_operator nullable string
  * @bodyParam credit_card_id nullable numeric
  * @bodyParam address_id required numeric
+ * @bodyParam card_holder_name nullable
+ * @bodyParam card_expiration_date nullable
+ * @bodyParam card_number nullable
+ * @bodyParam card_cvv nullable
  */
 class PaymentCreateRequest extends RequestBase
 {
@@ -34,6 +38,10 @@ class PaymentCreateRequest extends RequestBase
             'comments_operator' => 'nullable|string',
             'credit_card_id' => 'nullable|numeric',
             'address_id' => 'required|numeric',
+            'card_holder_name' => 'nullable',
+            'card_expiration_date' => 'nullable|max:4|string',
+            'card_number' => 'nullable',
+            'card_cvv' => 'nullable',
         ];
     }
 }

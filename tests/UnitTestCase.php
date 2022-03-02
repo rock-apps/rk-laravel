@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Tests;
 
 use Illuminate\Foundation\Testing\WithFaker;
+use OwenIt\Auditing\AuditingServiceProvider;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\RkLaravelServiceProvider;
 
@@ -47,6 +48,7 @@ class UnitTestCase extends \Orchestra\Testbench\TestCase
             \Spatie\Tags\TagsServiceProvider::class,
             \geekcom\ValidatorDocs\ValidatorProvider::class,
             \Sentry\Laravel\ServiceProvider::class,
+            AuditingServiceProvider::class,
         ];
     }
 

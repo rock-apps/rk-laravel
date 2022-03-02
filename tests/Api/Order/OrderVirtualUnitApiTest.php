@@ -49,11 +49,11 @@ class OrderVirtualUnitApiTest extends RequestTestCase
         ]);
         $user2 = factory(User::class)->state(Constants::ROLE_USER)->create(); /* User2 não pode ver as orders de outros users */
 
-        $this->callIndexByUri($user2, 200, '/v1/orders-virtual-unit', null, 0, true);
+        $this->callIndexByUri($user2, 200, '/v1/orders-virtual-unit', null, 0, 0);
         $this->callIndexByUri($user2, 404, '/v1/orders-virtual-unit/' . $order->id, null, 0);
 
-        $this->callIndexByUri($order->user, 200, '/v1/orders-virtual-unit', null, 1, true);
-        $this->callIndexByUri($order->user, 200, '/v1/orders-virtual-unit/' . $order->id, null, null, true);
+        $this->callIndexByUri($order->user, 200, '/v1/orders-virtual-unit', null, 1, 0);
+        $this->callIndexByUri($order->user, 200, '/v1/orders-virtual-unit/' . $order->id, null, null, 0);
 
     }
 
@@ -76,8 +76,8 @@ class OrderVirtualUnitApiTest extends RequestTestCase
         ]);
         $admin = $this->user_admin;
 
-        $this->callIndexByUri($admin, 200, '/v1/orders-virtual-unit', null, 2, true);
-        $this->callIndexByUri($admin, 200, '/v1/orders-virtual-unit/' . $order->id, null, null, true);
+        $this->callIndexByUri($admin, 200, '/v1/orders-virtual-unit', null, 2, 0);
+        $this->callIndexByUri($admin, 200, '/v1/orders-virtual-unit/' . $order->id, null, null, 0);
 
         $this->callIndexByUri($admin, 200, '/v1/orders-virtual-unit', ['user_id' => $order->user_id], 1);
         $this->callIndexByUri($admin, 200, '/v1/orders-virtual-unit', ['user_id' => $user2->id], 1);
@@ -107,7 +107,7 @@ class OrderVirtualUnitApiTest extends RequestTestCase
             "product_id" => $product->id,
             "user_id" => $user->id,
             "quantity" => 1
-        ], true)->decodeResponseJson()['data'];
+        ], 0)->decodeResponseJson()['data'];
 
         $order = OrderVirtualUnit::findOrFail($order['id']);
 
@@ -138,7 +138,7 @@ class OrderVirtualUnitApiTest extends RequestTestCase
             "product_id" => $product->id,
             "user_id" => $this->user->id,
             "quantity" => 1
-        ], true)->decodeResponseJson()['data'];
+        ], 0)->decodeResponseJson()['data'];
 
         $order = OrderVirtualUnit::findOrFail($order['id']);
 

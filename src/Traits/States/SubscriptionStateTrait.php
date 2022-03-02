@@ -58,7 +58,13 @@ trait SubscriptionStateTrait
                 'to' => Subscription::STATUS_CANCELED,
             ],
             Subscription::STATUS_PAID => [
-                'from' => [Subscription::STATUS_NOT_STARTED, Subscription::STATUS_TRIALING, Subscription::STATUS_PENDING_PAYMENT, Subscription::STATUS_UNPAID],
+                'from' => [
+                    Subscription::STATUS_ENDED,
+                    Subscription::STATUS_NOT_STARTED,
+                    Subscription::STATUS_TRIALING,
+                    Subscription::STATUS_PENDING_PAYMENT,
+                    Subscription::STATUS_UNPAID
+                ],
                 'to' => Subscription::STATUS_PAID,
             ],
             Subscription::STATUS_ACTIVE_MANUAL => [
@@ -219,6 +225,7 @@ trait SubscriptionStateTrait
     public function PAID()
     {
         $this->renewed_at = now();
+        $this->expired_at = null;
     }
 
     public function CANCELED()
@@ -235,7 +242,7 @@ trait SubscriptionStateTrait
     public function ENDED()
     {
         $this->expired_at = now();
-        $this->current_period_end = now();
+        if(!$this->current_period_end) $this->current_period_end = now();
     }
 
 }

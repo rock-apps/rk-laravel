@@ -160,7 +160,10 @@ class VoucherControllerTest extends RequestTestCase
             'model_type' => Product::class,
             'model_id' => $product->id,
         ])->assertJsonFragment([
-            'message' => 'Este código já está sendo utilizado'
+            'code' => 'AAAA-1234',
+            'max_redeem_qty' => 10,
+            'model_type' => Product::class,
+            'model_id' => $product->id,
         ]);
     }
 

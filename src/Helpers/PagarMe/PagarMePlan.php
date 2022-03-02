@@ -14,6 +14,8 @@ class PagarMePlan
      */
     public static function save(Plan $plan)
     {
+        PagarMe::checkMarketplaceMode();
+
         try {
             if ($plan->pgm_plan_id) {
                 $data = [

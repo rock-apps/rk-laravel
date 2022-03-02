@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
@@ -94,6 +95,7 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'color_front',
         'color_back',
         'icon',
+        'icon_family',
         'active',
         'index',
         'model_type',
@@ -114,6 +116,7 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'color_front' => 'nullable|string',
         'color_back' => 'nullable|string',
         'icon' => 'nullable|string',
+        'icon_family' => 'nullable|string',
         'active' => 'required|boolean',
         'index' => 'nullable|numeric',
         'model_type' => 'required|string',
@@ -135,6 +138,18 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 throw new ResourceException('O tipo de modelo da categoria pai é diferente do tipo de modelo solecionado');
             }
         }
+
+        $id = $this->id;
+        $redundant_cat = self::query()
+            ->where('name', $this->name)
+            ->where('model_type', $this->model_type)
+            ->when($this->id, function (Builder $q) use ($id) {
+                return $q->where('id', '<>', $id);
+            })
+            ->first();
+
+        if ($redundant_cat) throw new ResourceException('Já existe uma categoria com este nome para este objeto');
+
 
         // Verifica se a caregotia atual é filha em uma das sua categorias filha.
         // Garante o erro de recursividade

@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Api;
 
+use Dingo\Api\Http\Request;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -17,6 +18,9 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Services\AuditService;
+use Rockapps\RkLaravel\Services\CheckObjectPermissionService;
+use Rockapps\RkLaravel\Transformers\AuditTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 use Tymon\JWTAuth\Exceptions\JWTException;
@@ -79,19 +83,66 @@ class ControllerBase extends BaseController
      * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
      * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      */
-    public function addMedias(ModelBase $object, $media_uploads = [])
+    public function addMedias($object, $media_uploads = [])
     {
         $media_obj = [];
         if (!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
 
         if (!$media_uploads || !is_array($media_uploads)) return $media_obj;
 
+        $images = [];
         foreach ($media_uploads as $media_upload) {
-            $obj = Image::storeMediable($media_upload, $object);
-            if ($obj) $media_obj[] = $obj;
+            if (is_array($media_upload)) {
+                $item = collect($media_upload);
+                $new_image = Image::storeMediable(
+                    $item->get('base64'),
+                    $object,
+                    $item->get('collection','default'),
+                    $item->get('extension'),
+                    $item->get('name'),
+                    $item->get('width'),
+                    $item->get('height'),
+                    $item->get('sharpen')
+                );
+            } else {
+                $new_image = Image::storeMediable($media_upload, $object);
+            }
+            if ($new_image) $images[] = $new_image;
         }
 
-        return $media_obj;
+        return $images;
+    }
+
+    /**
+     * @param ModelBase|HasMediaTrait|HasMedia $object
+     * @param array $medias_collection_upload
+     * @return array|null
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     */
+    public function addMediasCollection($object, $medias_collection_upload)
+    {
+        if (!$medias_collection_upload) return null;
+        if (!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
+
+        $images = [];
+        foreach ($medias_collection_upload as $item) {
+            $item = collect($item);
+            $images[] = Image::storeMediable(
+                $item->get('base64'),
+                $object,
+                $item->get('collection'),
+                $item->get('extension'),
+                $item->get('name'),
+                $item->get('width'),
+                $item->get('height'),
+                $item->get('sharpen')
+            );
+        }
+        return $images;
     }
 
     /**
@@ -141,6 +192,7 @@ class ControllerBase extends BaseController
         return null;
     }
 
+
     protected function successDelete($data = '', $code = 200)
     {
         if (!$data) {
@@ -157,6 +209,113 @@ class ControllerBase extends BaseController
     protected function successResponseOk()
     {
         return response()->json(['status' => 'ok'], 200);
+    }
+
+    protected function showOne(Model $model, $code = 200, $transformer = null, $cache_tags = null, $cache_key = null)
+    {
+        if ($cache_key) {
+            $cached = \Cache::tags($cache_tags)->get($cache_key);
+            if ($cached) {
+                return $this->successResponse($cached, $code);
+            }
+        }
+
+        $model = $this->transformData($model, $transformer);
+
+        if ($cache_key) {
+            \Cache::tags($cache_tags)->put($cache_key, $model, config('rk-laravel.cache.parameters.ttl', 60));
+        }
+
+        return $this->successResponse($model, $code);
+    }
+
+    protected function transformData($data, $transformer = null)
+    {
+        if (!$transformer) {
+
+            if ($data instanceof Collection) {
+                if (!$data->count()) return ['data' => []];
+                $elements = explode('\\', get_class($data->first()));
+            } else if ($data instanceof LengthAwarePaginator) {
+                /** @var @data LengthAwarePaginator */
+                if (!$data->count()) return ['data' => []];
+                $elements = explode('\\', get_class($data->first()));
+            } else {
+                $elements = explode('\\', get_class($data));
+            }
+
+            if ($elements[0] === 'Rockapps') {
+                $transformer = '\\Rockapps\\RkLaravel\\Transformers\\' . $elements[3] . 'Transformer';
+            } else if ($elements[1] === 'Models') {
+                $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
+            } else {
+                if (!is_object($data->first())) {
+                    throw new ResourceException('Página inválida');
+                }
+                $elements = explode('\\', get_class($data->first()));
+                $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
+            }
+        }
+        $transformation = fractal($data, new $transformer);
+        return $this->processMeta($transformation->toArray());
+    }
+
+    private function processMeta($data)
+    {
+        if (!array_key_exists('meta', $data)) $data['meta'] = [];
+        if (!array_key_exists('messages', $data['meta'])) $data['meta']['messages'] = [];
+
+        try {
+            $data['meta']['messages'] = app('meta-bag')->toArray();
+            app('meta-bag')->clear();
+        } catch (\Exception $e) {
+            dump($e);
+        }
+
+        return $data;
+    }
+
+    private function message($message, $code)
+    {
+        return response()->json(['message' => $message], $code);
+    }
+
+    private function trackAudit(Request $request)
+    {
+        $only_values = $request->get('only_values');
+        $field = $request->get('field');
+        $object = $request->get('auditable_type')::findOrFail($request->get('auditable_id'));
+
+        $this->checkObjectPermission($object);
+        $data = AuditService::filterByAttribute($object, $field, $only_values);
+
+        if ($only_values) {
+            return $this->showData(collect($data));
+        }
+
+        return $this->showAll($data, 200, AuditTransformer::class);
+    }
+
+    /**
+     * @param ModelBase $object
+     * @param string $action
+     * @param bool $throw_exception
+     * @return mixed
+     */
+    private function checkObjectPermission($object, $action = CheckObjectPermissionService::ACTION_READ, $throw_exception = true)
+    {
+        /** @var CheckObjectPermissionService $service */
+        $service = config('rk-laravel.permission.object.service', CheckObjectPermissionService::class);
+
+        // Dispara exception on failure
+        return $service::run(\Auth::getUser(), $object, $action, $throw_exception);
+    }
+
+    protected function showData(Collection $data, $code = 200)
+    {
+        $data = ['data' => $data];
+        $data = $this->processMeta($data);
+        return $this->successResponse($data, $code);
     }
 
     /**
@@ -181,6 +340,7 @@ class ControllerBase extends BaseController
             return $this->successResponse(['data' => $collection], $code);
         }
         $collection = $this->paginate($collection);
+
         $collection = $this->transformData($collection, $transformer);
 
         if ($cache_key) {
@@ -221,64 +381,5 @@ class ControllerBase extends BaseController
         $paginated->appends(request()->all());
 
         return $paginated;
-    }
-
-    protected function transformData($data, $transformer = null)
-    {
-        if (!$transformer) {
-
-            if ($data instanceof Collection) {
-                if (!$data->count()) return ['data' => []];
-                $elements = explode('\\', get_class($data->first()));
-            } else if ($data instanceof LengthAwarePaginator) {
-                /** @var @data LengthAwarePaginator */
-                if (!$data->count()) return ['data' => []];
-                $elements = explode('\\', get_class($data->first()));
-            } else {
-                $elements = explode('\\', get_class($data));
-            }
-
-            if ($elements[0] === 'Rockapps') {
-                $transformer = '\\Rockapps\\RkLaravel\\Transformers\\' . $elements[3] . 'Transformer';
-            } else if ($elements[1] === 'Models') {
-                $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
-            } else {
-                if (!is_object($data->first())) {
-                    throw new ResourceException('Página inválida');
-                }
-                $elements = explode('\\', get_class($data->first()));
-                $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
-            }
-        }
-        $transformation = fractal($data, new $transformer);
-        return $transformation->toArray();
-    }
-
-    protected function showData(Collection $data, $code = 200)
-    {
-        return $this->successResponse(['data' => $data], $code);
-    }
-
-    protected function showOne(Model $model, $code = 200, $transformer = null, $cache_tags = null, $cache_key = null)
-    {
-        if ($cache_key) {
-            $cached = \Cache::tags($cache_tags)->get($cache_key);
-            if ($cached) {
-                return $this->successResponse($cached, $code);
-            }
-        }
-
-        $model = $this->transformData($model, $transformer);
-
-        if ($cache_key) {
-            \Cache::tags($cache_tags)->put($cache_key, $model, config('rk-laravel.cache.parameters.ttl', 60));
-        }
-
-        return $this->successResponse($model, $code);
-    }
-
-    private function message($message, $code)
-    {
-        return response()->json(['message' => $message], $code);
     }
 }

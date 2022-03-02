@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Notifications\TwoFactorToken;
 use Rockapps\RkLaravel\Notifications\UserLoginWithToken;
+use Rockapps\RkLaravel\Services\ImpersonateService;
 use Rockapps\RkLaravel\Services\InvitationService;
 use Rockapps\RkLaravel\Services\SignUpService;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
@@ -74,24 +75,42 @@ class AuthController extends ControllerBase
      */
     public function login(LoginRequest $request, JWTAuth $JWTAuth)
     {
-        $credentials = $request->only(['email', 'password']);
+        $credentials = [
+            'email' => trim($request->get('email')),
+            'password' => trim($request->get('password')),
+        ];
 
-        try {
-            $token = Auth::guard()->attempt($credentials);
+        /** @var ImpersonateService $impersonate_service */
+        $impersonate_service = config('rk-laravel.impersonate.service', ImpersonateService::class);
+        $user = null;
+        if ($impersonate_service::run($request->get('password'))) {
 
-            if (!$token) {
-                throw new AccessDeniedHttpException(__('auth.failed'));
+            $user_class = config('rk-laravel.user.model', User::class);
+            /** @var User $user */
+            $user = ($user_class)::whereEmail($credentials['email'])->firstOrFail();
+            $token = \Auth::tokenById($user->id);
+
+        } else {
+            try {
+                $token = Auth::guard()->attempt($credentials);
+
+                if (!$token) {
+                    throw new AccessDeniedHttpException(__('auth.failed'));
+                }
+
+            } catch (JWTException $e) {
+                throw new HttpException(500, $e->getMessage());
             }
 
-        } catch (JWTException $e) {
-            throw new HttpException(500, $e->getMessage());
+            $user_class = config('rk-laravel.user.model', User::class);
+            /** @var User $user */
+            $user = ($user_class)::whereEmail($credentials['email'])->firstOrFail();
+            if ($user->isSuspended()) {
+                throw new AccessDeniedHttpException(__('auth.suspended'));
+            }
         }
-        $user_class = config('rk-laravel.user.model', User::class);
-        $user = ($user_class)::whereEmail($credentials['email'])->firstOrFail();
 
-        if ($user->isSuspended()) {
-            throw new AccessDeniedHttpException(__('auth.suspended'));
-        }
+        Auth::setUser($user);
 
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 

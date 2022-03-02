@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="038fd4a3-a133-450d-b512-2687e49ac5e6" name="Hipermoda Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\hipermoda-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
+      <webServer id="1b3be713-651d-43fd-9e6c-35b591193e7a" name="Satelite Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\satelite-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
+      <webServer id="a32e7087-8cb1-43eb-b9ec-727b54da9e6a" name="Voiceguru Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\guuruu-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
+      <webServer id="603870db-5f15-41a9-8ede-2ca9320ec3e8" name="Arena Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\arena-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
+      <webServer id="8579d681-818c-43f0-86db-2c1ce335f918" name="Rodadas Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\rdn-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
+      <webServer id="1dbf7835-1945-43bd-ae6c-23d0ea852529" name="RDN Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\rdn-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
+      <webServer id="aa1e2a04-f62c-4fd8-81c9-91c3e5ea8cf7" name="Vizinhança Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\vizinhanca-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
+      <webServer id="30eab2aa-e235-4d49-8d23-1df1f596b089" name="Xtratus Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\xtratus-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
+      <webServer id="87cf946e-31ba-4885-bd6a-1843db2c9801" name="GWL Local" url="http://localhost">
+        <fileTransfer mountedRoot="C:\webserver\gwl-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
+      </webServer>
+    </option>
+  </component>
+</project>

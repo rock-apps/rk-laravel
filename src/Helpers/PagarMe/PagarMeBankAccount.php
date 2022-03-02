@@ -27,6 +27,8 @@ class PagarMeBankAccount
      */
     public static function create($has_bankable, $bank_code, $agencia, $agencia_dv, $conta, $conta_dv, $document_number, $legal_name, $type)
     {
+        PagarMe::checkMarketplaceMode();
+
         if (!$bank_code) throw new ResourceException('Preencha o código do banco');
         if (!$agencia) throw new ResourceException('Preencha a agência');
         if (!$conta) throw new ResourceException('Preencha a conta');
@@ -42,12 +44,12 @@ class PagarMeBankAccount
             'agencia' => $agencia,
             'conta' => $conta,
             'document_number' => $document_number,
-            'legal_name' => Str::limit($legal_name,30,''),
+            'legal_name' => Str::limit($legal_name, 30, ''),
             'type' => $type,
         ];
 
-        !is_null($agencia_dv) ? $data['agencia_dv'] = (int) $agencia_dv : null;
-        !is_null($conta_dv) ? $data['conta_dv'] = (int) $conta_dv : null;
+        !is_null($agencia_dv) ? $data['agencia_dv'] = (int)$agencia_dv : null;
+        !is_null($conta_dv) ? $data['conta_dv'] = (int)$conta_dv : null;
 
         $bank = false;
         try {

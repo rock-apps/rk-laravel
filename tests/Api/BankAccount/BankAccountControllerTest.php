@@ -31,6 +31,20 @@ class BankAccountControllerTest extends RequestTestCase
 
     }
 
+    public function testGetBankList()
+    {
+        $this->callIndexByUri($this->user,200, 'v1/bank-accounts/list', null,257,0);
+
+        $json = $this->callIndexByUri($this->user, 200, 'v1/bank-accounts/list', [
+            'label' => 'Bradesco',
+            'page' => 1,
+            'per_page' => 2
+        ],4,0)
+            ->decodeResponseJson();
+
+        $this->assertCount(4, $json['data']);
+    }
+
     public function testGetBankAccounts()
     {
         /** @var BankAccount $bank */
@@ -80,7 +94,7 @@ class BankAccountControllerTest extends RequestTestCase
         $this->assertCount(2, $json['data']);
     }
 
-    public function testGetAddressesByAdmin()
+    public function testGetBankAccountsByAdmin()
     {
         $admin = factory(User::class)->state(Constants::ROLE_ADMIN)->create();
         $this->user_2 = factory(User::class)->create();
@@ -119,13 +133,14 @@ class BankAccountControllerTest extends RequestTestCase
             'conta_dv' => 1,
             'document_number' => Gerador::CPF(),
             'legal_name' => $this->faker->name,
+            'gateway' => BankAccount::GATEWAY_MANUAL,
             'type' => $this->faker->randomElement([
                 BankAccount::TYPE_CONTA_CORRENTE,
                 BankAccount::TYPE_CONTA_POUPANCA,
                 BankAccount::TYPE_CONTA_CORRENTE_CONJUNTA,
                 BankAccount::TYPE_CONTA_POUPANCA_CONJUNTA
             ]),
-        ])
+        ],0)
             ->assertJsonFragment([
                 'bank_code' => 237,
                 'agencia' => 1234,
@@ -159,6 +174,40 @@ class BankAccountControllerTest extends RequestTestCase
             'pix_key' => '21987654321',
             'type' => \Rockapps\RkLaravel\Models\BankAccount::TYPE_PIX,
             'gateway' => \Rockapps\RkLaravel\Models\BankAccount::GATEWAY_MANUAL,
+        ]);
+    }
+
+    public function testCreateBankAccountPagarMe()
+    {
+        $code = 237; // Bradesco
+        $json = $this->callStoreByUri($this->user, 201, 'v1/bank-accounts', [
+            'bank_code' => $code,
+            'agencia' => 1234,
+            'agencia_dv' => 1,
+            'conta' => 1234,
+            'conta_dv' => 1,
+            'document_number' => Gerador::CPF(),
+            'legal_name' => $this->faker->name,
+            'type' => BankAccount::TYPE_CONTA_CORRENTE,
+            'gateway' => BankAccount::GATEWAY_PGM,
+        ])
+            ->assertJsonFragment([
+                'bank_code' => 237,
+                'agencia' => 1234,
+                'bank' => [
+                    'value' => 237,
+                    'label' => 'Banco Bradesco S.A.',
+                    'label_short' => 'BCO BRADESCO S.A.'
+                ]
+            ])->decodeResponseJson()['data'];
+
+        $bank = BankAccount::findOrFail($json['id']);
+
+        $this->assertNotNull($bank->pgm_bank_id);
+
+        $this->assertDatabaseHas('bank_accounts', [
+            'bank_code' => $code,
+            'agencia' => 1234,
         ]);
     }
 

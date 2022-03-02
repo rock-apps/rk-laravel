@@ -42,6 +42,8 @@ class PaymentTransformer extends TransformerAbstract
             '_next_states' => $payment->getNextStates(),
             'credit_card' => $payment->creditCard ? $payment->creditCard->transform(CreditCardTransformer::class) : null,
             'product' => $payment->product ? $payment->product->transform(ProductSingleTransformer::class) : null,
+            'company' => $payment->company ? $payment->company->transform(CompanySingleTransformer::class) : null,
+            'company_id' => $payment->company_id,
             'product_id' => $payment->product_id,
             'paid_at' => (string)$payment->paid_at,
             'created_at' => (string)$payment->created_at,
@@ -50,11 +52,11 @@ class PaymentTransformer extends TransformerAbstract
         ];
 
         $user = Auth::getUser();
-        if($user && $user->hasRole('admin')) {
+        if ($user && $user->hasRole('admin')) {
             $return['comments_operator'] = $payment->comments_operator;
         }
 
-        if($payment->payer) {
+        if ($payment->payer) {
             $return['payer'] = [
                 'name' => $payment->payer->name,
                 'id' => $payment->payer->id,

@@ -6,8 +6,8 @@ use Auth;
 use Dingo\Api\Http\Request;
 use Exception;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\User;
@@ -58,12 +58,13 @@ class UserLoggedController extends ControllerBase
      *
      * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
      * @queryParam registration_id required Registration id of the user device.
+     * @bodyParam platform
+     * @param Request $request
      * @param $registration_id
      * @return JsonResponse
-     * @throws Throwable
      * @authenticated
      */
-    public function addDevice($registration_id)
+    public function addDevice(Request $request, $registration_id)
     {
         /** @var User $user */
         $user = Auth::getUser();
@@ -75,11 +76,21 @@ class UserLoggedController extends ControllerBase
             $device->save();
             $device->restore();
         } else {
-            UserDevice::create([
+            $device = UserDevice::create([
                 'user_id' => $user->id,
-                'registration_id' => $registration_id
+                'registration_id' => $registration_id,
             ]);
         }
+        $device->update([
+            'provider' => $request->get('provider'),
+            'os' => $request->get('os'),
+            'brand' => $request->get('brand'),
+            'manufacturer' => $request->get('manufacturer'),
+            'model' => $request->get('model'),
+            'release' => $request->get('release'),
+            'version' => $request->get('version'),
+            'is_admin' => $user->hasRole(Constants::ROLE_ADMIN),
+        ]);
 
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
@@ -190,7 +201,7 @@ class UserLoggedController extends ControllerBase
     {
         /** @var User $user */
         $user = Auth::getUser();
-        if($user->verified) {
+        if ($user->verified) {
             throw new ResourceException('Seu cadastro já está validado!');
         }
 

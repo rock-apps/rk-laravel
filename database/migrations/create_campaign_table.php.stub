@@ -1,0 +1,88 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class CreateCampaignTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        \Schema::create('campaigns', function (Blueprint $table) {
+            $table->increments('id');
+            $table->boolean('active')->default(true);
+            $table->string('name');
+            $table->string('url')->nullable();
+            $table->string('comments_operator')->nullable();
+
+            $table->integer('company_id')->unsigned()->index()->nullable();
+            $table->foreign('company_id')->references('id')->on('companies');
+
+            $table->integer('priority')->default(100);
+
+            $table->dateTime('start_at')->nullable();
+            $table->dateTime('end_at')->nullable();
+            $table->integer('max_views')->nullable();
+            $table->integer('max_clicks')->nullable();
+            $table->integer('actual_views')->nullable();
+            $table->integer('actual_clicks')->nullable();
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        \Schema::create('campaign_elements', function (Blueprint $table) {
+            $table->increments('id');
+
+            $table->integer('campaign_id')->unsigned()->index();
+            $table->foreign('campaign_id')->references('id')->on('campaigns');
+
+            $table->morphs('element');
+
+            $table->integer('priority')->default(100);
+
+            $table->boolean('active')->default(true);
+
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        \Schema::create('campaign_hits', function (Blueprint $table) {
+            $table->increments('id');
+
+            $table->integer('user_id')->unsigned()->index()->nullable();
+            $table->foreign('user_id')->references('id')->on('users');
+
+            $table->string('method');
+            $table->string('ip');
+            $table->string('agent');
+
+            $table->integer('campaign_id')->unsigned()->index();
+            $table->foreign('campaign_id')->references('id')->on('campaigns');
+
+            $table->morphs('element');
+
+            $table->integer('campaign_element_id')->unsigned()->index();
+            $table->foreign('campaign_element_id')->references('id')->on('campaign_elements');
+
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        \Schema::table('campaigns', function (Blueprint $table) {
+            //
+        });
+    }
+}

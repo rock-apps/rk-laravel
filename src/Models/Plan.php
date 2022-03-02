@@ -4,9 +4,9 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
 use Rockapps\RkLaravel\ModelFilters\PlanFilter;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Transformers\PlanTransformer;
 
 /**
@@ -129,13 +129,12 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
     use Filterable, SoftDeletes, Auditable;
 
-    public $transformer = PlanTransformer::class;
+    const GATEWAY_MANUAL = 'MANUAL';
 
     // Disable Laravel's mass assignment protection
-    const GATEWAY_MANUAL = 'MANUAL';
     const GATEWAY_PAGARME = 'PAGARME';
     const GATEWAY_IAP = 'IAP';
-
+    public $transformer = PlanTransformer::class;
     protected $guarded = [];
     protected $casts = [
         'value' => 'float',
@@ -232,6 +231,14 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 }
             }
         });
+    }
+
+    public function validate(array $rules = array())
+    {
+        if ($this->active_android) $rules['google_product_id'] = ['required', 'string', 'min:3'];
+        if ($this->active_ios) $rules['apple_product_id'] = ['required', 'string', 'min:3'];
+
+        return parent::validate($rules);
     }
 
     public function subscriptions()

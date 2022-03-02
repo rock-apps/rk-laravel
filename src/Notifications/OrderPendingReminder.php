@@ -52,7 +52,7 @@ class OrderPendingReminder extends Notification
      */
     public function toExpo($notifiable)
     {
-        $title = "Olá! Você tem um pedido no Aplicativo Vizinhança aguardando para ser aprovado.";
+        $title = "Olá! Você tem um pedido no Aplicativo RockApps aguardando para ser aprovado.";
         $body = "Para ver, acesse o Aplicativo, Pedidos, e na aba de Pendente, abrir o pedido e aprovar ou recusar.";
         return (new ExpoPushMessage())
             ->setTitle($title)

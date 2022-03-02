@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Helpers\Iap;
 
+use Imdhemy\Purchases\Facades\Subscription as IAPSubscription;
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
@@ -75,13 +76,11 @@ class IosSubscription
      * @return bool|Subscription
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \Illuminate\Container\EntryNotFoundException
+     * @throws \Imdhemy\AppStore\Exceptions\InvalidReceiptException
      * @throws \SM\SMException
-     * @noinspection PhpUndefinedClassInspection
      */
     public static function create($iap_receipt_id_b64_data, $payer, $subscriber, $apple_transaction_id)
     {
-        \DB::beginTransaction();
-
         $validator = self::initApi();
 
         try {
@@ -90,54 +89,55 @@ class IosSubscription
             throw new \Rockapps\RkLaravel\Exceptions\ResourceException('Erro ao confirmar dados na Apple. ' . $e->getMessage());
         }
 
-        if (!$response->isValid()) {
+        if (!$response->isValid())
             throw new \Rockapps\RkLaravel\Exceptions\ResourceException("O código do recibo IAP iOS não é válido. Código " . $response->getResultCode() . ".");
+
+
+        $receiptResponse = IAPSubscription::appStore()->receiptData($iap_receipt_id_b64_data)->verifyRenewable();
+
+        $originalTransactionId = $receiptResponse->getReceipt()->getInApp()[0]->getOriginalTransactionId();
+        $apple_product_id = $receiptResponse->getReceipt()->getInApp()[0]->getProductId();
+
+        $date_expiration = $receiptResponse->getLatestReceiptInfo()[0]->getExpiresDate()->getCarbon();
+        $date_purchase = $receiptResponse->getLatestReceiptInfo()[0]->getOriginalPurchaseDate()->getCarbon();
+
+        /** @var Plan $plan */
+        $plan = Plan::filter()->whereAppleProductId($apple_product_id)->first();
+        if (!$plan)
+            throw new ResourceException("Erro ao assinar IAP iOS. O plano {$apple_product_id} não está cadastrado no backend");
+
+        \DB::beginTransaction();
+
+        /** @var Subscription $subscription */
+        $class = config('rk-laravel.subscription.model', Subscription::class);
+        $subscription = $class::query()->where('apple_transaction_id', $originalTransactionId)->first();
+
+        $new = false;
+        if (!$subscription) {
+            $subscription = new $class();
+            $new = true;
         }
 
-        $subscription = false;
-        foreach ($response->getPurchases() as $purchase) {
-
-            /** @var Plan $plan */
-            $plan = Plan::filter()->whereAppleProductId($purchase->getProductId())->first();
-            $subscription = Subscription::where('apple_transaction_id', $purchase->getTransactionId())->first();
-            if ($plan && !$subscription && $purchase->getExpiresDate()) {
-                /** @var Subscription $subscription */
-                $class = config('rk-laravel.subscription.model', Subscription::class);
-                $subscription = new $class();
-                $subscription->plan_id = $plan->id;
-                $subscription->payment_method = Subscription::PAYMENT_METHOD_IAP;
-                $subscription->iap_receipt_id = $iap_receipt_id_b64_data;
-                $subscription->apple_transaction_id = $purchase->getTransactionId();
-                $subscription->mode = Subscription::MODE_RECURRENT;
-                $subscription->gateway = Subscription::GATEWAY_APPLE;
-                $subscription->payer_type = get_class($payer);
-                $subscription->payer_id = $payer->id;
-                $subscription->subscriber_type = get_class($subscriber);
-                $subscription->subscriber_id = $subscriber->id;
-                $subscription->current_period_start = $purchase->getPurchaseDate()->subHours(3)->format('Y-m-d H:i:s');
-                $subscription->current_period_end = $purchase->getExpiresDate()->subHours(3)->format('Y-m-d H:i:s');
-                $subscription->save();
-                $subscription->apply(Subscription::STATUS_PAID);
-                $subscription->save();
-            }
-
+        $subscription->plan_id = $plan->id;
+        $subscription->payment_method = Subscription::PAYMENT_METHOD_IAP;
+        $subscription->iap_receipt_id = $iap_receipt_id_b64_data;
+        $subscription->apple_transaction_id = $originalTransactionId;
+        $subscription->mode = Subscription::MODE_RECURRENT;
+        $subscription->gateway = Subscription::GATEWAY_APPLE;
+        $subscription->payer_type = get_class($payer);
+        $subscription->payer_id = $payer->id;
+        $subscription->subscriber_type = get_class($subscriber);
+        $subscription->subscriber_id = $subscriber->id;
+        $subscription->current_period_start = $date_purchase->format('Y-m-d H:i:s');
+        $subscription->current_period_end = $date_expiration->format('Y-m-d H:i:s');
+        $subscription->save();
+        if ($new) {
+            $subscription->apply(Subscription::STATUS_PAID);
+            $subscription->save();
         }
-
         \DB::commit();
 
-        /**
-         * Algumas assinaturas não vem no iap_receipt id
-         * então é melhor não realizar essa busca final
-         *
-         */
-        $new_subscription = Subscription::whereAppleTransactionId($apple_transaction_id)->first();
-        if ($new_subscription) {
-            return $new_subscription;
-//            throw new ResourceException('Ocorreu um erro ao processar sua assinatura com a Apple');
-        }else if($subscription){
-            return $subscription;
-        }
+        return $subscription;
 
-        return true;
     }
 }

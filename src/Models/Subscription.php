@@ -120,6 +120,20 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const GATEWAY_GOOGLE = 'GOOGLE';
     const GATEWAY_MANUAL = 'MANUAL';
     const GATEWAY_BALANCE = 'BALANCE';
+    const GATEWAYS = [
+        self::GATEWAY_PAGARME,
+        self::GATEWAY_APPLE,
+        self::GATEWAY_GOOGLE,
+        self::GATEWAY_MANUAL,
+        self::GATEWAY_BALANCE,
+    ];
+    const GATEWAY_NAME = [
+        self::GATEWAY_PAGARME => 'Pagar.Me',
+        self::GATEWAY_APPLE => 'Apple',
+        self::GATEWAY_GOOGLE => 'Google',
+        self::GATEWAY_MANUAL => 'Manual',
+        self::GATEWAY_BALANCE => 'Saldo',
+    ];
 
     const PAYMENT_METHOD_CREDIT_CARD = 'CREDIT_CARD';
     const PAYMENT_METHOD_PIX = 'PIX';
@@ -128,6 +142,24 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const PAYMENT_METHOD_BALANCE = 'BALANCE'; // reutilização de pontos ou saldo acumulado
     const PAYMENT_METHOD_IAP = 'IAP';
     const PAYMENT_METHOD_BANK_TRANSFER = 'BANK_TRANSFER';
+    const PAYMENT_METHODS = [
+        self::PAYMENT_METHOD_CREDIT_CARD,
+        self::PAYMENT_METHOD_PIX,
+        self::PAYMENT_METHOD_BOLETO,
+        self::PAYMENT_METHOD_FREE,
+        self::PAYMENT_METHOD_BALANCE,
+        self::PAYMENT_METHOD_IAP,
+        self::PAYMENT_METHOD_BANK_TRANSFER,
+    ];
+    const PAYMENT_METHOD_NAME = [
+        self::PAYMENT_METHOD_CREDIT_CARD => 'Cartão de Crédito',
+        self::PAYMENT_METHOD_PIX => 'PIX',
+        self::PAYMENT_METHOD_BOLETO => 'Boleto',
+        self::PAYMENT_METHOD_FREE => 'Gratuito',
+        self::PAYMENT_METHOD_BALANCE => 'Saldo',
+        self::PAYMENT_METHOD_IAP => 'IAP',
+        self::PAYMENT_METHOD_BANK_TRANSFER => 'Transferência Bancária',
+    ];
 
     const STATUS_NOT_STARTED = 'NOT_STARTED';
     const STATUS_ACTIVE_MANUAL = 'ACTIVE_MANUAL';
@@ -137,10 +169,25 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     const STATUS_UNPAID = 'UNPAID';
     const STATUS_CANCELED = 'CANCELED';
     const STATUS_ENDED = 'ENDED';
+    const STATUS_NAME = [
+        self::STATUS_NOT_STARTED => 'Não Iniciado',
+        self::STATUS_ACTIVE_MANUAL => 'Ativado Manualmente',
+        self::STATUS_TRIALING => 'Trial',
+        self::STATUS_PAID => 'Pago',
+        self::STATUS_PENDING_PAYMENT => 'Pagamento Pendente',
+        self::STATUS_UNPAID => 'Não Pago',
+        self::STATUS_CANCELED => 'Cancelado',
+        self::STATUS_ENDED => 'Finalizado',
+    ];
 
     const MODE_RECURRENT = 'RECURRENT';
     const MODE_SINGLE = 'SINGLE';
     const MODE_LIFETIME = 'LIFETIME';
+    const MODE_NAME = [
+        self::MODE_RECURRENT => 'Recorrente',
+        self::MODE_SINGLE => 'Único',
+        self::MODE_LIFETIME => 'Vitalício',
+    ];
 
     protected $transformer = SubscriptionTransformer::class;
 
@@ -211,6 +258,17 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     public static function boot()
     {
         parent::boot();
+        self::saving(function (Subscription $subscription) {
+            if ($subscription->isExpired() && $subscription->status === self::STATUS_PAID) {
+                $subscription->apply(self::STATUS_ENDED);
+            }
+        });
+        self::updating(function (Subscription $subscription) {
+            if (!$subscription->isExpired() && $subscription->isMobileGateway() && $subscription->status !== self::STATUS_PAID) {
+                # Quando a apple atualiza o assinatura
+                $subscription->apply(self::STATUS_PAID);
+            }
+        });
         self::saved(function (Subscription $subscription) {
             if (!$subscription->pgm_subscription_id && $subscription->gateway === self::GATEWAY_PAGARME) {
                 PagarMeSubscription::save($subscription);
@@ -226,6 +284,16 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             $event = config('rk-laravel.subscription.event_created', SubscriptionCreated::class);
             if ($event) event(new $event($subscription));
         });
+    }
+
+    public function isExpired()
+    {
+        return $this->current_period_end && $this->current_period_end->isPast();
+    }
+
+    public function isMobileGateway()
+    {
+        return in_array($this->gateway, [self::GATEWAY_APPLE, self::GATEWAY_GOOGLE]);
     }
 
     public function validate($rules = [])
@@ -393,11 +461,6 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             return true;
         }
         return false;
-    }
-
-    public function isExpired()
-    {
-        return $this->current_period_end && $this->current_period_end->isPast();
     }
 
     /**

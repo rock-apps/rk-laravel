@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankAccount;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Services\CheckObjectPermissionService;
 use Rockapps\RkLaravel\Transformers\BankAccountTransformer;
 
 /**
@@ -60,6 +61,13 @@ class BankAccountController extends ControllerBase
         }
 
         $gateway = $request->get('gateway', config('rk-laravel.bank_transfer.bank_account_default_gateway'));
+
+//        /** @var CheckObjectPermissionService $permission */
+//        $owner_type = $request->get('owner_type', $user_class);
+//        $owner_id = $request->get('owner_id', $user->id);
+//        $permission = config('rk-laravel.permission.object.service', CheckObjectPermissionService::class);
+//        $object = $owner_type::findOrFail($owner_id);
+//        $permission::run($user, $object, CheckObjectPermissionService::ACTION_WRITE);
 
         if ($gateway === BankAccount::GATEWAY_PGM) {
             $data = $request->all(['bank_code', 'agencia', 'agencia_dv', 'conta', 'conta_dv', 'document_number', 'legal_name', 'type', 'gateway']);
@@ -118,6 +126,8 @@ class BankAccountController extends ControllerBase
      * @return \Illuminate\Http\JsonResponse
      * @queryParam label string
      * @authenticated
+     * @throws \Illuminate\Validation\ValidationException
+     * @throws \Illuminate\Validation\ValidationException
      */
     public function indexBankList(Request $request)
     {

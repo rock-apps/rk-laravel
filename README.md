@@ -22,6 +22,28 @@ composer require rockapps/rk-laravel
 php artisan vendor:publish --provider="RockApps\RkLaravel\RkLaravelServiceProvider" --tag="migrations"
 ```
 
+
+## Nova Migration
+
+Criar a nova migration
+```bash
+php artisan make:migration create_campaign_table --table=campaigns
+```
+
+Renomear o arquivo e adicionar a extensão: `2021_09_02_162303_create_campaign_table.php` para `create_campaign_table.php.stub`.
+
+Adicionar no arquivo `MigrationTestTrait.php` as linhas 
+
+```php
+include_once __DIR__ . $prefix . '/database/migrations/create_campaign_table.php.stub';
+// e
+(new \CreateCampaignTable())->up();
+```
+
+Adicionar no arquivo `RkLaravelServiceProvider.php` no método `publishMigration()`, o nome da migration `create_campaign_table`.
+
+
+
 ### Testing
 
 ``` bash

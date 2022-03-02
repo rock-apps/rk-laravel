@@ -3,6 +3,9 @@
 namespace App\Http;
 
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use Rockapps\RkLaravel\Http\Middleware\LogRequest;
+use Rockapps\RkLaravel\Http\Middleware\LogRequestAfter;
+use Rockapps\RkLaravel\Http\Middleware\LogRequestBefore;
 
 class Kernel extends HttpKernel
 {
@@ -62,11 +65,15 @@ class Kernel extends HttpKernel
         'sentry' => \Rockapps\RkLaravel\Http\Middleware\SentryContext::class,
         'rk.auth' => \Rockapps\RkLaravel\Http\Middleware\Auth\Authenticate::class,
         'rk.refresh' => \Rockapps\RkLaravel\Http\Middleware\Auth\RefreshToken::class,
+        'rk.maintenance' => \Rockapps\RkLaravel\Http\Middleware\MaintenanceMode::class,
         'user.suspended' => \Rockapps\RkLaravel\Http\Middleware\UserSuspended::class,
+        'sentry.capture.request' => \Rockapps\RkLaravel\Http\Middleware\SentryCaptureRequest::class,
         'user.signup.token' => \Rockapps\RkLaravel\Http\Middleware\UserSuspended::class,
         'user.last.access' => \Rockapps\RkLaravel\Http\Middleware\UserLastAccessUpdate::class,
         'role' => \Rockapps\RkLaravel\Http\Middleware\Auth\Role::class,
         'permission' => \Rockapps\RkLaravel\Http\Middleware\Auth\Permission::class,
         'ability' => \Zizaco\Entrust\Middleware\EntrustAbility::class,
+        'log.request.before' => LogRequestBefore::class,
+        'log.request.after' => LogRequestAfter::class,
     ];
 }

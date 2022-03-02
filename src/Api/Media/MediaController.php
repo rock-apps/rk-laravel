@@ -11,7 +11,7 @@ use Spatie\MediaLibrary\Models\Media;
  * @resource Media
  * @group Medias
  *
- * Plan API Requests
+ * Media API Requests
  */
 class MediaController extends ControllerBase
 {

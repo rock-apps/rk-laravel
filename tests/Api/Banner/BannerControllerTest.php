@@ -52,7 +52,7 @@ class BannerControllerTest extends RequestTestCase
             'image_upload' => Constants::LOGO_RK_B64
         ];
 
-        $banner = $this->callStoreByUri($this->user_admin, 201, '/v1/banners', $data, true)->decodeResponseJson()['data'];
+        $banner = $this->callStoreByUri($this->user_admin, 201, '/v1/banners', $data, 0)->decodeResponseJson()['data'];
 
         $this->assertDatabaseHas('media', [
             'model_type' => Banner::class,
@@ -79,7 +79,7 @@ class BannerControllerTest extends RequestTestCase
             'title' => 'Novo nome',
             'active' => true,
             'image_upload' => Constants::LOGO_RK_B64
-        ], true)->assertJsonFragment([
+        ], 0)->assertJsonFragment([
             'id' => $banner->id,
             'object_type' => get_class($this->category),
             'object_id' => $this->category->id,

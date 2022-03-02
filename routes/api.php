@@ -14,9 +14,24 @@ $api = app(Router::class);
 
 $api->version('v1', function (Router $api) {
 
-    $api->group(['middleware' => ['sentry', 'user.suspended', 'user.last.access']], function (Router $api) {
+    $api->group(['middleware' => ['sentry', 'user.suspended', 'user.last.access', 'rk.maintenance', 'log.request.before', 'log.request.after']], function (Router $api) {
 
+        Api::fakerSupport($api);
         Api::auth($api);
+        Api::campaigns($api);
+        Api::terms($api);
+        Api::webhooks($api);
+        Api::validation($api);
+
+
+        $api->get('sample/test', \App\Api\Sample\SampleController::class . '@test');
+        $api->post('sample/test', \App\Api\Sample\SampleController::class . '@testPost');
+        $api->get('maintenance/off', \App\Api\Sample\SampleController::class . '@maintenanceOff');
+        $api->get('maintenance/on', \App\Api\Sample\SampleController::class . '@maintenanceOn');
+
+        $api->get('maintenance/force', function () {
+            return ['data' => 'ok'];
+        });
 
         $api->group(['middleware' => ['rk.auth']], function (Router $api) {
 
@@ -24,6 +39,7 @@ $api->version('v1', function (Router $api) {
             Api::bankAccounts($api);
             Api::bankTransfers($api);
             Api::banners($api);
+            Api::campaigns($api);
             Api::categories($api);
             Api::chats($api);
             Api::companies($api);
@@ -32,13 +48,16 @@ $api->version('v1', function (Router $api) {
             Api::creditCards($api);
             Api::ordersVirtualUnits($api);
             Api::payments($api);
+            Api::paymentMethods($api);
             Api::parameters($api);
             Api::permissions($api);
             Api::plans($api);
             Api::products($api);
             Api::roles($api);
             Api::search($api);
+            Api::shippingMethods($api);
             Api::subscriptions($api);
+            Api::customAttributes($api);
             Api::userLogged($api);
             Api::users($api);
             Api::vouchers($api);
@@ -51,6 +70,8 @@ $api->version('v1', function (Router $api) {
             Api::auditsAdmin($api);
             Api::bannersAdmin($api);
             Api::bankTransfersAdmin($api);
+            Api::campaignsAdmin($api);
+            Api::campaignElementsAdmin($api);
             Api::categoriesAdmin($api);
             Api::commentsAdmin($api);
             Api::companiesAdmin($api);
@@ -69,6 +90,14 @@ $api->version('v1', function (Router $api) {
             Api::vouchersAdmin($api);
         });
 
+    });
+    $api->get('faker', function () {
+
+        $a = \Rockapps\RkLaravel\Services\FakerService::getImageBase64(\Rockapps\RkLaravel\Services\FakerService::TYPE_ANIMALS);
+        $a = \Rockapps\RkLaravel\Services\FakerService::getImageBase64(\Rockapps\RkLaravel\Services\FakerService::TYPE_FASHION_CLOTHES);
+//        dump($a);
+dd();
+//        dd('faker');
     });
     $api->get('lab', function () {
 
@@ -143,6 +172,26 @@ $api->version('v1', function (Router $api) {
         $receiptResponse = Subscription::appStore()->receiptData($receiptData)->verifyRenewable();
         $receiptResponse->getStatus()->isValid();
         dd('lab');
+    });
+
+    $api->get('maintenance/force', function () {
+        return ['data' => 'ok'];
+
+
+    });
+
+    $api->get('kpis/new-users', function () {
+        return ['data' => 'ok'];
+
+        $query = \Rockapps\RkLaravel\Models\ORder::query();
+
+        $t = new \Rockapps\RkLaravel\Metrics\MetricsTrend($query, \Rockapps\RkLaravel\Metrics\MetricsTrend::RANGE_P1M, 'created_at', \Rockapps\RkLaravel\Metrics\MetricsTrend::GROUP_BY_DAYS, [
+            'title' => 'Novos usuários Ativos'
+        ]);
+
+        return ['data' => $t->sum('total_value')];
+
+
     });
 
 });

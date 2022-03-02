@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Models\CreditCard;
 use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Models\Subscription;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Services\SubscriptionSelectService;
 use Rockapps\RkLaravel\Transformers\SubscriptionTransformer;
 
 /**
@@ -236,5 +237,22 @@ class SubscriptionController extends ControllerBase
         \DB::commit();
 
         return $this->showOne($subscription, 201, config('rk-laravel.subscription.transformer', SubscriptionTransformer::class));
+    }
+
+
+    /**
+     * Get Options Gateway
+     *
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\PaymentMethodTransformer
+     * @return \Illuminate\Http\JsonResponse
+     * @authenticated
+     */
+    public function getOptionsGateways()
+    {
+        /** @var SubscriptionSelectService $class */
+        $class = config('rk-laravel.subscription.select_service', SubscriptionSelectService::class);
+        $data = $class::run();
+
+        return $this->showData($data);
     }
 }

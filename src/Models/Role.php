@@ -39,6 +39,8 @@ use Zizaco\Entrust\EntrustRole;
  * @method static \Illuminate\Database\Eloquent\Builder|Role whereBeginsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|Role whereEndsWith($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|Role whereLike($column, $value, $boolean = 'and')
+ * @property int|null $company_id
+ * @method static \Illuminate\Database\Eloquent\Builder|Role whereCompanyId($value)
  */
 class Role extends EntrustRole
 {

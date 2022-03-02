@@ -63,7 +63,6 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertEquals(Payment::STATUS_CANCELED, $payment->status);
     }
 
-
     /** @test */
     function payment_method_bank_not_allowed()
     {
@@ -152,11 +151,10 @@ class PaymentUnitTest extends UnitTestCase
 
     }
 
-
     /** @test */
     function payment_create_pix_in_pagar_me_success_async()
     {
-        $user = factory(User::class)->states(['pgm','pix'])->create();
+        $user = factory(User::class)->states(['pgm', 'pix'])->create();
         $address = factory(Address::class)->create([
             'related_type' => User::class,
             'related_id' => $user->id
@@ -197,7 +195,6 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertTrue($new_p->isPaid());
 
     }
-
 
     /** @test */
     function payment_create_credit_card_in_pagar_me_reject()
@@ -334,4 +331,5 @@ class PaymentUnitTest extends UnitTestCase
 
         $this->assertTrue($payment->isPaid());
     }
+
 }

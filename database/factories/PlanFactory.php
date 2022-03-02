@@ -19,6 +19,8 @@ $factory->define(Plan::class, function (Faker $faker) {
         'charges' => null,
         'installments' => 1,
         'active' => true,
+        'active_android' => false,
+        'active_ios' => false,
         'invoice_reminder' => 4,
     ];
 });

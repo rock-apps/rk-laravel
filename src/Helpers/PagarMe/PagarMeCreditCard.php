@@ -21,17 +21,15 @@ class PagarMeCreditCard
      */
     public static function create($holder_name, $number, $expiration_date, $cvv, $payer)
     {
+        PagarMe::checkMarketplaceMode();
+
         $card = null;
-        if(!$payer->pgm_customer_id) {
+        if (!$payer->pgm_customer_id) {
             throw new ResourceException('Seu perfil não está concluído. Verifique o preenchimento do documento, data de nascimento e telefone.');
         }
-        $data = [
-            'holder_name' => trim($holder_name),
-            'number' => filter_var($number, FILTER_SANITIZE_NUMBER_INT),
-            'expiration_date' => filter_var($expiration_date, FILTER_SANITIZE_NUMBER_INT),
-            'cvv' => $cvv,
-            'customer_id' => $payer->pgm_customer_id
-        ];
+        $data = self::buildCreateData($holder_name, $number, $expiration_date, $cvv);
+        $data['customer_id'] = $payer->pgm_customer_id;
+
         try {
             $pgm_card = PagarMe::initApi()->cards()->create($data);
             $card = new CreditCard([
@@ -52,6 +50,28 @@ class PagarMeCreditCard
         }
 
         return $card;
+    }
+
+    /**
+     * @param $holder_name
+     * @param $number
+     * @param $expiration_date
+     * @param $cvv
+     * @return array
+     */
+    public static function buildCreateData($holder_name, $number, $expiration_date, $cvv)
+    {
+        if (!$holder_name) throw new ResourceException('Nome inválido do portador do cartão');
+        if (!$number) throw new ResourceException('Número do cartão inválido');
+        if (!$expiration_date) throw new ResourceException('Data de vencimento inválida');
+        if (!$cvv) throw new ResourceException('CVV inválido');
+        return [
+            'card_holder_name' => trim($holder_name),
+            'card_number' => filter_var($number, FILTER_SANITIZE_NUMBER_INT),
+            'card_expiration_date' => filter_var($expiration_date, FILTER_SANITIZE_NUMBER_INT),
+            'card_cvv' => $cvv
+        ];
+
     }
 
 }

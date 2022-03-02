@@ -24,6 +24,8 @@ $factory->define(Subscription::class, function (Faker $faker) {
         'payer_id' => $user->id,
         'subscriber_type' => User::class,
         'subscriber_id' => $user->id,
+        'current_period_start' => now(),
+        'current_period_end' => now()->addHours(1),
     ];
 });
 
@@ -78,6 +80,8 @@ $factory->state(Subscription::class, 'pgm-trial', function (Faker $faker) {
         'payer_type' => User::class,
         'payer_id' => $user->id,
         'credit_card_id' => $card->id,
+        'current_period_start' => now(),
+        'current_period_end' => now()->addHours(5),
     ];
 });
 
