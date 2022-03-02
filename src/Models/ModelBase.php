@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\AccessModelDeniedException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Exceptions\StoreResourceException;
@@ -67,6 +68,72 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         return \count($results) === 1 ? $results[0] : $results;
     }
 
+    public static function staticFormData()
+    {
+        $class = get_called_class(); // Obtem a classe filho
+        /** @var self $model */
+        $model = new $class();
+
+        return $model->formData();
+    }
+
+    public function formData()
+    {
+        $model = $this;
+        return [
+            'labels' => collect($this->rules())->map(function ($item, $key) use ($model) {
+//                if($key === 'name') return 'Nome do Campo;
+                return Str::ucfirst(__('validation.attributes.' . $key));
+            }),
+            'cols' => collect($this->rules())->map(function ($item, $key) use ($model) {
+//                if($key === 'name') return ['xs' => 24, 'sm' => 24, 'md' => 12, 'lg' => 8, 'order' => 1000];
+                return ['xs' => 24, 'sm' => 24, 'md' => 12, 'lg' => 8, 'order' => 1];
+            }),
+            'prefix' => collect($this->rules())->map(function ($item, $key) use ($model) {
+                if ($key === 'name') return 'R$';
+                return null;
+            }),
+            'formType' => collect($this->rules())->map(function ($item, $key) use ($model) {
+                if ($key === 'name') return 'string';
+                return null;
+            }),
+            'options' => collect($this->rules())->map(function ($item, $key) use ($model) {
+                if ($key === 'name') return 'R$';
+                return null;
+            }),
+            'suffix' => collect($this->rules())->map(function ($item, $key) use ($model) {
+                if ($key === 'name') return '.00';
+                return null;
+            }),
+            'order' => collect($this->rules())->map(function ($item, $key) use ($model) {
+                if ($key === 'name') return 2;
+                return 1;
+            }),
+            'disabled' => collect($this->rules())->map(function ($item, $key) use ($model) {
+                return null;
+            }),
+            'allowClear' => collect($this->rules())->map(function ($item, $key) use ($model) {
+                if ($key === 'name') return true;
+                return null;
+            }),
+            'showCount' => collect($this->rules())->map(function ($item, $key) use ($model) {
+                if ($key === 'name') return true;
+                return null;
+            }),
+            'tooltip' => collect($this->rules())->map(function ($item, $key) use ($model) {
+                if ($key === 'name') return 'Teste Tooltip';
+                return null;
+            }),
+            'placeholder' => collect($this->rules())->map(function ($item, $key) use ($model) {
+                if ($key === 'name') return 'Teste placeholder';
+                return null;
+            }),
+            'extra' => collect($this->rules())->map(function ($item, $key) use ($model) {
+                if ($key === 'name') return 'Conteúdo extra';
+                return null;
+            }),
+        ];
+    }
 
     public function save(array $options = [])
     {
@@ -174,7 +241,6 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         if (!$user) $user = \Auth::getUser();
         return $this->checkPermission($user, self::PERMISSION_WRITE, $throw_exception);
     }
-
 
     /**
      * Sincroniza o relacionamento HasMany
