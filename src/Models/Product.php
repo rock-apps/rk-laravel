@@ -8,9 +8,11 @@ use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\ProductFilter;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Traits\Rate\Rateable;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
-use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+
+
 use Spatie\MediaLibrary\Models\Media;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * Rockapps\RkLaravel\Models\Product
@@ -109,7 +111,7 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 {
     use Filterable;
     use SoftDeletes, Auditable;
-    use HasMediaTrait;
+    use InteractsWithMedia;
     use HasCategories;
     use Rateable;
 

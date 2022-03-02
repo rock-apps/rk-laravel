@@ -9,9 +9,8 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\ModelFilters\CategoryFilter;
 use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Transformers\CategoryTransformer;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
-use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
-use Spatie\MediaLibrary\Models\Media;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * Rockapps\RkLaravel\Models\Category
@@ -77,7 +76,7 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
     use SoftDeletes;
     use Auditable;
-    use HasMediaTrait;
+    use InteractsWithMedia;
 
     public $transformer = CategoryTransformer::class;
 

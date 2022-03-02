@@ -32,7 +32,7 @@ class LoginControllerTest extends RequestTestCase
         $this->callStoreByUri($this->user, 200, 'v1/auth/login', [
             'email' => 'test@email.com',
             'password' => '123456'
-        ])->assertJson([
+        ],1)->assertJson([
             'status' => 'ok'
         ])->assertJsonStructure([
             'status',

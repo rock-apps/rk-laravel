@@ -13,9 +13,10 @@ use Rockapps\RkLaravel\Traits\Like\Likeable;
 use Rockapps\RkLaravel\Traits\Rate\Rateable;
 use Rockapps\RkLaravel\Traits\Vote\Votable;
 use Rockapps\RkLaravel\Transformers\PostTransformer;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
-use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\Models\Media;
+
 
 /**
  * Rockapps\RkLaravel\Models\Post
@@ -89,7 +90,7 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
     use SoftDeletes, Filterable;
     use Rateable, Votable, Likeable;
     use Commentable;
-    use HasMediaTrait;
+    use InteractsWithMedia;
     use HasCategories;
 
     const STATUS_DRAFT = 'DRAFT';

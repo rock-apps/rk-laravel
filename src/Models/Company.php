@@ -16,9 +16,10 @@ use Rockapps\RkLaravel\Traits\HasBankAccounts;
 use Rockapps\RkLaravel\Traits\HasBankRecipient;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Traits\Subscriber;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
-use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\Models\Media;
+
 
 /**
  * Rockapps\RkLaravel\Models\Company
@@ -180,7 +181,7 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     use Filterable;
     use SoftDeletes;
     use Auditable;
-    use HasMediaTrait;
+    use InteractsWithMedia;
     use HasCategories;
     use Favoritable;
 

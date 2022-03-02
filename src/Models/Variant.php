@@ -14,9 +14,9 @@ use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Traits\Rate\Rateable;
 use Rockapps\RkLaravel\Transformers\VariantTransformer;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
-use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * Rockapps\RkLaravel\Models\Variant
@@ -92,7 +92,7 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  */
 class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Auditable, Notifiable, Statable, Filterable, HasAddresses, HasMediaTrait, Rateable, HasCategories, Favoritable;
+    use SoftDeletes, Auditable, Notifiable, Statable, Filterable, HasAddresses, InteractsWithMedia, Rateable, HasCategories, Favoritable;
 
     public $transformer = VariantTransformer::class;
 

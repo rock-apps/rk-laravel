@@ -8,8 +8,8 @@ use Illuminate\Validation\Rule;
 use Rockapps\RkLaravel\ModelFilters\PaymentMethodFilter;
 use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Transformers\PaymentMethodTransformer;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
-use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * Rockapps\RkLaravel\Models\PaymentMethod
@@ -76,7 +76,7 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
     use SoftDeletes, Auditable, Filterable;
-    use HasMediaTrait;
+    use InteractsWithMedia;
 
     const GATEWAY_PGM = 'PGM';
     const GATEWAY_MANUAL = 'MANUAL';

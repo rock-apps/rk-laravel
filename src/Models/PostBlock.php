@@ -5,9 +5,8 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\ModelFilters\PostBlockFilter;
 use Rockapps\RkLaravel\Transformers\PostBlockTransformer;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
-use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
-use Spatie\MediaLibrary\Models\Media;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * Rockapps\RkLaravel\Models\PostBlock
@@ -52,7 +51,7 @@ use Spatie\MediaLibrary\Models\Media;
  */
 class PostBlock extends ModelBase implements HasMedia
 {
-    use HasMediaTrait;
+    use InteractsWithMedia;
     use Filterable;
 
     const TYPE_TEXT = 'TEXT';

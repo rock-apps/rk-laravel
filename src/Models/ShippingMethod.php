@@ -8,8 +8,9 @@ use Illuminate\Validation\Rule;
 use Rockapps\RkLaravel\ModelFilters\ShippingMethodFilter;
 use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Transformers\ShippingMethodTransformer;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
-use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+
 
 /**
  * Rockapps\RkLaravel\Models\ShippingMethod
@@ -67,7 +68,7 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
     use SoftDeletes, Auditable, Filterable;
-    use HasMediaTrait;
+    use InteractsWithMedia;
 
     const CARRIER_SYSTEM_CALCULATION = 'SYSTEM_CALCULATION'; // Cálculo específico do sistema através de Service
     const CARRIER_FIXED = 'FIXED';

@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\BannerFilter;
 use Rockapps\RkLaravel\Transformers\BannerTransformer;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
-use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 
 /**
@@ -57,7 +57,7 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  */
 class Banner extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Auditable, Filterable, HasMediaTrait;
+    use SoftDeletes, Auditable, Filterable, InteractsWithMedia;
 
     public $transformer = BannerTransformer::class;
 

@@ -12,8 +12,8 @@ use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Traits\Rate\Rateable;
 use Rockapps\RkLaravel\Transformers\ObjectVariantTransformer;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
-use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 
 /**
@@ -73,7 +73,7 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  */
 class ObjectVariant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Auditable, Notifiable, Statable, Filterable, HasAddresses, HasMediaTrait, Rateable, HasCategories, Favoritable;
+    use SoftDeletes, Auditable, Notifiable, Statable, Filterable, HasAddresses, InteractsWithMedia, Rateable, HasCategories, Favoritable;
 
     public $transformer = ObjectVariantTransformer::class;
 

@@ -33,8 +33,10 @@ use Rockapps\RkLaravel\Traits\Rate\CanRate;
 use Rockapps\RkLaravel\Traits\Vote\CanVote;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
 use Sentry\Severity;
-use Spatie\MediaLibrary\HasMedia\HasMedia;
-use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use Watson\Validating\ValidatingTrait;
 use Zizaco\Entrust\Traits\EntrustUserTrait;
@@ -205,7 +207,7 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
     use HasConfiguration;
     use Notifiable, Gamify;
     use Filterable;
-    use HasMediaTrait;
+    use InteractsWithMedia;
     use HasBankRecipient;
     use CanRedeemVouchers;
     use HasApiTokens;
