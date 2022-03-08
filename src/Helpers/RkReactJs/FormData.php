@@ -80,6 +80,11 @@ class FormData
         };
     }
 
+    public static function buildSelectOption($id,$name,$disabled=false,$className=null)
+    {
+        return ['id' => $id, 'name' => $name, 'disabled' => $disabled, 'className' => $className];
+    }
+
     public function setRkReactJsUrl($field, $value)
     {
         $this->add($field, self::rkReactJsUrl, $value);
@@ -327,20 +332,18 @@ class FormData
 
     public function addInputSelectAction($field, $url, $custom_name, $fix_params)
     {
-        return $this
-            ->setFormType($field, 'select_action')
-            ->add($field, FormData::rkReactJsUrl, $url)
-            ->add($field, FormData::rkReactJsSelectCustomName, $custom_name)
-            ->add($field, FormData::rkReactJsFixParams, $fix_params);
+        return $this->add('users', FormData::rkReactJsUrl, $url)
+            ->add('users', FormData::rkReactJsSelectCustomName, $custom_name)
+            ->add('users', FormData::rkReactJsFixParams, $fix_params)
+            ->setFormType('users', 'select_action');
     }
 
     public function addInputSelectActionMultiple($field, $url, $custom_name, $fix_params)
     {
-        return $this
-            ->setFormType($field,  'select_action_multiple')
-            ->add($field, FormData::rkReactJsUrl, $url)
-            ->add($field, FormData::rkReactJsSelectCustomName, $custom_name)
-            ->add($field, FormData::rkReactJsFixParams, $fix_params);
+        return $this->add('users', FormData::rkReactJsUrl, $url)
+            ->add('users', FormData::rkReactJsSelectCustomName, $custom_name)
+            ->add('users', FormData::rkReactJsFixParams, $fix_params)
+            ->setFormType('users',  'select_action_multiple');
     }
 
     public function toArray(): array
