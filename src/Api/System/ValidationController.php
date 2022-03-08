@@ -51,7 +51,7 @@ class ValidationController extends ControllerBase
         foreach ($rules_input as $field => $rules) {
 
             $rule_item = [
-                'rk-react-js' => [
+                'rk_react_js' => [
                     'field' => $field,
                     'type' => $form_data->get('formType')->get($field, 'string'),
                 ],
