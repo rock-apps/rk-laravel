@@ -53,32 +53,35 @@ class ValidationController extends ControllerBase
             $rule_item = [
                 'rk_react_js' => [
                     'field' => $field,
-                    'type' => $form_data->get('formType')->get($field, 'string'),
+                    'type' => $form_data->get('formType',collect([]))->get($field, 'string'),
+                    'url' => $form_data->get('rkReactJsUrl',collect([]))->get($field),
+                    'fixParams' => $form_data->get('rkReactJsFixParams',collect([]))->get($field),
+                    'customName' => $form_data->get('rkReactJsSelectCustomName',collect([]))->get($field),
                 ],
-                'col' => $form_data->get('cols')->get($field, [
-                    'xs' => 24, 'sm' => 24, 'md' => 12, 'lg' => 8, 'order' => $form_data->get('prefix')->get($field)
+                'col' => $form_data->get('cols',collect([]))->get($field, [
+                    'xs' => 24, 'sm' => 24, 'md' => 12, 'lg' => 8, 'order' => $form_data->get('prefix',collect([]))->get($field)
                 ]),
                 'input' => [
-                    'prefix' => $form_data->get('prefix')->get($field),
-                    'suffix' => $form_data->get('suffix')->get($field),
-                    'disabled' => $form_data->get('disabled')->get($field),
-                    'allowClear' => $form_data->get('allowClear')->get($field),
-                    'showCount' => $form_data->get('showCount')->get($field),
-                    'placeholder' => $form_data->get('placeholder')->get($field),
-                    'options' => $form_data->get('options')->get($field),
+                    'prefix' => $form_data->get('prefix',collect([]))->get($field),
+                    'suffix' => $form_data->get('suffix',collect([]))->get($field),
+                    'disabled' => $form_data->get('disabled',collect([]))->get($field),
+                    'allowClear' => $form_data->get('allowClear',collect([]))->get($field),
+                    'showCount' => $form_data->get('showCount',collect([]))->get($field),
+                    'placeholder' => $form_data->get('placeholder',collect([]))->get($field),
+                    'options' => $form_data->get('options',collect([]))->get($field),
+                    'precision' => $form_data->get('decimals',collect([]))->get($field),
                 ],
                 'formItem' => [
                     'required' => $this->checkRequired($rules),
-                    'tooltip' => $form_data->get('tooltip')->get($field),
-                    'label' => $form_data->get('labels')->get($field, $field),
-                    'extra' => $form_data->get('extra')->get($field), // Texto muted
+                    'tooltip' => $form_data->get('tooltip',collect([]))->get($field),
+                    'label' => $form_data->get('labels',collect([]))->get($field, $field),
+                    'extra' => $form_data->get('extra',collect([]))->get($field), // Texto muted
                     'rules' => []
                 ],
                 'form' => [
                     'requiredMark' => false
                 ],
             ];
-
 
             if (is_array($rules)) {
                 foreach ($rules as $item) {
@@ -213,8 +216,10 @@ class ValidationController extends ControllerBase
         if (method_exists($request_class, 'formData')) {
             $form_data = $request_class->formData();
         }
-
-        $result = $this->adjustValidationToReact($request_class->rules(), [], $form_data);
+        $result = [
+            'filters' => $this->adjustValidationToReact($request_class->rules(), [], $form_data),
+            'table_columns' => method_exists($request_class, 'tableColumns') ? $request_class->tableColumns() : [],
+        ];
 
         return $this->showData(collect($result), 200);
 
