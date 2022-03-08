@@ -39,11 +39,11 @@ class TableColumns
      *           'link' => '/companies',
      *           'link_prop' => 'company_id',
      *
-     * @param $label
-     * @param $field
-     * @param $link
-     * @param null $link_prop
-     * @param null $tooltip
+     * @param string $label Label utilizada
+     * @param string $field Campo utilizado
+     * @param string $link Url utilizada para direcionamento do link, conforme rotas do REACT
+     * @param null $link_prop Campo do registro que será incluído no link. Se não for passado, será utilizado o campo id Ex: company_id
+     * @param null $tooltip Texto da tooltip
      * @return $this
      */
     public function addColumnLink($label, $field, $link, $link_prop = null, $tooltip = null): TableColumns
