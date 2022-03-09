@@ -386,18 +386,18 @@ class FormData
 
     public function addInputSelectAction($field, $url, $custom_name, $fix_params)
     {
-        return $this->setKeyValue('users', FormData::rkReactJsUrl, $url)
-            ->setKeyValue('users', FormData::rkReactJsSelectCustomName, $custom_name)
-            ->setKeyValue('users', FormData::rkReactJsFixParams, $fix_params)
-            ->setFormType('users', 'select_action');
+        return $this->setKeyValue($field, FormData::rkReactJsUrl, $url)
+            ->setKeyValue($field, FormData::rkReactJsSelectCustomName, $custom_name)
+            ->setKeyValue($field, FormData::rkReactJsFixParams, $fix_params)
+            ->setFormType($field, 'select_action');
     }
 
     public function addInputSelectActionMultiple($field, $url, $custom_name, $fix_params)
     {
-        return $this->setKeyValue('users', FormData::rkReactJsUrl, $url)
-            ->setKeyValue('users', FormData::rkReactJsSelectCustomName, $custom_name)
-            ->setKeyValue('users', FormData::rkReactJsFixParams, $fix_params)
-            ->setFormType('users', 'select_action_multiple');
+        return $this->setKeyValue($field, FormData::rkReactJsUrl, $url)
+            ->setKeyValue($field, FormData::rkReactJsSelectCustomName, $custom_name)
+            ->setKeyValue($field, FormData::rkReactJsFixParams, $fix_params)
+            ->setFormType($field, 'select_action_multiple');
     }
 
     public function toArray(): array
