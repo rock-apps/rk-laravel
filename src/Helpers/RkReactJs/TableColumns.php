@@ -6,7 +6,6 @@ use Illuminate\Support\Collection;
 
 class TableColumns
 {
-
     public Collection $columns;
 
     public function __construct()
@@ -63,7 +62,6 @@ class TableColumns
 
     public function addColumnBool($label, $field, $inverted = false, $width = null, $tooltip = null): TableColumns
     {
-
         $this->columns->add([
             'label' => $label,
             'field' => $field,
@@ -94,6 +92,30 @@ class TableColumns
             'label' => $label,
             'field' => $field,
             'type' => 'document',
+            'tooltip' => $tooltip,
+            'width' => $width,
+        ]);
+        return $this;
+    }
+
+    public function addColumnCNPJ($label, $field, $width = null, $tooltip = null): TableColumns
+    {
+        $this->columns->add([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'cnpj',
+            'tooltip' => $tooltip,
+            'width' => $width,
+        ]);
+        return $this;
+    }
+
+    public function addColumnCPF($label, $field, $width = null, $tooltip = null): TableColumns
+    {
+        $this->columns->add([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'cpf',
             'tooltip' => $tooltip,
             'width' => $width,
         ]);

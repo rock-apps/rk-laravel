@@ -51,6 +51,7 @@ class FormData
     const decimals = 'decimals';
 
     const FORM_TYPES = [
+        'checkbox',
         'divider',
         'number',
         'perc',
@@ -72,6 +73,7 @@ class FormData
     public Collection $items;
     public array $rules;
     public array $fields;
+    /** @var \Callable $renderLabel */
     public $renderLabel;
 
     public function __construct(array $rules)
@@ -90,12 +92,12 @@ class FormData
         return ['id' => $id, 'name' => $name, 'disabled' => $disabled, 'className' => $className];
     }
 
-    public function setRkReactJsUrl($field, $value)
+    public function setRkReactJsUrl($field, $value): self
     {
         return $this->setKeyValue($field, self::rkReactJsUrl, $value);
     }
 
-    public function setKeyValue($field, $key, $value)
+    public function setKeyValue($field, $key, $value): self
     {
         if (!in_array($field, $this->fields))
             throw new ResourceException("O campo $field não foi declarado nas rules");
@@ -106,127 +108,122 @@ class FormData
         return $this;
     }
 
-    public function setRkReactJsInitialValue($field, $value)
+    public function setRkReactJsInitialValue($field, $value): self
     {
         return $this->setKeyValue($field, self::rkReactJsInitialValue, $value);
     }
 
-    public function setRkReactJsSelectCustomName($field, $value)
+    public function setRkReactJsSelectCustomName($field, $value): self
     {
         return $this->setKeyValue($field, self::rkReactJsSelectCustomName, $value);
     }
 
-    public function setRkReactJsFixParams($field, $value)
+    public function setRkReactJsFixParams($field, $value): self
     {
         return $this->setKeyValue($field, self::rkReactJsFixParams, $value);
     }
 
-    public function setLabel($field, $value)
-    {
-        return $this->setKeyValue($field, self::labels, $value);
-    }
-
-    public function setHiddenInput($field, $value)
+    public function setHiddenInput($field, $value): self
     {
         return $this->addPropsToFormItem($field, 'hidden', $value);
     }
 
-    public function addPropsToFormItem($field, $prop, $value)
+    public function addPropsToFormItem($field, $prop, $value): self
     {
         return $this->setKeyValue($field, FormData::propsToFormItem, [$prop => $value]);
     }
 
-    public function setColsFullWidth($field, $order = 1)
+    public function setColsFullWidth($field, $order = 1): self
     {
         return $this->setCols($field, 24, 24, 24, 24, $order);
     }
 
-    public function setCols($field, $xs = 24, $sm = 24, $md = 12, $lg = 8, $order = 1)
+    public function setCols($field, $xs = 24, $sm = 24, $md = 12, $lg = 8, $order = 1): self
     {
         return $this->setKeyValue($field, self::cols, ['xs' => $xs, 'sm' => $sm, 'md' => $md, 'lg' => $lg, 'order' => $order]);
     }
 
-    public function setColsLarge($field, $order = 1)
+    public function setColsLarge($field, $order = 1): self
     {
         return $this->setCols($field, 24, 24, 20, 20, $order);
     }
 
-    public function setColsMediumLarge($field, $order = 1)
+    public function setColsMediumLarge($field, $order = 1): self
     {
         return $this->setCols($field, 24, 24, 16, 16, $order);
     }
 
-    public function setColsMedium($field, $order = 1)
+    public function setColsMedium($field, $order = 1): self
     {
         return $this->setCols($field, 24, 24, 12, 12, $order);
     }
 
-    public function setColsMediumSmall($field, $order = 1)
+    public function setColsMediumSmall($field, $order = 1): self
     {
         return $this->setCols($field, 6, 6, 10, 10, $order);
     }
 
-    public function setColsSmall($field, $order = 1)
+    public function setColsSmall($field, $order = 1): self
     {
         return $this->setCols($field, 24, 24, 6, 6, $order);
     }
 
-    public function setColsExtraSmall($field, $order = 1)
+    public function setColsExtraSmall($field, $order = 1): self
     {
         return $this->setCols($field, 24, 24, 4, 4, $order);
     }
 
-    public function setColsTiny($field, $order = 1)
+    public function setColsTiny($field, $order = 1): self
     {
         return $this->setCols($field, 24, 24, 2, 2, $order);
     }
 
-    public function setPrefix($field, $value)
+    public function setPrefix($field, $value): self
     {
         return $this->setKeyValue($field, self::prefix, $value);
     }
 
-    public function setSuffix(string $field, string $value)
+    public function setSuffix(string $field, string $value): self
     {
         return $this->setKeyValue($field, self::suffix, $value);
     }
 
-    public function setOrder($field, $value)
+    public function setOrder($field, $value): self
     {
         return $this->setKeyValue($field, self::order, $value);
     }
 
-    public function setDisabled($field, $value)
+    public function setDisabled($field, $value): self
     {
         return $this->setKeyValue($field, self::disabled, $value);
     }
 
-    public function setAllowClear($field, $value)
+    public function setAllowClear($field, $value): self
     {
         return $this->setKeyValue($field, self::allowClear, $value);
     }
 
-    public function setShowCount($field, $value)
+    public function setShowCount($field, $value): self
     {
         return $this->setKeyValue($field, self::showCount, $value);
     }
 
-    public function setTooltip($field, $value)
+    public function setTooltip($field, $value): self
     {
         return $this->setKeyValue($field, self::tooltip, $value);
     }
 
-    public function setPlaceholder($field, $value)
+    public function setPlaceholder($field, $value): self
     {
         return $this->setKeyValue($field, self::placeholder, $value);
     }
 
-    public function setExtra($field, $value)
+    public function setExtra($field, $value): self
     {
         return $this->setKeyValue($field, self::extra, $value);
     }
 
-    public function setDecimals($field, $value)
+    public function setDecimals($field, $value): self
     {
         return $this->setKeyValue($field, self::decimals, $value);
     }
@@ -237,28 +234,34 @@ class FormData
      * @param callable $function
      * @return $this
      */
-    public function setRenderLabel(callable $function)
+    public function setRenderLabel(callable $function): self
     {
         $this->renderLabel = $function;
         return $this;
     }
 
-    public function addInputSelectSimpleArray($field, $options)
+    public function addInputSelectSimpleArray($field, $options,$label=null): self
     {
         return $this->setFormType($field, 'select')
             ->setOptions($field, collect($options)->map(function ($value) {
                 return ['id' => $value, 'name' => $value];
-            }));
+            }))
+            ->setLabel($field, $label);
     }
 
-    public function setOptions($field, $options)
+    public function setLabel($field, $value): self
+    {
+        return $this->setKeyValue($field, self::labels, $value);
+    }
+
+    public function setOptions($field, $options): self
     {
         return $this
             ->checkOptions($options)
             ->setKeyValue($field, self::options, $options);
     }
 
-    private function checkOptions($options)
+    private function checkOptions($options): self
     {
 //        if (!is_iterable($options) ) throw new ResourceException('Opções inválidas. Precisa ser um array ou collection.');
 //        foreach ($options as $option) {
@@ -270,7 +273,7 @@ class FormData
         return $this;
     }
 
-    public function setFormType($field, $value)
+    public function setFormType($field, $value): self
     {
         if (!in_array($value, self::FORM_TYPES)) {
             throw new ResourceException("Tipo de campo (FormType) inválido: $value");
@@ -278,34 +281,45 @@ class FormData
         return $this->setKeyValue($field, self::formType, $value);
     }
 
-    public function addInputRadio($field, $options)
+    public function addInputRadio($field, $options, $label = null): self
     {
         return $this->setFormType($field, 'select')
-            ->setOptions($field, $options);
+            ->setOptions($field, $options)
+            ->setLabel($field, $label);
     }
 
-    public function addInputTextArea($field, $minRows = 3, $maxRows = 6)
+    public function addInputTextArea($field, $minRows = 3, $maxRows = 6, $label = null): self
     {
         return $this->setFormType($field, 'textarea')
-            ->addPropsToInput($field, 'autoSize', ['minRows' => $minRows, 'maxRows' => $maxRows]);
+            ->addPropsToInput($field, 'autoSize', ['minRows' => $minRows, 'maxRows' => $maxRows])
+            ->setLabel($field, $label);
     }
 
-    public function addPropsToInput($field, $prop, $value)
+    public function addPropsToInput($field, $prop, $value): self
     {
         return $this->setKeyValue($field, FormData::propsToInput, [$prop => $value]);
     }
 
-    public function addInputFile($field)
+    public function addInputFile($field, $label = null): self
     {
-        return $this->setFormType($field, 'file');
+        return $this->setFormType($field, 'file')
+            ->setLabel($field, $label);
     }
 
-    public function addInputString($field)
+    public function addInputString($field, $label = null): self
     {
-        return $this->setFormType($field, 'string');
+        return $this->setFormType($field, 'string')
+            ->setLabel($field, $label);
     }
 
-    public function addDivider($field, $text = null, $orientation = 'center', $plain = true, $dashed = false, $className = null, $orientationMargin = null)
+    public function addInputCheckbox($field, $content, $label = null): self
+    {
+        return $this->setFormType($field, 'checkbox')
+            ->addPropsToInput($field, 'children', $content)
+            ->setLabel($field, $label);
+    }
+
+    public function addDivider($field, $text = null, $orientation = 'center', $plain = true, $dashed = false, $className = null, $orientationMargin = null): self
     {
         return $this->setFormType($field, 'divider')
             ->setKeyValue($field, FormData::propsToInput, [
@@ -318,86 +332,99 @@ class FormData
             ]);
     }
 
-    public function addInputPassword($field)
+    public function addInputPassword($field, $label = null): self
     {
-        return $this->setFormType($field, 'password');
+        return $this->setFormType($field, 'password')
+            ->setLabel($field, $label);
     }
 
-    public function addInputSwitch($field)
+    public function addInputSwitch($field, $label = null): self
     {
-        return $this->setFormType($field, 'switch');
+        return $this->setFormType($field, 'switch')
+            ->setLabel($field, $label);
     }
 
-    public function addInputSelectBool($field)
+    public function addInputSelectBool($field, $label = null): self
     {
-        return $this->setFormType($field, 'select_bool');
+        return $this->setFormType($field, 'select_bool')
+            ->setLabel($field, $label);
     }
 
-    public function addInputDateTime($field)
+    public function addInputDateTime($field, $label = null): self
     {
-        return $this->setFormType($field, 'date_time');
+        return $this->setFormType($field, 'date_time')
+            ->setLabel($field, $label);
     }
 
-    public function addInputDate($field)
+    public function addInputDate($field, $label = null): self
     {
-        return $this->setFormType($field, 'date');
+        return $this->setFormType($field, 'date')
+            ->setLabel($field, $label);
     }
 
-    public function addInputSelectEstateBR($field)
+    public function addInputSelectEstateBR($field, $label = null): self
     {
         return $this->addInputSelect($field, [
             ['id' => 'RJ', 'name' => 'Rio de Janeiro'],
             ['id' => 'SP', 'name' => 'São Paulo'],
-        ], 'select');
+        ], 'select')
+            ->setLabel($field, $label);
     }
 
-    public function addInputSelect($field, $options)
+    public function addInputSelect($field, $options, $label = null): self
     {
         return $this->setFormType($field, 'select')
             ->checkOptions($options)
-            ->setOptions($field, $options);
+            ->setOptions($field, $options)
+            ->setLabel($field, $label);
     }
 
-    public function addInputZipCode($field)
+    public function addInputZipCode($field, $label = null): self
     {
-        return $this->setFormType($field, 'zipcode');
+        return $this->setFormType($field, 'zipcode')
+            ->setLabel($field, $label);
     }
 
-    public function addInputPhone($field)
+    public function addInputPhone($field, $label = null): self
     {
-        return $this->setFormType($field, 'phone');
+        return $this->setFormType($field, 'phone')
+            ->setLabel($field, $label);
     }
 
-    public function addInputNumber($field, $decimals = 2)
+    public function addInputNumber($field, $decimals = 2, $label = null): self
     {
         return $this->setFormType($field, 'number')
             ->setKeyValue($field, FormData::prefix, ' ')
             ->setKeyValue($field, FormData::suffix, ' ')
-            ->setKeyValue($field, FormData::decimals, $decimals);
+            ->setKeyValue($field, FormData::decimals, $decimals)
+            ->setLabel($field, $label);
     }
 
-    public function addInputCurrency($field, $decimals = 2, $prefix = 'R$ ')
+    public function addInputCurrency($field, $decimals = 2, $prefix = 'R$ ', $label = null): self
     {
         return $this->setFormType($field, 'currency')
             ->setKeyValue($field, FormData::prefix, $prefix)
             ->setKeyValue($field, FormData::suffix, ' ')
-            ->setKeyValue($field, FormData::decimals, $decimals);
+            ->setKeyValue($field, FormData::decimals, $decimals)
+            ->setLabel($field, $label);
     }
 
-    public function addInputSelectAction($field, $url, $custom_name, $fix_params)
+    public function addInputSelectAction($field, $url, $custom_name, $fix_params, $label = null): self
     {
         return $this->setKeyValue($field, FormData::rkReactJsUrl, $url)
             ->setKeyValue($field, FormData::rkReactJsSelectCustomName, $custom_name)
             ->setKeyValue($field, FormData::rkReactJsFixParams, $fix_params)
-            ->setFormType($field, 'select_action');
+            ->setFormType($field, 'select_action')
+            ->setLabel($field, $label);
     }
 
-    public function addInputSelectActionMultiple($field, $url, $custom_name, $fix_params)
+    public function addInputSelectActionMultiple($field, $url, $custom_name, $fix_params, $label = null): self
     {
         return $this->setKeyValue($field, FormData::rkReactJsUrl, $url)
             ->setKeyValue($field, FormData::rkReactJsSelectCustomName, $custom_name)
             ->setKeyValue($field, FormData::rkReactJsFixParams, $fix_params)
-            ->setFormType($field, 'select_action_multiple');
+            ->setFormType($field, 'select_action_multiple')
+            ->setLabel($field, $label);
     }
 
     public function toArray(): array
