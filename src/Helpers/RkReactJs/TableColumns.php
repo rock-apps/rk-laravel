@@ -14,12 +14,13 @@ class TableColumns
         $this->columns = collect([]);
     }
 
-    public function addColumnString($label, $field, $tooltip = null): TableColumns
+    public function addColumnString($label, $field, $width = null,$tooltip = null): TableColumns
     {
         $this->columns->add([
             'label' => $label,
             'field' => $field,
             'type' => 'string',
+            'width' => $width,
             'tooltip' => $tooltip,
         ]);
         return $this;
@@ -40,13 +41,13 @@ class TableColumns
      *           'link_prop' => 'company_id',
      *
      * @param string $label Label utilizada
-     * @param string $field Campo utilizado para exibição
+     * @param string $display_field Campo utilizado para exibição
      * @param string $link Url utilizada para direcionamento do link, conforme rotas do REACT
      * @param null $link_prop Campo do registro que será incluído no link. Se não for passado, será utilizado o campo id Ex: company_id
      * @param null $tooltip Texto da tooltip
      * @return $this
      */
-    public function addColumnLink($label, $display_field, $link, $link_prop = null, $tooltip = null): TableColumns
+    public function addColumnLink($label, $display_field, $link, $link_prop = null, $width = null, $tooltip = null): TableColumns
     {
         $this->columns->add([
             'label' => $label,
@@ -54,12 +55,13 @@ class TableColumns
             'type' => 'link',
             'link' => $link,
             'link_prop' => $link_prop,
+            'width' => $width,
             'tooltip' => $tooltip,
         ]);
         return $this;
     }
 
-    public function addColumnBool($label, $field, $inverted = false, $tooltip = null): TableColumns
+    public function addColumnBool($label, $field, $inverted = false, $width = null, $tooltip = null): TableColumns
     {
 
         $this->columns->add([
@@ -67,35 +69,38 @@ class TableColumns
             'field' => $field,
             'type' => 'bool',
             'inverted' => $inverted,
+            'width' => $width,
             'tooltip' => $tooltip,
         ]);
         return $this;
     }
 
-    public function addColumnDate($label, $field, $format = 'DD/MM/YY HH:mm:ss', $tooltip = null): TableColumns
+    public function addColumnDate($label, $field, $format = 'DD/MM/YY HH:mm', $width = null, $tooltip = null): TableColumns
     {
         $this->columns->add([
             'label' => $label,
             'field' => $field,
             'type' => 'date',
-            'format' => $format,
+            'format' => $format ?? 'DD/MM/YY HH:mm',
             'tooltip' => $tooltip,
+            'width' => $width,
         ]);
         return $this;
     }
 
-    public function addColumnDocument($label, $field, $tooltip = null): TableColumns
+    public function addColumnDocument($label, $field, $width = null, $tooltip = null): TableColumns
     {
         $this->columns->add([
             'label' => $label,
             'field' => $field,
             'type' => 'document',
             'tooltip' => $tooltip,
+            'width' => $width,
         ]);
         return $this;
     }
 
-    public function addColumnNumber($label, $field, $decimals = 2, $prefix = null, $suffix = null, $tooltip = null): TableColumns
+    public function addColumnNumber($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): TableColumns
     {
         $this->columns->add([
             'label' => $label,
@@ -104,12 +109,13 @@ class TableColumns
             'decimals' => $decimals,
             'prefix' => $prefix,
             'suffix' => $suffix,
+            'width' => $width,
             'tooltip' => $tooltip,
         ]);
         return $this;
     }
 
-    public function addColumnPercent($label, $field, $decimals = 2, $prefix = null, $suffix = null, $tooltip = null): TableColumns
+    public function addColumnPercent($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): TableColumns
     {
         $this->columns->add([
             'label' => $label,
@@ -118,12 +124,13 @@ class TableColumns
             'decimals' => $decimals,
             'prefix' => $prefix,
             'suffix' => $suffix,
+            'width' => $width,
             'tooltip' => $tooltip,
         ]);
         return $this;
     }
 
-    public function addColumnCurrency($label, $field, $decimals = 2, $prefix = 'R$', $suffix = null, $tooltip = null): TableColumns
+    public function addColumnCurrency($label, $field, $decimals = 2, $prefix = 'R$', $suffix = null, $width = null, $tooltip = null): TableColumns
     {
         $this->columns->add([
             'label' => $label,
@@ -132,6 +139,7 @@ class TableColumns
             'decimals' => $decimals,
             'prefix' => $prefix,
             'suffix' => $suffix,
+            'width' => $width,
             'tooltip' => $tooltip,
         ]);
         return $this;
