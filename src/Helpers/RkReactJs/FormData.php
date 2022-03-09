@@ -3,12 +3,12 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 class FormData
 {
     const KEYS = [
+        self::rkReactJsInitialValue,
         self::rkReactJsUrl,
         self::rkReactJsSelectCustomName,
         self::rkReactJsFixParams,
@@ -32,6 +32,7 @@ class FormData
     const rkReactJsUrl = 'rkReactJsUrl';
     const rkReactJsSelectCustomName = 'rkReactJsSelectCustomName';
     const rkReactJsFixParams = 'rkReactJsFixParams';
+    const rkReactJsInitialValue = 'rkReactJsInitialValue';
     const labels = 'labels';
     const cols = 'cols';
     const prefix = 'prefix';
@@ -55,11 +56,13 @@ class FormData
         'currency',
         'date',
         'date_time',
+        'password',
         'phone',
         'select',
         'select_action',
         'select_bool',
         'select_action_multiple',
+        'string',
         'switch',
         'textarea',
         'zipcode',
@@ -68,26 +71,27 @@ class FormData
     public Collection $items;
     public array $rules;
     public array $fields;
-    public \Closure $renderLabel;
+    public $renderLabel;
 
     public function __construct(array $rules)
     {
         $this->rules = $rules;
         $this->fields = array_keys($rules);
         $this->items = collect([]);
-        $this->renderLabel = function ($value) {
-            return Str::ucfirst($value);
-        };
+        $this->renderLabel = null;
+//            function ($value) {
+//            return Str::ucfirst($value);
+//        };
     }
 
-    public static function buildSelectOption($id,$name,$disabled=false,$className=null)
+    public static function buildSelectOption($id, $name, $disabled = false, $className = null)
     {
         return ['id' => $id, 'name' => $name, 'disabled' => $disabled, 'className' => $className];
     }
 
     public function setRkReactJsUrl($field, $value)
     {
-        $this->add($field, self::rkReactJsUrl, $value);
+        return $this->add($field, self::rkReactJsUrl, $value);
     }
 
     public function add($field, $key, $value)
@@ -99,6 +103,11 @@ class FormData
         $field_array[$key] = $value;
         $this->items[$field] = $field_array;
         return $this;
+    }
+
+    public function setRkReactJsInitialValue($field, $value)
+    {
+        return $this->add($field, self::rkReactJsInitialValue, $value);
     }
 
     public function setRkReactJsSelectCustomName($field, $value)
@@ -116,25 +125,14 @@ class FormData
         return $this->add($field, self::labels, $value);
     }
 
+    public function setHiddenInput($field, $value)
+    {
+        return $this->addPropsToFormItem($field, 'hidden',$value);
+    }
+
     public function setColsFullWidth($field, $order = 1)
     {
-        return $this->setCols($field,24,24,24,24,$order);
-    }
-    public function setColsLarge($field, $order = 1)
-    {
-        return $this->setCols($field,18,18,18,18,$order);
-    }
-    public function setColsMedium($field, $order = 1)
-    {
-        return $this->setCols($field,18,18,18,18,$order);
-    }
-    public function setColsSmall($field, $order = 1)
-    {
-        return $this->setCols($field,18,18,18,18,$order);
-    }
-    public function setColsExtraSmall($field, $order = 1)
-    {
-        return $this->setCols($field,18,18,18,18,$order);
+        return $this->setCols($field, 24, 24, 24, 24, $order);
     }
 
     public function setCols($field, $xs = 24, $sm = 24, $md = 12, $lg = 8, $order = 1)
@@ -142,19 +140,49 @@ class FormData
         return $this->add($field, self::cols, ['xs' => $xs, 'sm' => $sm, 'md' => $md, 'lg' => $lg, 'order' => $order]);
     }
 
+    public function setColsLevel($field, $level = 1, $order = 1)
+    {
+        switch ($level) {
+            case 6:
+                return $this->setCols($field, 24, 12, 14, 5, $order);
+            case 7:
+                return $this->setCols($field, 24, 12, 10, 4, $order);
+            case 8:
+                return $this->setCols($field, 24, 12, 12, 12, $order);
+                break;
+        }
+
+        return $this->setCols($field, 1 * $multiply, 2 * $multiply, 3 * $multiply, 4 * $multiply, $order);
+    }
+
+    public function setColsMultiplier($field, $multiply = 1, $order = 1)
+    {
+        return $this->setCols($field, 1 * $multiply, 2 * $multiply, 3 * $multiply, 4 * $multiply, $order);
+    }
+
+    public function setColsLarge($field, $order = 1)
+    {
+        return $this->setCols($field, 18, 18, 18, 18, $order);
+    }
+
+    public function setColsMedium($field, $order = 1)
+    {
+        return $this->setCols($field, 12, 12, 16, 16, $order);
+    }
+
+    public function setColsSmall($field, $order = 1)
+    {
+        return $this->setCols($field, 6, 6, 6, 6, $order);
+    }
+
+    public function setColsExtraSmall($field, $order = 1)
+    {
+        return $this->setCols($field, 2, 2, 2, 2, $order);
+    }
+
     public function setPrefix($field, $value)
     {
         return $this->add($field, self::prefix, $value);
-    }
-
-    public function setPropsToInput($field, $value)
-    {
-        return $this->add($field, self::propsToInput, $value);
-    }
-
-    public function setPropsToFormItem($field, $value)
-    {
-        return $this->add($field, self::propsToFormItem, $value);
     }
 
     public function setSuffix(string $field, string $value)
@@ -202,6 +230,12 @@ class FormData
         return $this->add($field, self::decimals, $value);
     }
 
+    /**
+     * Esse função sobrescreve todas as label
+     *
+     * @param callable $function
+     * @return $this
+     */
     public function setRenderLabel(callable $function)
     {
         $this->renderLabel = $function;
@@ -220,7 +254,7 @@ class FormData
     {
         return $this
             ->checkOptions($options)
-            ->add($field,self::options, $options);
+            ->add($field, self::options, $options);
     }
 
     private function checkOptions($options)
@@ -270,10 +304,21 @@ class FormData
         return $this->setFormType($field, 'file');
     }
 
+    public function addInputString($field)
+    {
+        return $this->setFormType($field, 'string');
+    }
+
+    public function addInputPassword($field)
+    {
+        return $this->setFormType($field, 'password');
+    }
+
     public function addInputSwitch($field)
     {
         return $this->setFormType($field, 'switch');
     }
+
     public function addInputSelectBool($field)
     {
         return $this->setFormType($field, 'select_bool');
@@ -343,7 +388,7 @@ class FormData
         return $this->add('users', FormData::rkReactJsUrl, $url)
             ->add('users', FormData::rkReactJsSelectCustomName, $custom_name)
             ->add('users', FormData::rkReactJsFixParams, $fix_params)
-            ->setFormType('users',  'select_action_multiple');
+            ->setFormType('users', 'select_action_multiple');
     }
 
     public function toArray(): array
@@ -358,11 +403,14 @@ class FormData
                 $value = $field_array->get($key, null);
 
                 if ($key === self::cols && !$value) {
-                    $value = ['xs' => 24, 'sm' => 24, 'md' => 12, 'lg' => 8, 'order' => 1];
+                    $value = ['xs' => 24, 'sm' => 24, 'md' => 12, 'lg' => 6, 'order' => 1];
                 }
                 if ($key === self::labels) {
                     $renderLabelFn = $this->renderLabel;
-                    $value = $renderLabelFn($field);
+                    if ($renderLabelFn) {
+                        $value = $renderLabelFn($field, $value);
+                    }
+
 //                    $value = Str::ucfirst(__('validation.attributes.' . $field));
                 }
                 return $value;

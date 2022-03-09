@@ -57,6 +57,7 @@ class ValidationController extends ControllerBase
                     'url' => $form_data->get('rkReactJsUrl', collect([]))->get($field),
                     'fixParams' => $form_data->get('rkReactJsFixParams', collect([]))->get($field),
                     'customName' => $form_data->get('rkReactJsSelectCustomName', collect([]))->get($field),
+                    'initialValue' => $form_data->get('rkReactJsInitialValue', collect([]))->get($field),
                 ],
                 'col' => $form_data->get('cols', collect([]))->get($field, [
                     'xs' => 24, 'sm' => 24, 'md' => 12, 'lg' => 8, 'order' => $form_data->get('prefix', collect([]))->get($field)
@@ -166,10 +167,6 @@ class ValidationController extends ControllerBase
                 $rule_item['formItem']['rules'][] = ['type' => 'email', 'message' => 'E-mail inválido.'];
                 break;
 
-            case 'string':
-                $rule_item['formItem']['rules'][] = ['type' => 'string', 'message' => 'Valor inválido.'];
-                break;
-
             case 'date':
                 $rule_item['formItem']['rules'][] = ['type' => 'date', 'message' => 'Data inválida.'];
                 break;
@@ -198,6 +195,9 @@ class ValidationController extends ControllerBase
                 $rule_item['formItem']['rules'][] = ['max' => 14, 'message' => "CPF/CNPJ inválido"];
                 break;
 
+            case 'string':
+//                $rule_item['formItem']['rules'][] = ['type' => 'string', 'message' => 'Valor inválido.'];
+//                break;
             case 'nullable':
             case Str::contains($item, 'exists'):
 //                        $exists = explode(':', $item);

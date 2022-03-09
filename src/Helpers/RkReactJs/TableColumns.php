@@ -40,17 +40,17 @@ class TableColumns
      *           'link_prop' => 'company_id',
      *
      * @param string $label Label utilizada
-     * @param string $field Campo utilizado
+     * @param string $field Campo utilizado para exibição
      * @param string $link Url utilizada para direcionamento do link, conforme rotas do REACT
      * @param null $link_prop Campo do registro que será incluído no link. Se não for passado, será utilizado o campo id Ex: company_id
      * @param null $tooltip Texto da tooltip
      * @return $this
      */
-    public function addColumnLink($label, $field, $link, $link_prop = null, $tooltip = null): TableColumns
+    public function addColumnLink($label, $display_field, $link, $link_prop = null, $tooltip = null): TableColumns
     {
         $this->columns->add([
             'label' => $label,
-            'field' => $field,
+            'field' => $display_field,
             'type' => 'link',
             'link' => $link,
             'link_prop' => $link_prop,
@@ -74,12 +74,22 @@ class TableColumns
 
     public function addColumnDate($label, $field, $format = 'DD/MM/YY HH:mm:ss', $tooltip = null): TableColumns
     {
-
         $this->columns->add([
             'label' => $label,
             'field' => $field,
             'type' => 'date',
             'format' => $format,
+            'tooltip' => $tooltip,
+        ]);
+        return $this;
+    }
+
+    public function addColumnDocument($label, $field, $tooltip = null): TableColumns
+    {
+        $this->columns->add([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'document',
             'tooltip' => $tooltip,
         ]);
         return $this;
