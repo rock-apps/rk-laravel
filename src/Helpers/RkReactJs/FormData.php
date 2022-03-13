@@ -51,7 +51,10 @@ class FormData
     const decimals = 'decimals';
 
     const FORM_TYPES = [
+        'cpf',
+        'cnpj',
         'checkbox',
+        'document',
         'divider',
         'number',
         'perc',
@@ -59,7 +62,9 @@ class FormData
         'date',
         'date_time',
         'password',
+        'html',
         'phone',
+        'radio',
         'select',
         'select_action',
         'select_bool',
@@ -283,7 +288,7 @@ class FormData
 
     public function addInputRadio($field, $options, $label = null): self
     {
-        return $this->setFormType($field, 'select')
+        return $this->setFormType($field, 'radio')
             ->setOptions($field, $options)
             ->setLabel($field, $label);
     }
@@ -329,7 +334,8 @@ class FormData
                 'className' => $className,
                 'children' => $text,
                 'orientationMargin' => $orientationMargin,
-            ]);
+            ])
+            ->setColsFullWidth($field);
     }
 
     public function addInputPassword($field, $label = null): self
@@ -341,6 +347,11 @@ class FormData
     public function addInputSwitch($field, $label = null): self
     {
         return $this->setFormType($field, 'switch')
+            ->setLabel($field, $label);
+    }
+    public function addInputHtml($field, $label = null): self
+    {
+        return $this->setFormType($field, 'html')
             ->setLabel($field, $label);
     }
 
@@ -379,9 +390,25 @@ class FormData
             ->setLabel($field, $label);
     }
 
-    public function addInputZipCode($field, $label = null): self
+    public function addInputZipCode($field, $label = 'CEP'): self
     {
         return $this->setFormType($field, 'zipcode')
+            ->setLabel($field, $label);
+    }
+
+    public function addInputCPF($field, $label = 'CPF'): self
+    {
+        return $this->setFormType($field, 'cpf')
+            ->setLabel($field, $label);
+    }
+    public function addInputCNPJ($field, $label = 'CNPJ'): self
+    {
+        return $this->setFormType($field, 'cnpj')
+            ->setLabel($field, $label);
+    }
+    public function addInputDocument($field, $label = 'Documento (CPF/CNPJ)'): self
+    {
+        return $this->setFormType($field, 'document')
             ->setLabel($field, $label);
     }
 
