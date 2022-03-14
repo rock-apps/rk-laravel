@@ -268,7 +268,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
                 if (array_key_exists($key, $data)) $filtered_data[$key] = $data[$key];
             }
 
-            if (!array_key_exists('id', $data)) {
+            if (!array_key_exists('id', $data) || !$data['id']) {
                 // O novo objeto é instanciado, porém não persistido.
                 // Ele será persistido no método saveMany
                 return new $model($filtered_data);
