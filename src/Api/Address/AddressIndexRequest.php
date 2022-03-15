@@ -3,6 +3,9 @@
 namespace Rockapps\RkLaravel\Api\Address;
 
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Constants\RkReactRoutes;
+use Rockapps\RkLaravel\Helpers\RkReactJs\FormData;
+use Rockapps\RkLaravel\Helpers\RkReactJs\TableColumns;
 
 /**
  * @queryParam owner_id string Owner ID
@@ -21,5 +24,27 @@ class AddressIndexRequest extends RequestBase
             'owner_id' => 'sometimes',
             'owner_type' => 'sometimes',
         ];
+    }
+
+    public function formData()
+    {
+        return (new FormData($this->rules()))
+            ->addInputString('id')
+            ->setCols('id', 24, 24, 6, 4)
+            ->setLabel('id', 'Código')
+            ->addInputString('name')
+            ->setCols('name', 24, 24, 6, 5)
+            ->setLabel('name', 'Nome')
+            ->toArray();
+    }
+
+    public function tableColumns()
+    {
+        return (new TableColumns())
+            ->addColumnLink('Nome', 'name', RkReactRoutes::PRODUCT, 'id')
+            ->addColumnNumber('Valor', 'unit_value', '2', 'R$ ')
+            ->addColumnBool('Ativo', 'active')
+            ->addColumnDate('Última Atualização', 'updated_at', 'DD/MM/YY HH:mm')
+            ->toArray();
     }
 }

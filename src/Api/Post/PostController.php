@@ -27,7 +27,8 @@ class PostController extends ControllerBase
      */
     public function index(PostIndexRequest $request)
     {
-        $posts = Post::filter($request->all())->get();
+        $class = config('rk-laravel.post.model', Post::class);
+        $posts = $class::filter($request->all())->get();
 
         return $this->showAll($posts, 200, PostTransformer::class);
     }
@@ -43,7 +44,8 @@ class PostController extends ControllerBase
      */
     public function store(PostSaveRequest $request)
     {
-        $post = new Post($request->all());
+        $class = config('rk-laravel.post.model', Post::class);
+        $post = new $class($request->all());
 
         if (!$request->get('owner_type')) $post->owner_type = config('rk-laravel.user.model');
         if (!$request->get('owner_id')) $post->owner_id = \Auth::getUser()->id;
@@ -65,7 +67,8 @@ class PostController extends ControllerBase
     public function show($id)
     {
         /** @var Post $post */
-        $post = Post::filter()->findOrFail($id);
+        $class = config('rk-laravel.post.model', Post::class);
+        $post = $class::filter()->findOrFail($id);
 
         return $this->showOne($post, 200, PostTransformer::class);
     }
@@ -83,7 +86,8 @@ class PostController extends ControllerBase
      */
     public function update(PostSaveRequest $request, $id)
     {
-        $post = Post::filter()->findOrFail($id);
+        $class = config('rk-laravel.post.model', Post::class);
+        $post = $class::filter()->findOrFail($id);
         $post->fill($request->all());
         $post->save();
         return $this->showOne($post, 200, PostTransformer::class);
@@ -102,7 +106,8 @@ class PostController extends ControllerBase
     public function destroy($id)
     {
         /** @var Post $post */
-        $post = Post::filter()->findOrFail($id);
+        $class = config('rk-laravel.post.model', Post::class);
+        $post = $class::filter()->findOrFail($id);
 
         $post->delete();
 

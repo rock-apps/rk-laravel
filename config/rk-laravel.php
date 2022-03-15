@@ -427,6 +427,11 @@ return [
         'transformer' => \Rockapps\RkLaravel\Transformers\ProductTransformer::class,
         'transformer_single' => \Rockapps\RkLaravel\Transformers\ProductSingleTransformer::class,
     ],
+    'post' => [
+        'model' => \Rockapps\RkLaravel\Models\Post::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\PostFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\PostTransformer::class,
+    ],
     'campaign' => [
         'model' => \Rockapps\RkLaravel\Models\Campaign::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\CampaignFilter::class,

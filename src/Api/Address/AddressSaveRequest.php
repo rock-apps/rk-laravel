@@ -3,6 +3,9 @@
 namespace Rockapps\RkLaravel\Api\Address;
 
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Constants\RkReactRoutes;
+use Rockapps\RkLaravel\Helpers\RkReactJs\FormData;
+use Rockapps\RkLaravel\Helpers\RkReactJs\TableColumns;
 
 
 /**
@@ -58,4 +61,17 @@ class AddressSaveRequest extends RequestBase
             'related_type' => 'sometimes',
         ];
     }
+
+    public function formData()
+    {
+        return (new FormData($this->rules()))
+            ->addInputString('id')
+            ->setCols('id', 24, 24, 6, 4)
+            ->setLabel('id', 'Código')
+            ->addInputString('name')
+            ->setCols('name', 24, 24, 6, 5)
+            ->setLabel('name', 'Nome')
+            ->toArray();
+    }
+
 }
