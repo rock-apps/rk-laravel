@@ -30,7 +30,7 @@ class PostController extends ControllerBase
         $class = config('rk-laravel.post.model', Post::class);
         $posts = $class::filter($request->all())->get();
 
-        return $this->showAll($posts, 200, PostTransformer::class);
+        return $this->showAll($posts, 200);
     }
 
     /**
@@ -52,7 +52,7 @@ class PostController extends ControllerBase
 
         $post->save();
 
-        return $this->showOne($post, 201, PostTransformer::class);
+        return $this->showOne($post, 201);
     }
 
     /**
@@ -70,7 +70,7 @@ class PostController extends ControllerBase
         $class = config('rk-laravel.post.model', Post::class);
         $post = $class::filter()->findOrFail($id);
 
-        return $this->showOne($post, 200, PostTransformer::class);
+        return $this->showOne($post, 200);
     }
 
     /**
@@ -90,7 +90,7 @@ class PostController extends ControllerBase
         $post = $class::filter()->findOrFail($id);
         $post->fill($request->all());
         $post->save();
-        return $this->showOne($post, 200, PostTransformer::class);
+        return $this->showOne($post, 200);
     }
 
     /**

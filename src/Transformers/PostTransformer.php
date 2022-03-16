@@ -20,6 +20,7 @@ class PostTransformer extends TransformerAbstract
             'heading' => (string)$post->heading,
             'slug' => (string)$post->slug,
             'status' => (string)$post->status,
+            'status_name' => (string)Post::STATUS_NAME[$post->status],
             'visibility' => (string)$post->visibility,
             'blocks' => $post->blocks->map(function (PostBlock $block) {
                 return $block->transform(PostBlockTransformer::class);

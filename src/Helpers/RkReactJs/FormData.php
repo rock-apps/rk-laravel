@@ -60,7 +60,7 @@ class FormData
         'perc',
         'currency',
         'date',
-        'date_time',
+        'datetime',
         'password',
         'html',
         'phone',
@@ -288,8 +288,17 @@ class FormData
 
     public function addInputRadio($field, $options, $label = null): self
     {
+        $radio_options = [];
+        foreach ($options as $item) {
+            $radio_options[] = [
+                'value' => $item['id'],
+                'label' => $item['name'],
+                'disable' => $item['disabled'],
+            ];
+        }
+
         return $this->setFormType($field, 'radio')
-            ->setOptions($field, $options)
+            ->setKeyValue($field, self::options, $radio_options)
             ->setLabel($field, $label);
     }
 
@@ -363,7 +372,7 @@ class FormData
 
     public function addInputDateTime($field, $label = null): self
     {
-        return $this->setFormType($field, 'date_time')
+        return $this->setFormType($field, 'datetime')
             ->setLabel($field, $label);
     }
 
@@ -396,19 +405,19 @@ class FormData
             ->setLabel($field, $label);
     }
 
-    public function addInputCPF($field, $label = 'CPF'): self
+    public function addInputDocument($field, $label = 'Documento (CPF/CNPJ)'): self
+    {
+        return $this->setFormType($field, 'document')
+            ->setLabel($field, $label);
+    }
+    public function addInputDocumentCPF($field, $label = 'CPF'): self
     {
         return $this->setFormType($field, 'cpf')
             ->setLabel($field, $label);
     }
-    public function addInputCNPJ($field, $label = 'CNPJ'): self
+    public function addInputDocumentCNPJ($field, $label = 'CNPJ'): self
     {
         return $this->setFormType($field, 'cnpj')
-            ->setLabel($field, $label);
-    }
-    public function addInputDocument($field, $label = 'Documento (CPF/CNPJ)'): self
-    {
-        return $this->setFormType($field, 'document')
             ->setLabel($field, $label);
     }
 
@@ -436,10 +445,18 @@ class FormData
             ->setLabel($field, $label);
     }
 
-    public function addInputSelectAction($field, $url, $custom_name, $fix_params, $label = null): self
+    /**
+     * @param $field
+     * @param $url
+     * @param string $custom_name É a propriedade que será exibida no render. Se não passar, o front utilizará 'name'
+     * @param $fix_params
+     * @param $label
+     * @return $this
+     */
+    public function addInputSelectAction($field, $url, $custom_name_render, $fix_params, $label = null): self
     {
         return $this->setKeyValue($field, FormData::rkReactJsUrl, $url)
-            ->setKeyValue($field, FormData::rkReactJsSelectCustomName, $custom_name)
+            ->setKeyValue($field, FormData::rkReactJsSelectCustomName, $custom_name_render)
             ->setKeyValue($field, FormData::rkReactJsFixParams, $fix_params)
             ->setFormType($field, 'select_action')
             ->setLabel($field, $label);

@@ -17,6 +17,7 @@ class RkReactRoutes
     const DASHBOARD = '/dashboard';
     const LOG_REQUEST = '/log-request';
     const OPTION = '/option';
+    const POST = '/post';
     const PRODUCT = '/product';
     const PARAMETER = '/parameter';
 

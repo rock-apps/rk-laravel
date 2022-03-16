@@ -95,6 +95,16 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
     const STATUS_DRAFT = 'DRAFT';
     const STATUS_PENNDING = 'PENDING';
     const STATUS_APPROVED = 'APPROVED';
+    const STATUSES = [
+        self::STATUS_DRAFT,
+        self::STATUS_PENNDING,
+        self::STATUS_APPROVED,
+    ];
+    const STATUS_NAME = [
+        self::STATUS_DRAFT => 'Rascunho',
+        self::STATUS_PENNDING => 'Pendente',
+        self::STATUS_APPROVED => 'Aprovado',
+    ];
 
     public $transformer = PostTransformer::class;
 
@@ -139,13 +149,13 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
 
     public function validate(array $rules = array())
     {
-        if(!$this->slug) {
+        if (!$this->slug) {
             $this->slug = Str::slug($this->title);
         }
-        if(!$this->posted_at) {
+        if (!$this->posted_at) {
             $this->posted_at = now();
         }
-        if(!$this->approved_at) {
+        if (!$this->approved_at) {
             $this->approved_at = now();
         }
         return parent::validate($rules);
@@ -168,6 +178,7 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
 //            ->height(232)
             ->sharpen(10);
     }
+
     public function modelFilter()
     {
         return $this->provideFilter(PostFilter::class);
