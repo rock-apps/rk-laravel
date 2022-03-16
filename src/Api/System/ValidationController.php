@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\RkReactJs\FormData;
 use Rockapps\RkLaravel\Models\ModelBase;
 
 /**
@@ -37,13 +38,13 @@ class ValidationController extends ControllerBase
         if (method_exists($model, 'formData')) {
             $form_data = $model->formData();
         }
-        $result = $this->adjustValidationToReact($model->getRules(), $model->attributesToArray(), $form_data);
+        $result = $this->adjustValidationToReact($model->getRules(),  $form_data,$model->attributesToArray());
 
         return $this->showData(collect($result), 200);
 
     }
 
-    private function adjustValidationToReact(array $rules_input = [], array $initial_values = [], array $form_data = [])
+    private function adjustValidationToReact(array $rules_input = [],  array $form_data = [], array $initial_values = [])
     {
         $result = [];
         $form_data = collect($form_data);
@@ -88,14 +89,14 @@ class ValidationController extends ControllerBase
 
             foreach ($form_data->get('propsToInput', collect([])) as $field_prop => $propsToInput) {
 
-                if($field===$field_prop && $propsToInput) {
+                if ($field === $field_prop && $propsToInput) {
                     $rule_item['input'] = array_merge($rule_item['input'], $propsToInput);
                 }
             }
 
             foreach ($form_data->get('propsToFormItem', collect([])) as $field_prop => $propsToFormItem) {
 
-                if($field===$field_prop && $propsToFormItem) {
+                if ($field === $field_prop && $propsToFormItem) {
                     $rule_item['formItem'] = array_merge($rule_item['formItem'], $propsToFormItem);
                 }
             }
@@ -229,13 +230,28 @@ class ValidationController extends ControllerBase
 
         /** @var ValidationRulesRequestRequest $request_class */
         $request_class = new $class();
-        $form_data = [];
+
+        $rules = $request_class->rules();
+
+       /** @var FormData $form_data */
+        $form_data = null;
+
         if (method_exists($request_class, 'formData')) {
+            /** @var FormData $form_data */
             $form_data = $request_class->formData();
+            $rules = $form_data->getRulesValues();
         }
+
+        $tableColumns = [];
+        if (method_exists($request_class, 'tableColumns')) {
+            $tableColumns = $request_class->tableColumns()->toArray();
+        }
+
         $result = [
-            'filters' => $this->adjustValidationToReact($request_class->rules(), [], $form_data),
-            'table_columns' => method_exists($request_class, 'tableColumns') ? $request_class->tableColumns() : [],
+            'page' => $form_data->getPageValues(),
+            'form' => $form_data->getFormValues(),
+            'filters' => $this->adjustValidationToReact($rules, $form_data->getComponentsValues()), // TODO Trocar para 'inputs'
+            'table_columns' => $tableColumns,
         ];
 
         $result = $this->filterNotNull($result);
@@ -244,11 +260,12 @@ class ValidationController extends ControllerBase
 
     }
 
-    public function filterNotNull($array) {
-        $array = array_map(function($item) {
+    public function filterNotNull($array)
+    {
+        $array = array_map(function ($item) {
             return is_array($item) ? $this->filterNotNull($item) : $item;
         }, $array);
-        return array_filter($array, function($item) {
+        return array_filter($array, function ($item) {
             return $item !== "" && $item !== null && (!is_array($item) || count($item) > 0);
         });
     }

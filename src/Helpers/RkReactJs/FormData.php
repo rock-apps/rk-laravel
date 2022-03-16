@@ -81,23 +81,31 @@ class FormData
     public Collection $items;
     public array $rules;
     public array $fields;
+    public Collection $components;
     /** @var \Callable $renderLabel */
     public $renderLabel;
+    public string $title = '';
+    public string $subtitle = '';
+    public string $action_url = '';
 
     public function __construct(array $rules)
     {
         $this->rules = $rules;
         $this->fields = array_keys($rules);
         $this->items = collect([]);
+        $this->components = collect([]);
         $this->renderLabel = null;
-//            function ($value) {
-//            return Str::ucfirst($value);
-//        };
     }
 
     public static function buildSelectOption($id, $name, $disabled = false, $className = null)
     {
         return ['id' => $id, 'name' => $name, 'disabled' => $disabled, 'className' => $className];
+    }
+
+    public function addComponent(FormComponent $component)
+    {
+        $this->components->add($component);
+        return $this;
     }
 
     public function setRkReactJsUrl($field, $value): self
@@ -780,7 +788,7 @@ class FormData
             ->setLabel($field, $label);
     }
 
-    public function toArray(): array
+    public function getComponentsValues(): array
     {
         $items = $this->items;
         $return = [];
@@ -808,6 +816,33 @@ class FormData
         }
         return $return;
 
+    }
+
+    public function setPageValues($title, $subtitle = null)
+    {
+        $this->title = $title;
+        $this->subtitle = $subtitle;
+        return $this;
+    }
+
+    public function getRulesValues()
+    {
+        return $this->rules;
+    }
+
+    public function getPageValues()
+    {
+        return [
+            'title' => $this->title,
+            'subtitle' => $this->subtitle,
+        ];
+    }
+
+    public function getFormValues()
+    {
+        return [
+            'action_url' => $this->action_url,
+        ];
     }
 
 }
