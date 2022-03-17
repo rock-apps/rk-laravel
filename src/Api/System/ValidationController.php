@@ -34,51 +34,50 @@ class ValidationController extends ControllerBase
         }
 
         $model = new $class();
-        $form_data = [];
+
+        $result = [];
         if (method_exists($model, 'formData')) {
-            $form_data = $model->formData();
+            $result = $this->adjustValidationToReact($model->formData());
         }
-        $result = $this->adjustValidationToReact($model->getRules(),  $form_data,$model->attributesToArray());
 
         return $this->showData(collect($result), 200);
-
     }
 
-    private function adjustValidationToReact(array $rules_input = [],  array $form_data = [], array $initial_values = [])
+    private function adjustValidationToReact(FormData $formData)
     {
         $result = [];
-        $form_data = collect($form_data);
 
-        foreach ($rules_input as $field => $rules) {
+        foreach ($formData->components as $component) {
 
+            $field = $component->field;
+            $props = $component->props;
             $rule_item = [
                 'rk_react_js' => [
                     'field' => $field,
-                    'type' => $form_data->get('formType', collect([]))->get($field, 'string'),
-                    'url' => $form_data->get('rkReactJsUrl', collect([]))->get($field),
-                    'fixParams' => $form_data->get('rkReactJsFixParams', collect([]))->get($field),
-                    'customName' => $form_data->get('rkReactJsSelectCustomName', collect([]))->get($field),
-                    'initialValue' => $form_data->get('rkReactJsInitialValue', collect([]))->get($field),
+                    'type' => $props->get('formType'),
+                    'url' => $props->get('rkReactJsUrl'),
+                    'fixParams' => $props->get('rkReactJsFixParams'),
+                    'customName' => $props->get('rkReactJsSelectCustomName'),
+                    'initialValue' => $props->get('rkReactJsInitialValue'),
+                    'configOptionType' => $props->get('rkReactJsConfigOptionType'),
                 ],
-                'col' => $form_data->get('cols', collect([]))->get($field, [
-                    'xs' => 24, 'sm' => 24, 'md' => 12, 'lg' => 8, 'order' => $form_data->get('prefix', collect([]))->get($field)
-                ]),
+                'col' => $props->get('cols'),
                 'input' => [
-                    'prefix' => $form_data->get('prefix', collect([]))->get($field),
-                    'suffix' => $form_data->get('suffix', collect([]))->get($field),
-                    'disabled' => $form_data->get('disabled', collect([]))->get($field),
-                    'allowClear' => $form_data->get('allowClear', collect([]))->get($field),
-                    'showCount' => $form_data->get('showCount', collect([]))->get($field),
-                    'placeholder' => $form_data->get('placeholder', collect([]))->get($field),
-                    'options' => $form_data->get('options', collect([]))->get($field),
-                    'precision' => $form_data->get('decimals', collect([]))->get($field),
-                    'rows' => $form_data->get('rows', collect([]))->get($field),
+                    'prefix' => $props->get('prefix'),
+                    'suffix' => $props->get('suffix'),
+                    'disabled' => $props->get('disabled'),
+                    'allowClear' => $props->get('allowClear'),
+                    'showCount' => $props->get('showCount'),
+                    'placeholder' => $props->get('placeholder'),
+                    'options' => $props->get('options'),
+                    'precision' => $props->get('decimals'),
+                    'rows' => $props->get('rows'),
                 ],
                 'formItem' => [
-                    'required' => $this->checkRequired($rules),
-                    'tooltip' => $form_data->get('tooltip', collect([]))->get($field),
-                    'label' => $form_data->get('labels', collect([]))->get($field, $field),
-                    'extra' => $form_data->get('extra', collect([]))->get($field), // Texto muted
+                    'required' => $props->get('required'),
+                    'tooltip' => $props->get('tooltip'),
+                    'label' => $props->get('labels'),
+                    'extra' => $props->get('extra'), // Texto muted
                     'rules' => []
                 ],
                 'form' => [
@@ -86,49 +85,19 @@ class ValidationController extends ControllerBase
                 ],
             ];
 
+            $rule_item['input'] = array_merge($rule_item['input'], $props->get('propsToInput', []));
 
-            foreach ($form_data->get('propsToInput', collect([])) as $field_prop => $propsToInput) {
+            $rule_item['formItem'] = array_merge($rule_item['formItem'], $props->get('propsToFormItem', []));
 
-                if ($field === $field_prop && $propsToInput) {
-                    $rule_item['input'] = array_merge($rule_item['input'], $propsToInput);
-                }
-            }
-
-            foreach ($form_data->get('propsToFormItem', collect([])) as $field_prop => $propsToFormItem) {
-
-                if ($field === $field_prop && $propsToFormItem) {
-                    $rule_item['formItem'] = array_merge($rule_item['formItem'], $propsToFormItem);
-                }
-            }
-
-
-            if (is_array($rules)) {
-                foreach ($rules as $item) {
-                    $rule_item = $this->buildRuleItem($item, $rule_item);
-                }
-            } else {
-                foreach (explode('|', $rules) as $item) {
-                    $rule_item = $this->buildRuleItem($item, $rule_item);
-                }
+            foreach ($formData->getRulesFieldValue($field) as $item) {
+                $rule_item = $this->buildRuleItem($item, $rule_item);
             }
 
             $result[$field] = $rule_item;
         }
 
-        foreach ($initial_values as $field => $initial_value) {
-            $result[$field]['formItem']['initialValue'] = $initial_value;
-        }
 
         return $result;
-    }
-
-    private function checkRequired($rules)
-    {
-        if (is_array($rules)) {
-            return in_array('required', $rules);
-        }
-
-        return Str::contains($rules, 'required');
     }
 
     private function buildRuleItem($item, $rule_item)
@@ -233,7 +202,7 @@ class ValidationController extends ControllerBase
 
         $rules = $request_class->rules();
 
-       /** @var FormData $form_data */
+        /** @var FormData $form_data */
         $form_data = null;
 
         if (method_exists($request_class, 'formData')) {
@@ -247,10 +216,12 @@ class ValidationController extends ControllerBase
             $tableColumns = $request_class->tableColumns()->toArray();
         }
 
+        $result = $this->adjustValidationToReact($form_data);
+
         $result = [
             'page' => $form_data->getPageValues(),
             'form' => $form_data->getFormValues(),
-            'filters' => $this->adjustValidationToReact($rules, $form_data->getComponentsValues()), // TODO Trocar para 'inputs'
+            'filters' => $result, // TODO Trocar para 'inputs'
             'table_columns' => $tableColumns,
         ];
 
@@ -268,6 +239,15 @@ class ValidationController extends ControllerBase
         return array_filter($array, function ($item) {
             return $item !== "" && $item !== null && (!is_array($item) || count($item) > 0);
         });
+    }
+
+    private function checkRequired($rules)
+    {
+        if (is_array($rules)) {
+            return in_array('required', $rules);
+        }
+
+        return Str::contains($rules, 'required');
     }
 
 }

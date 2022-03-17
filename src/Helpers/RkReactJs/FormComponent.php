@@ -33,6 +33,7 @@ class FormComponent
     const rkReactJsSelectCustomName = 'rkReactJsSelectCustomName';
     const rkReactJsFixParams = 'rkReactJsFixParams';
     const rkReactJsInitialValue = 'rkReactJsInitialValue';
+    const rkReactJsConfigOptionType = 'rkReactJsConfigOptionType';
     const labels = 'labels';
     const cols = 'cols';
     const prefix = 'prefix';
@@ -64,6 +65,7 @@ class FormComponent
         'date_range',
         'datetime_range',
         'file',
+        'file_config_option',
         'password',
         'html',
         'phone',
@@ -85,6 +87,18 @@ class FormComponent
     {
         $this->field = $field;
         $this->props = collect([]);
+        $this->setCols(24, 24, 8, 6, 1);
+    }
+
+    public function setCols($xs = 24, $sm = 24, $md = 12, $lg = 8, $order = 1): self
+    {
+        return $this->setKeyValue(self::cols, ['xs' => $xs, 'sm' => $sm, 'md' => $md, 'lg' => $lg, 'order' => $order]);
+    }
+
+    public function setKeyValue($key, $value): self
+    {
+        $this->props[$key] = $value;
+        return $this;
     }
 
     public static function buildSelectOption($id, $name, $disabled = false, $className = null)
@@ -99,7 +113,7 @@ class FormComponent
             $radio_options[] = [
                 'value' => $item['id'],
                 'label' => $item['name'],
-                'disable' => $item['disabled'],
+                'disable' => isset($item['disabled']) ?? null,
             ];
         }
 
@@ -130,7 +144,7 @@ class FormComponent
 
     public function setPropsToInput($prop, $value): self
     {
-        return $this->setKeyValue(FormData::propsToInput, [$prop => $value]);
+        return $this->setKeyValue(self::propsToInput, [$prop => $value]);
     }
 
     public static function createInputFile($field, $label = null): self
@@ -139,10 +153,40 @@ class FormComponent
             ->setLabel($label);
     }
 
+    public static function createInputFileConfigOption($field, $config_option_type, $label = null): self
+    {
+        return (new self($field))->setFormType('file_config_option')
+            ->setRkReactJsConfigOptionType($config_option_type)
+            ->setLabel($label);
+    }
+
+    public function setRkReactJsConfigOptionType($value): self
+    {
+        return $this->setKeyValue(self::rkReactJsConfigOptionType, $value);
+    }
+
     public static function createInputString($field, $label = null): self
     {
         return (new self($field))->setFormType('string')
             ->setLabel($label);
+    }
+
+    public static function createInputId($field, $label = 'Código', $disabled = false): self
+    {
+        return (new self($field))->setFormType('string')
+            ->setLabel($label)
+            ->setColsExtraSmall()
+            ->setDisabled($disabled);
+    }
+
+    public function setDisabled($value): self
+    {
+        return $this->setKeyValue(self::disabled, $value);
+    }
+
+    public function setColsTiny($order = 1): self
+    {
+        return $this->setCols(24, 24, 2, 2, $order);
     }
 
     public static function createInputCheckbox($field, $content, $label = null): self
@@ -155,7 +199,7 @@ class FormComponent
     public static function createDivider($field, $text = null, $orientation = 'center', $plain = true, $dashed = false, $className = null, $orientationMargin = null): self
     {
         return (new self($field))->setFormType('divider')
-            ->setKeyValue(FormData::propsToInput, [
+            ->setKeyValue(self::propsToInput, [
                 'orientation' => $orientation,
                 'dashed' => $dashed,
                 'plain' => $plain,
@@ -221,7 +265,7 @@ class FormComponent
 
     public static function createInputSelectStateBR($field, $label = null): self
     {
-        return (new self($field))->addInputSelect($field, [
+        return (new self($field))::createInputSelect($field, [
             ['id' => 'AC', 'name' => 'Acre'],
             ['id' => 'AL', 'name' => 'Alagoas'],
             ['id' => 'AP', 'name' => 'Amapá'],
@@ -282,7 +326,8 @@ class FormComponent
 
     public static function createInputSelectCountries($field, $label = null): self
     {
-        return (new self($field))->addInputSelectSimpleArray($field, [
+        return (new self($field))::createInputSelectSimpleArray($field, [
+            'Brasil',
             'Afeganistão',
             'África do Sul',
             'Akrotiri',
@@ -317,7 +362,6 @@ class FormComponent
             'Bolívia',
             'Bósnia e Herzegovina',
             'Botsuana',
-            'Brasil',
             'Brunei',
             'Bulgária',
             'Burquina Faso',
@@ -588,18 +632,18 @@ class FormComponent
     public static function createInputNumber($field, $decimals = 2, $label = null): self
     {
         return (new self($field))->setFormType('number')
-            ->setKeyValue(FormData::prefix, ' ')
-            ->setKeyValue(FormData::suffix, ' ')
-            ->setKeyValue(FormData::decimals, $decimals)
+            ->setKeyValue(self::prefix, ' ')
+            ->setKeyValue(self::suffix, ' ')
+            ->setKeyValue(self::decimals, $decimals)
             ->setLabel($label);
     }
 
     public static function createInputCurrency($field, $decimals = 2, $prefix = 'R$ ', $label = null): self
     {
         return (new self($field))->setFormType('currency')
-            ->setKeyValue(FormData::prefix, $prefix)
-            ->setKeyValue(FormData::suffix, ' ')
-            ->setKeyValue(FormData::decimals, $decimals)
+            ->setKeyValue(self::prefix, $prefix)
+            ->setKeyValue(self::suffix, ' ')
+            ->setKeyValue(self::decimals, $decimals)
             ->setLabel($label);
     }
 
@@ -613,18 +657,18 @@ class FormComponent
      */
     public static function createInputSelectAction($field, $url, $custom_name_render, $fix_params, $label = null): self
     {
-        return (new self($field))->setKeyValue(FormData::rkReactJsUrl, $url)
-            ->setKeyValue(FormData::rkReactJsSelectCustomName, $custom_name_render)
-            ->setKeyValue(FormData::rkReactJsFixParams, $fix_params)
+        return (new self($field))->setKeyValue(self::rkReactJsUrl, $url)
+            ->setKeyValue(self::rkReactJsSelectCustomName, $custom_name_render)
+            ->setKeyValue(self::rkReactJsFixParams, $fix_params)
             ->setFormType('select_action')
             ->setLabel($label);
     }
 
     public static function createInputSelectActionMultiple($field, $url, $custom_name, $fix_params, $label = null): self
     {
-        return (new self($field))->setKeyValue(FormData::rkReactJsUrl, $url)
-            ->setKeyValue(FormData::rkReactJsSelectCustomName, $custom_name)
-            ->setKeyValue(FormData::rkReactJsFixParams, $fix_params)
+        return (new self($field))->setKeyValue(self::rkReactJsUrl, $url)
+            ->setKeyValue(self::rkReactJsSelectCustomName, $custom_name)
+            ->setKeyValue(self::rkReactJsFixParams, $fix_params)
             ->setFormType('select_action_multiple')
             ->setLabel($label);
     }
@@ -632,12 +676,6 @@ class FormComponent
     public function setRkReactJsUrl($value): self
     {
         return $this->setKeyValue(self::rkReactJsUrl, $value);
-    }
-
-    public function setKeyValue($key, $value): self
-    {
-        $this->props[$key] = $value;
-        return $this;
     }
 
     public function setRkReactJsInitialValue($value): self
@@ -655,24 +693,19 @@ class FormComponent
         return $this->setKeyValue(self::rkReactJsFixParams, $value);
     }
 
-    public function setHiddenInput($value): self
+    public function setHidden($value): self
     {
         return $this->setPropsToFormItem('hidden', $value);
     }
 
     public function setPropsToFormItem($prop, $value): self
     {
-        return $this->setKeyValue(FormData::propsToFormItem, [$prop => $value]);
+        return $this->setKeyValue(self::propsToFormItem, [$prop => $value]);
     }
 
     public function setColsLarge($order = 1): self
     {
         return $this->setCols(24, 24, 20, 20, $order);
-    }
-
-    public function setCols($xs = 24, $sm = 24, $md = 12, $lg = 8, $order = 1): self
-    {
-        return $this->setKeyValue(self::cols, ['xs' => $xs, 'sm' => $sm, 'md' => $md, 'lg' => $lg, 'order' => $order]);
     }
 
     public function setColsMediumLarge($order = 1): self
@@ -700,11 +733,6 @@ class FormComponent
         return $this->setCols(24, 24, 4, 4, $order);
     }
 
-    public function setColsTiny($order = 1): self
-    {
-        return $this->setCols(24, 24, 2, 2, $order);
-    }
-
     public function setPrefix($value): self
     {
         return $this->setKeyValue(self::prefix, $value);
@@ -718,11 +746,6 @@ class FormComponent
     public function setOrder($value): self
     {
         return $this->setKeyValue(self::order, $value);
-    }
-
-    public function setDisabled($value): self
-    {
-        return $this->setKeyValue(self::disabled, $value);
     }
 
     public function setAllowClear($value): self
