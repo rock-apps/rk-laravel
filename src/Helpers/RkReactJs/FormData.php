@@ -21,6 +21,7 @@ class FormData
     public string $pageSubtitle = '';
     /** @var array|WebComponent[] $pageChildren */
     public array $pageChildren = [];
+    public array $fixParams = [];
     public array $pageStyle = [
         'borderBottom' => '1px solid #cccccc'
     ];
@@ -84,6 +85,12 @@ class FormData
         return $this;
     }
 
+    public function setFixParams($value = []): self
+    {
+        $this->fixParams = $value;
+        return $this;
+    }
+
     public function setFormCardValues($cardShow = true, $cardTitle = '', $cardSubtitle = ''): self
     {
         $this->cardShow = $cardShow;
@@ -132,6 +139,7 @@ class FormData
         return [
             'actionUrl' => $this->formActionUrl,
             'autofill' => $this->autofill,
+            'fixParams' => $this->fixParams,
             'card' => [
                 'show' => $this->cardShow,
                 'title' => $this->cardTitle,

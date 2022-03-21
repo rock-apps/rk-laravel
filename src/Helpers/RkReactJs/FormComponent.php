@@ -767,11 +767,11 @@ class FormComponent extends ComponentBase
 
     public function exportToReact(FormData $formData): array
     {
-        $field = $this->props[self::formType];
+        $field = $this->field;
         $props = $this->props;
         $rule_item = [
             'rk_react_js' => [
-                'field' => $field,
+                'field' => $this->field,
                 'type' => $props->get('formType'),
                 'url' => $props->get('rkReactJsUrl'),
                 'fixParams' => $props->get('rkReactJsFixParams'),

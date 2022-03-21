@@ -13,7 +13,7 @@ class TableColumns
         $this->columns = collect([]);
     }
 
-    public function addColumnString($label, $field, $width = null,$tooltip = null): TableColumns
+    public function addColumnString($label, $field, $width = null, $tooltip = null): TableColumns
     {
         $this->columns->add([
             'label' => $label,
@@ -152,12 +152,12 @@ class TableColumns
         return $this;
     }
 
-    public function addColumnCurrency($label, $field, $decimals = 2, $prefix = 'R$', $suffix = null, $width = null, $tooltip = null): TableColumns
+    public function addColumnCurrency($label, $field, $decimals = 2, $prefix = 'R$ ', $suffix = '', $width = null, $tooltip = null): TableColumns
     {
         $this->columns->add([
             'label' => $label,
             'field' => $field,
-            'type' => 'percent',
+            'type' => 'number',
             'decimals' => $decimals,
             'prefix' => $prefix,
             'suffix' => $suffix,
