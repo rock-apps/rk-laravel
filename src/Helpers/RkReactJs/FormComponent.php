@@ -56,7 +56,6 @@ class FormComponent extends ComponentBase
     const decimals = 'decimals';
 
     const FORM_TYPES = [
-        'button',
         'cpf',
         'cnpj',
         'checkbox',

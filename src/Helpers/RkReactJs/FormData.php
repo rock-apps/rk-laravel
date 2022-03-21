@@ -9,7 +9,6 @@ class FormData
     public Collection $items;
     public array $rules;
     public array $autofill = [];
-    public array $children = [];
     public array $fields;
     /** @var array|WebComponent[] $pageButtons */
     public array $pageButtons;

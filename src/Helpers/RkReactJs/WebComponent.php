@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs;
 
 use Illuminate\Support\Collection;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 class WebComponent extends ComponentBase
 {
@@ -15,15 +16,17 @@ class WebComponent extends ComponentBase
     const cols = 'cols';
     const propsToComponent = 'propsToComponent';
 
-    const FORM_TYPES = [
+    const TYPES = [
         'button',
-        'description',
-        'statistic',
+        'divider',
+        'descriptions',
+        'statistics',
         'typography',
     ];
 
     public Collection $props;
     public string $type;
+    public string $field;
 
     public function __construct($field = null)
     {
@@ -67,6 +70,9 @@ class WebComponent extends ComponentBase
 
     public function setType($type)
     {
+        if (!in_array($type, self::TYPES)) {
+            throw new ResourceException("Tipo de componente inválido: $type");
+        }
         $this->type = $type;
         return $this;
     }
@@ -85,8 +91,8 @@ class WebComponent extends ComponentBase
     public function exportToReact(): array
     {
         return [
-            'field' => $this->field,
             'rk_react_js' => [
+                'field' => $this->field,
                 'type' => $this->type,
             ],
             'col' => $this->props->get('cols'),
