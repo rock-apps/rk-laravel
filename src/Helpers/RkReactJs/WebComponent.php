@@ -22,7 +22,9 @@ class WebComponent extends ComponentBase
         'divider',
         'descriptions',
         'statistics',
-        'typography',
+        'typography_text',
+        'typography_paragraph',
+        'typography_title',
     ];
 
     public Collection $props;
@@ -35,6 +37,12 @@ class WebComponent extends ComponentBase
 
         $this->props = collect([]);
         $this->setCols(24, 24, 8, 6, 1);
+    }
+
+    public function setField($field = '')
+    {
+        $this->field = $field ?: FakerService::randomString(10);
+        return $this;
     }
 
     public static function createDivider($text = null, $orientation = 'center', $plain = true, $dashed = false, $className = null, $orientationMargin = null, $field = ''): self
@@ -64,12 +72,6 @@ class WebComponent extends ComponentBase
         return $this;
     }
 
-    public function setField($field= '')
-    {
-        $this->field = $field ?: FakerService::randomString(10);
-        return $this;
-    }
-
     public function setType($type)
     {
         if (!in_array($type, self::TYPES)) {
@@ -79,7 +81,39 @@ class WebComponent extends ComponentBase
         return $this;
     }
 
-    public static function createButton($label, $link, $type = 'primary', $icon = null,$block=true): self
+    public static function createTypographyText($content, $field): self
+    {
+        return (new self($field))->setType('typography_text')
+            ->setField($field)
+            ->setPropsToComponent([
+                'content' => $content,
+            ])
+            ->setKeyValue(self::cols, [])
+            ->setKeyValue('order', 1);
+    }
+
+    public static function createTypographyParagraph($content, $field): self
+    {
+        return (new self($field))->setType('typography_paragraph')
+            ->setField($field)
+            ->setPropsToComponent([
+                'content' => $content,
+            ])
+            ->setColsFullWidth();
+    }
+
+    public static function createTypographyTitle($content, $level = 2, $field = ''): self
+    {
+        return (new self($field))->setType('typography_title')
+            ->setField($field)
+            ->setPropsToComponent([
+                'content' => $content,
+                'level' => $level,
+            ])
+            ->setColsFullWidth();
+    }
+
+    public static function createButton($label, $link, $type = 'primary', $icon = null, $block = true): self
     {
         return (new self())->setType('button')
             ->setPropsToComponent([

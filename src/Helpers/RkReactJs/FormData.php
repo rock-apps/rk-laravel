@@ -3,10 +3,12 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class FormData
 {
     public Collection $items;
+    public string $formModel = '';
     public array $rules;
     public array $autofill = [];
     public array $fields;
@@ -63,7 +65,7 @@ class FormData
     }
 
 
-    public function setPageValues($title, $subtitle = '', $showBackButton = true, $children = [], $pageStyle = ['borderBottom' => '1px solid #cccccc'])
+    public function setPageHeaderValues($title, $subtitle = '', $showBackButton = true, $children = [], $pageStyle = ['borderBottom' => '1px solid #cccccc'])
     {
         $this->pageTitle = $title;
         $this->pageSubtitle = $subtitle;
@@ -73,13 +75,20 @@ class FormData
         return $this;
     }
 
+    public function setPageHeaderHide($value = true)
+    {
+        $this->pageStyle = ['display' => 'none'];
+        return $this;
+    }
+
     public function getRulesValues()
     {
         return $this->rules;
     }
 
-    public function setFormValues($action_url, array $autofill = []): self
+    public function setFormValues($action_url, array $autofill = [], string $model = ''): self
     {
+        $this->formModel = Str::slug($model, '_');
         $this->formActionUrl = $action_url;
         $this->autofill = $autofill;
         return $this;
@@ -137,6 +146,7 @@ class FormData
     public function getFormValues()
     {
         return [
+            'model' => $this->formModel,
             'actionUrl' => $this->formActionUrl,
             'autofill' => $this->autofill,
             'fixParams' => $this->fixParams,
