@@ -29,7 +29,7 @@ class FakerService
 
     public static function getImageBase64($type = null, $id = null)
     {
-        if(!$type) {
+        if (!$type) {
             $type = self::IMAGE_TYPES[array_rand(self::IMAGE_TYPES)];
         }
 
@@ -82,5 +82,15 @@ class FakerService
     {
         $faker = \Faker\Factory::create();
         return trim(str_replace(['Sr.', 'Sra.', 'Dr.', 'Dra', 'Srta.'], '', $faker->name));
+    }
+
+    public static function randomString($length = 10, $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
+    {
+        $charactersLength = strlen($characters);
+        $randomString = '';
+        for ($i = 0; $i < $length; $i++) {
+            $randomString .= $characters[rand(0, $charactersLength - 1)];
+        }
+        return $randomString;
     }
 }

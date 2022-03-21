@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs;
 
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Services\FakerService;
 
 class WebComponent extends ComponentBase
 {
@@ -30,14 +31,15 @@ class WebComponent extends ComponentBase
 
     public function __construct($field = null)
     {
-        $this->field = $field ?: (string)str_replace('.', '', microtime(true));
+        $this->setField($field);
+
         $this->props = collect([]);
         $this->setCols(24, 24, 8, 6, 1);
     }
 
-    public static function createDivider($text = null, $orientation = 'center', $plain = true, $dashed = false, $className = null, $orientationMargin = null, $field = null): self
+    public static function createDivider($text = null, $orientation = 'center', $plain = true, $dashed = false, $className = null, $orientationMargin = null, $field = ''): self
     {
-        return (new self())->setType('divider')
+        return (new self($field))->setType('divider')
             ->setField($field)
             ->setPropsToComponent([
                 'orientation' => $orientation,
@@ -62,9 +64,9 @@ class WebComponent extends ComponentBase
         return $this;
     }
 
-    public function setField($field)
+    public function setField($field= '')
     {
-        $this->field = $field;
+        $this->field = $field ?: FakerService::randomString(10);
         return $this;
     }
 
@@ -77,14 +79,15 @@ class WebComponent extends ComponentBase
         return $this;
     }
 
-    public static function createButton($label, $link, $type = 'primary', $icon = null): self
+    public static function createButton($label, $link, $type = 'primary', $icon = null,$block=true): self
     {
         return (new self())->setType('button')
             ->setPropsToComponent([
                 'label' => $label,
                 'type' => $type,
                 'link' => $link,
-                'icon' => $icon
+                'icon' => $icon,
+                'block' => $block
             ]);
     }
 

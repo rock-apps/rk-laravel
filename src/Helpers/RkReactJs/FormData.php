@@ -62,7 +62,7 @@ class FormData
     }
 
 
-    public function setPageValues($title, $subtitle = null, $showBackButton = true, $children = null, $pageStyle = null)
+    public function setPageValues($title, $subtitle = '', $showBackButton = true, $children = [], $pageStyle = [])
     {
         $this->pageTitle = $title;
         $this->pageSubtitle = $subtitle;
@@ -129,7 +129,7 @@ class FormData
     public function getFormValues()
     {
         return [
-            'action_url' => $this->formActionUrl,
+            'actionUrl' => $this->formActionUrl,
             'autofill' => $this->autofill,
             'card' => [
                 'show' => $this->cardShow,

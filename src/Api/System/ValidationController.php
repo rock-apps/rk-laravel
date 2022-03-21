@@ -107,11 +107,12 @@ class ValidationController extends ControllerBase
 
         $result = $this->adjustValidationToReact($form_data);
 
+        // OS componentes do react retornam intencionalmente como camelCase
         $result = [
-            'page' => $form_data->getPageValues(),
+            'pageHeader' => $form_data->getPageValues(),
             'form' => $form_data->getFormValues(),
             'components' => $result,
-            'table_columns' => $tableColumns,
+            'tableColumns' => $tableColumns,
         ];
 
         $result = $this->filterNotNull($result);
