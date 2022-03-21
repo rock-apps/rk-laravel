@@ -17,7 +17,7 @@ class FormData
     /** @var \Callable $renderLabel */
     public $renderLabel;
 
-    public string $pageTitle = '';
+    public string $pageTitle = 'Título da Página';
     public string $pageSubtitle = '';
     /** @var array|WebComponent[] $pageChildren */
     public array $pageChildren = [];
@@ -62,7 +62,7 @@ class FormData
     }
 
 
-    public function setPageValues($title, $subtitle = '', $showBackButton = true, $children = [], $pageStyle = [])
+    public function setPageValues($title, $subtitle = '', $showBackButton = true, $children = [], $pageStyle = ['borderBottom' => '1px solid #cccccc'])
     {
         $this->pageTitle = $title;
         $this->pageSubtitle = $subtitle;
@@ -77,17 +77,18 @@ class FormData
         return $this->rules;
     }
 
-    public function setFormValues($action_url, array $autofill): self
+    public function setFormValues($action_url, array $autofill = []): self
     {
         $this->formActionUrl = $action_url;
         $this->autofill = $autofill;
         return $this;
     }
 
-    public function setFormCardValues($action_url, array $autofill): self
+    public function setFormCardValues($cardShow = true, $cardTitle = '', $cardSubtitle = ''): self
     {
-        $this->formActionUrl = $action_url;
-        $this->autofill = $autofill;
+        $this->cardShow = $cardShow;
+        $this->cardTitle = $cardTitle;
+        $this->cardSubtitle = $cardSubtitle;
         return $this;
     }
 
@@ -117,8 +118,8 @@ class FormData
         }
 
         return [
-            'title' => $this->pageTitle ?: 'Título da Página',
-            'subtitle' => $this->pageSubtitle ?: 'Subtítulo da Página',
+            'title' => $this->pageTitle,
+            'subtitle' => $this->pageSubtitle,
             'buttons' => $buttons,
             'onBack' => $this->pageShowBackButton === true,
             'style' => $this->pageStyle,
