@@ -260,17 +260,6 @@ class FormComponent extends ComponentBase
             ;
     }
 
-    public static function createButton($field, $label, $url, $type = 'primary', $icon = null): self
-    {
-        return (new self($field))->setFormType('button')
-            ->setLabel($label)
-            ->setPropsToComponent([
-                'type' => $type,
-                'url' => $url,
-                'icon' => $icon
-            ]);
-    }
-
     public function setPropsToComponent($value): self
     {
         return $this->setKeyValue(self::propsToComponent, $value);

@@ -11,21 +11,27 @@ class FormData
     public array $autofill = [];
     public array $children = [];
     public array $fields;
-    /** @var array|FormComponent[] $buttons */
-    public array $buttons;
+    /** @var array|WebComponent[] $pageButtons */
+    public array $pageButtons;
     /** @var Collection|FormComponent[] $components */
     public Collection $components;
     /** @var \Callable $renderLabel */
     public $renderLabel;
+
     public string $pageTitle = '';
     public string $pageSubtitle = '';
-    /** @var array|FormComponent[] $pageChildren */
+    /** @var array|WebComponent[] $pageChildren */
     public array $pageChildren = [];
     public array $pageStyle = [
         'borderBottom' => '1px solid #cccccc'
     ];
+
+    public bool $cardShow = true;
+    public string $cardTitle = '';
+    public string $cardSubtitle = '';
+
     public string $formActionUrl = '';
-    public bool $showBackButton = true;
+    public bool $pageShowBackButton = true;
 
     public function __construct(array $rules)
     {
@@ -33,12 +39,12 @@ class FormData
         $this->fields = array_keys($rules);
         $this->items = collect([]);
         $this->components = collect([]);
-        $this->buttons = [];
+        $this->pageButtons = [];
         $this->renderLabel = null;
         $this->autofill = [];
     }
 
-    public function addComponent(FormComponent $component)
+    public function addComponent(ComponentBase $component)
     {
         $this->components->add($component);
         return $this;
@@ -59,11 +65,11 @@ class FormData
 
     public function setPageValues($title, $subtitle = null, $showBackButton = true, $children = null, $pageStyle = null)
     {
-        $this->title = $title;
-        $this->subtitle = $subtitle;
-        $this->showBackButton = $showBackButton;
+        $this->pageTitle = $title;
+        $this->pageSubtitle = $subtitle;
+        $this->pageShowBackButton = $showBackButton;
         $this->pageChildren = $children;
-//        $this->pageStyle = $children;
+        $this->pageStyle = $pageStyle;
         return $this;
     }
 
@@ -74,14 +80,21 @@ class FormData
 
     public function setFormValues($action_url, array $autofill): self
     {
-        $this->action_url = $action_url;
+        $this->formActionUrl = $action_url;
         $this->autofill = $autofill;
         return $this;
     }
 
-    public function addButton(FormComponent $button): self
+    public function setFormCardValues($action_url, array $autofill): self
     {
-        $this->buttons[] = $button;
+        $this->formActionUrl = $action_url;
+        $this->autofill = $autofill;
+        return $this;
+    }
+
+    public function addButton(WebComponent $button): self
+    {
+        $this->pageButtons[] = $button;
         return $this;
     }
 
@@ -96,31 +109,21 @@ class FormData
     public function getPageValues()
     {
         $buttons = [];
-        foreach ($this->buttons as $button) {
-            $buttons[] = [
-                'label' => $button->props['labels'],
-                'icon' => $button->props[FormComponent::propsToComponent]['icon'],
-                'url' => $button->props[FormComponent::propsToComponent]['url'],
-                'type' => $button->props[FormComponent::propsToComponent]['type'],
-            ];
+        foreach ($this->pageButtons as $button) {
+            $buttons[] = $button->exportToReact();
         }
         $children = [];
-//        foreach ($this->pageChildren as $button) {
-//            $buttons[] = [
-//                'label' => $button->props['labels'],
-//                'icon' => $button->props[FormComponent::propsToComponent]['icon'],
-//                'url' => $button->props[FormComponent::propsToComponent]['url'],
-//                'type' => $button->props[FormComponent::propsToComponent]['type'],
-//            ];
-//        }
+        foreach ($this->pageChildren as $child) {
+            $children[] = $child->exportToReact();
+        }
 
         return [
             'title' => $this->pageTitle ?: 'Título da Página',
             'subtitle' => $this->pageSubtitle ?: 'Subtítulo da Página',
             'buttons' => $buttons,
-            'onBack' => $this->showBackButton === true,
+            'onBack' => $this->pageShowBackButton === true,
             'style' => $this->pageStyle,
-            'children' => $this->children,
+            'children' => $children,
         ];
     }
 
@@ -130,9 +133,9 @@ class FormData
             'action_url' => $this->formActionUrl,
             'autofill' => $this->autofill,
             'card' => [
-                'show' => (bool)rand(0, 1),
-                'title' => 'titulo do card',
-                'subtitle' => 'subtitulo do card',
+                'show' => $this->cardShow,
+                'title' => $this->cardTitle,
+                'subtitle' => $this->cardSubtitle,
             ]
         ];
     }

@@ -23,19 +23,19 @@ class WebComponent extends ComponentBase
     ];
 
     public Collection $props;
-    public string $field;
     public string $type;
 
-    public function __construct($field)
+    public function __construct($field = null)
     {
-        $this->field = $field;
+        $this->field = $field ?: (string)str_replace('.', '', microtime(true));
         $this->props = collect([]);
         $this->setCols(24, 24, 8, 6, 1);
     }
 
-    public static function createDivider($field, $text = null, $orientation = 'center', $plain = true, $dashed = false, $className = null, $orientationMargin = null): self
+    public static function createDivider($text = null, $orientation = 'center', $plain = true, $dashed = false, $className = null, $orientationMargin = null, $field = null): self
     {
-        return (new self($field))->setType('divider')
+        return (new self())->setType('divider')
+            ->setField($field)
             ->setPropsToComponent([
                 'orientation' => $orientation,
                 'dashed' => $dashed,
@@ -47,9 +47,21 @@ class WebComponent extends ComponentBase
             ->setColsFullWidth();
     }
 
+    public function setPropsToComponent(array $value = []): self
+    {
+        $value = array_merge($this->props->get(self::propsToComponent, []), $value);
+        return $this->setKeyValue(self::propsToComponent, $value);
+    }
+
     public function setKeyValue($key, $value): self
     {
         $this->props[$key] = $value;
+        return $this;
+    }
+
+    public function setField($field)
+    {
+        $this->field = $field;
         return $this;
     }
 
@@ -59,15 +71,21 @@ class WebComponent extends ComponentBase
         return $this;
     }
 
-    public function setPropsToComponent(array $value = []): self
+    public static function createButton($label, $link, $type = 'primary', $icon = null): self
     {
-        $value = array_merge($this->props->get(self::propsToComponent, []), $value);
-        return $this->setKeyValue(self::propsToComponent, $value);
+        return (new self())->setType('button')
+            ->setPropsToComponent([
+                'label' => $label,
+                'type' => $type,
+                'link' => $link,
+                'icon' => $icon
+            ]);
     }
 
     public function exportToReact(): array
     {
         return [
+            'field' => $this->field,
             'rk_react_js' => [
                 'type' => $this->type,
             ],
