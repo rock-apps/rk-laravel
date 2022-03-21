@@ -193,20 +193,6 @@ class FormComponent extends ComponentBase
             ->setLabel($label);
     }
 
-    public static function createDivider($field, $text = null, $orientation = 'center', $plain = true, $dashed = false, $className = null, $orientationMargin = null): self
-    {
-        return (new self($field))->setFormType('divider')
-            ->setKeyValue(self::propsToInput, [
-                'orientation' => $orientation,
-                'dashed' => $dashed,
-                'plain' => $plain,
-                'className' => $className,
-                'children' => $text,
-                'orientationMargin' => $orientationMargin,
-            ])
-            ->setColsFullWidth();
-    }
-
 
     public static function createInputPassword($field, $label = null): self
     {
