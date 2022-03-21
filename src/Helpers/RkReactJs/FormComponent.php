@@ -3,10 +3,13 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 
-class FormComponent
+class FormComponent extends ComponentBase
 {
+    use ComponentColsTrait;
+
     const KEYS = [
         self::rkReactJsInitialValue,
         self::rkReactJsUrl,
@@ -38,6 +41,7 @@ class FormComponent
     const cols = 'cols';
     const prefix = 'prefix';
     const formType = 'formType';
+    const propsToComponent = 'propsToComponent';
     const propsToInput = 'propsToInput';
     const propsToFormItem = 'propsToFormItem';
     const options = 'options';
@@ -52,6 +56,7 @@ class FormComponent
     const decimals = 'decimals';
 
     const FORM_TYPES = [
+        'button',
         'cpf',
         'cnpj',
         'checkbox',
@@ -82,23 +87,13 @@ class FormComponent
 
     public Collection $props;
     public string $field;
+    public string $type;
 
     public function __construct($field)
     {
         $this->field = $field;
         $this->props = collect([]);
         $this->setCols(24, 24, 8, 6, 1);
-    }
-
-    public function setCols($xs = 24, $sm = 24, $md = 12, $lg = 8, $order = 1): self
-    {
-        return $this->setKeyValue(self::cols, ['xs' => $xs, 'sm' => $sm, 'md' => $md, 'lg' => $lg, 'order' => $order]);
-    }
-
-    public function setKeyValue($key, $value): self
-    {
-        $this->props[$key] = $value;
-        return $this;
     }
 
     public static function buildSelectOption($id, $name, $disabled = false, $className = null)
@@ -127,11 +122,18 @@ class FormComponent
         return $this->setKeyValue(self::labels, $value);
     }
 
+    public function setKeyValue($key, $value): self
+    {
+        $this->props[$key] = $value;
+        return $this;
+    }
+
     public function setFormType($value): self
     {
         if (!in_array($value, self::FORM_TYPES)) {
             throw new ResourceException("Tipo de campo (FormType) inválido: $value");
         }
+        $this->type = $value;
         return $this->setKeyValue(self::formType, $value);
     }
 
@@ -184,10 +186,6 @@ class FormComponent
         return $this->setKeyValue(self::disabled, $value);
     }
 
-    public function setColsTiny($order = 1): self
-    {
-        return $this->setCols(24, 24, 2, 2, $order);
-    }
 
     public static function createInputCheckbox($field, $content, $label = null): self
     {
@@ -210,10 +208,6 @@ class FormComponent
             ->setColsFullWidth();
     }
 
-    public function setColsFullWidth($order = 1): self
-    {
-        return $this->setCols(24, 24, 24, 24, $order);
-    }
 
     public static function createInputPassword($field, $label = null): self
     {
@@ -227,10 +221,59 @@ class FormComponent
             ->setLabel($label);
     }
 
-    public static function createInputHtml($field, $label = null): self
+    public static function createInputHtml($field, $label = null, $modules = []): self
     {
+//        if (!$formats) $formats = [
+//            'inline' => [
+//                ['font']
+//            ]
+//        ];
+        if (!$modules) $modules = [
+            'toolbar' => [
+                [['size' => ['small', false, 'large', 'huge']]],
+//                [['font'=>['Arial', 'Courier', 'Garamond', 'Tahoma', 'Times New Roman', 'Verdana']]],
+//                [['font']],
+//                ['color'],
+//                [['background']],
+//                [['align']],
+//                ['align'],
+                ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
+                ['link', 'image'],
+                ['blockquote', 'code-block'],
+//                ['header'=> 1 , 'header'=> 2 ],               // custom button values
+                [['list' => 'ordered', 'list' => 'bullet']],
+                [['script' => 'sub', 'script' => 'super']],      // superscript/subscript
+                [['indent' => '-1', 'indent' => '+1']],          // outdent/indent
+//                ['direction' => 'rtl'],                         // text direction
+//                ['size' => ['small', false, 'large', 'huge']],  // custom dropdown
+//                ['header' => [1, 2, 3, 4, 5, 6, false]],
+//                ['color' => [], 'background' => []],          // dropdown with defaults from theme
+//                ['font' => []],
+//                ['align' => []],
+                ['clean']
+            ]
+        ];
+
         return (new self($field))->setFormType('html')
-            ->setLabel($label);
+            ->setLabel($label)
+            ->setPropsToInput('modules', $modules)//            ->setPropsToInput('formats', $formats)
+            ;
+    }
+
+    public static function createButton($field, $label, $url, $type = 'primary', $icon = null): self
+    {
+        return (new self($field))->setFormType('button')
+            ->setLabel($label)
+            ->setPropsToComponent([
+                'type' => $type,
+                'url' => $url,
+                'icon' => $icon
+            ]);
+    }
+
+    public function setPropsToComponent($value): self
+    {
+        return $this->setKeyValue(self::propsToComponent, $value);
     }
 
     public static function createInputSelectBool($field, $label = null): self
@@ -703,36 +746,6 @@ class FormComponent
         return $this->setKeyValue(self::propsToFormItem, [$prop => $value]);
     }
 
-    public function setColsLarge($order = 1): self
-    {
-        return $this->setCols(24, 24, 20, 20, $order);
-    }
-
-    public function setColsMediumLarge($order = 1): self
-    {
-        return $this->setCols(24, 24, 16, 16, $order);
-    }
-
-    public function setColsMedium($order = 1): self
-    {
-        return $this->setCols(24, 24, 12, 12, $order);
-    }
-
-    public function setColsMediumSmall($order = 1): self
-    {
-        return $this->setCols(6, 6, 10, 10, $order);
-    }
-
-    public function setColsSmall($order = 1): self
-    {
-        return $this->setCols(24, 24, 6, 6, $order);
-    }
-
-    public function setColsExtraSmall($order = 1): self
-    {
-        return $this->setCols(24, 24, 4, 4, $order);
-    }
-
     public function setPrefix($value): self
     {
         return $this->setKeyValue(self::prefix, $value);
@@ -776,6 +789,137 @@ class FormComponent
     public function setDecimals($value): self
     {
         return $this->setKeyValue(self::decimals, $value);
+    }
+
+    public function exportToReact(FormData $formData): array
+    {
+        $field = $this->props[self::formType];
+        $props = $this->props;
+        $rule_item = [
+            'rk_react_js' => [
+                'field' => $field,
+                'type' => $props->get('formType'),
+                'url' => $props->get('rkReactJsUrl'),
+                'fixParams' => $props->get('rkReactJsFixParams'),
+                'customName' => $props->get('rkReactJsSelectCustomName'),
+                'initialValue' => $props->get('rkReactJsInitialValue'),
+                'configOptionType' => $props->get('rkReactJsConfigOptionType'),
+            ],
+            'col' => $props->get('cols'),
+            'input' => [
+                'prefix' => $props->get('prefix'),
+                'suffix' => $props->get('suffix'),
+                'disabled' => $props->get('disabled'),
+                'allowClear' => $props->get('allowClear'),
+                'showCount' => $props->get('showCount'),
+                'placeholder' => $props->get('placeholder'),
+                'options' => $props->get('options'),
+                'precision' => $props->get('decimals'),
+                'rows' => $props->get('rows'),
+            ],
+            'formItem' => [
+                'required' => $props->get('required'),
+                'tooltip' => $props->get('tooltip'),
+                'label' => $props->get('labels'),
+                'extra' => $props->get('extra'), // Texto muted
+                'rules' => []
+            ],
+            'form' => [
+                'requiredMark' => false
+            ],
+        ];
+
+        $rule_item['input'] = array_merge($rule_item['input'], $props->get('propsToInput', []));
+
+        $rule_item['formItem'] = array_merge($rule_item['formItem'], $props->get('propsToFormItem', []));
+
+        foreach ($formData->getRulesFieldValue($field) as $item) {
+            $rule_item = $this->buildRuleItem($item, $rule_item);
+        }
+
+        return $rule_item;
+    }
+
+    private function buildRuleItem($item, $rule_item)
+    {
+        $message = null;
+
+        switch ($item) {
+
+            case Str::contains($item, 'min:'):
+                $value = explode(':', $item)[1];
+                $rule_item['formItem']['rules'][] = [
+                    'required' => 'min',
+                    'length' => $value,
+//                    'type'=>'', // string,number,array -> como obter?
+                    'message' => "Valor mínimo: $value"
+                ];
+                break;
+
+            case (is_a($item, \Illuminate\Validation\Rules\In::class)):
+            case Str::contains($item, 'in:'):
+                $values = str_replace("\"", '', explode(':', $item)[1]);
+                $rule_item['formItem']['rules'][] = [
+                    'type' => 'enum',
+                    'enum' => explode(',', $values),
+                    'message' => "Opção inválida."];
+                break;
+
+            case 'required':
+                $rule_item['formItem']['rules'][] = ['required' => true, 'message' => 'Campo obrigatório.'];
+                break;
+
+            case 'numeric':
+                $rule_item['formItem']['rules'][] = ['type' => 'number', 'message' => 'Valor inválido.'];
+                break;
+
+            case 'email':
+                $rule_item['formItem']['rules'][] = ['type' => 'email', 'message' => 'E-mail inválido.'];
+                break;
+
+            case 'date':
+                $rule_item['formItem']['rules'][] = ['type' => 'date', 'message' => 'Data inválida.'];
+                break;
+
+            case Str::contains($item, 'max:'):
+                $value = explode(':', $item)[1];
+                $rule_item['formItem']['rules'][] = [
+                    'max' => 'min',
+                    'length' => $value,
+//                    'type'=>'', // string,number,array -> como obter?
+                    'message' => "Valor máximo: $value"
+                ];
+                $rule_item['input']['maxLength'] = (int)$value;
+                break;
+
+            case 'cnpj':
+                $rule_item['formItem']['rules'][] = ['len' => 14, 'message' => "CNPJ inválido"];
+                $rule_item['input']['maxLength'] = 14;
+                break;
+            case 'cpf':
+                $rule_item['formItem']['rules'][] = ['len' => 11, 'message' => "CPF inválido"];
+                $rule_item['input']['maxLength'] = 11;
+                break;
+            case 'cpf_cnpj':
+                $rule_item['formItem']['rules'][] = ['min' => 11, 'message' => "CPF/CNPJ inválido"];
+                $rule_item['formItem']['rules'][] = ['max' => 14, 'message' => "CPF/CNPJ inválido"];
+                break;
+
+            case 'string':
+//                $rule_item['formItem']['rules'][] = ['type' => 'string', 'message' => 'Valor inválido.'];
+//                break;
+            case 'nullable':
+            case Str::contains($item, 'exists'):
+//                        $exists = explode(':', $item);
+//                        $table = explode(',', $exists[1])[0];
+//                        $message = "Tabela $table";
+//                        break;
+            default:
+                break;
+
+        }
+        if ($message) $rule_item['messages'] = $message;
+        return $rule_item;
     }
 
 }
