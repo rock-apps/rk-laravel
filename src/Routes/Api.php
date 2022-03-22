@@ -41,6 +41,7 @@ use Rockapps\RkLaravel\Api\System\PermissionController;
 use Rockapps\RkLaravel\Api\System\RoleController;
 use Rockapps\RkLaravel\Api\System\TermsController;
 use Rockapps\RkLaravel\Api\System\ValidationController;
+use Rockapps\RkLaravel\Api\System\MenuController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
 use Rockapps\RkLaravel\Api\Variant\VariantController;
@@ -78,11 +79,17 @@ class Api
         $api->post('user/send-activation-email', $class . '@sendActivationEmail');
     }
 
+    public static function menu(Router $api, $class = MenuController::class)
+    {
+        $api->get('system/menu', $class . '@getMenu');
+    }
+
     public static function roles(Router $api, $class = RoleController::class)
     {
         $api->get('roles', $class . '@index');
         $api->get('roles/{id}', $class . '@show');
     }
+
     public static function validation(Router $api, $class = ValidationController::class)
     {
         $api->get('validations/rules/request', $class . '@requestRules');

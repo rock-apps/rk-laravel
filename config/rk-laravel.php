@@ -44,6 +44,9 @@ return [
         'password' => env('RK_LARAVEL_IMPERSONATE_PASSWORD'),
         'service' => \Rockapps\RkLaravel\Services\ImpersonateService::class,
     ],
+    'menu' => [
+        'service' => \Rockapps\RkLaravel\Services\MenuService::class,
+    ],
     'sign_up' => [
         'allowed_roles' => ['user'],
         'user_activation_notification' => \Rockapps\RkLaravel\Notifications\UserEmailActivation::class,

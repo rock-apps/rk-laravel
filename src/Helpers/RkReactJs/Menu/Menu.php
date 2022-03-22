@@ -1,0 +1,82 @@
+<?php
+
+namespace Rockapps\RkLaravel\Helpers\RkReactJs\Menu;
+
+use Illuminate\Support\Collection;
+
+class Menu
+{
+    public Collection $groups;
+    public Collection $menuItems;
+    public Collection $routes;
+
+    public function __construct()
+    {
+        $this->routes = collect([]);
+        $this->groups = collect([]);
+        $this->menuItems = collect([]);
+        $this->items = collect([]);
+    }
+
+    public function addRoutes(Routes $route)
+    {
+        $this->routes->add($route);
+        return $this;
+    }
+
+    public function addElement(MenuElement $element): self
+    {
+        $this->items->add($element);
+        return $this;
+    }
+
+    public function toArray()
+    {
+
+        foreach ($this->items as $item) {
+
+            switch (get_class($item)) {
+                case MenuLink::class:
+                    $this->routes->add($item->route);
+                    break;
+
+                case MenuItem::class:
+                    foreach ($item->subitems as $subitem) {
+                        $this->routes->add($subitem->route);
+                    }
+                    break;
+
+                case MenuGroup::class:
+
+                    /** @var MenuGroup $group */
+                    foreach ($item->menuItems as $menuItem) {
+
+                        switch (get_class($menuItem)) {
+                            case MenuLink::class:
+                                $this->routes->add($menuItem->route);
+                                break;
+
+                            case MenuItem::class:
+                                foreach ($menuItem->subitems as $subitem) {
+                                    $this->routes->add($subitem->route);
+                                }
+                                break;
+
+                        }
+                    }
+
+                    break;
+            }
+
+        }
+        return [
+            'routes' => $this->routes->map(function (Routes $r) {
+                return $r->toArray();
+            }),
+            'items' => $this->items->map(function (MenuElement $element) {
+                return $element->toArray();
+            }),
+        ];
+
+    }
+}

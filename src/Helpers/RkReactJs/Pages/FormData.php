@@ -158,16 +158,20 @@ class FormData
     public function exportToReact()
     {
         if ($this->main_component === self::MCOMP_LIST_FORM && !$this->tableColumns)
-            throw new ResourceException('tableColumns inválido');
+            throw new ResourceException('tableColumns não definido');
 
         if ($this->main_component === self::MCOMP_LIST_FORM && !$this->formActionUrl)
-            throw new ResourceException('formActionUrl inválido');
+            throw new ResourceException('formActionUrl não definido');
 
         if ($this->main_component === self::MCOMP_STORE && !$this->formActionUrl)
-            throw new ResourceException('formActionUrl inválido');
+            throw new ResourceException('formActionUrl não definido');
+
+        if ($this->main_component === self::MCOMP_INDEX && !isset($this->tableColumns))
+            throw new ResourceException('tableColumns não definido');
 
         $result = $this->adjustValidationToReact();
 
+        // OS componentes do react retornam intencionalmente como camelCase
         return [
             'pageHeader' => method_exists($this, 'getPageHeaderValues') ? $this->getPageHeaderValues() : null,
             'form' => method_exists($this, 'getFormValues') ? $this->getFormValues() : null,
