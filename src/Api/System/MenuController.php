@@ -28,7 +28,7 @@ class MenuController extends ControllerBase
     {
         $class = config('rk-laravel.menu.service', MenuService::class);
 
-        return $this->showData($class::run(\Auth::getUser()));
+        return $this->showData(collect($class::run()));
     }
 
 }

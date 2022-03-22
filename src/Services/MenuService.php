@@ -9,7 +9,7 @@ use Rockapps\RkLaravel\Models\User;
 
 class MenuService
 {
-    public static function run(User $user):array
+    public static function run():array
     {
         return [];
     }
