@@ -85,7 +85,6 @@ class Api
     }
     public static function validation(Router $api, $class = ValidationController::class)
     {
-        $api->get('validations/rules/model', $class . '@modelRules');
         $api->get('validations/rules/request', $class . '@requestRules');
     }
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Rockapps\RkLaravel\Helpers\RkReactJs;
+namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components;
 
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
@@ -22,6 +22,7 @@ class WebComponent extends ComponentBase
         'divider',
         'descriptions',
         'statistics',
+        'tabpane',
         'typography_text',
         'typography_paragraph',
         'typography_title',
@@ -81,7 +82,7 @@ class WebComponent extends ComponentBase
         return $this;
     }
 
-    public static function createTypographyText($content, $field): self
+    public static function createTypographyText($content, $field = null): self
     {
         return (new self($field))->setType('typography_text')
             ->setField($field)
@@ -92,7 +93,7 @@ class WebComponent extends ComponentBase
             ->setKeyValue('order', 1);
     }
 
-    public static function createTypographyParagraph($content, $field): self
+    public static function createTypographyParagraph($content, $field = null): self
     {
         return (new self($field))->setType('typography_paragraph')
             ->setField($field)
@@ -102,7 +103,7 @@ class WebComponent extends ComponentBase
             ->setColsFullWidth();
     }
 
-    public static function createTypographyTitle($content, $level = 2, $field = ''): self
+    public static function createTypographyTitle($content, $level = 2, $field = null): self
     {
         return (new self($field))->setType('typography_title')
             ->setField($field)
@@ -122,6 +123,24 @@ class WebComponent extends ComponentBase
                 'link' => $link,
                 'icon' => $icon,
                 'block' => $block
+            ]);
+    }
+
+    public static function createTabs(array $tabs, array $props = []): self
+    {
+        return (new self())->setType('tabs')
+            ->setPropsToComponent(array_merge($props, ['tabs' => $tabs]));
+    }
+
+    public static function createTabPane(string $title, string $request, $subtitle = '', $icon = ''): self
+    {
+        return (new self())->setType('tabpane')
+            ->setPropsToComponent([
+                'id' => FakerService::randomString(),
+                'title' => $title,
+                'subtitle' => $subtitle,
+                'icon' => $icon,
+                'request' => $request
             ]);
     }
 

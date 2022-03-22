@@ -1,10 +1,11 @@
 <?php
 
-namespace Rockapps\RkLaravel\Helpers\RkReactJs;
+namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormData;
 
 class FormComponent extends ComponentBase
 {
@@ -32,28 +33,33 @@ class FormComponent extends ComponentBase
         self::propsToFormItem,
         self::propsToInput,
     ];
-    const rkReactJsUrl = 'rkReactJsUrl';
-    const rkReactJsSelectCustomName = 'rkReactJsSelectCustomName';
-    const rkReactJsFixParams = 'rkReactJsFixParams';
-    const rkReactJsInitialValue = 'rkReactJsInitialValue';
-    const rkReactJsConfigOptionType = 'rkReactJsConfigOptionType';
-    const labels = 'labels';
+    const allowClear = 'allowClear';
     const cols = 'cols';
-    const prefix = 'prefix';
+    const decimals = 'decimals';
+    const disabled = 'disabled';
+    const extra = 'extra';
     const formType = 'formType';
+    const labels = 'labels';
+    const options = 'options';
+    const order = 'order';
+    const placeholder = 'placeholder';
+    const prefix = 'prefix';
     const propsToComponent = 'propsToComponent';
     const propsToInput = 'propsToInput';
     const propsToFormItem = 'propsToFormItem';
-    const options = 'options';
-    const suffix = 'suffix';
-    const order = 'order';
-    const disabled = 'disabled';
-    const allowClear = 'allowClear';
+    const required = 'required';
+    const rkReactJsConfigOptionType = 'rkReactJsConfigOptionType';
+    const rkReactJsFixParams = 'rkReactJsFixParams';
+    const rkReactJsInitialValue = 'rkReactJsInitialValue';
+    const rkReactJsSelectCustomName = 'rkReactJsSelectCustomName';
+    const rkReactJsShowIf = 'rkReactJsShowIf';
+    const rkReactJsUrl = 'rkReactJsUrl';
+    const rkReactJsHideIf = 'rkReactJsHideIf';
+    const rkReactJsHidden = 'rkReactJsHidden';
+    const rows = 'rows';
     const showCount = 'showCount';
+    const suffix = 'suffix';
     const tooltip = 'tooltip';
-    const placeholder = 'placeholder';
-    const extra = 'extra';
-    const decimals = 'decimals';
 
     const FORM_TYPES = [
         'cpf',
@@ -228,7 +234,7 @@ class FormComponent extends ComponentBase
 //                ['header'=> 1 , 'header'=> 2 ],               // custom button values
                 [['list' => ['ordered', 'bullet']]],
                 [['script' => ['sub', 'super']]],      // superscript/subscript
-                [['indent' => ['-1',  '+1']]],          // outdent/indent
+                [['indent' => ['-1', '+1']]],          // outdent/indent
 //                ['direction' => 'rtl'],                         // text direction
 //                ['size' => ['small', false, 'large', 'huge']],  // custom dropdown
 //                ['header' => [1, 2, 3, 4, 5, 6, false]],
@@ -243,11 +249,6 @@ class FormComponent extends ComponentBase
             ->setLabel($label)
             ->setPropsToInput('modules', $modules)//            ->setPropsToInput('formats', $formats)
             ;
-    }
-
-    public function setPropsToComponent($value): self
-    {
-        return $this->setKeyValue(self::propsToComponent, $value);
     }
 
     public static function createInputSelectBool($field, $label = null): self
@@ -690,6 +691,16 @@ class FormComponent extends ComponentBase
             ->setLabel($label);
     }
 
+    public function setRkReactJsFixParams($value): self
+    {
+        return $this->setKeyValue(self::rkReactJsFixParams, $value);
+    }
+
+    public function setPropsToComponent($value): self
+    {
+        return $this->setKeyValue(self::propsToComponent, $value);
+    }
+
     public function setRkReactJsUrl($value): self
     {
         return $this->setKeyValue(self::rkReactJsUrl, $value);
@@ -705,14 +716,19 @@ class FormComponent extends ComponentBase
         return $this->setKeyValue(self::rkReactJsSelectCustomName, $value);
     }
 
-    public function setRkReactJsFixParams($value): self
+    public function setRkReactJsShowIf($conditional_value, array $values): self
     {
-        return $this->setKeyValue(self::rkReactJsFixParams, $value);
+        return $this->setKeyValue(self::rkReactJsShowIf, ['field' => $conditional_value, 'value' => $values]);
     }
 
-    public function setHidden($value): self
+    public function setRkReactJsHideIf($conditional_value, array $values): self
     {
-        return $this->setPropsToFormItem('hidden', $value);
+        return $this->setKeyValue(self::rkReactJsHideIf, ['field' => $conditional_value, 'value' => $values]);
+    }
+
+    public function setHidden(bool $value): self
+    {
+        return $this->setKeyValue(self::rkReactJsHidden, $value);
     }
 
     public function setPropsToFormItem($prop, $value): self
@@ -772,30 +788,33 @@ class FormComponent extends ComponentBase
         $rule_item = [
             'rk_react_js' => [
                 'field' => $this->field,
-                'type' => $props->get('formType'),
-                'url' => $props->get('rkReactJsUrl'),
-                'fixParams' => $props->get('rkReactJsFixParams'),
-                'customName' => $props->get('rkReactJsSelectCustomName'),
-                'initialValue' => $props->get('rkReactJsInitialValue'),
-                'configOptionType' => $props->get('rkReactJsConfigOptionType'),
+                'type' => $props->get(self::formType),
+                'url' => $props->get(self::rkReactJsUrl),
+                'fixParams' => $props->get(self::rkReactJsFixParams),
+                'customName' => $props->get(self::rkReactJsSelectCustomName),
+                'initialValue' => $props->get(self::rkReactJsInitialValue),
+                'configOptionType' => $props->get(self::rkReactJsConfigOptionType),
+                'showIf' => $props->get(self::rkReactJsShowIf),
+                'hiddenIf' => $props->get(self::rkReactJsHideIf),
+                'hidden' => $props->get(self::rkReactJsHidden),
             ],
             'col' => $props->get('cols'),
             'input' => [
-                'prefix' => $props->get('prefix'),
-                'suffix' => $props->get('suffix'),
-                'disabled' => $props->get('disabled'),
-                'allowClear' => $props->get('allowClear'),
-                'showCount' => $props->get('showCount'),
-                'placeholder' => $props->get('placeholder'),
-                'options' => $props->get('options'),
-                'precision' => $props->get('decimals'),
-                'rows' => $props->get('rows'),
+                'prefix' => $props->get(self::prefix),
+                'suffix' => $props->get(self::suffix),
+                'disabled' => $props->get(self::disabled),
+                'allowClear' => $props->get(self::allowClear),
+                'showCount' => $props->get(self::showCount),
+                'placeholder' => $props->get(self::placeholder),
+                'options' => $props->get(self::options),
+                'precision' => $props->get(self::decimals),
+                'rows' => $props->get(self::rows),
             ],
             'formItem' => [
-                'required' => $props->get('required'),
-                'tooltip' => $props->get('tooltip'),
-                'label' => $props->get('labels'),
-                'extra' => $props->get('extra'), // Texto muted
+                'required' => $props->get(self::required),
+                'tooltip' => $props->get(self::tooltip),
+                'label' => $props->get(self::labels),
+                'extra' => $props->get(self::extra), // Texto muted
                 'rules' => []
             ],
             'form' => [
