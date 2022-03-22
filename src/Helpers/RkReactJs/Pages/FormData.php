@@ -33,10 +33,14 @@ class FormData
     public array $tabPanes = [];
     public TableColumns $tableColumns;
 
-    public bool $cardShow = true;
-    public string $cardTitle = '';
-    public string $cardSubtitle = '';
+    public bool $formCardShow = true;
+    public string $formCardTitle = '';
+    public string $formCardSubtitle = '';
     public string $tabOrientation = 'vertical';
+
+    public bool $tabCardShow = true;
+    public string $tabCardTitle = 'título do card title';
+    public string $tabCardSubtitle = 'subtitulo do card tab';
 
     public string $formActionUrl = '';
     public array $morphValues = [];
@@ -109,9 +113,16 @@ class FormData
 
     public function setFormCard($cardShow = true, $cardTitle = '', $cardSubtitle = ''): self
     {
-        $this->cardShow = $cardShow;
-        $this->cardTitle = $cardTitle;
-        $this->cardSubtitle = $cardSubtitle;
+        $this->formCardShow = $cardShow;
+        $this->formCardTitle = $cardTitle;
+        $this->formCardSubtitle = $cardSubtitle;
+        return $this;
+    }
+    public function setTabCard($cardShow = true, $cardTitle = '', $cardSubtitle = ''): self
+    {
+        $this->tabCardShow = $cardShow;
+        $this->tabCardTitle = $cardTitle;
+        $this->tabCardSubtitle = $cardSubtitle;
         return $this;
     }
 
@@ -199,9 +210,9 @@ class FormData
             'autofill' => $this->autofill,
             'fixParams' => $this->fixParams,
             'card' => [
-                'show' => $this->cardShow,
-                'title' => $this->cardTitle,
-                'subtitle' => $this->cardSubtitle,
+                'show' => $this->formCardShow,
+                'title' => $this->formCardTitle,
+                'subtitle' => $this->formCardSubtitle,
             ]
         ];
     }
@@ -218,6 +229,11 @@ class FormData
             'orientation' => $this->tabOrientation,
             'default' => $this->tabOrientation,
             'tabPanes' => $tabs,
+            'card' => [
+                'show' => $this->tabCardShow,
+                'title' => $this->tabCardTitle,
+                'subtitle' => $this->tabCardSubtitle,
+            ]
         ];
     }
 
