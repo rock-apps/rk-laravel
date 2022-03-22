@@ -19,7 +19,7 @@ class FormData
     public const MCOMP_TAB = 'TabRequest';
     public const MCOMP_LIST_FORM = 'ListFormRequest';
 
-    public Collection $items;
+    public string $main_component;
     public string $formModel = '';
     public array $rules;
     public array $autofill = [];
@@ -36,6 +36,7 @@ class FormData
     public bool $cardShow = true;
     public string $cardTitle = '';
     public string $cardSubtitle = '';
+    public string $tabOrientation = 'vertical';
 
     public string $formActionUrl = '';
     public array $morphValues = [];
@@ -45,7 +46,6 @@ class FormData
         $this->main_component = $main_component;
         $this->rules = $rules;
         $this->fields = array_keys($rules);
-        $this->items = collect([]);
         $this->components = collect([]);
         $this->pageButtons = [];
         $this->renderLabel = null;
@@ -115,6 +115,15 @@ class FormData
         return $this;
     }
 
+    public function setTab(array $tabs = [], $orientation = 'vertical'): self
+    {
+        $this->tabOrientation = $orientation;
+        foreach ($tabs as $tab) {
+            $this->addTab($tab);
+        }
+        return $this;
+    }
+
     public function addTab(WebComponent $tab): self
     {
         $this->tabPanes[] = $tab;
@@ -153,7 +162,7 @@ class FormData
             'form' => method_exists($this, 'getFormValues') ? $this->getFormValues() : null,
             'mainComponent' => $this->main_component,
             'components' => $result,
-            'tableColumns' => $this->tableColumns ? $this->tableColumns->toArray() : [],
+            'tableColumns' => isset($this->tableColumns) ? $this->tableColumns->toArray() : [],
             'tabs' => method_exists($this, 'getTabsValues') ? $this->getTabsValues() : null,
             'morph' => $this->morphValues,
         ];
@@ -204,8 +213,10 @@ class FormData
             $tabs[] = $tab->exportToReact();
         }
 
+
         return [
-//            'props' => $this->tabProps,
+            'orientation' => $this->tabOrientation,
+            'default' => $this->tabOrientation,
             'tabPanes' => $tabs,
         ];
     }
