@@ -39,8 +39,8 @@ class FormData
     public string $tabOrientation = 'vertical';
 
     public bool $tabCardShow = true;
-    public string $tabCardTitle = 'título do card title';
-    public string $tabCardSubtitle = 'subtitulo do card tab';
+    public string $tabCardTitle = '';
+    public string $tabCardSubtitle = '';
 
     public string $formActionUrl = '';
     public array $morphValues = [];
@@ -223,6 +223,7 @@ class FormData
         foreach ($this->tabPanes as $tab) {
             $tabs[] = $tab->exportToReact();
         }
+
 
         return [
             'orientation' => $this->tabOrientation,

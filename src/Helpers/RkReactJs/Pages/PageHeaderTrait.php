@@ -28,7 +28,7 @@ trait PageHeaderTrait
         $this->pageStyle = $pageStyle;
         return $this;
     }
-
+    
     public function setPageHeaderHide($value = true)
     {
         $this->pageStyle = ['display' => 'none'];
