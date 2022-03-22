@@ -224,7 +224,6 @@ class FormData
             $tabs[] = $tab->exportToReact();
         }
 
-
         return [
             'orientation' => $this->tabOrientation,
             'default' => $this->tabOrientation,
