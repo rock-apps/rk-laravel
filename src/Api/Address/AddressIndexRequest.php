@@ -26,7 +26,7 @@ class AddressIndexRequest extends RequestBase
         ];
     }
 
-    public function formData()
+    public function getPage() :PageInterface
     {
         return (new FormData($this->rules()))
             ->addInputString('id')

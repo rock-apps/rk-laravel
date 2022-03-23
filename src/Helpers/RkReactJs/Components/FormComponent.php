@@ -7,9 +7,8 @@ use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormData;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
-use Rockapps\RkLaravel\Models\BankAccount;
 
-class FormComponent extends ComponentBase
+class FormComponent extends ComponentBase implements ComponentInterface
 {
     use ComponentColsTrait;
 
@@ -37,6 +36,7 @@ class FormComponent extends ComponentBase
     ];
     const allowClear = 'allowClear';
     const cols = 'cols';
+    const childComponents = 'childComponents';
     const decimals = 'decimals';
     const disabled = 'disabled';
     const extra = 'extra';
@@ -46,17 +46,15 @@ class FormComponent extends ComponentBase
     const order = 'order';
     const placeholder = 'placeholder';
     const prefix = 'prefix';
-    const propsToComponent = 'propsToComponent';
     const propsToInput = 'propsToInput';
     const propsToFormItem = 'propsToFormItem';
     const required = 'required';
+    const style = 'style';
     const rkReactJsConfigOptionType = 'rkReactJsConfigOptionType';
     const rkReactJsFixParams = 'rkReactJsFixParams';
     const rkReactJsInitialValue = 'rkReactJsInitialValue';
     const rkReactJsSelectCustomName = 'rkReactJsSelectCustomName';
-    const rkReactJsShowIf = 'rkReactJsShowIf';
     const rkReactJsUrl = 'rkReactJsUrl';
-    const rkReactJsHideIf = 'rkReactJsHideIf';
     const rkReactJsHidden = 'rkReactJsHidden';
     const rows = 'rows';
     const showCount = 'showCount';
@@ -69,6 +67,7 @@ class FormComponent extends ComponentBase
         'checkbox',
         'document',
         'divider',
+        'dynamic',
         'number',
         'perc',
         'currency',
@@ -180,11 +179,18 @@ class FormComponent extends ComponentBase
             ->setLabel($label);
     }
 
+    public static function createDynamicComponent($field, array $components = [], array $props = []): self
+    {
+        return (new self($field))->setFormType('dynamic')
+            ->setKeyValue(self::childComponents, collect($components))
+            ;
+    }
+
     public static function createInputId($field, $label = 'Código', $disabled = false): self
     {
         return (new self($field))->setFormType('string')
             ->setLabel($label)
-            ->setColsExtraSmall()
+            ->setColsTiny()
             ->setDisabled($disabled);
     }
 
@@ -193,14 +199,12 @@ class FormComponent extends ComponentBase
         return $this->setKeyValue(self::disabled, $value);
     }
 
-
     public static function createInputCheckbox($field, $content, $label = null): self
     {
         return (new self($field))->setFormType('checkbox')
             ->setPropsToInput('children', $content)
             ->setLabel($label);
     }
-
 
     public static function createInputPassword($field, $label = null): self
     {
@@ -701,14 +705,15 @@ class FormComponent extends ComponentBase
             ->setLabel($label);
     }
 
+    public function setPropsToComponent(array $value = []): self
+    {
+        $value = array_merge($this->props->get(self::propsToComponent, []), $value);
+        return $this->setKeyValue(self::propsToComponent, $value);
+    }
+
     public function setFixParams($value): self
     {
         return $this->setKeyValue(self::rkReactJsFixParams, $value);
-    }
-
-    public function setPropsToComponent($value): self
-    {
-        return $this->setKeyValue(self::propsToComponent, $value);
     }
 
     public function setUrl($value): self
@@ -724,16 +729,6 @@ class FormComponent extends ComponentBase
     public function setSelectCustomName($value): self
     {
         return $this->setKeyValue(self::rkReactJsSelectCustomName, $value);
-    }
-
-    public function setShowIf($conditional_value, array $values): self
-    {
-        return $this->setKeyValue(self::rkReactJsShowIf, ['field' => $conditional_value, 'value' => $values]);
-    }
-
-    public function setHideIf($conditional_value, array $values): self
-    {
-        return $this->setKeyValue(self::rkReactJsHideIf, ['field' => $conditional_value, 'value' => $values]);
     }
 
     public function setHidden(bool $value): self
@@ -790,6 +785,7 @@ class FormComponent extends ComponentBase
     {
         return $this->setKeyValue(self::decimals, $value);
     }
+
     public function setRequired(bool $value = true): self
     {
         return $this->setKeyValue(self::required, $value);
@@ -812,7 +808,11 @@ class FormComponent extends ComponentBase
                 'hiddenIf' => $props->get(self::rkReactJsHideIf),
                 'hidden' => $props->get(self::rkReactJsHidden),
             ],
-            'col' => $props->get('cols'),
+            'props' => $this->props->get(self::propsToComponent),
+            'col' => $props->get(self::cols),
+            'childComponents' => $props->get(self::childComponents,collect([]))->map(function (ComponentInterface $c)use($formData) {
+                return $c->exportToReact($formData);
+            }),
             'input' => [
                 'prefix' => $props->get(self::prefix),
                 'suffix' => $props->get(self::suffix),

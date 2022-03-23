@@ -6,7 +6,7 @@ use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Services\FakerService;
 
-class WebComponent extends ComponentBase
+class WebComponent extends ComponentBase implements ComponentInterface
 {
     use ComponentColsTrait;
 
@@ -46,7 +46,7 @@ class WebComponent extends ComponentBase
         return $this;
     }
 
-    public static function createDivider($text = null, $orientation = 'center', $plain = true, $dashed = false, $className = null, $orientationMargin = null, $field = ''): self
+    public static function createDivider($text = null, $orientation = 'left', $plain = true, $dashed = false, $className = null, $orientationMargin = null, $field = ''): self
     {
         return (new self($field))->setType('divider')
             ->setField($field)
@@ -59,12 +59,6 @@ class WebComponent extends ComponentBase
                 'orientationMargin' => $orientationMargin,
             ])
             ->setColsFullWidth();
-    }
-
-    public function setPropsToComponent(array $value = []): self
-    {
-        $value = array_merge($this->props->get(self::propsToComponent, []), $value);
-        return $this->setKeyValue(self::propsToComponent, $value);
     }
 
     public function setKeyValue($key, $value): self
@@ -150,6 +144,8 @@ class WebComponent extends ComponentBase
             'rk_react_js' => [
                 'field' => $this->field,
                 'type' => $this->type,
+                'showIf' => $this->props->get(self::rkReactJsShowIf),
+                'hiddenIf' => $this->props->get(self::rkReactJsHideIf),
             ],
             'col' => $this->props->get('cols'),
             'props' => $this->props->get('propsToComponent'),

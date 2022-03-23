@@ -38,7 +38,7 @@ class ValidationController extends ControllerBase
         $request_class = new $class();
 
         if (!method_exists($request_class, 'getPage')) {
-            throw new ResourceException('Método getPage não implementado');
+            throw new ResourceException('Método formData não implementado');
         }
 
         /** @var FormData $form_data */

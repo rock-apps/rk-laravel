@@ -25,6 +25,11 @@ trait ComponentColsTrait
 
     public function setColsTiny($order = 1): self
     {
+        return $this->setCols(24, 24, 3, 3, $order);
+    }
+
+    public function setColsNano($order = 1): self
+    {
         return $this->setCols(24, 24, 2, 2, $order);
     }
 
