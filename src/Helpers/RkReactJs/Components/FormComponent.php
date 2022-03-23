@@ -6,6 +6,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormData;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
 class FormComponent extends ComponentBase
 {
@@ -781,7 +782,7 @@ class FormComponent extends ComponentBase
         return $this->setKeyValue(self::decimals, $value);
     }
 
-    public function exportToReact(FormData $formData): array
+    public function exportToReact(PageInterface $formData): array
     {
         $field = $this->field;
         $props = $this->props;

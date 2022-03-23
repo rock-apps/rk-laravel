@@ -37,12 +37,12 @@ class ValidationController extends ControllerBase
         /** @var ValidationRulesRequestRequest $request_class */
         $request_class = new $class();
 
-        if (!method_exists($request_class, 'formData')) {
-            throw new ResourceException('Método formData não implementado');
+        if (!method_exists($request_class, 'getPage')) {
+            throw new ResourceException('Método getPage não implementado');
         }
 
         /** @var FormData $form_data */
-        $form_data = $request_class->formData();
+        $form_data = $request_class->getPage();
 
         // OS componentes do react retornam intencionalmente como camelCase
         $result = $form_data->exportToReact();

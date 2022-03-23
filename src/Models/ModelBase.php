@@ -69,20 +69,6 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         return \count($results) === 1 ? $results[0] : $results;
     }
 
-    public static function staticFormData()
-    {
-        $class = get_called_class(); // Obtem a classe filho
-        /** @var self $model */
-        $model = new $class();
-
-        return $model->formData();
-    }
-
-    public function formData():FormData
-    {
-        return new FormData($this->rules);
-    }
-
     public function save(array $options = [])
     {
         $validated = $this->validate();

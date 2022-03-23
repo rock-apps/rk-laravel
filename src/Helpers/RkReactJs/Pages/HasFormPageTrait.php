@@ -1,0 +1,104 @@
+<?php
+
+namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
+
+use Illuminate\Support\Str;
+
+trait HasFormPageTrait
+{
+    use HasComponentsPageTrait;
+    
+    /** @var \Callable $renderLabel */
+    public $renderLabel = null;
+    public string $formModel = '';
+    public array $rules;
+    public array $autofill = [];
+    public bool $formCardShow = true;
+    public string $formCardTitle = '';
+    public string $formCardSubtitle = '';
+    public string $formActionUrl = '';
+    public array $morphValues = [];
+    public array $fixParams = [];
+
+    /**
+     * Esse função sobrescreve todas as label
+     *
+     * @param callable $function
+     * @return $this
+     */
+    public function setRenderLabel(callable $function): self
+    {
+        $this->renderLabel = $function;
+        return $this;
+    }
+
+
+    public function getRulesValues()
+    {
+        return $this->rules;
+    }
+
+    public function setForm($action_url, array $autofill = [], string $model = ''): self
+    {
+        $this->formModel = Str::slug($model, '_');
+        $this->formActionUrl = $action_url;
+        $this->autofill = $autofill;
+        return $this;
+    }
+
+    /**
+     *
+     *
+     * ['field' => 'relate_type', 'value' => '_class'], // Vai rodar um fixParams dos dados do transformer antes de enviar para a API
+     * ['field' => 'relate_id', 'value' => 'id'],
+     * ['field' => 'related_type', 'value' => '_class'], // Vai rodar um fixParams dos dados do transformer antes de enviar para a API
+     * ['field' => 'related_id', 'value' => 'id'],
+     *
+     *
+     * @param array $morph
+     * @return $this
+     */
+    public function setMorph(array $morph)
+    {
+        $this->morphValues = $morph;
+        return $this;
+    }
+
+    public function setFixParams($value = []): self
+    {
+        $this->fixParams = $value;
+        return $this;
+    }
+
+    public function setFormCard($cardShow = true, $cardTitle = '', $cardSubtitle = ''): self
+    {
+        $this->formCardShow = $cardShow;
+        $this->formCardTitle = $cardTitle;
+        $this->formCardSubtitle = $cardSubtitle;
+        return $this;
+    }
+
+    public function getRulesFieldValue($field): ?array
+    {
+        if (!array_key_exists($field, $this->rules)) return [];
+
+        if (is_string($this->rules[$field])) return explode('|', $this->rules[$field]);
+        return $this->rules[$field];
+    }
+
+    public function getFormValues()
+    {
+        return [
+            'model' => $this->formModel,
+            'actionUrl' => $this->formActionUrl,
+            'autofill' => $this->autofill,
+            'fixParams' => $this->fixParams,
+            'card' => [
+                'show' => $this->formCardShow,
+                'title' => $this->formCardTitle,
+                'subtitle' => $this->formCardSubtitle,
+            ]
+        ];
+    }
+
+}

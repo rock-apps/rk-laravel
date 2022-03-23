@@ -1,0 +1,72 @@
+<?php
+
+namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
+
+use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\WebComponent;
+
+class TabPage extends PageBase implements PageInterface
+{
+    use HasPageHeaderTrait;
+
+    public array $tabPanes = [];
+    public string $tabOrientation = 'vertical';
+
+    public bool $tabCardShow = true;
+    public string $tabCardTitle = '';
+    public string $tabCardSubtitle = '';
+
+    public function __construct()
+    {
+        $this->main_component = PageBase::MAIN_COMP_TAB;
+    }
+
+    public function setTabCard($cardShow = true, $cardTitle = '', $cardSubtitle = ''): self
+    {
+        $this->tabCardShow = $cardShow;
+        $this->tabCardTitle = $cardTitle;
+        $this->tabCardSubtitle = $cardSubtitle;
+        return $this;
+    }
+
+    public function setTab(array $tabs = [], $orientation = 'vertical'): self
+    {
+        $this->tabOrientation = $orientation;
+        foreach ($tabs as $tab) {
+            $this->addTab($tab);
+        }
+        return $this;
+    }
+
+    public function addTab(WebComponent $tab): self
+    {
+        $this->tabPanes[] = $tab;
+        return $this;
+    }
+
+    public function getTabsValues()
+    {
+        $tabs = [];
+        foreach ($this->tabPanes as $tab) {
+            $tabs[] = $tab->exportToReact();
+        }
+
+        return [
+            'orientation' => $this->tabOrientation,
+            'default' => $this->tabOrientation,
+            'tabPanes' => $tabs,
+            'card' => [
+                'show' => $this->tabCardShow,
+                'title' => $this->tabCardTitle,
+                'subtitle' => $this->tabCardSubtitle,
+            ]
+        ];
+    }
+
+    public function validation(): void
+    {
+        if (!$this->tabPanes)
+            throw new ResourceException('tabPanes não definido');
+    }
+
+}
