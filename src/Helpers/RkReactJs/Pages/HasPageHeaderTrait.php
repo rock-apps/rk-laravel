@@ -2,36 +2,36 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
-use Illuminate\Support\Collection;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\WebComponent;
 
 trait HasPageHeaderTrait
 {
-    public string $pageHeaderTitle = 'Página Sem Título';
+    public string $pageHeaderTitle = '';
     public string $pageHeaderSubtitle = '';
     /** @var array|WebComponent[] $pageHeaderChildren */
     public array $pageHeaderChildren = [];
     /** @var array|WebComponent[] $pageHeaderButtons */
-    public array $pageHeaderButtons =[];
+    public array $pageHeaderButtons = [];
     public array $pageHeaderStyle = [
         'borderBottom' => '1px solid #cccccc'
     ];
     public bool $pageHeaderShowBackButton = true;
+    public array $pageHeaderProps = [];
 
-    public function setPageHeader($title, $subtitle = '', $showBackButton = true, $children = [], $pageStyle = ['borderBottom' => '1px solid #cccccc','padding'=>'0 24px'])
+    public function setPageHeader($title = '', $subtitle = '', $showBackButton = true, $children = [], $pageStyle = ['borderBottom' => '1px solid #cccccc', 'padding' => '0 24px'])
     {
         $this->pageHeaderTitle = $title;
         $this->pageHeaderSubtitle = $subtitle;
         $this->pageHeaderShowBackButton = $showBackButton;
         $this->pageHeaderChildren = $children;
         $this->pageHeaderStyle = $pageStyle;
+        $this->setPageHeaderHide(!$title);
         return $this;
     }
 
     public function setPageHeaderHide($value = true)
     {
-        if($value) $this->pageHeaderStyle = ['display' => 'none'];
+        if ($value) $this->pageHeaderStyle = ['display' => 'none'];
         return $this;
     }
 
@@ -53,11 +53,13 @@ trait HasPageHeaderTrait
         }
 
         return [
-            'title' => $this->pageHeaderTitle,
-            'subtitle' => $this->pageHeaderSubtitle,
+            'props' => [
+                'title' => $this->pageHeaderTitle,
+                'subTitle' => $this->pageHeaderSubtitle,
+                'onBack' => $this->pageHeaderShowBackButton === true,
+                'style' => $this->pageHeaderStyle,
+            ],
             'buttons' => $buttons,
-            'onBack' => $this->pageHeaderShowBackButton === true,
-            'style' => $this->pageHeaderStyle,
             'children' => $children,
         ];
     }

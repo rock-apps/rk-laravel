@@ -4,10 +4,6 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Validation\Rule;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeRecipient;
-use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
 use Rockapps\RkLaravel\ModelFilters\BankAccountFilter;
 use Rockapps\RkLaravel\Traits\Auditable;
 
@@ -107,6 +103,14 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         self::TYPE_CONTA_POUPANCA_CONJUNTA
     ];
 
+    const TYPES_NAME = [
+        self::TYPE_PIX => 'PIX',
+        self::TYPE_CONTA_CORRENTE => 'Conta Corrente',
+        self::TYPE_CONTA_POUPANCA => 'Conta Poupança',
+        self::TYPE_CONTA_CORRENTE_CONJUNTA => 'Conta Corrente Conjunta',
+        self::TYPE_CONTA_POUPANCA_CONJUNTA => 'Conta Poupança Conjunta',
+    ];
+
     protected $attributes = [
         'gateway' => self::GATEWAY_PGM
     ];
@@ -158,12 +162,28 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         'type.required' => 'O tipo de conta é obrigatório.',
     ];
 
+    public function showComplete()
+    {
+        if ($this->type === self::TYPE_PIX) {
+            return 'PIX: ' . $this->pix_key;
+        }
+        $bankItem = self::bankFind($this->bank_code);
+        $bankName = $this->bank_code;
+        if ($bankItem) {
+            $bankName = $bankItem['label'];
+        }
+        return
+            "Banco: $bankName / " .
+            "Agência: " . implode('-', [$this->agencia, $this->agencia_dv]) .
+            ' / Conta Corrente: ' . implode('-', [$this->conta, $this->conta_dv]);
+    }
+
     public static function bankFind($bank_code)
     {
         if (!$bank_code) return [];
 
         foreach (self::bankList() as $bank_item) {
-            if($bank_item['value'] === (int)$bank_code) return $bank_item;
+            if ($bank_item['value'] === (int)$bank_code) return $bank_item;
         }
 
         return [];
@@ -171,7 +191,7 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
 
     public static function bankList()
     {
-        $list = config('rk-laravel.bank_transfer.bank_list',[
+        $list = config('rk-laravel.bank_transfer.bank_list', [
             ['value' => 1, 'label' => 'Banco do Brasil S.A.', 'label_short' => 'BCO DO BRASIL S.A.'],
             ['value' => 3, 'label' => 'BANCO DA AMAZONIA S.A.', 'label_short' => 'BCO DA AMAZONIA S.A.'],
             ['value' => 4, 'label' => 'Banco do Nordeste do Brasil S.A.', 'label_short' => 'BCO DO NORDESTE DO BRASIL S.A.'],

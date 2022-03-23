@@ -17,6 +17,7 @@ class BankAccountSingleTransformer extends TransformerAbstract
     {
         $return = [
             'id' => (int)$bankAccount->id,
+            'complete' =>$bankAccount->showComplete(),
             'bank' => BankAccount::bankFind($bankAccount->bank_code),
             'bank_code' => (int)$bankAccount->bank_code,
             'agencia' => (int)$bankAccount->agencia,
@@ -28,6 +29,7 @@ class BankAccountSingleTransformer extends TransformerAbstract
             'gateway' => (string)$bankAccount->gateway,
             'legal_name' => (string)$bankAccount->legal_name,
             'type' => (string)$bankAccount->type,
+            'type_name' => (string)BankAccount::TYPES_NAME[$bankAccount->type],
         ];
 
         $user = \Auth::getUser();

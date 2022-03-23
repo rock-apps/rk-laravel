@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormData;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
+use Rockapps\RkLaravel\Models\BankAccount;
 
 class FormComponent extends ComponentBase
 {
@@ -164,11 +165,11 @@ class FormComponent extends ComponentBase
     public static function createInputFileConfigOption($field, $config_option_type, $label = null): self
     {
         return (new self($field))->setFormType('file_config_option')
-            ->setRkReactJsConfigOptionType($config_option_type)
+            ->setConfigOptionType($config_option_type)
             ->setLabel($label);
     }
 
-    public function setRkReactJsConfigOptionType($value): self
+    public function setConfigOptionType($value): self
     {
         return $this->setKeyValue(self::rkReactJsConfigOptionType, $value);
     }
@@ -618,6 +619,14 @@ class FormComponent extends ComponentBase
             ->setLabel($label);
     }
 
+    public static function createInputSelectBankNumber($field, $label = null): self
+    {
+        return (new self($field))::createInputSelect($field, collect(\config('rk-laravel.bank_transfer.bank_list'))->map(function ($value) {
+            return ['id' => $value['value'], 'name' => $value['label']];
+        }), 'select')
+            ->setLabel($label);
+    }
+
     public static function createInputZipCode($field, $label = 'CEP'): self
     {
         return (new self($field))->setFormType('zipcode')
@@ -692,7 +701,7 @@ class FormComponent extends ComponentBase
             ->setLabel($label);
     }
 
-    public function setRkReactJsFixParams($value): self
+    public function setFixParams($value): self
     {
         return $this->setKeyValue(self::rkReactJsFixParams, $value);
     }
@@ -702,27 +711,27 @@ class FormComponent extends ComponentBase
         return $this->setKeyValue(self::propsToComponent, $value);
     }
 
-    public function setRkReactJsUrl($value): self
+    public function setUrl($value): self
     {
         return $this->setKeyValue(self::rkReactJsUrl, $value);
     }
 
-    public function setRkReactJsInitialValue($value): self
+    public function setInitialValue($value): self
     {
         return $this->setKeyValue(self::rkReactJsInitialValue, $value);
     }
 
-    public function setRkReactJsSelectCustomName($value): self
+    public function setSelectCustomName($value): self
     {
         return $this->setKeyValue(self::rkReactJsSelectCustomName, $value);
     }
 
-    public function setRkReactJsShowIf($conditional_value, array $values): self
+    public function setShowIf($conditional_value, array $values): self
     {
         return $this->setKeyValue(self::rkReactJsShowIf, ['field' => $conditional_value, 'value' => $values]);
     }
 
-    public function setRkReactJsHideIf($conditional_value, array $values): self
+    public function setHideIf($conditional_value, array $values): self
     {
         return $this->setKeyValue(self::rkReactJsHideIf, ['field' => $conditional_value, 'value' => $values]);
     }
@@ -780,6 +789,10 @@ class FormComponent extends ComponentBase
     public function setDecimals($value): self
     {
         return $this->setKeyValue(self::decimals, $value);
+    }
+    public function setRequired(bool $value = true): self
+    {
+        return $this->setKeyValue(self::required, $value);
     }
 
     public function exportToReact(PageInterface $formData): array

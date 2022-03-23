@@ -7,10 +7,12 @@ use Illuminate\Support\Collection;
 class TableColumns
 {
     public Collection $columns;
+    public array $tableProps = [];
 
-    public function __construct()
+    public function __construct(array $props = ['style' => ['borderColor' => '1px solid #e8e8e8']])
     {
         $this->columns = collect([]);
+        $this->tableProps = $props;
     }
 
     public function addColumnString($label, $field, $width = null, $tooltip = null): TableColumns
@@ -169,7 +171,10 @@ class TableColumns
 
     public function toArray(): array
     {
-        return $this->columns->toArray();
+        return [
+            'columns' => $this->columns->toArray(),
+            'props' => $this->tableProps,
+        ];
     }
 
 }

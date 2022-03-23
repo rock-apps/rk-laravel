@@ -25,10 +25,9 @@ class PageBase
             'form' => method_exists($this, 'getFormValues') ? $this->getFormValues() : null,
             'mainComponent' => $this->main_component,
             'components' => method_exists($this, 'adjustValidationToReact') ? $this->adjustValidationToReact() : null,
-            'tableColumns' => isset($this->tableColumns) ? $this->tableColumns->toArray() : [],
-            'tableProps' => isset($this->tableProps) ? $this->tableProps : [],
+            'table' => isset($this->tableColumns) ?  $this->tableColumns->toArray() : [],
             'tabs' => method_exists($this, 'getTabsValues') ? $this->getTabsValues() : null,
-            'morph' => isset($this->tableColumns) ?: null,
+            'morph' => isset($this->morphValues) ?$this->morphValues: null,
         ];
     }
 

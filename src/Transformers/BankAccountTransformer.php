@@ -15,12 +15,16 @@ class BankAccountTransformer extends TransformerAbstract
      */
     public function transform(BankAccount $bankAccount)
     {
+
+
         $return =  [
             'id' => (int)$bankAccount->id,
+            'complete' =>$bankAccount->showComplete(),
             'bank' => BankAccount::bankFind($bankAccount->bank_code),
             'bank_code' => (int)$bankAccount->bank_code,
             'agencia' => (int)$bankAccount->agencia,
             'agencia_dv' => (string)$bankAccount->agencia_dv,
+            'agencia_com_dv' => (string)implode('-',$bankAccount->agencia,$bankAccount->agencia_dv),
             'conta' => (int)$bankAccount->conta,
             'conta_dv' => $bankAccount->conta_dv,
             'document_number' => (string)$bankAccount->document_number,
@@ -28,6 +32,7 @@ class BankAccountTransformer extends TransformerAbstract
             'gateway' => (string)$bankAccount->gateway,
             'legal_name' => (string)$bankAccount->legal_name,
             'type' => (string)$bankAccount->type,
+            'type_name' => (string)BankAccount::TYPES_NAME[$bankAccount->type],
             'charge_transfer_fees' => (bool)$bankAccount->charge_transfer_fees,
             'owner_type' => (string)$bankAccount->owner_type,
             'owner_id' => (integer)$bankAccount->owner_id,
