@@ -100,6 +100,45 @@ class TableColumns
         return $this;
     }
 
+    public function addColumnAvatar($label, $field, $size=50,$width = null, $tooltip = null): TableColumns
+    {
+        $this->columns->add([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'avatar',
+            'tooltip' => $tooltip,
+            'width' => $width,
+            'size' => $size,
+        ]);
+        return $this;
+    }
+
+    public function addColumnPhone($label, $field, $showLinks = true, $width = null, $tooltip = null): TableColumns
+    {
+        $this->columns->add([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'phone',
+            'tooltip' => $tooltip,
+            'showLinks' => $showLinks,
+            'width' => $width,
+        ]);
+        return $this;
+    }
+
+    public function addColumnEmail($label, $field, $showLinks = true, $width = null, $tooltip = null): TableColumns
+    {
+        $this->columns->add([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'email',
+            'tooltip' => $tooltip,
+            'showLinks' => $showLinks,
+            'width' => $width,
+        ]);
+        return $this;
+    }
+
     public function addColumnCNPJ($label, $field, $width = null, $tooltip = null): TableColumns
     {
         $this->columns->add([

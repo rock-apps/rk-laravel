@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormComponent;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\KpiComponent;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\WebComponent;
 
 class PageBase
@@ -12,6 +13,8 @@ class PageBase
     public const MAIN_COMP_FORM = 'StoreRequest';
     public const MAIN_COMP_TAB = 'TabRequest';
     public const MAIN_COMP_LIST_FORM = 'ListFormRequest';
+    public const MAIN_COMP_DASHBOARD = 'DashboardRequest';
+    public const MAIN_COMP_CALENDAR = 'CalendarRequest';
 
     public string $main_component;
 
@@ -41,11 +44,13 @@ class PageBase
 
             $rule_item = [];
             switch (get_class($component)) {
-                case WebComponent::class:
-                    $rule_item = $component->exportToReact();
-                    break;
                 case FormComponent::class:
                     $rule_item = $component->exportToReact($this);
+                    break;
+                case WebComponent::class:
+                case KpiComponent::class:
+                default:
+                    $rule_item = $component->exportToReact();
                     break;
             }
             $field = $component->field;

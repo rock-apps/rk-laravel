@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\Services\FakerService;
 class WebComponent extends ComponentBase implements ComponentInterface
 {
     use ComponentColsTrait;
+    use ComponentShowHideTrait;
 
     const KEYS = [
         self::cols,
@@ -26,6 +27,9 @@ class WebComponent extends ComponentBase implements ComponentInterface
         'typography_text',
         'typography_paragraph',
         'typography_title',
+        'kpi_metrics_trend',
+        'kpi_metrics_value',
+        'kpi_table',
     ];
 
     public Collection $props;
@@ -61,12 +65,6 @@ class WebComponent extends ComponentBase implements ComponentInterface
             ->setColsFullWidth();
     }
 
-    public function setKeyValue($key, $value): self
-    {
-        $this->props[$key] = $value;
-        return $this;
-    }
-
     public function setType($type)
     {
         if (!in_array($type, self::TYPES)) {
@@ -85,6 +83,12 @@ class WebComponent extends ComponentBase implements ComponentInterface
             ])
             ->setKeyValue(self::cols, [])
             ->setKeyValue('order', 1);
+    }
+
+    public function setKeyValue($key, $value): self
+    {
+        $this->props[$key] = $value;
+        return $this;
     }
 
     public static function createTypographyParagraph($content, $field = null): self
@@ -106,6 +110,21 @@ class WebComponent extends ComponentBase implements ComponentInterface
                 'level' => $level,
             ])
             ->setColsFullWidth();
+    }
+
+    public static function createKpiMetricsTrend($field): self
+    {
+        return (new self($field))->setType('kpi_metrics_trend');
+    }
+
+    public static function createKpiMetricsValue($field): self
+    {
+        return (new self($field))->setType('kpi_metrics_value');
+    }
+
+    public static function createKpiTable($field): self
+    {
+        return (new self($field))->setType('kpi_table');
     }
 
     public static function createButton($label, $link, $type = 'primary', $icon = null, $block = true): self

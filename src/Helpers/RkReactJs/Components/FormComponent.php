@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 class FormComponent extends ComponentBase implements ComponentInterface
 {
     use ComponentColsTrait;
+    use ComponentShowHideTrait;
 
     const KEYS = [
         self::rkReactJsInitialValue,
@@ -56,6 +57,7 @@ class FormComponent extends ComponentBase implements ComponentInterface
     const rkReactJsSelectCustomName = 'rkReactJsSelectCustomName';
     const rkReactJsUrl = 'rkReactJsUrl';
     const rkReactJsHidden = 'rkReactJsHidden';
+    const rkReactJsConfigOptions = 'rkReactJsConfigOptions';
     const rows = 'rows';
     const showCount = 'showCount';
     const suffix = 'suffix';
@@ -161,16 +163,11 @@ class FormComponent extends ComponentBase implements ComponentInterface
             ->setLabel($label);
     }
 
-    public static function createInputFileConfigOption($field, $config_option_type, $label = null): self
+    public static function createInputFileConfigOption($field, $label = null, array $collections = []): self
     {
         return (new self($field))->setFormType('file_config_option')
-            ->setConfigOptionType($config_option_type)
+            ->setKeyValue(self::rkReactJsConfigOptions, $collections)
             ->setLabel($label);
-    }
-
-    public function setConfigOptionType($value): self
-    {
-        return $this->setKeyValue(self::rkReactJsConfigOptionType, $value);
     }
 
     public static function createInputString($field, $label = null): self
@@ -182,8 +179,7 @@ class FormComponent extends ComponentBase implements ComponentInterface
     public static function createDynamicComponent($field, array $components = [], array $props = []): self
     {
         return (new self($field))->setFormType('dynamic')
-            ->setKeyValue(self::childComponents, collect($components))
-            ;
+            ->setKeyValue(self::childComponents, collect($components));
     }
 
     public static function createInputId($field, $label = 'Código', $disabled = false): self
@@ -664,8 +660,8 @@ class FormComponent extends ComponentBase implements ComponentInterface
     public static function createInputNumber($field, $decimals = 2, $label = null): self
     {
         return (new self($field))->setFormType('number')
-            ->setKeyValue(self::prefix, ' ')
-            ->setKeyValue(self::suffix, ' ')
+            ->setKeyValue(self::prefix, '')
+            ->setKeyValue(self::suffix, '')
             ->setKeyValue(self::decimals, $decimals)
             ->setLabel($label);
     }
@@ -703,6 +699,11 @@ class FormComponent extends ComponentBase implements ComponentInterface
             ->setKeyValue(self::rkReactJsFixParams, $fix_params)
             ->setFormType('select_action_multiple')
             ->setLabel($label);
+    }
+
+    public function setConfigOptionType($value): self
+    {
+        return $this->setKeyValue(self::rkReactJsConfigOptionType, $value);
     }
 
     public function setPropsToComponent(array $value = []): self
@@ -804,13 +805,14 @@ class FormComponent extends ComponentBase implements ComponentInterface
                 'customName' => $props->get(self::rkReactJsSelectCustomName),
                 'initialValue' => $props->get(self::rkReactJsInitialValue),
                 'configOptionType' => $props->get(self::rkReactJsConfigOptionType),
+                'configOptions' => $props->get(self::rkReactJsConfigOptions),
                 'showIf' => $props->get(self::rkReactJsShowIf),
                 'hiddenIf' => $props->get(self::rkReactJsHideIf),
                 'hidden' => $props->get(self::rkReactJsHidden),
             ],
             'props' => $this->props->get(self::propsToComponent),
             'col' => $props->get(self::cols),
-            'childComponents' => $props->get(self::childComponents,collect([]))->map(function (ComponentInterface $c)use($formData) {
+            'childComponents' => $props->get(self::childComponents, collect([]))->map(function (ComponentInterface $c) use ($formData) {
                 return $c->exportToReact($formData);
             }),
             'input' => [
