@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormComponent;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\KpiComponent;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\WebComponent;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\WebComponentBase;
 
 class PageBase
 {
@@ -47,7 +47,7 @@ class PageBase
                 case FormComponent::class:
                     $rule_item = $component->exportToReact($this);
                     break;
-                case WebComponent::class:
+                case WebComponentBase::class:
                 case KpiComponent::class:
                 default:
                     $rule_item = $component->exportToReact();

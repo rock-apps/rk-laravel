@@ -25,7 +25,7 @@ class ParameterIndexRequest extends RequestBase
             ->setPageHeader('Lista de Parâmetros')
             ->setFormCard(true)
             ->setForm('/parameters', [], 'parameters_index')
-//            ->addButton(WebComponent::createButton('Novo Parâmetro', RkReactRoutes::PARAMETER . '/store', 'primary', Icons::PARAMETER))
+//            ->addButton(WebComponentBase::createButton('Novo Parâmetro', RkReactRoutes::PARAMETER . '/store', 'primary', Icons::PARAMETER))
 //            ->addComponent(FormComponent::createInputId('id'))
             ->addComponent(FormComponent::createInputString('name', 'Nome'))
 //            ->addComponent(FormComponent::createInputSelectBool('active', 'Ativo'))

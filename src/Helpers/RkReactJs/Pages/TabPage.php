@@ -3,7 +3,7 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
 use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\WebComponent;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\WebComponentBase;
 
 class TabPage extends PageBase implements PageInterface
 {
@@ -38,7 +38,7 @@ class TabPage extends PageBase implements PageInterface
         return $this;
     }
 
-    public function addTab(WebComponent $tab): self
+    public function addTab(WebComponentBase $tab): self
     {
         $this->tabPanes[] = $tab;
         return $this;

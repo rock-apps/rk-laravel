@@ -2,15 +2,15 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\WebComponent;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\WebComponentBase;
 
 trait HasPageHeaderTrait
 {
     public string $pageHeaderTitle = '';
     public string $pageHeaderSubtitle = '';
-    /** @var array|WebComponent[] $pageHeaderChildren */
+    /** @var array|WebComponentBase[] $pageHeaderChildren */
     public array $pageHeaderChildren = [];
-    /** @var array|WebComponent[] $pageHeaderButtons */
+    /** @var array|WebComponentBase[] $pageHeaderButtons */
     public array $pageHeaderButtons = [];
     public array $pageHeaderStyle = [
         'borderBottom' => '1px solid #cccccc'
@@ -35,7 +35,7 @@ trait HasPageHeaderTrait
         return $this;
     }
 
-    public function addButton(WebComponent $button): self
+    public function addButton(WebComponentBase $button): self
     {
         $this->pageHeaderButtons[] = $button;
         return $this;
