@@ -5,8 +5,8 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormData;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
+use function collect;
 
 class FormComponent extends ComponentBase implements ComponentInterface
 {
@@ -128,12 +128,6 @@ class FormComponent extends ComponentBase implements ComponentInterface
     public function setLabel($value): self
     {
         return $this->setKeyValue(self::labels, $value);
-    }
-
-    public function setKeyValue($key, $value): self
-    {
-        $this->props[$key] = $value;
-        return $this;
     }
 
     public function setFormType($value): self
@@ -706,12 +700,6 @@ class FormComponent extends ComponentBase implements ComponentInterface
         return $this->setKeyValue(self::rkReactJsConfigOptionType, $value);
     }
 
-    public function setPropsToComponent(array $value = []): self
-    {
-        $value = array_merge($this->props->get(self::propsToComponent, []), $value);
-        return $this->setKeyValue(self::propsToComponent, $value);
-    }
-
     public function setFixParams($value): self
     {
         return $this->setKeyValue(self::rkReactJsFixParams, $value);
@@ -752,11 +740,6 @@ class FormComponent extends ComponentBase implements ComponentInterface
         return $this->setKeyValue(self::suffix, $value);
     }
 
-    public function setOrder($value): self
-    {
-        return $this->setKeyValue(self::order, $value);
-    }
-
     public function setAllowClear($value): self
     {
         return $this->setKeyValue(self::allowClear, $value);
@@ -794,6 +777,10 @@ class FormComponent extends ComponentBase implements ComponentInterface
 
     public function exportToReact(PageInterface $formData): array
     {
+        if (!$this->field) {
+            $class = get_class($this);
+            throw new ResourceException("É necessário preencher o campo field ($class)");
+        }
         $field = $this->field;
         $props = $this->props;
         $rule_item = [

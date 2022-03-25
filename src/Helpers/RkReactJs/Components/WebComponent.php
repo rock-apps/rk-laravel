@@ -10,13 +10,13 @@ class WebComponent extends ComponentBase implements ComponentInterface
 {
     use ComponentColsTrait;
     use ComponentShowHideTrait;
+    use ComponentFieldAutoTrait;
 
     const KEYS = [
         self::cols,
         self::propsToComponent,
     ];
     const cols = 'cols';
-    const propsToComponent = 'propsToComponent';
 
     const TYPES = [
         'button',
@@ -44,12 +44,6 @@ class WebComponent extends ComponentBase implements ComponentInterface
         $this->setCols(24, 24, 8, 6, 1);
     }
 
-    public function setField($field = '')
-    {
-        $this->field = $field ?: FakerService::randomString(10);
-        return $this;
-    }
-
     public static function createDivider($text = null, $orientation = 'left', $plain = true, $dashed = false, $className = null, $orientationMargin = null, $field = ''): self
     {
         return (new self($field))->setType('divider')
@@ -65,15 +59,6 @@ class WebComponent extends ComponentBase implements ComponentInterface
             ->setColsFullWidth();
     }
 
-    public function setType($type)
-    {
-        if (!in_array($type, self::TYPES)) {
-            throw new ResourceException("Tipo de componente inválido: $type");
-        }
-        $this->type = $type;
-        return $this;
-    }
-
     public static function createTypographyText($content, $field = null): self
     {
         return (new self($field))->setType('typography_text')
@@ -83,12 +68,6 @@ class WebComponent extends ComponentBase implements ComponentInterface
             ])
             ->setKeyValue(self::cols, [])
             ->setKeyValue('order', 1);
-    }
-
-    public function setKeyValue($key, $value): self
-    {
-        $this->props[$key] = $value;
-        return $this;
     }
 
     public static function createTypographyParagraph($content, $field = null): self

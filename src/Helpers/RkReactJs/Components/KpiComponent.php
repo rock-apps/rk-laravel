@@ -11,13 +11,13 @@ class KpiComponent extends ComponentBase implements ComponentInterface
 {
     use ComponentColsTrait;
     use ComponentShowHideTrait;
+    use ComponentFieldAutoTrait;
 
     const KEYS = [
         self::cols,
         self::propsToComponent,
     ];
     const cols = 'cols';
-    const propsToComponent = 'propsToComponent';
 
     const TYPES = [
         'button',
@@ -43,27 +43,6 @@ class KpiComponent extends ComponentBase implements ComponentInterface
 
         $this->props = collect([]);
         $this->setCols(24, 24, 8, 6, 1);
-    }
-
-    public function setField($field = '')
-    {
-        $this->field = $field ?: FakerService::randomString(10);
-        return $this;
-    }
-
-    public function setType($type)
-    {
-        if (!in_array($type, self::TYPES)) {
-            throw new ResourceException("Tipo de componente inválido: $type");
-        }
-        $this->type = $type;
-        return $this;
-    }
-
-    public function setKeyValue($key, $value): self
-    {
-        $this->props[$key] = $value;
-        return $this;
     }
 
     public static function createKpiMetricsTrend($field): self

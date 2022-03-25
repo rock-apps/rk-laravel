@@ -4,11 +4,10 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentBase;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormComponent;
 
 trait HasComponentsPageTrait
 {
-    /** @var Collection|FormComponent[] $components */
+    /** @var Collection|ComponentBase[] $components */
     public Collection $components;
 
     public function addComponent(ComponentBase $component)
