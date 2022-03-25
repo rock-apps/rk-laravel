@@ -37,13 +37,6 @@ class KpiComponent extends ComponentBase implements ComponentInterface
     public string $type;
     public string $field;
 
-    public function __construct($field = null)
-    {
-        $this->setField($field);
-
-        $this->props = collect([]);
-        $this->setCols(24, 24, 8, 6, 1);
-    }
 
     public static function createKpiMetricsTrend($field): self
     {
@@ -61,16 +54,4 @@ class KpiComponent extends ComponentBase implements ComponentInterface
             ->setKeyValue('columns',$columns->toArray());
     }
 
-    public function exportToReact(): array
-    {
-        return [
-            'rk_react_js' => [
-                'field' => $this->field,
-                'type' => $this->type,
-            ],
-            'table' => $this->props->get('columns'),
-            'col' => $this->props->get('cols'),
-            'props' => $this->props->get('propsToComponent'),
-        ];
-    }
 }

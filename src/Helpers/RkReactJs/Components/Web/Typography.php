@@ -16,7 +16,6 @@ class Typography extends WebComponentBase implements ComponentInterface
     public static function createText($content, $field = null): self
     {
         return (new self($field))->setType('typography_text')
-            ->setField($field)
             ->setPropsToComponent([
                 'content' => $content,
             ])
@@ -29,7 +28,6 @@ class Typography extends WebComponentBase implements ComponentInterface
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('typography_paragraph')
             ->setColsFullWidth()
-            ->setField($field)
             ->setPropsToComponent([
                 'content' => $content,
             ])
@@ -40,7 +38,6 @@ class Typography extends WebComponentBase implements ComponentInterface
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('typography_title')
-            ->setField($field)
             ->setColsFullWidth()
             ->setPropsToComponent([
                 'content' => $content,

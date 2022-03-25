@@ -48,17 +48,4 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         $this->setCols(24, 24, 8, 6, 1);
     }
 
-    public function exportToReact(): array
-    {
-        return [
-            'rk_react_js' => [
-                'field' => $this->field,
-                'type' => $this->type,
-                'showIf' => $this->props->get(self::rkReactJsShowIf),
-                'hiddenIf' => $this->props->get(self::rkReactJsHideIf),
-            ],
-            'col' => $this->props->get('cols'),
-            'props' => $this->props->get('propsToComponent'),
-        ];
-    }
 }

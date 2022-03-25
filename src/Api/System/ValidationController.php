@@ -6,9 +6,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Helpers\RkReactJs\FormComponent;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormData;
-use Rockapps\RkLaravel\Helpers\RkReactJs\WebComponent;
+use Rockapps\RkLaravel\Helpers\Convertions;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageBase;
 use Rockapps\RkLaravel\Models\ModelBase;
 
 /**
@@ -41,26 +40,14 @@ class ValidationController extends ControllerBase
             throw new ResourceException('Método formData não implementado');
         }
 
-        /** @var FormData $form_data */
+        /** @var PageBase $form_data */
         $form_data = $request_class->getPage();
 
-        // OS componentes do react retornam intencionalmente como camelCase
-        $result = $form_data->exportToReact();
-
-        $result = $this->filterNotNull($result);
+        $result = Convertions::filterNotNull($form_data->exportToReact());
 
         return $this->showData(collect($result), 200);
 
     }
 
-    public function filterNotNull($array)
-    {
-        $array = array_map(function ($item) {
-            return is_array($item) ? $this->filterNotNull($item) : $item;
-        }, $array);
-        return array_filter($array, function ($item) {
-            return $item !== "" && $item !== null && (!is_array($item) || count($item) > 0);
-        });
-    }
 
 }

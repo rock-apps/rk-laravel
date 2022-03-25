@@ -23,7 +23,6 @@ class Divider extends WebComponentBase implements ComponentInterface
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('divider')
-            ->setField($field)
             ->setColsFullWidth()
             ->setPropsToComponent([
                 'orientation' => $orientation,

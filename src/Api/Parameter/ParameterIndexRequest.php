@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Api\Parameter;
 
 use App\Constants\Icons;
 use Rockapps\RkLaravel\Api\RequestBase;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormComponent;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\FormInputBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\IndexPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
@@ -26,9 +26,9 @@ class ParameterIndexRequest extends RequestBase
             ->setFormCard(true)
             ->setForm('/parameters', [], 'parameters_index')
 //            ->addButton(WebComponentBase::createButton('Novo Parâmetro', RkReactRoutes::PARAMETER . '/store', 'primary', Icons::PARAMETER))
-//            ->addComponent(FormComponent::createInputId('id'))
-            ->addComponent(FormComponent::createInputString('name', 'Nome'))
-//            ->addComponent(FormComponent::createInputSelectBool('active', 'Ativo'))
+//            ->addComponent(FormInputBase::createInputId('id'))
+            ->addComponent(FormInputBase::createInputString('name', 'Nome'))
+//            ->addComponent(FormInputBase::createInputSelectBool('active', 'Ativo'))
             ->addTableColumns((new \Rockapps\RkLaravel\Helpers\RkReactJs\Components\TableColumns())
 //                ->addColumnLink('Nome', 'name', RkReactRoutes::PARAMETER, 'id')
                 ->addColumnString('Cód', 'id')

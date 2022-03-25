@@ -2,8 +2,6 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components;
 
-use Illuminate\Support\Collection;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Services\FakerService;
 
 trait ComponentFieldAutoTrait

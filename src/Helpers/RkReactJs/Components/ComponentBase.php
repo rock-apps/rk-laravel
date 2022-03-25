@@ -4,13 +4,43 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components;
 
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\Convertions;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
 class ComponentBase
 {
     const propsToComponent = 'propsToComponent';
     const rkReactJsShowIf = 'rkReactJsShowIf';
     const rkReactJsHideIf = 'rkReactJsHideIf';
+    const allowClear = 'allowClear';
+    const cols = 'cols';
+    const childComponents = 'childComponents';
+    const decimals = 'decimals';
+    const disabled = 'disabled';
+    const extra = 'extra';
+    const formType = 'formType';
+    const labels = 'labels';
+    const options = 'options';
+    const order = 'order';
+    const placeholder = 'placeholder';
+    const prefix = 'prefix';
+    const propsToInput = 'propsToInput';
+    const propsToFormItem = 'propsToFormItem';
+    const required = 'required';
+    const style = 'style';
+    const rkReactJsConfigOptionType = 'rkReactJsConfigOptionType';
+    const rkReactJsFixParams = 'rkReactJsFixParams';
+    const rkReactJsInitialValue = 'rkReactJsInitialValue';
+    const rkReactJsSelectCustomName = 'rkReactJsSelectCustomName';
+    const rkReactJsUrl = 'rkReactJsUrl';
+    const rkReactJsHidden = 'rkReactJsHidden';
+    const rkReactJsConfigOptions = 'rkReactJsConfigOptions';
+    const rows = 'rows';
+    const showCount = 'showCount';
+    const suffix = 'suffix';
+    const tooltip = 'tooltip';
     const TYPES = [];
+
     public Collection $props;
     public string $field;
     public string $type;
@@ -42,4 +72,57 @@ class ComponentBase
         return $this;
     }
 
+
+    public function exportToReact(PageInterface $formData): array
+    {
+
+        $props = $this->props;
+        $export = [
+            'rk_react_js' => [
+                'field' => $this->field,
+                'type' => $props->get(self::formType),
+                'url' => $props->get(self::rkReactJsUrl),
+                'fixParams' => $props->get(self::rkReactJsFixParams),
+                'customName' => $props->get(self::rkReactJsSelectCustomName),
+                'initialValue' => $props->get(self::rkReactJsInitialValue),
+                'configOptionType' => $props->get(self::rkReactJsConfigOptionType),
+                'configOptions' => $props->get(self::rkReactJsConfigOptions),
+                'showIf' => $props->get(self::rkReactJsShowIf),
+                'hiddenIf' => $props->get(self::rkReactJsHideIf),
+                'hidden' => $props->get(self::rkReactJsHidden),
+            ],
+            'props' => $this->props->get(self::propsToComponent),
+            'col' => $props->get(self::cols),
+            'childComponents' => $props->get(self::childComponents, collect([]))->map(function (ComponentInterface $c) use ($formData) {
+                return $c->exportToReact($formData);
+            }),
+            'input' => [
+                'prefix' => $props->get(self::prefix),
+                'suffix' => $props->get(self::suffix),
+                'disabled' => $props->get(self::disabled),
+                'allowClear' => $props->get(self::allowClear),
+                'showCount' => $props->get(self::showCount),
+                'placeholder' => $props->get(self::placeholder),
+                'options' => $props->get(self::options),
+                'precision' => $props->get(self::decimals),
+                'rows' => $props->get(self::rows),
+            ],
+            'formItem' => [
+                'required' => $props->get(self::required),
+                'tooltip' => $props->get(self::tooltip),
+                'label' => $props->get(self::labels),
+                'extra' => $props->get(self::extra), // Texto muted
+                'rules' => []
+            ],
+            'form' => [
+                'requiredMark' => false
+            ],
+        ];
+
+        $export['input'] = array_merge($export['input'], $props->get(self::propsToInput, []));
+
+        $export['formItem'] = array_merge($export['formItem'], $props->get(self::propsToFormItem, []));
+
+        return Convertions::filterNotNull($export);
+    }
 }
