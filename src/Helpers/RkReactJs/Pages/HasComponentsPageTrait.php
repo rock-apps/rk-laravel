@@ -16,4 +16,13 @@ trait HasComponentsPageTrait
         $this->components->add($component);
         return $this;
     }
+
+    public function addComponents(array $components)
+    {
+        if (!isset($this->components)) $this->components = collect([]);
+        foreach ($components as $component) {
+            $this->addComponent($component);
+        }
+        return $this;
+    }
 }
