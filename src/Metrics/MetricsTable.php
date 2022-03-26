@@ -2,11 +2,10 @@
 
 namespace Rockapps\RkLaravel\Metrics;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 
-class Table
+class MetricsTable
 {
 
     public string $title = '';
@@ -16,12 +15,12 @@ class Table
     private array $offset = ['xs' => 0, 'sm' => 0, 'md' => 0, 'lg' => 0];
     private int $position = 1;
     private Collection $extra_data;
-    private Table $columns;
+    private Table $table_component;
     private Collection $data;
 
-    public function __construct(Table $columns, $data, $extra_data = [])
+    public function __construct(Table $table_component, $data, $extra_data = [])
     {
-        $this->columns = $columns;
+        $this->table_component = $table_component;
         $this->data = collect($data);
         $this->extra_data = collect($extra_data);
     }
@@ -36,7 +35,7 @@ class Table
         if (!$this->extra_data->offsetExists('offset')) $this->extra_data->offsetSet('offset', $this->offset);
 
         return [
-            'columns' => $this->columns->toArray(),
+            'table' => $this->table_component->exportToReact(),
             'data' => $this->data->toArray(),
             'extra_data' => $this->extra_data->toArray(),
         ];
