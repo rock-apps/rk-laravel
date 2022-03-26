@@ -23,8 +23,8 @@ class ListFormPage extends PageBase implements PageInterface
         if (!$this->formActionUrl)
             throw new ResourceException('formActionUrl não definido');
 
-        if (!isset($this->tableColumns))
-            throw new ResourceException('tableColumns não definido');
+        if (!isset($this->table))
+            throw new ResourceException('Table não definido');
 
     }
 

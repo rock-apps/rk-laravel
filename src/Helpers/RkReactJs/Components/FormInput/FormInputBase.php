@@ -113,6 +113,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
         $export = parent::exportToReact($formData);
 
         if (method_exists($formData, 'getRulesFieldValue')) {
+
             foreach ($formData->getRulesFieldValue($this->field) as $item) {
                 $export = $this->buildRuleItem($item, $export);
             }

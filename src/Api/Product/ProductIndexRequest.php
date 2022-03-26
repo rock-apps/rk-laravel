@@ -5,7 +5,7 @@ namespace Rockapps\RkLaravel\Api\Product;
 use Rockapps\RkLaravel\Api\RequestBase;
 use Rockapps\RkLaravel\Constants\RkReactRoutes;
 use Rockapps\RkLaravel\Helpers\RkReactJs\FormData;
-use Rockapps\RkLaravel\Helpers\RkReactJs\TableColumns;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 
 /**
  * @queryParam is_active integer
@@ -40,9 +40,9 @@ class ProductIndexRequest extends RequestBase
             ->toArray();
     }
 
-    public function tableColumns()
+    public function Table()
     {
-        return (new TableColumns())
+        return (new Table())
             ->addColumnLink('Nome', 'name', RkReactRoutes::PRODUCT, 'id')
             ->addColumnNumber('Valor', 'unit_value', '2', 'R$ ')
             ->addColumnBool('Ativo', 'active')

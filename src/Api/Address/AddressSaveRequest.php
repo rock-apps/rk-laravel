@@ -5,7 +5,7 @@ namespace Rockapps\RkLaravel\Api\Address;
 use Rockapps\RkLaravel\Api\RequestBase;
 use Rockapps\RkLaravel\Constants\RkReactRoutes;
 use Rockapps\RkLaravel\Helpers\RkReactJs\FormData;
-use Rockapps\RkLaravel\Helpers\RkReactJs\TableColumns;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 
 
 /**

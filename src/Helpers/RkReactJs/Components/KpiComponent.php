@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components;
 
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Helpers\RkReactJs\TableColumns;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 use Rockapps\RkLaravel\Services\FakerService;
 
 class KpiComponent extends ComponentBase implements ComponentInterface
@@ -27,7 +27,7 @@ class KpiComponent extends ComponentBase implements ComponentInterface
         return (new self($field))->setType('kpi_metrics_value');
     }
 
-    public static function createKpiTable($field, TableColumns $columns): self
+    public static function createKpiTable($field, Table $columns): self
     {
         return (new self($field))->setType('kpi_table')
             ->setKeyValue('columns',$columns->toArray());

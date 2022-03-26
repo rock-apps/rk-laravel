@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Metrics;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Rockapps\RkLaravel\Helpers\RkReactJs\TableColumns;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 
 class Table
 {
@@ -16,10 +16,10 @@ class Table
     private array $offset = ['xs' => 0, 'sm' => 0, 'md' => 0, 'lg' => 0];
     private int $position = 1;
     private Collection $extra_data;
-    private TableColumns $columns;
+    private Table $columns;
     private Collection $data;
 
-    public function __construct(TableColumns $columns, $data, $extra_data = [])
+    public function __construct(Table $columns, $data, $extra_data = [])
     {
         $this->columns = $columns;
         $this->data = collect($data);

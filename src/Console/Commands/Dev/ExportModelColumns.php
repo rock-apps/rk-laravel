@@ -65,7 +65,7 @@ class ExportModelColumns extends Command
 
         $this->log->info("LOG File: $this->log_file");
 
-        $columns = \Schema::getConnection()->getDoctrineSchemaManager()->listTableColumns($table);
+        $columns = \Schema::getConnection()->getDoctrineSchemaManager()->listTable($table);
 
         $request_save_rules = collect([]);
         $request_save_docs = collect([]);

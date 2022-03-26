@@ -17,8 +17,8 @@ class CalendarPage extends PageBase implements PageInterface
 
     public function validation(): void
     {
-        if (!isset($this->tableColumns))
-            throw new ResourceException('tableColumns não definido');
+        if (!isset($this->table))
+            throw new ResourceException('Table não definido');
 
         if (!$this->formActionUrl)
             throw new ResourceException('formActionUrl não definido');

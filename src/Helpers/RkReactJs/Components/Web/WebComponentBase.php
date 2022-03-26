@@ -22,6 +22,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'descriptions',
         'statistics',
         'tabpane',
+        'table',
         'typography_text',
         'typography_paragraph',
         'typography_title',
@@ -34,10 +35,9 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
     public string $type;
     public string $field;
 
-    public function __construct($field = null)
+    public function __construct($field = '')
     {
         $this->setField($field);
-
         $this->props = collect([]);
         $this->setCols(24, 24, 8, 6, 1);
     }

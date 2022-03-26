@@ -40,10 +40,10 @@ class ValidationController extends ControllerBase
             throw new ResourceException('Método formData não implementado');
         }
 
-        /** @var PageBase $form_data */
-        $form_data = $request_class->getPage();
+        /** @var PageBase $page */
+        $page = $request_class->getPage();
 
-        $result = Convertions::filterNotNull($form_data->exportToReact());
+        $result = Convertions::filterNotNull($page->exportToReact());
 
         return $this->showData(collect($result), 200);
 

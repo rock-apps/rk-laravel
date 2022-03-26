@@ -2,15 +2,15 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\TableColumns;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 
 trait HasTablePageTrait
 {
-    public TableColumns $tableColumns;
+    public Table $table;
 
-    public function addTableColumns(TableColumns $table_columns): self
+    public function addTable(Table $table): self
     {
-        $this->tableColumns = $table_columns;
+        $this->table = $table;
         return $this;
     }
 

@@ -2,9 +2,7 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\FormInputBase;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\KpiComponent;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\WebComponentBase;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 class PageBase
 {
@@ -18,7 +16,6 @@ class PageBase
 
     public string $main_component;
 
-
     public function exportToReact()
     {
         $this->validation();
@@ -28,10 +25,15 @@ class PageBase
             'form' => method_exists($this, 'getFormValues') ? $this->getFormValues() : null,
             'mainComponent' => $this->main_component,
             'components' => method_exists($this, 'adjustValidationToReact') ? $this->adjustValidationToReact() : null,
-            'table' => isset($this->tableColumns) ?  $this->tableColumns->toArray() : [],
+            'table' => isset($this->table) ? $this->table->exportToReact() : [],
             'tabs' => method_exists($this, 'getTabsValues') ? $this->getTabsValues() : null,
-            'morph' => isset($this->morphValues) ?$this->morphValues: null,
+            'morph' => isset($this->morphValues) ? $this->morphValues : null,
         ];
+    }
+
+    public function validation()
+    {
+        throw new ResourceException('Estender conforme a página instanciada');
     }
 
     protected function adjustValidationToReact(): array
@@ -42,20 +44,9 @@ class PageBase
 
         foreach ($this->components as $component) {
 
-            $rule_item = [];
-            switch (get_class($component)) {
-                case FormInputBase::class:
-                    $rule_item = $component->exportToReact($this);
-                    break;
-                case WebComponentBase::class:
-                case KpiComponent::class:
-                default:
-                    $rule_item = $component->exportToReact();
-                    break;
-            }
             $field = $component->field;
 
-            $result[$field] = $rule_item;
+            $result[$field] = $component->exportToReact($this);
         }
 
         return $result;

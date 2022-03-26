@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs;
 
 use Illuminate\Support\Collection;
 
-class TableColumns
+class Table
 {
     public Collection $columns;
     public array $tableProps = [];
@@ -15,7 +15,7 @@ class TableColumns
         $this->tableProps = $props;
     }
 
-    public function addColumnString($label, $field, $width = null, $tooltip = null): TableColumns
+    public function addColumnString($label, $field, $width = null, $tooltip = null): Table
     {
         $this->columns->add([
             'label' => $label,
@@ -48,7 +48,7 @@ class TableColumns
      * @param null $tooltip Texto da tooltip
      * @return $this
      */
-    public function addColumnLink($label, $display_field, $link, $link_prop = null, $width = null, $tooltip = null): TableColumns
+    public function addColumnLink($label, $display_field, $link, $link_prop = null, $width = null, $tooltip = null): Table
     {
         $this->columns->add([
             'label' => $label,
@@ -62,7 +62,7 @@ class TableColumns
         return $this;
     }
 
-    public function addColumnBool($label, $field, $inverted = false, $width = null, $tooltip = null): TableColumns
+    public function addColumnBool($label, $field, $inverted = false, $width = null, $tooltip = null): Table
     {
         $this->columns->add([
             'label' => $label,
@@ -75,7 +75,7 @@ class TableColumns
         return $this;
     }
 
-    public function addColumnDate($label, $field, $format = 'DD/MM/YY HH:mm', $width = null, $tooltip = null): TableColumns
+    public function addColumnDate($label, $field, $format = 'DD/MM/YY HH:mm', $width = null, $tooltip = null): Table
     {
         $this->columns->add([
             'label' => $label,
@@ -88,7 +88,7 @@ class TableColumns
         return $this;
     }
 
-    public function addColumnDocument($label, $field, $width = null, $tooltip = null): TableColumns
+    public function addColumnDocument($label, $field, $width = null, $tooltip = null): Table
     {
         $this->columns->add([
             'label' => $label,
@@ -100,7 +100,7 @@ class TableColumns
         return $this;
     }
 
-    public function addColumnCNPJ($label, $field, $width = null, $tooltip = null): TableColumns
+    public function addColumnCNPJ($label, $field, $width = null, $tooltip = null): Table
     {
         $this->columns->add([
             'label' => $label,
@@ -112,7 +112,7 @@ class TableColumns
         return $this;
     }
 
-    public function addColumnCPF($label, $field, $width = null, $tooltip = null): TableColumns
+    public function addColumnCPF($label, $field, $width = null, $tooltip = null): Table
     {
         $this->columns->add([
             'label' => $label,
@@ -124,7 +124,7 @@ class TableColumns
         return $this;
     }
 
-    public function addColumnNumber($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): TableColumns
+    public function addColumnNumber($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): Table
     {
         $this->columns->add([
             'label' => $label,
@@ -139,7 +139,7 @@ class TableColumns
         return $this;
     }
 
-    public function addColumnPercent($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): TableColumns
+    public function addColumnPercent($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): Table
     {
         $this->columns->add([
             'label' => $label,
@@ -154,7 +154,7 @@ class TableColumns
         return $this;
     }
 
-    public function addColumnCurrency($label, $field, $decimals = 2, $prefix = 'R$ ', $suffix = '', $width = null, $tooltip = null): TableColumns
+    public function addColumnCurrency($label, $field, $decimals = 2, $prefix = 'R$ ', $suffix = '', $width = null, $tooltip = null): Table
     {
         $this->columns->add([
             'label' => $label,

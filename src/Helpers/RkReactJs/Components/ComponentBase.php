@@ -79,7 +79,6 @@ class ComponentBase
             'rk_react_js' => [
                 'field' => $this->field,
                 'type' => $this->type,
-//                'type' => $props->get(self::formType),
                 'url' => $props->get(self::rkReactJsUrl),
                 'fixParams' => $props->get(self::rkReactJsFixParams),
                 'customName' => $props->get(self::rkReactJsSelectCustomName),
@@ -92,9 +91,10 @@ class ComponentBase
             ],
             'props' => $this->props->get(self::propsToComponent),
             'col' => $props->get(self::cols),
-            'childComponents' => $props->get(self::childComponents, collect([]))->map(function (ComponentInterface $c) use ($formData) {
+            'columns' => isset($this->columns) ? $this->columns->toArray() : null,
+            'childComponents' => $props->get(self::childComponents) ? $props->get(self::childComponents)->map(function (ComponentInterface $c) use ($formData) {
                 return $c->exportToReact($formData);
-            }),
+            }) : null,
             'input' => [
                 'prefix' => $props->get(self::prefix),
                 'suffix' => $props->get(self::suffix),
@@ -112,9 +112,6 @@ class ComponentBase
                 'label' => $props->get(self::labels),
                 'extra' => $props->get(self::extra), // Texto muted
                 'rules' => []
-            ],
-            'form' => [
-                'requiredMark' => false
             ],
         ];
 

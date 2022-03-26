@@ -29,7 +29,7 @@ class ParameterIndexRequest extends RequestBase
 //            ->addComponent(FormInputBase::createInputId('id'))
             ->addComponent(FormInputBase::createInputString('name', 'Nome'))
 //            ->addComponent(FormInputBase::createInputSelectBool('active', 'Ativo'))
-            ->addTableColumns((new \Rockapps\RkLaravel\Helpers\RkReactJs\Components\TableColumns())
+            ->addTable((new \Rockapps\RkLaravel\Helpers\RkReactJs\Components\Table())
 //                ->addColumnLink('Nome', 'name', RkReactRoutes::PARAMETER, 'id')
                 ->addColumnString('Cód', 'id')
                 ->addColumnString('Tipo', 'type')
