@@ -44,13 +44,10 @@ trait HasPageHeaderTrait
     public function getPageHeaderValues()
     {
         $buttons = [];
-        foreach ($this->pageHeaderButtons as $button) {
-            $buttons[] = $button->exportToReact();
-        }
+        foreach ($this->pageHeaderButtons as $button) $buttons[] = $button->exportToReact();
+
         $children = [];
-        foreach ($this->pageHeaderChildren as $child) {
-            $children[] = $child->exportToReact();
-        }
+        foreach ($this->pageHeaderChildren as $child) $children[] = $child->exportToReact();
 
         return [
             'props' => [

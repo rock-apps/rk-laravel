@@ -10,7 +10,7 @@ class Switche extends FormInputBase implements ComponentInterface
     public static function create($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('switch')
+        return (new self($field))->setType('switch')
             ->setLabel($label);
     }
 

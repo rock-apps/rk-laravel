@@ -12,17 +12,17 @@ class Radio extends FormInputBase implements ComponentInterface
         return ['value' => $id, 'label' => $name, 'disabled' => $disabled];
     }
 
-    public static function createRadio($field, array $options, $label = null): self
+    public static function createRadio($field, iterable $options, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))
             ->checkOptions($options)
-            ->setFormType('radio')
+            ->setType('radio')
             ->setKeyValue(self::options, $options)
             ->setLabel($label);
     }
 
-    public function checkOptions(array $options = []): self
+    public function checkOptions(iterable $options = []): self
     {
         foreach ($options as $option) {
             if (!isset($option['value']) || !$option['value'])

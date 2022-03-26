@@ -18,7 +18,6 @@ class ComponentBase
     const decimals = 'decimals';
     const disabled = 'disabled';
     const extra = 'extra';
-    const formType = 'formType';
     const labels = 'labels';
     const options = 'options';
     const order = 'order';
@@ -39,6 +38,7 @@ class ComponentBase
     const showCount = 'showCount';
     const suffix = 'suffix';
     const tooltip = 'tooltip';
+
     const TYPES = [];
 
     public Collection $props;
@@ -59,7 +59,7 @@ class ComponentBase
 
     public function setType($type)
     {
-        if (!in_array($type, self::TYPES)) {
+        if (!in_array($type, $this::TYPES)) {
             throw new ResourceException("Tipo de componente inválido: $type");
         }
         $this->type = $type;
@@ -72,15 +72,14 @@ class ComponentBase
         return $this;
     }
 
-
-    public function exportToReact(PageInterface $formData): array
+    public function exportToReact(?PageInterface $formData = null): array
     {
-
         $props = $this->props;
         $export = [
             'rk_react_js' => [
                 'field' => $this->field,
-                'type' => $props->get(self::formType),
+                'type' => $this->type,
+//                'type' => $props->get(self::formType),
                 'url' => $props->get(self::rkReactJsUrl),
                 'fixParams' => $props->get(self::rkReactJsFixParams),
                 'customName' => $props->get(self::rkReactJsSelectCustomName),

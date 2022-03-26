@@ -13,30 +13,9 @@ class KpiComponent extends ComponentBase implements ComponentInterface
     use ComponentShowHideTrait;
     use ComponentFieldAutoTrait;
 
-    const KEYS = [
-        self::cols,
-        self::propsToComponent,
-    ];
-    const cols = 'cols';
-
-    const TYPES = [
-        'button',
-        'divider',
-        'descriptions',
-        'statistics',
-        'tabpane',
-        'typography_text',
-        'typography_paragraph',
-        'typography_title',
-        'kpi_metrics_trend',
-        'kpi_metrics_value',
-        'kpi_table',
-    ];
-
     public Collection $props;
     public string $type;
     public string $field;
-
 
     public static function createKpiMetricsTrend($field): self
     {

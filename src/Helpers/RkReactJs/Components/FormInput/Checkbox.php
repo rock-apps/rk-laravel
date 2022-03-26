@@ -9,7 +9,7 @@ class Checkbox extends FormInputBase implements ComponentInterface
     public static function create($field, $content, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('checkbox')
+        return (new self($field))->setType('checkbox')
             ->setPropsToInput('children', $content)
             ->setLabel($label);
     }

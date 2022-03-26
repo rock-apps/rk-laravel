@@ -14,7 +14,7 @@ class Dynamic extends FormInputBase implements ComponentInterface
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))
             ->setChildComponents($components)
-            ->setFormType('dynamic');
+            ->setType('dynamic');
     }
 
 }

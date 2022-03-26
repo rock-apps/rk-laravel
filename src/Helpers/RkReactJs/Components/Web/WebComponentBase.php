@@ -16,12 +16,6 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
     use ComponentShowHideTrait;
     use ComponentFieldAutoTrait;
 
-    const KEYS = [
-        self::cols,
-        self::propsToComponent,
-    ];
-    const cols = 'cols';
-
     const TYPES = [
         'button',
         'divider',

@@ -12,28 +12,28 @@ class Date extends FormInputBase implements ComponentInterface
     public static function createDateTime($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('datetime')
+        return (new self($field))->setType('datetime')
             ->setLabel($label);
     }
 
     public static function createDate($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('date')
+        return (new self($field))->setType('date')
             ->setLabel($label);
     }
 
     public static function createDateTimeRange($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('datetime_range')
+        return (new self($field))->setType('datetime_range')
             ->setLabel($label);
     }
 
     public static function createDateRange($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('date_range')
+        return (new self($field))->setType('date_range')
             ->setLabel($label);
     }
 

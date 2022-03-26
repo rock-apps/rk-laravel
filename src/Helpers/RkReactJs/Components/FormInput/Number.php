@@ -26,7 +26,7 @@ class Number extends FormInputBase implements ComponentInterface
     public static function createNumber($field, $decimals = 2, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('number')
+        return (new self($field))->setType('number')
             ->setKeyValue(self::prefix, '')
             ->setKeyValue(self::suffix, '')
             ->setKeyValue(self::decimals, $decimals)
@@ -36,7 +36,7 @@ class Number extends FormInputBase implements ComponentInterface
     public static function createCurrency($field, $decimals = 2, $prefix = 'R$ ', $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('currency')
+        return (new self($field))->setType('currency')
             ->setKeyValue(self::prefix, $prefix)
             ->setKeyValue(self::suffix, ' ')
             ->setKeyValue(self::decimals, $decimals)
@@ -46,7 +46,7 @@ class Number extends FormInputBase implements ComponentInterface
     public static function createInputId($field, $label = 'Código', $disabled = false): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('string')
+        return (new self($field))->setType('string')
             ->setLabel($label)
             ->setColsTiny()
             ->setDisabled($disabled);

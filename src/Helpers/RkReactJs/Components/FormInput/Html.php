@@ -42,7 +42,7 @@ class Html extends FormInputBase implements ComponentInterface
         ];
 
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('html')
+        return (new self($field))->setType('html')
             ->setLabel($label)
             ->setPropsToInput('modules', $modules)//            ->setPropsToInput('formats', $formats)
             ;

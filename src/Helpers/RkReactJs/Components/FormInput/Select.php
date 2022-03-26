@@ -11,7 +11,7 @@ class Select extends FormInputBase implements ComponentInterface
     use InputPlaceholderTrait;
     use InputAllowClearTrait;
 
-    public static function buildSelectOption($id, $name, $disabled = false, $className = null)
+    public static function buildOption($id, $name, $disabled = false, $className = null)
     {
         return ['id' => $id, 'name' => $name, 'disabled' => $disabled, 'className' => $className];
     }
@@ -19,18 +19,8 @@ class Select extends FormInputBase implements ComponentInterface
     public static function createSelectBool($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('select_bool')
+        return (new self($field))->setType('select_bool')
             ->setLabel($label);
-    }
-
-    public function setSelectCustomName($value): self
-    {
-        return $this->setKeyValue(self::rkReactJsSelectCustomName, $value);
-    }
-
-    public function setFixParams($value): self
-    {
-        return $this->setKeyValue(self::rkReactJsFixParams, $value);
     }
 
     public static function createSelectStateBR($field, $label = null): self
@@ -73,13 +63,12 @@ class Select extends FormInputBase implements ComponentInterface
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))
             ->setOptions($options)
-            ->setFormType('select')
+            ->setType('select')
             ->setLabel($label);
     }
 
-    public function setOptions($options): self
+    public function setOptions(iterable $options): self
     {
-        if (is_array($options) || get_class($options) === Collection::class ) throw new ResourceException('Opções inválidas. Precisa ser um array ou collection.');
         foreach ($options as $option) {
             if (!isset($option['id']) || !$option['id'])
                 throw new ResourceException('Opções inválidas. A opção precisa ter uma propriedade id.');
@@ -91,7 +80,6 @@ class Select extends FormInputBase implements ComponentInterface
         return $this
             ->setKeyValue(self::options, $options);
     }
-
 
     public static function createSelectCountries($field, $label = null): self
     {
@@ -367,7 +355,7 @@ class Select extends FormInputBase implements ComponentInterface
             ->setOptions(collect($options)->map(function ($value) {
                 return ['id' => $value, 'name' => $value];
             }))
-            ->setFormType('select')
+            ->setType('select')
             ->setLabel($label);
     }
 
@@ -394,18 +382,28 @@ class Select extends FormInputBase implements ComponentInterface
         return (new self($field))->setKeyValue(self::rkReactJsUrl, $url)
             ->setKeyValue(self::rkReactJsSelectCustomName, $custom_name_render)
             ->setKeyValue(self::rkReactJsFixParams, $fix_params)
-            ->setFormType('select_action')
+            ->setType('select_action')
             ->setLabel($label);
     }
 
     public static function createSelectActionMultiple($field, $url, $custom_name, $fix_params, $label = null): self
     {
-    /** @noinspection PhpIncompatibleReturnTypeInspection */
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setKeyValue(self::rkReactJsUrl, $url)
             ->setKeyValue(self::rkReactJsSelectCustomName, $custom_name)
             ->setKeyValue(self::rkReactJsFixParams, $fix_params)
-            ->setFormType('select_action_multiple')
+            ->setType('select_action_multiple')
             ->setLabel($label);
+    }
+
+    public function setSelectCustomName($value): self
+    {
+        return $this->setKeyValue(self::rkReactJsSelectCustomName, $value);
+    }
+
+    public function setFixParams($value): self
+    {
+        return $this->setKeyValue(self::rkReactJsFixParams, $value);
     }
 
 }

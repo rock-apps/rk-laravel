@@ -17,7 +17,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
     use ComponentColsTrait;
     use ComponentShowHideTrait;
 
-    const FORM_TYPES = [
+    const TYPES = [
         'cpf',
         'cnpj',
         'checkbox',
@@ -61,15 +61,6 @@ class FormInputBase extends ComponentBase implements ComponentInterface
     public function setLabel($value): self
     {
         return $this->setKeyValue(self::labels, $value);
-    }
-
-    public function setFormType($value): self
-    {
-        if (!in_array($value, self::FORM_TYPES)) {
-            throw new ResourceException("Tipo de campo (FormType) inválido: $value");
-        }
-        $this->type = $value;
-        return $this->setKeyValue(self::formType, $value);
     }
 
     public function setPropsToInput($prop, $value): self

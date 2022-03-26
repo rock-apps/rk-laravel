@@ -18,7 +18,7 @@ class Input extends FormInputBase implements ComponentInterface
     public static function createTextArea($field, $minRows = 3, $maxRows = 6, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('textarea')
+        return (new self($field))->setType('textarea')
             ->setPropsToInput('autoSize', ['minRows' => $minRows, 'maxRows' => $maxRows])
             ->setLabel($label);
     }
@@ -26,14 +26,14 @@ class Input extends FormInputBase implements ComponentInterface
     public static function createString($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('string')
+        return (new self($field))->setType('string')
             ->setLabel($label);
     }
 
     public static function createId($field, $label = 'Código', $disabled = false): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('string')
+        return (new self($field))->setType('string')
             ->setLabel($label)
             ->setColsTiny()
             ->setDisabled($disabled);
@@ -42,42 +42,42 @@ class Input extends FormInputBase implements ComponentInterface
     public static function createZipCode($field, $label = 'CEP'): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('zipcode')
+        return (new self($field))->setType('zipcode')
             ->setLabel($label);
     }
 
     public static function createDocument($field, $label = 'Documento (CPF/CNPJ)'): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('document')
+        return (new self($field))->setType('document')
             ->setLabel($label);
     }
 
     public static function createDocumentCPF($field, $label = 'CPF'): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('cpf')
+        return (new self($field))->setType('cpf')
             ->setLabel($label);
     }
 
     public static function createDocumentCNPJ($field, $label = 'CNPJ'): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('cnpj')
+        return (new self($field))->setType('cnpj')
             ->setLabel($label);
     }
 
     public static function createPhone($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('phone')
+        return (new self($field))->setType('phone')
             ->setLabel($label);
     }
 
     public static function createNumber($field, $decimals = 2, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('number')
+        return (new self($field))->setType('number')
             ->setKeyValue(self::prefix, '')
             ->setKeyValue(self::suffix, '')
             ->setKeyValue(self::decimals, $decimals)
@@ -87,7 +87,7 @@ class Input extends FormInputBase implements ComponentInterface
     public static function createCurrency($field, $decimals = 2, $prefix = 'R$ ', $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('currency')
+        return (new self($field))->setType('currency')
             ->setKeyValue(self::prefix, $prefix)
             ->setKeyValue(self::suffix, ' ')
             ->setKeyValue(self::decimals, $decimals)
@@ -97,7 +97,7 @@ class Input extends FormInputBase implements ComponentInterface
     public static function createPassword($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))->setFormType('password')
+        return (new self($field))->setType('password')
             ->setLabel($label);
     }
 }
