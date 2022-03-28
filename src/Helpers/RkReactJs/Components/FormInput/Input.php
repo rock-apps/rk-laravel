@@ -27,7 +27,8 @@ class Input extends FormInputBase implements ComponentInterface
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('string')
-            ->setLabel($label);
+            ->setLabel($label)
+            ->setColsSmall();
     }
 
     public static function createId($field, $label = 'Código', $disabled = false): self
@@ -43,35 +44,40 @@ class Input extends FormInputBase implements ComponentInterface
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('zipcode')
-            ->setLabel($label);
+            ->setLabel($label)
+            ->setColsExtraSmall();
     }
 
     public static function createDocument($field, $label = 'Documento (CPF/CNPJ)'): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('document')
-            ->setLabel($label);
+            ->setLabel($label)
+            ->setColsSmall();
     }
 
     public static function createDocumentCPF($field, $label = 'CPF'): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('cpf')
-            ->setLabel($label);
+            ->setLabel($label)
+            ->setColsSmall();
     }
 
     public static function createDocumentCNPJ($field, $label = 'CNPJ'): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('cnpj')
-            ->setLabel($label);
+            ->setLabel($label)
+            ->setColsSmall();
     }
 
     public static function createPhone($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('phone')
-            ->setLabel($label);
+            ->setLabel($label)
+            ->setColsSmall();
     }
 
     public static function createNumber($field, $decimals = 2, $label = null): self
@@ -81,7 +87,9 @@ class Input extends FormInputBase implements ComponentInterface
             ->setKeyValue(self::prefix, '')
             ->setKeyValue(self::suffix, '')
             ->setKeyValue(self::decimals, $decimals)
-            ->setLabel($label);
+            ->setLabel($label)
+            ->setColsExtraSmall()
+            ;
     }
 
     public static function createCurrency($field, $decimals = 2, $prefix = 'R$ ', $label = null): self
@@ -91,13 +99,15 @@ class Input extends FormInputBase implements ComponentInterface
             ->setKeyValue(self::prefix, $prefix)
             ->setKeyValue(self::suffix, ' ')
             ->setKeyValue(self::decimals, $decimals)
-            ->setLabel($label);
+            ->setLabel($label)
+            ->setColsExtraSmall();
     }
 
     public static function createPassword($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('password')
-            ->setLabel($label);
+            ->setLabel($label)
+            ->setColsSmall();
     }
 }

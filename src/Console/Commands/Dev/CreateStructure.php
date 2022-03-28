@@ -24,6 +24,22 @@ class CreateStructure extends Command
      * @var mixed
      */
     public $plural_case;
+    /**
+     * @var mixed
+     */
+    public $url;
+    /**
+     * @var mixed
+     */
+    public $upper;
+    /**
+     * @var mixed
+     */
+    public $react_route;
+    /**
+     * @var mixed
+     */
+    public $icon;
 
     /**
      * The name and signature of the console command.
@@ -57,10 +73,14 @@ class CreateStructure extends Command
     public function handle()
     {
         /** @var User $user */
-        $this->singular = $this->ask('Digite o nome no singular. Ex.: post, user_post','user_post');
-        $this->plural = $this->ask('Digite o nome no plural. Ex.: posts, user_posts','user_posts');
-        $this->singular_case = $this->ask('Digite o nome no singular com case. Ex.: Post, UserPost','UserPost');
-        $this->plural_case = $this->ask('Digite o nome no plural com case. Ex.: Post, UserPosts','UserPosts');
+        $this->singular = $this->ask('Digite o nome no singular. Ex.: post, user_post', 'user_post');
+        $this->plural = $this->ask('Digite o nome no plural. Ex.: posts, user_posts', 'user_posts');
+        $this->singular_case = $this->ask('Digite o nome no singular com case. Ex.: Post, UserPost', 'UserPost');
+        $this->plural_case = $this->ask('Digite o nome no plural com case. Ex.: Post, UserPosts', 'UserPosts');
+        $this->url = Str::replaceFirst('_', '-', $this->plural);
+        $this->upper = Str::upper($this->singular);
+        $this->icon = $this->ask('Digite ícone do objeto com FontAwesome. Ex: home, users', 'cube');
+        $this->react_route = $this->ask('Digite o nome da rota utilizada no React. Geralmente no plural. Se ficar em branco será usada a padrão. Ex.: users, user-posts', $this->url);
 
         $this->createMigration();
         $this->createModel();
@@ -90,7 +110,7 @@ class CreateStructure extends Command
     {
         $this->line("Criando model {$this->singular_case}");
 
-        \File::makeDirectory(app_path("Models"),493,1,1);
+        \File::makeDirectory(app_path("Models"), 493, 1, 1);
         $file_path = app_path("Models/{$this->singular_case}.php");
         $content =
             '<?php
@@ -132,7 +152,7 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
     ];
 
     protected $attributes = [
-        \'active\' => true,
+//        \'active\' => true,
     ];
 
     protected $validationMessages = [
@@ -160,7 +180,7 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
     {
         $this->line("Criando model filter {$this->singular_case}");
 
-        \File::makeDirectory(app_path("ModelFilters"),493,1,1);
+        \File::makeDirectory(app_path("ModelFilters"), 493, 1, 1);
         $file_path = app_path("ModelFilters/{$this->singular_case}Filter.php");
         $content =
             '<?php
@@ -190,7 +210,7 @@ class ' . $this->singular_case . 'Filter extends BaseModelFilter
     {
         $this->line("Criando model transformer {$this->singular_case}");
 
-        \File::makeDirectory(app_path("Transformers"),493,1,1);
+        \File::makeDirectory(app_path("Transformers"), 493, 1, 1);
         $file_path = app_path("Transformers/{$this->singular_case}Transformer.php");
         $content =
             '<?php
@@ -246,7 +266,7 @@ use Illuminate\Database\Eloquent\Factory;
 
 $factory->define(' . $this->singular_case . '::class, function (Faker $faker) {
     return [
-        \'consta\' => ' . $this->singular_case . '::CONSTA,
+//        \'consta\' => ' . $this->singular_case . '::CONSTA,
         \'rand\' => $faker->randomElement([0,1]),
         \'bool\' => true,
         \'date\' => now()->hour(8)->minutes(0)->second(0),
@@ -257,9 +277,9 @@ $factory->afterCreatingState(' . $this->singular_case . '::class, \'state-a\', f
 
 });
 
-$factory->state(' . $this->singular_case . '::class, ' . $this->singular_case . '::CONSTA, function () {
-    return [\'mode\' => \'ABCDEF\'];
-});
+//$factory->state(' . $this->singular_case . '::class, ' . $this->singular_case . '::CONSTA, function () {
+//    return [\'mode\' => \'ABCDEF\'];
+//});
 
 
 ';
@@ -272,14 +292,14 @@ $factory->state(' . $this->singular_case . '::class, ' . $this->singular_case . 
     {
         $this->line("Criando controller {$this->singular_case}");
 
-        \File::makeDirectory(app_path("Api/{$this->singular_case}"),493,1,1);
+        \File::makeDirectory(app_path("Api/{$this->singular_case}"), 493, 1, 1);
         $file_path = app_path("Api/{$this->singular_case}/{$this->singular_case}Controller.php");
 
         $content = '<?php
 
 namespace App\Api\\' . $this->singular_case . ';
 
-use App\Models\\'.$this->singular_case.';
+use App\Models\\' . $this->singular_case . ';
 use DB;
 use Exception;
 use Illuminate\Http\JsonResponse;
@@ -308,80 +328,80 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
     }
 
     /**
-     * Create new '.$this->singular_case.'
+     * Create new ' . $this->singular_case . '
      *
-     * Create a new '.$this->singular_case.' description
+     * Create a new ' . $this->singular_case . ' description
      *
-     * @param '.$this->singular_case.'SaveRequest $request
+     * @param ' . $this->singular_case . 'SaveRequest $request
      * @return JsonResponse
      * @throws Exception
-     * @transformer \App\Transformers\\'.$this->singular_case.'Transformer
+     * @transformer \App\Transformers\\' . $this->singular_case . 'Transformer
      */
-    public function store('.$this->singular_case.'SaveRequest $request)
+    public function store(' . $this->singular_case . 'SaveRequest $request)
     {
         DB::beginTransaction();
         $user = \Auth::getUser();
 
-        $'.$this->singular.' = new '.$this->singular_case.'($request->except(\'medias_upload\'));
-        $'.$this->singular.'->save();
-        $this->addMedias($'.$this->singular.', $request->get(\'medias_upload\'));
+        $' . $this->singular . ' = new ' . $this->singular_case . '($request->except(\'medias_upload\'));
+        $' . $this->singular . '->save();
+        $this->addMedias($' . $this->singular . ', $request->get(\'medias_upload\'));
         DB::commit();
 
-        return $this->showOne($'.$this->singular.', 201);
+        return $this->showOne($' . $this->singular . ', 201);
     }
 
     /**
-     * Get specific '.$this->singular_case.'
+     * Get specific ' . $this->singular_case . '
      *
-     * @transformer \App\Transformers\\'.$this->singular_case.'Transformer
-     * @queryParam '.$this->singular_case.' required The id of the '.$this->singular_case.'.
+     * @transformer \App\Transformers\\' . $this->singular_case . 'Transformer
+     * @queryParam ' . $this->singular_case . ' required The id of the ' . $this->singular_case . '.
      * @param int $id
      * @return JsonResponse
      */
     public function show($id)
     {
-        /** @var'.$this->singular_case.'$'.$this->singular.' */
-        $'.$this->singular.' = '.$this->singular_case.'::filter()->findOrFail($id);
-        return $this->showOne($'.$this->singular.', 200);
+        /** @var' . $this->singular_case . '$' . $this->singular . ' */
+        $' . $this->singular . ' = ' . $this->singular_case . '::filter()->findOrFail($id);
+        return $this->showOne($' . $this->singular . ', 200);
     }
 
     /**
-     * Update '.$this->singular_case.'
+     * Update ' . $this->singular_case . '
      *
-     * @transformer \App\Transformers\\'.$this->singular_case.'Transformer
-     * @queryParam '.$this->singular_case.' required The id of the '.$this->singular_case.'.
-     * @param '.$this->singular_case.'SaveRequest $request
+     * @transformer \App\Transformers\\' . $this->singular_case . 'Transformer
+     * @queryParam ' . $this->singular_case . ' required The id of the ' . $this->singular_case . '.
+     * @param ' . $this->singular_case . 'SaveRequest $request
      * @param int $id
      * @return JsonResponse
      * @throws Exception
      */
-    public function update('.$this->singular_case.'SaveRequest $request, $id)
+    public function update(' . $this->singular_case . 'SaveRequest $request, $id)
     {
         DB::beginTransaction();
-        /** @var '.$this->singular_case.' $'.$this->singular.' */
-        $'.$this->singular.' = '.$this->singular_case.'::filter()->findOrFail($id);
-        $'.$this->singular.'->fill($request->except(\'medias_upload\'));
-        $'.$this->singular.'->save();
-        $this->addMedias($'.$this->singular.', $request->get(\'medias_upload\'));
+        /** @var ' . $this->singular_case . ' $' . $this->singular . ' */
+        $' . $this->singular . ' = ' . $this->singular_case . '::filter()->findOrFail($id);
+        $' . $this->singular . '->fill($request->except(\'medias_upload\'));
+        $' . $this->singular . '->save();
+        $this->addMedias($' . $this->singular . ', $request->get(\'medias_upload\'));
         DB::commit();
 
-        return $this->showOne($'.$this->singular.', 200);
+        return $this->showOne($' . $this->singular . ', 200);
     }
 
     /**
-     * Delete '.$this->singular_case.'
+     * Delete ' . $this->singular_case . '
      *
      * @param int $id
-     * @queryParam '.$this->singular_case.' required The id of the '.$this->singular_case.'.
+     * @queryParam ' . $this->singular_case . ' required The id of the ' . $this->singular_case . '.
      * @return JsonResponse
-     * @urlParam '.$this->singular_case.' required '.$this->singular_case.' ID
+     * @urlParam ' . $this->singular_case . ' required ' . $this->singular_case . ' ID
      * @throws Exception
      */
     public function destroy($id)
     {
-        /** @var'.$this->singular_case.'$'.$this->singular.' */
-        $'.$this->singular.' = '.$this->singular_case.'::filter()->findOrFail($id);
-        $'.$this->singular.'->delete();
+        /** @var' . $this->singular_case . '$' . $this->singular . ' */
+        $' . $this->singular . ' = ' . $this->singular_case . '::filter()->findOrFail($id);
+        $' . $this->singular . '->delete();
 
         return $this->successDelete();
     }
@@ -400,19 +420,27 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
     {
         $this->line("Criando controller index request {$this->singular_case}");
 
-        \File::makeDirectory(app_path("Api/{$this->singular_case}"),493,1,1);
+        \File::makeDirectory(app_path("Api/{$this->singular_case}"), 493, 1, 1);
         $file_path = app_path("Api/{$this->singular_case}/{$this->singular_case}IndexRequest.php");
+
 
         $content = '<?php
 
-namespace App\Api\\'.$this->singular_case.';
+namespace App\Api\\' . $this->singular_case . ';
 
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\IndexPage;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
+use App\Constants\Icons;
+use App\Constants\RkReactRoutes;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Button;
 
 /**
  * @bodyParam name string required
  */
-class '.$this->singular_case.'IndexRequest extends RequestBase
+class ' . $this->singular_case . 'IndexRequest extends RequestBase
 {
     public function authorize()
     {
@@ -425,6 +453,21 @@ class '.$this->singular_case.'IndexRequest extends RequestBase
             \'name\' => \'nullable|string\',
         ];
     }
+
+    public function getPage(): PageInterface
+    {
+        return (new IndexPage($this->rules()))
+            ->setPageHeader("Lista de '.$this->plural_case.'")
+            ->setFormCard(true)
+            ->setForm("/'.$this->url.'",[],"'.$this->plural.'_index")
+            ->addButton(Button::createButton("Novo '.$this->plural_case.'", RkReactRoutes::'.$this->upper.' . "/store", "primary", Icons::'.$this->upper.'))
+            ->addComponents([
+                Number::createInputId("id"),
+            ])->addTable((new Table())
+                ->addColumnLink("Nome", "name", RkReactRoutes::'.$this->upper.', "id")
+                ->addColumnDate("Última Atualização", "updated_at", "DD/MM/YY HH:mm")
+            );
+    }
 }
 ';
 
@@ -436,19 +479,26 @@ class '.$this->singular_case.'IndexRequest extends RequestBase
     {
         $this->line("Criando controller save request {$this->singular_case}");
 
-        \File::makeDirectory(app_path("Api/{$this->singular_case}"),493,1,1);
+        \File::makeDirectory(app_path("Api/{$this->singular_case}"), 493, 1, 1);
         $file_path = app_path("Api/{$this->singular_case}/{$this->singular_case}SaveRequest.php");
 
         $content = '<?php
 
-namespace App\Api\\'.$this->singular_case.';
+namespace App\Api\\' . $this->singular_case . ';
 
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormPage;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Date;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Switche;
+use App\Models\\' . $this->singular_case . ';
 
 /**
  * @bodyParam name string required
  */
-class '.$this->singular_case.'SaveRequest extends RequestBase
+class ' . $this->singular_case . 'SaveRequest extends RequestBase
 {
     public function authorize()
     {
@@ -460,6 +510,17 @@ class '.$this->singular_case.'SaveRequest extends RequestBase
         return [
             \'name\' => \'required|string\',
         ];
+    }
+
+
+    public function getPage(): PageInterface
+    {
+        return (new FormPage($this->rules()))
+            ->setPageHeader("Formulário de '.$this->plural_case.'")
+            ->setForm("/'.$this->url.'", '.$this->singular_case.'::factory([], 1, [], false)->toArray(), "'.$this->plural.'_save")
+            ->addComponents([
+                Input::createString("name", "Razão Social")->setColsMedium(),
+            ]);
     }
 }
 
@@ -473,29 +534,29 @@ class '.$this->singular_case.'SaveRequest extends RequestBase
     {
         $this->line("Criando tests Unit {$this->singular_case}");
 
-        \File::makeDirectory(base_path("tests/Unit"),493,1,1);
+        \File::makeDirectory(base_path("tests/Unit"), 493, 1, 1);
         $file_path = base_path("tests/Unit/{$this->singular_case}UnitTest.php");
 
         $content = '<?php
 
 namespace Tests\Unit;
 
-use App\Models\\'.$this->singular_case.';
+use App\Models\\' . $this->singular_case . ';
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class '.$this->singular_case.'UnitTest extends TestCase
+class ' . $this->singular_case . 'UnitTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test'.$this->singular_case.'()
+    public function test' . $this->singular_case . '()
     {
-        $'.$this->singular.' = '.$this->singular_case.'::factory([
+        $' . $this->singular . ' = ' . $this->singular_case . '::factory([
             \'registration_id\' => $registration->id,
        ]);
 
-        $this->assertInstanceOf( '.$this->singular_case.'::class, $'.$this->singular.');
-        $this->assertEquals(Related::class, $'.$this->singular.'->related);
+        $this->assertInstanceOf( ' . $this->singular_case . '::class, $' . $this->singular . ');
+        $this->assertEquals(Related::class, $' . $this->singular . '->related);
     }
 
     protected function setUp(): void
@@ -516,10 +577,10 @@ class '.$this->singular_case.'UnitTest extends TestCase
     {
         $this->line("Criando tests API {$this->singular_case}");
 
-        \File::makeDirectory(base_path("tests/Api"),493,1,1);
+        \File::makeDirectory(base_path("tests/Api"), 493, 1, 1);
         $file_path = base_path("tests/Api/{$this->singular_case}ApiTest.php");
 
-        $url = Str::replaceFirst('_','-',$this->plural);
+        $url = Str::replaceFirst('_', '-', $this->plural);
 
         $content = '<?php
 
@@ -530,21 +591,20 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
-use App\Models\\'.$this->singular_case.';
+use App\Models\\' . $this->singular_case . ';
 use Rockapps\RkLaravel\Models\Category;
 use Rockapps\RkLaravel\Models\Role;
 use Tests\ApiTestCase;
 
-class '.$this->singular_case.'ApiTest extends ApiTestCase
+class ' . $this->singular_case . 'ApiTest extends ApiTestCase
 {
     use RefreshDatabase;
     use ApiCrudTestTrait;
     use MigrationTestTrait;
 
-    /* @var \Illuminate\Database\Eloquent\Model|User */
-    public $admin;
-    /* @var \Illuminate\Database\Eloquent\Model|User */
-    public $user;
+
+    public User $admin;
+    public User $user;
     /* @var \Illuminate\Database\Eloquent\Model|Category */
     public $category;
 
@@ -555,35 +615,35 @@ class '.$this->singular_case.'ApiTest extends ApiTestCase
 
         (new \RkRoleTableSeeder())->run();
 
-        $this->admin = factory(User::class)->create();
+        $this->admin = User::factory();
         $this->admin->attachRole(Role::findOrFailByName(Constants::ROLE_ADMIN));
 
-        $this->user = factory(User::class)->create();
+        $this->user = User::factory();
         $this->user->attachRole(Role::findOrFailByName(Constants::ROLE_USER));
 
         $this->category = factory(Category::class)->create();
     }
 
-    public function testAdminCreate'.$this->singular_case.'()
+    public function testAdminCreate' . $this->singular_case . '()
     {
         $data = [
-            \'title\' => \''.$this->singular_case.' teste\',
+            \'title\' => \'' . $this->singular_case . ' teste\',
             \'object_type\' => get_class($this->category),
             \'object_id\' => $this->category->id,
             \'active\' => false,
             \'image_upload\' => Constants::LOGO_RK_B64
         ];
 
-        $'.$this->singular.' = $this->callStoreByUri($this->admin, 201, "/v1/'.$url.'", $data, false)
+        $' . $this->singular . ' = $this->callStoreByUri($this->admin, 201, "/v1/' . $url . '", $data, false)
             ->decodeResponseJson()[\'data\'];
 
         $this->assertDatabaseHas(\'media\', [
-            \'model_type\' => '.$this->singular_case.'::class,
-            \'model_id\' => $'.$this->singular.'[\'id\']
+            \'model_type\' => ' . $this->singular_case . '::class,
+            \'model_id\' => $' . $this->singular . '[\'id\']
         ]);
 
-        $this->assertDatabaseHas(\''.$this->singular.'s\', [
-            \'id\' => $'.$this->singular.'[\'id\'],
+        $this->assertDatabaseHas(\'' . $this->singular . 's\', [
+            \'id\' => $' . $this->singular . '[\'id\'],
             \'object_type\' => get_class($this->category),
             \'object_id\' => $this->category->id,
             \'active\' => false,
@@ -591,64 +651,64 @@ class '.$this->singular_case.'ApiTest extends ApiTestCase
 
     }
 
-    public function testAdminUpdate'.$this->singular_case.'()
+    public function testAdminUpdate' . $this->singular_case . '()
     {
-        /** @var '.$this->singular_case.' $'.$this->singular.' */
-        $'.$this->singular.' = '.$this->singular_case.'::factory();
+        /** @var ' . $this->singular_case . ' $' . $this->singular . ' */
+        $' . $this->singular . ' = ' . $this->singular_case . '::factory();
 
-        $this->callUpdateByUri($this->admin, 200, \'/v1/'.$url.'/\' . $'.$this->singular.'->id, [
+        $this->callUpdateByUri($this->admin, 200, \'/v1/' . $url . '/\' . $' . $this->singular . '->id, [
             \'title\' => \'Novo nome\',
             \'active\' => true,
             \'image_upload\' => Constants::LOGO_RK_B64
         ], false)->assertJsonFragment([
-            \'id\' => $'.$this->singular.'->id,
+            \'id\' => $' . $this->singular . '->id,
             \'title\' => \'Novo nome\',
             \'active\' => true
         ]);
 
-        $this->assertDatabaseHas(\''.$this->plural.'\', [
-            \'id\' => $'.$this->singular.'->id,
+        $this->assertDatabaseHas(\'' . $this->plural . '\', [
+            \'id\' => $' . $this->singular . '->id,
             \'title\' => \'Novo nome\',
             \'active\' => true
         ]);
     }
 
-    public function testAdminDestroy'.$this->singular_case.'()
+    public function testAdminDestroy' . $this->singular_case . '()
     {
-        /** @var '.$this->singular_case.' $'.$this->singular.' */
-        $'.$this->singular.' = '.$this->singular_case.'::factory();
+        /** @var ' . $this->singular_case . ' $' . $this->singular . ' */
+        $' . $this->singular . ' = ' . $this->singular_case . '::factory();
 
-        $this->callDestroyByUri($this->admin, 200, \'/v1/'.$url.'/\' . $'.$this->singular.'->id)
+        $this->callDestroyByUri($this->admin, 200, \'/v1/' . $url . '/\' . $' . $this->singular . '->id)
             ->assertJsonFragment([\'message\' => \'ok\']);
 
-        $'.$this->singular.'->refresh();
-        $this->assertNotNull($'.$this->singular.'->deleted_at);
+        $' . $this->singular . '->refresh();
+        $this->assertNotNull($' . $this->singular . '->deleted_at);
     }
 
-    public function testAdminIndex'.$this->singular_case.'s()
+    public function testAdminShow' . $this->singular_case . 's()
     {
-        '.$this->singular_case.'::factory([\'active\' => true, \'title\' => \'Teste\'], 2);
-        '.$this->singular_case.'::factory([\'active\' => false, \'object_type\' => \'MODEL\', \'object_id\' => 1234], 2);
+        $' . $this->singular . ' = ' . $this->singular_case . '::factory();
 
-        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', null, 4);
-        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', [\'active\' => true], 2);
-        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', [\'title\' => \'Teste\'], 2);
-        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', [\'object_type\' => \'MODEL\'], 2);
-        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', [\'object_id\' => 1234], 2);
-        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'\', [\'title\' => \'Teste\', \'active\' => false], 0);
-
-        $this->callIndexByUri($this->admin, 200, \'v1/'.$url.'\', [\'page\' => 1, \'per_page\' => 2], 2)
-            ->assertJsonStructure([\'meta\' => [\'pagination\' => [\'total\', \'count\', \'per_page\', \'current_page\', \'total_pages\']]]);
-    }
-
-    public function testAdminShow'.$this->singular_case.'s()
-    {
-        $'.$this->singular.' = '.$this->singular_case.'::factory();
-
-        $this->callIndexByUri($this->admin, 200, \'/v1/'.$url.'/\' . $'.$this->singular.'->id)            ->assertJsonStructure([\'data\' => [
-                \'id\',// => (int)'.$this->singular.'->id,
-                \'title\',// => (string)'.$this->singular.'->title,
+        $this->callIndexByUri($this->admin, 200, \'/v1/' . $url . '/\' . $' . $this->singular . '->id)            ->assertJsonStructure([\'data\' => [
+                \'id\',// => (int)' . $this->singular . '->id,
+                \'title\',// => (string)' . $this->singular . '->title,
             ]]);
+    }
+
+    public function testAdminIndex' . $this->singular_case . 's()
+    {
+        ' . $this->singular_case . '::factory([\'active\' => true, \'title\' => \'Teste\'], 2);
+        ' . $this->singular_case . '::factory([\'active\' => false, \'object_type\' => \'MODEL\', \'object_id\' => 1234], 2);
+
+        $this->callIndexByUri($this->admin, 200, \'/v1/' . $url . '\', null, 4);
+        $this->callIndexByUri($this->admin, 200, \'/v1/' . $url . '\', [\'active\' => true], 2);
+        $this->callIndexByUri($this->admin, 200, \'/v1/' . $url . '\', [\'title\' => \'Teste\'], 2);
+        $this->callIndexByUri($this->admin, 200, \'/v1/' . $url . '\', [\'object_type\' => \'MODEL\'], 2);
+        $this->callIndexByUri($this->admin, 200, \'/v1/' . $url . '\', [\'object_id\' => 1234], 2);
+        $this->callIndexByUri($this->admin, 200, \'/v1/' . $url . '\', [\'title\' => \'Teste\', \'active\' => false], 0);
+
+        $this->callIndexByUri($this->admin, 200, \'v1/' . $url . '\', [\'page\' => 1, \'per_page\' => 2], 2)
+            ->assertJsonStructure([\'meta\' => [\'pagination\' => [\'total\', \'count\', \'per_page\', \'current_page\', \'total_pages\']]]);
     }
 
 }

@@ -69,7 +69,9 @@ class ExportModelColumns extends Command
 
         $request_save_rules = collect([]);
         $request_save_docs = collect([]);
+        $request_save_page_component = collect([]);
         $request_index_docs = collect([]);
+        $request_index_page_table_column = collect([]);
         $model_fillable = collect([]);
         $model_filter = collect([]);
         $model_rules = collect([]);
@@ -83,12 +85,16 @@ class ExportModelColumns extends Command
                 case \Doctrine\DBAL\Types\DateTimeType::class:
                 case \Doctrine\DBAL\Types\DateType::class:
                     $type = 'date';
-                    $faker = '$faker->dateTimeBetween(\'1990-01-01\',\'2000-01-01\')->format(\'Y-m-d\')';
+                    $faker = '$faker->dateTimeBetween(\'2000-01-01\',\'2022-01-01\')->format(\'Y-m-d\')';
+                    $request_index_page_table_column[] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/ YY HH:mm')";
+                    $request_save_page_component[] = "Date::createDate('{$column->getName()}','{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\FloatType::class:
                     $cast = 'float';
                     $type = 'numeric';
                     $faker = '$faker->randomFloat(null,0,10000)';
+                    $request_index_page_table_column[] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
+                    $request_save_page_component[] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\IntegerType::class:
                 case \Doctrine\DBAL\Types\SmallIntType::class:
@@ -96,11 +102,15 @@ class ExportModelColumns extends Command
                     $type = 'numeric';
                     $cast = 'int';
                     $faker = '$faker->numberBetween(0,10000)';
+                    $request_index_page_table_column[] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 0)";
+                    $request_save_page_component[] = "Number::createNumber('{$column->getName()}',0,'{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\DecimalType::class:
                     $type = 'numeric';
                     $cast = 'float';
                     $faker = '$faker->randomFloat(2,0,10000)';
+                    $request_index_page_table_column[] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
+                    $request_save_page_component[] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\ArrayType::class:
                     $type = 'array';
@@ -110,11 +120,15 @@ class ExportModelColumns extends Command
                     $type = 'bool';
                     $cast = 'bool';
                     $faker = '$faker->boolean()';
+                    $request_index_page_table_column[] = "->addColumnBool('{$column->getName()}', '{$column->getName()}')";
+                    $request_save_page_component[] = "Switche::create('{$column->getName()}','{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\StringType::class:
                 default:
                     $type = 'string';
                     $faker = '$faker->words(3,true)';
+                    $request_index_page_table_column[] = "->addColumnString('{$column->getName()}', '{$column->getName()}')";
+                    $request_save_page_component[] = "Input::createString('{$column->getName()}','{$column->getName()}'),";
                     break;
             }
 
@@ -165,9 +179,9 @@ class ExportModelColumns extends Command
         $this->log->info('Model Filter');
         foreach ($model_transfomer as $column => $type) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
-            $function_name = Str::camel(str_replace('_id','',$column));
+            $function_name = Str::camel(str_replace('_id', '', $column));
 
-            switch($type) {
+            switch ($type) {
                 case 'date':
                     $function = "public function $function_name(\$value){ return \$this->whereDate('$column',\$value); }";
                     break;
@@ -184,7 +198,7 @@ class ExportModelColumns extends Command
                     $function = null;
             }
 
-            if($function) file_put_contents($this->log_file, $function . PHP_EOL, FILE_APPEND | LOCK_EX);
+            if ($function) file_put_contents($this->log_file, $function . PHP_EOL, FILE_APPEND | LOCK_EX);
 
         }
 
