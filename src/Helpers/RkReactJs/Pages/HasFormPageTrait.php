@@ -3,11 +3,12 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
 use Illuminate\Support\Str;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 trait HasFormPageTrait
 {
     use HasComponentsPageTrait;
-    
+
     /** @var \Callable $renderLabel */
     public $renderLabel = null;
     public string $formModel = '';
@@ -60,6 +61,11 @@ trait HasFormPageTrait
      */
     public function setMorph(array $morph)
     {
+        foreach ($morph as $item) {
+            if(!isset($item['field']) ||!isset($item['value'])) {
+                throw new ResourceException('O array de morph precisa conter os campos field e value');
+            }
+        }
         $this->morphValues = $morph;
         return $this;
     }

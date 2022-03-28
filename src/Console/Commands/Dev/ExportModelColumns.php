@@ -86,15 +86,15 @@ class ExportModelColumns extends Command
                 case \Doctrine\DBAL\Types\DateType::class:
                     $type = 'date';
                     $faker = '$faker->dateTimeBetween(\'2000-01-01\',\'2022-01-01\')->format(\'Y-m-d\')';
-                    $request_index_page_table_column[] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/ YY HH:mm')";
-                    $request_save_page_component[] = "Date::createDate('{$column->getName()}','{$column->getName()}'),";
+                    $request_index_page_table_column[$column->getName()] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/ YY HH:mm')";
+                    $request_save_page_component[$column->getName()] = "Date::createDate('{$column->getName()}','{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\FloatType::class:
                     $cast = 'float';
                     $type = 'numeric';
                     $faker = '$faker->randomFloat(null,0,10000)';
-                    $request_index_page_table_column[] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
-                    $request_save_page_component[] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
+                    $request_index_page_table_column[$column->getName()] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
+                    $request_save_page_component[$column->getName()] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\IntegerType::class:
                 case \Doctrine\DBAL\Types\SmallIntType::class:
@@ -102,15 +102,15 @@ class ExportModelColumns extends Command
                     $type = 'numeric';
                     $cast = 'int';
                     $faker = '$faker->numberBetween(0,10000)';
-                    $request_index_page_table_column[] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 0)";
-                    $request_save_page_component[] = "Number::createNumber('{$column->getName()}',0,'{$column->getName()}'),";
+                    $request_index_page_table_column[$column->getName()] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 0)";
+                    $request_save_page_component[$column->getName()] = "Number::createNumber('{$column->getName()}',0,'{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\DecimalType::class:
                     $type = 'numeric';
                     $cast = 'float';
                     $faker = '$faker->randomFloat(2,0,10000)';
-                    $request_index_page_table_column[] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
-                    $request_save_page_component[] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
+                    $request_index_page_table_column[$column->getName()] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
+                    $request_save_page_component[$column->getName()] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\ArrayType::class:
                     $type = 'array';
@@ -120,15 +120,15 @@ class ExportModelColumns extends Command
                     $type = 'bool';
                     $cast = 'bool';
                     $faker = '$faker->boolean()';
-                    $request_index_page_table_column[] = "->addColumnBool('{$column->getName()}', '{$column->getName()}')";
-                    $request_save_page_component[] = "Switche::create('{$column->getName()}','{$column->getName()}'),";
+                    $request_index_page_table_column[$column->getName()] = "->addColumnBool('{$column->getName()}', '{$column->getName()}')";
+                    $request_save_page_component[$column->getName()] = "Switche::create('{$column->getName()}','{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\StringType::class:
                 default:
                     $type = 'string';
                     $faker = '$faker->words(3,true)';
-                    $request_index_page_table_column[] = "->addColumnString('{$column->getName()}', '{$column->getName()}')";
-                    $request_save_page_component[] = "Input::createString('{$column->getName()}','{$column->getName()}'),";
+                    $request_index_page_table_column[$column->getName()] = "->addColumnString('{$column->getName()}', '{$column->getName()}')";
+                    $request_save_page_component[$column->getName()] = "Input::createString('{$column->getName()}','{$column->getName()}'),";
                     break;
             }
 
@@ -210,14 +210,6 @@ class ExportModelColumns extends Command
         }
 
 
-        $this->log->info('Request Save Rules');
-        $request_save_rules['medias_upload'] = "nullable|array";
-        foreach ($request_save_rules as $column => $rules) {
-            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
-            file_put_contents($this->log_file, "'$column' => '$rules'," . PHP_EOL, FILE_APPEND | LOCK_EX);
-        }
-
-
         $this->log->info('Request Save Doc Block');
         $request_save_docs['medias_upload'] = ' * @bodyParam medias_upload nullable';
         foreach ($request_save_docs as $column => $line) {
@@ -225,11 +217,37 @@ class ExportModelColumns extends Command
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
 
+        $this->log->info('Request Save Rules');
+        $request_save_rules['medias_upload'] = "nullable|array";
+        foreach ($request_save_rules as $column => $rules) {
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            file_put_contents($this->log_file, "'$column' => '$rules'," . PHP_EOL, FILE_APPEND | LOCK_EX);
+        }
+
+        $this->log->info('Request Save Page Components');
+        foreach ($request_save_page_component as $column => $column_data) {
+            if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
+            file_put_contents($this->log_file, "$column_data" . PHP_EOL, FILE_APPEND | LOCK_EX);
+        }
+
 
         $this->log->info('Request Index Doc Block');
         foreach ($request_index_docs as $column => $line) {
             if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
+        }
+
+        $this->log->info('Request Index Rules');
+        $request_save_rules['medias_upload'] = "nullable|array";
+        foreach ($request_save_rules as $column => $rules) {
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            file_put_contents($this->log_file, "'$column' => '$rules'," . PHP_EOL, FILE_APPEND | LOCK_EX);
+        }
+
+        $this->log->info('Request Index Page Table Columns');
+        foreach ($request_index_page_table_column as $column => $column_data) {
+            if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
+            file_put_contents($this->log_file, "$column_data" . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
 
 
