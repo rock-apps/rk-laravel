@@ -3,9 +3,7 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components;
 
 use Illuminate\Support\Collection;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
-use Rockapps\RkLaravel\Services\FakerService;
 
 class KpiComponent extends ComponentBase implements ComponentInterface
 {
@@ -13,24 +11,39 @@ class KpiComponent extends ComponentBase implements ComponentInterface
     use ComponentShowHideTrait;
     use ComponentFieldAutoTrait;
 
+    const TYPES = [
+        'kpi_metrics_trend',
+        'kpi_metrics_value',
+        'kpi_table',
+    ];
     public Collection $props;
     public string $type;
     public string $field;
 
-    public static function createKpiMetricsTrend($field): self
+    public function __construct($field = null)
     {
-        return (new self($field))->setType('kpi_metrics_trend');
+        $this->setField($field);
+        $this->props = collect([]);
+        $this->setColsSmall();
     }
 
-    public static function createKpiMetricsValue($field): self
+    public static function createKpiMetricsTrend($field = null): self
     {
-        return (new self($field))->setType('kpi_metrics_value');
+        return (new self($field))
+            ->setType('kpi_metrics_trend');
     }
 
-    public static function createKpiTable($field, Table $columns): self
+    public static function createKpiMetricsValue($field = null): self
     {
-        return (new self($field))->setType('kpi_table')
-            ->setKeyValue('columns',$columns->toArray());
+        return (new self($field))
+            ->setType('kpi_metrics_value');
+    }
+
+    public static function createKpiTable(Table $table, $field = null): self
+    {
+        return (new self($field))
+            ->setType('kpi_table')
+            ->setKeyValue('table', $table);
     }
 
 }

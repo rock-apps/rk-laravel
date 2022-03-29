@@ -605,8 +605,7 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
 
     public User $admin;
     public User $user;
-    /* @var \Illuminate\Database\Eloquent\Model|Category */
-    public $category;
+    public array $model_data = [];
 
     public function setUp(): void
     {
@@ -621,20 +620,22 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
         $this->user = User::factory();
         $this->user->attachRole(Role::findOrFailByName(Constants::ROLE_USER));
 
-        $this->category = factory(Category::class)->create();
+        $this->model_data = [
+            "priority_id" => $priority->id,
+            "title" => "Tarefa Teste",
+            "start_at" => now()->startOfDay(),
+            "end_at" => now()->endOfDay(),
+            "archived" => false,
+            "status" => Task::STATUS_A_FAZER,
+            "description" => "Descrição da Atividade",
+            "assignee_id" => $user->id,
+            "category_id" => $category->id,
+        ];
     }
 
     public function testAdminCreate' . $this->singular_case . '()
     {
-        $data = [
-            \'title\' => \'' . $this->singular_case . ' teste\',
-            \'object_type\' => get_class($this->category),
-            \'object_id\' => $this->category->id,
-            \'active\' => false,
-            \'image_upload\' => Constants::LOGO_RK_B64
-        ];
-
-        $' . $this->singular . ' = $this->callStoreByUri($this->admin, 201, "/v1/' . $url . '", $data, false)
+        $' . $this->singular . ' = $this->callStoreByUri($this->admin, 201, "/v1/' . $url . '", $this->model_data, false)
             ->decodeResponseJson()[\'data\'];
 
         $this->assertDatabaseHas(\'media\', [
@@ -642,19 +643,17 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
             \'model_id\' => $' . $this->singular . '[\'id\']
         ]);
 
-        $this->assertDatabaseHas(\'' . $this->singular . 's\', [
-            \'id\' => $' . $this->singular . '[\'id\'],
-            \'object_type\' => get_class($this->category),
-            \'object_id\' => $this->category->id,
-            \'active\' => false,
-        ]);
+        $this->assertDatabaseHas(\''.$this->plural.'\', array_merge(
+            [\'id\' => $' . $this->singular . '[\'id\']],
+            $this->model_data
+        ));
 
     }
 
     public function testAdminUpdate' . $this->singular_case . '()
     {
         /** @var ' . $this->singular_case . ' $' . $this->singular . ' */
-        $' . $this->singular . ' = ' . $this->singular_case . '::factory();
+        $' . $this->singular . ' = ' . $this->singular_case . '::factory($this->model_data);
 
         $this->callUpdateByUri($this->admin, 200, \'/v1/' . $url . '/\' . $' . $this->singular . '->id, [
             \'title\' => \'Novo nome\',
@@ -676,7 +675,7 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
     public function testAdminDestroy' . $this->singular_case . '()
     {
         /** @var ' . $this->singular_case . ' $' . $this->singular . ' */
-        $' . $this->singular . ' = ' . $this->singular_case . '::factory();
+        $' . $this->singular . ' = ' . $this->singular_case . '::factory($this->model_data);
 
         $this->callDestroyByUri($this->admin, 200, \'/v1/' . $url . '/\' . $' . $this->singular . '->id)
             ->assertJsonFragment([\'message\' => \'ok\']);
