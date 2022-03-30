@@ -31,6 +31,7 @@ class ComponentBase
     const rkReactJsFixParams = 'rkReactJsFixParams';
     const rkReactJsInitialValue = 'rkReactJsInitialValue';
     const rkReactJsSelectCustomName = 'rkReactJsSelectCustomName';
+    const rkReactJsFormatType = 'rkReactJsFormatType';
     const rkReactJsUrl = 'rkReactJsUrl';
     const rkReactJsHidden = 'rkReactJsHidden';
     const rkReactJsConfigOptions = 'rkReactJsConfigOptions';
@@ -80,6 +81,7 @@ class ComponentBase
                 'field' => $this->field,
                 'type' => $this->type,
                 'url' => $props->get(self::rkReactJsUrl),
+                'formatType' => $props->get(self::rkReactJsFormatType),
                 'fixParams' => $props->get(self::rkReactJsFixParams),
                 'customName' => $props->get(self::rkReactJsSelectCustomName),
                 'initialValue' => $props->get(self::rkReactJsInitialValue),

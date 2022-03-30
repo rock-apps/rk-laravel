@@ -18,9 +18,12 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
 
     const TYPES = [
         'button',
+        'card',
         'divider',
         'descriptions',
+        'descriptions_item',
         'statistics',
+        'tabs',
         'tabpane',
         'table',
         'typography_text',

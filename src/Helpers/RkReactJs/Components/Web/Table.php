@@ -9,8 +9,9 @@ class Table extends WebComponentBase implements ComponentInterface
 {
     public Collection $columns;
     public array $tableProps = [];
+    const DEFAULT_PROPS = ['style' => ['border' => '1px solid #e8e8e8','borderRadius'=>'6px']];
 
-    public function __construct(array $props = ['style' => ['border' => '1px solid #e8e8e8','borderRadius'=>'6px']],$field = '')
+    public function __construct(array $props = self::DEFAULT_PROPS,$field = '')
     {
         parent::__construct($field);
         $this->columns = collect([]);
