@@ -30,7 +30,6 @@ class Tabs extends WebComponentBase implements ComponentInterface
             ]);
     }
 
-
     public static function createTabPaneChildren($children, string $title, $subtitle = '', $icon = '', $field = ''): self
     {
         return (new self($field))->setType('tabpane')
@@ -43,4 +42,8 @@ class Tabs extends WebComponentBase implements ComponentInterface
             ]);
     }
 
+    public function setFixParams($value): self
+    {
+        return $this->setKeyValue(self::rkReactJsFixParams, $value);
+    }
 }

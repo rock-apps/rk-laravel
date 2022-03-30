@@ -19,6 +19,8 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
     const TYPES = [
         'button',
         'card',
+        'calendar',
+        'col',
         'divider',
         'descriptions',
         'descriptions_item',
@@ -31,7 +33,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'typography_title',
         'kpi_metrics_trend',
         'kpi_metrics_value',
-        'kpi_table',
+        'row',
     ];
 
     public Collection $props;
