@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\CustomAttribute;
 
-class CustomAttributesTransformer extends TransformerAbstract
+class CustomAttributesTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

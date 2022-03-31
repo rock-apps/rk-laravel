@@ -2,11 +2,11 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Helpers\Size;
 use Rockapps\RkLaravel\Models\LogRequest;
 
-class LogRequestTransformer extends TransformerAbstract
+class LogRequestTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

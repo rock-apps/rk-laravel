@@ -4,12 +4,12 @@ namespace Rockapps\RkLaravel\Transformers;
 
 use Rockapps\RkLaravel\Models\Item;
 use Rockapps\RkLaravel\Models\Order;
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Transformers\CreditCardTransformer;
 use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 
-class OrderTransformer extends TransformerAbstract
+class OrderTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

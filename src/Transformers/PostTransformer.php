@@ -2,11 +2,11 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\Post;
 use Rockapps\RkLaravel\Models\PostBlock;
 
-class PostTransformer extends TransformerAbstract
+class PostTransformer extends TransformerBase
 {
     /**
      * @param Post $post

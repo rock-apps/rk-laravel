@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\User;
 
-class UserSingleTransformer extends TransformerAbstract
+class UserSingleTransformer extends TransformerBase
 {
     public function transform(User $user)
     {

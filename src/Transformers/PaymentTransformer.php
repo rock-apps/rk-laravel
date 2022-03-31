@@ -3,10 +3,10 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 use Auth;
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\Payment;
 
-class PaymentTransformer extends TransformerAbstract
+class PaymentTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

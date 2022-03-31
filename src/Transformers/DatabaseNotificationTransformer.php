@@ -3,9 +3,9 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 use Illuminate\Notifications\DatabaseNotification;
-use League\Fractal\TransformerAbstract;
 
-class DatabaseNotificationTransformer extends TransformerAbstract
+
+class DatabaseNotificationTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

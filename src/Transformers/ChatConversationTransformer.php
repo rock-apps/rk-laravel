@@ -2,11 +2,11 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\Conversation;
 use Rockapps\RkLaravel\Models\User;
 
-class ChatConversationTransformer extends TransformerAbstract
+class ChatConversationTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

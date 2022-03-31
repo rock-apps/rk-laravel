@@ -3,7 +3,7 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 use Rockapps\RkLaravel\Models\Product;
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\Category;
 use Rockapps\RkLaravel\Transformers\CategoryTransformer;
 use Rockapps\RkLaravel\Transformers\TransformerBase;

@@ -2,12 +2,12 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 
-class UserTransformer extends TransformerAbstract
+class UserTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

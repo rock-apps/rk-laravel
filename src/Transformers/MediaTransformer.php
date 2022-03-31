@@ -2,9 +2,9 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
 
-class MediaTransformer extends TransformerAbstract
+
+class MediaTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

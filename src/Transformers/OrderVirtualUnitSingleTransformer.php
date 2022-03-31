@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\OrderVirtualUnit;
 
-class OrderVirtualUnitSingleTransformer extends TransformerAbstract
+class OrderVirtualUnitSingleTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

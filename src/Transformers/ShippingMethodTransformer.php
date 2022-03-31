@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\ShippingMethod;
 
-class ShippingMethodTransformer extends TransformerAbstract
+class ShippingMethodTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

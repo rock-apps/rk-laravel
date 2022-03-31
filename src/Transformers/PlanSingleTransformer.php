@@ -2,7 +2,7 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Models\Variant;
 

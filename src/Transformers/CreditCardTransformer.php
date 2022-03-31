@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\CreditCard;
 
-class CreditCardTransformer extends TransformerAbstract
+class CreditCardTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

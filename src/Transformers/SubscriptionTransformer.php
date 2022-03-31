@@ -2,11 +2,11 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\OrderVirtualUnit;
 use Rockapps\RkLaravel\Models\Subscription;
 
-class SubscriptionTransformer extends TransformerAbstract
+class SubscriptionTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

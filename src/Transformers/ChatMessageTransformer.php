@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Musonza\Chat\Models\Message;
 
-class ChatMessageTransformer extends TransformerAbstract
+class ChatMessageTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

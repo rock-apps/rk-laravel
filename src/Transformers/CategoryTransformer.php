@@ -2,7 +2,7 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\Category;
 
 class CategoryTransformer extends TransformerBase

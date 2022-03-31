@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\BankTransfer;
 
-class BankTransferTransformer extends TransformerAbstract
+class BankTransferTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

@@ -3,9 +3,9 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 use Rockapps\RkLaravel\Models\Order;
-use League\Fractal\TransformerAbstract;
 
-class OrderSingleTransformer extends TransformerAbstract
+
+class OrderSingleTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

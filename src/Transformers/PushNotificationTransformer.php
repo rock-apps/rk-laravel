@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\PushNotification;
 
-class PushNotificationTransformer extends TransformerAbstract
+class PushNotificationTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

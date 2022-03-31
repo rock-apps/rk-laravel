@@ -4,9 +4,9 @@ namespace Rockapps\RkLaravel\Transformers;
 
 use Rockapps\RkLaravel\Models\Rating;
 use Rockapps\RkLaravel\Models\Role;
-use League\Fractal\TransformerAbstract;
 
-class RatingTransformer extends TransformerAbstract
+
+class RatingTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

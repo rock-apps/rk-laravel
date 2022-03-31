@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
 
-class PayerTransformer extends TransformerAbstract
+class PayerTransformer extends TransformerBase
 {
     public function transform(PayerInterface $payer)
     {

@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
 
-class PurchaseableTransformer extends TransformerAbstract
+class PurchaseableTransformer extends TransformerBase
 {
     public function transform(PurchaseableInterface $purchaseable)
     {

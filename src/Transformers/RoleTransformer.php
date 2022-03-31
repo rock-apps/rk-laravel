@@ -4,9 +4,9 @@ namespace Rockapps\RkLaravel\Transformers;
 
 use Rockapps\RkLaravel\Models\Permission;
 use Rockapps\RkLaravel\Models\Role;
-use League\Fractal\TransformerAbstract;
 
-class RoleTransformer extends TransformerAbstract
+
+class RoleTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

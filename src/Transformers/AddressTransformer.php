@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\Address;
 
-class AddressTransformer extends TransformerAbstract
+class AddressTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

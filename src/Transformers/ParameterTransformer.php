@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\Parameter;
 
-class ParameterTransformer extends TransformerAbstract
+class ParameterTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

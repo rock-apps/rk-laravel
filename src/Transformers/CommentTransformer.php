@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\Comment;
 
-class CommentTransformer extends TransformerAbstract
+class CommentTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.

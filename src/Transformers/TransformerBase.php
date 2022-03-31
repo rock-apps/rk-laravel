@@ -2,13 +2,13 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use League\Fractal\TransformerAbstract;
+
 use Rockapps\RkLaravel\Models\Media;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 
-class TransformerBase extends TransformerAbstract
+class TransformerBase extends TransformerBase
 {
     /**
      * A Fractal transformer.
