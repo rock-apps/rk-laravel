@@ -10,6 +10,7 @@ use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
+use Rockapps\RkLaravel\Helpers\Meta\MetaMessage;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Models\UserDevice;
 use Rockapps\RkLaravel\Notifications\UserEmailActivation;
@@ -246,8 +247,9 @@ class UserLoggedController extends ControllerBase
     public function me()
     {
         $user = Auth::getUser();
-
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
+
+        if (!\App::environment('production')) MetaMessage::addPopup('Atenção!', 'Você está no ambiente ' . env('APP_ENV'));
 
         return $this->showOne($user, 200, $transformer);
     }

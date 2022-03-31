@@ -6,6 +6,7 @@ use Auth;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\Meta\MetaMessage;
 use Rockapps\RkLaravel\Helpers\SocialUserResolver;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
@@ -113,6 +114,8 @@ class AuthController extends ControllerBase
         Auth::setUser($user);
 
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
+
+        if (!\App::environment('production')) MetaMessage::addPopup('Atenção!', 'Você está no ambiente ' . env('APP_ENV'));
 
         return $this->successResponse([
             'status' => 'ok',
