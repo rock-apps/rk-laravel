@@ -13,15 +13,17 @@
 |
 */
 
-$env = $app->detectEnvironment(function(){
-    $environmentPath = __DIR__.'/../.env';
+$env = $app->detectEnvironment(function () {
+    $environmentPath = __DIR__ . '/../.env';
     $setEnv = trim(file_get_contents($environmentPath));
-    if (file_exists($environmentPath))
-    {
+    if (file_exists($environmentPath)) {
         putenv("$setEnv");
-        if (getenv('APP_ENV') && file_exists(__DIR__.'/../.' .getenv('APP_ENV') .'.env')) {
-            $dotenv = new Dotenv\Dotenv(__DIR__.'/../', '.'.getenv('APP_ENV').'.env');
-            $dotenv->load();
+        $filename = '.env.' . getenv('APP_ENV');
+        $file_exist = file_exists(__DIR__ . '/../' . $filename);
+
+        if (getenv('APP_ENV') && $file_exist) {
+            $dotenv = Dotenv\Dotenv::create(__DIR__ . '/../', $filename);
+            $dotenv->overload();
         }
     }
 });
