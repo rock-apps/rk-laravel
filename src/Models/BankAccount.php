@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Validation\Rule;
 use Rockapps\RkLaravel\ModelFilters\BankAccountFilter;
 use Rockapps\RkLaravel\Traits\Auditable;
 

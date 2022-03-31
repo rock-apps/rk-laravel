@@ -17,16 +17,17 @@ class BankAccountTransformer extends TransformerBase
     {
 
 
-        $return =  [
+        $return = [
             'id' => (int)$bankAccount->id,
-            'complete' =>$bankAccount->showComplete(),
+            'complete' => $bankAccount->showComplete(),
             'bank' => BankAccount::bankFind($bankAccount->bank_code),
             'bank_code' => (int)$bankAccount->bank_code,
             'agencia' => (int)$bankAccount->agencia,
             'agencia_dv' => (string)$bankAccount->agencia_dv,
-            'agencia_com_dv' => (string)implode('-',$bankAccount->agencia,$bankAccount->agencia_dv),
+            'agencia_com_dv' => (string)implode('-', array_filter([$bankAccount->agencia, $bankAccount->agencia_dv])),
             'conta' => (int)$bankAccount->conta,
             'conta_dv' => $bankAccount->conta_dv,
+            'conta_com_dv' => (string)implode('-', array_filter([$bankAccount->conta, $bankAccount->conta_dv])),
             'document_number' => (string)$bankAccount->document_number,
             'pix_key' => (string)$bankAccount->pix_key,
             'gateway' => (string)$bankAccount->gateway,
@@ -42,7 +43,7 @@ class BankAccountTransformer extends TransformerBase
         ];
 
         $user = \Auth::getUser();
-        if($user && $user->hasRole('admin')) {
+        if ($user && $user->hasRole('admin')) {
 
             $return['pgm_recipient_id'] = $bankAccount->pgm_recipient_id;
             $return['transfer_interval'] = $bankAccount->transfer_interval;
