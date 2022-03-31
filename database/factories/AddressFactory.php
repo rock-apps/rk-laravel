@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factory;
 use Rockapps\RkLaravel\Models\Address;
 
 $factory->define(Address::class, function (Faker $faker) {
+
+    $faker->addProvider(new \Faker\Provider\pt_BR\Address($faker));
     return [
         'name' => $faker->randomElement(['Casa', 'Trabalho']),
         'street' => $faker->streetName,

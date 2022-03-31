@@ -29,7 +29,7 @@ class CreateBankTransfersTable extends Migration
             $table->foreign('bank_account_id')->references('id')->on('bank_accounts');
 
             $table->integer('payment_id')->unsigned()->index()->nullable();
-            $table->foreign('payment_id')->references('id')->on('payments');
+            //$table->foreign('payment_id')->references('id')->on('payments');
 
             $table->string('comments_operator')->nullable();
             $table->string('gateway');

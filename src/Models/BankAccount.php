@@ -5,6 +5,8 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Validation\Rule;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeRecipient;
 use Rockapps\RkLaravel\ModelFilters\BankAccountFilter;
 use Rockapps\RkLaravel\Traits\Auditable;
 

@@ -12,9 +12,8 @@ class RkParameterSeeder extends Seeder
      */
     public function run()
     {
-        if(env('DB_CONNECTION') !== 'sqlite') {
-            \DB::statement('SET FOREIGN_KEY_CHECKS = 0');
-        }
+        if(env('DB_CONNECTION') !== 'sqlite') \DB::statement('SET FOREIGN_KEY_CHECKS = 0');
+
 
     }
 }
