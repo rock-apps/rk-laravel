@@ -51,6 +51,7 @@ class PostController extends ControllerBase
         if (!$request->get('owner_id')) $post->owner_id = \Auth::getUser()->id;
 
         $post->save();
+        $this->addMedias($post, $request->get('medias_upload'));
 
         return $this->showOne($post, 201);
     }
@@ -90,6 +91,7 @@ class PostController extends ControllerBase
         $post = $class::filter()->findOrFail($id);
         $post->fill($request->all());
         $post->save();
+        $this->addMedias($post, $request->get('medias_upload'));
         return $this->showOne($post, 200);
     }
 
