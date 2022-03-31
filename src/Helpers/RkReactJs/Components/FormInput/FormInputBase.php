@@ -21,6 +21,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
         'cpf',
         'cnpj',
         'checkbox',
+        'color_picker',
         'document',
         'divider',
         'dynamic',
