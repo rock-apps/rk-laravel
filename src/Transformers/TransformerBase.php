@@ -3,12 +3,13 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 
+use League\Fractal\TransformerAbstract;
 use Rockapps\RkLaravel\Models\Media;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 
-class TransformerBase extends TransformerBase
+class TransformerBase extends TransformerAbstract
 {
     /**
      * A Fractal transformer.
@@ -28,7 +29,7 @@ class TransformerBase extends TransformerBase
             return $item['id'] === $first_id;
         })->first();
 
-        if($first) {
+        if ($first) {
             $others = $medias->reject(function ($item) use ($first_id) {
                 return $item['id'] === $first_id;
             });
@@ -46,7 +47,7 @@ class TransformerBase extends TransformerBase
      */
     public function transformCategories($object)
     {
-        return $object->categories->map(function (Category $cat) {
+        return $object->categories->map(function ($cat) {
             return $cat->transform();
         });
     }
