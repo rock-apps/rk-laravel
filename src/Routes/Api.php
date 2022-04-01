@@ -340,7 +340,7 @@ class Api
 
     public static function webhooks(Router $api, $class = PaymentController::class)
     {
-        $api->get('webhooks-pagarme', $class . '@webhooksPagarMe');
+        $api->post('webhooks-pagarme', $class . '@webhooksPagarMe');
 
         $api->post('webhooks-iap/subscriptions/google',
             [ServerNotificationController::class, 'google']
