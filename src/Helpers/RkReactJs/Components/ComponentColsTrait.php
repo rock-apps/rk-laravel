@@ -45,6 +45,11 @@ trait ComponentColsTrait
         return $this->setCols(24, 24, 18, 18, $order);
     }
 
+    public function unsetCols(): self
+    {
+        return $this->setKeyValue(self::cols, null);
+    }
+
     public function setColsMedium($order = 1): self
     {
         return $this->setCols(24, 24, 12, 12, $order);
