@@ -24,6 +24,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'divider',
         'descriptions',
         'descriptions_item',
+        'page_header',
         'statistics',
         'tabs',
         'tabpane',

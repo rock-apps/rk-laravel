@@ -30,6 +30,17 @@ class Table extends WebComponentBase implements ComponentInterface
         ]);
         return $this;
     }
+    public function addColumnTag($label, $field, $width = null, $tooltip = null): self
+    {
+        $this->columns->add([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'tag',
+            'width' => $width,
+            'tooltip' => $tooltip,
+        ]);
+        return $this;
+    }
 
     /**
      *
@@ -161,6 +172,17 @@ class Table extends WebComponentBase implements ComponentInterface
             'label' => $label,
             'field' => $field,
             'type' => 'cpf',
+            'tooltip' => $tooltip,
+            'width' => $width,
+        ]);
+        return $this;
+    }
+    public function addColumnFile($label, $field, $width = null, $tooltip = null): self
+    {
+        $this->columns->add([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'file_config_option',
             'tooltip' => $tooltip,
             'width' => $width,
         ]);

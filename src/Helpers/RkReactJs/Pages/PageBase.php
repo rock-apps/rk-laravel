@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
+use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 class PageBase
@@ -22,9 +23,10 @@ class PageBase
         $this->validation();
 
         return [
-            'pageHeader' => method_exists($this, 'getPageHeaderValues') ? $this->getPageHeaderValues() : null,
+            'pageHeader' => isset($this->pageHeader) ? $this->pageHeader->exportToReact() : [],
             'form' => method_exists($this, 'getFormValues') ? $this->getFormValues() : null,
             'mainComponent' => $this->main_component,
+            'page' => isset($this->pageProps) ? $this->pageProps->toArray() : [],
             'components' => method_exists($this, 'adjustValidationToReact') ? $this->adjustValidationToReact() : null,
             'table' => isset($this->table) ? $this->table->exportToReact() : [],
             'tabs' => method_exists($this, 'getTabsValues') ? $this->getTabsValues() : null,

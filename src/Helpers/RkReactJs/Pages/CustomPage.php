@@ -8,6 +8,7 @@ class CustomPage extends PageBase implements PageInterface
 {
     use HasPageHeaderTrait;
     use HasFormPageTrait;
+    use HasPagePropsTrait;
 
     public function __construct(array $rules)
     {

@@ -8,11 +8,13 @@ class DashboardPage extends PageBase implements PageInterface
 {
     use HasPageHeaderTrait;
     use HasFormPageTrait;
+    use HasPagePropsTrait;
 
     public function __construct(array $rules)
     {
         $this->main_component = self::MAIN_COMP_DASHBOARD;
         $this->rules = $rules;
+        $this->page = collect([]);
     }
 
     public function validation(): void
