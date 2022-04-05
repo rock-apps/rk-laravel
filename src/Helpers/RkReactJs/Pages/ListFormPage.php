@@ -15,7 +15,6 @@ class ListFormPage extends PageBase implements PageInterface
         $this->main_component = self::MAIN_COMP_LIST_FORM;
         $this->rules = $rules;
         $this->setFormCard(false);
-        $this->setPageHeaderHide(true);
     }
 
     public function validation(): void
