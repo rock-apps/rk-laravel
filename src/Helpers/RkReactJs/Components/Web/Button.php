@@ -21,7 +21,18 @@ class Button extends WebComponentBase implements ComponentInterface
 
     public static function createButton($label, $link, $type = 'primary', $icon = null, $block = true): self
     {
-        return (new self())->setType('button')
+        return (new self())->setType('button_link')
+            ->setPropsToComponent([
+                'label' => $label,
+                'type' => $type,
+                'link' => $link,
+                'icon' => $icon,
+                'block' => $block
+            ]);
+    }
+    public static function createButtonAction($label, $link, $type = 'primary', $icon = null, $block = true): self
+    {
+        return (new self())->setType('button_action')
             ->setPropsToComponent([
                 'label' => $label,
                 'type' => $type,
