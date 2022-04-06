@@ -19,7 +19,7 @@ class Button extends WebComponentBase implements ComponentInterface
         $this->setCols(24, 24, 4, 4, 1);
     }
 
-    public static function createButton($label, $link, $type = 'primary', $icon = null, $block = true): self
+    public static function createButtonLink($label, $link, $type = 'primary', $icon = null, $block = true): self
     {
         return (new self())->setType('button_link')
             ->setPropsToComponent([
