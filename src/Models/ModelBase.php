@@ -4,7 +4,6 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\AccessModelDeniedException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Exceptions\StoreResourceException;
@@ -34,13 +33,20 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
 
     const PERMISSION_READ = 'READ';
     const PERMISSION_WRITE = 'WRITE';
-
+    public string $human_name = 'ModelBase';
     protected $rules = [];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar.',
         'error.not_found' => 'Registro não encontrado.',
         'error.access_denied' => 'Você não possui permissão para acessar esse registro.',
     ];
+
+    public static function getHumanName()
+    {
+        $human = (new self)->human_name;
+        if($human === 'ModelBase') $human = self::class;
+        return $human;
+    }
 
     public static function getRulesRequest()
     {

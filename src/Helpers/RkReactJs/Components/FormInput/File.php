@@ -11,7 +11,21 @@ class File extends FormInputBase implements ComponentInterface
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('file')
+            ->setLabel($label)
+            ->setMaxCount(1)
+            ->setPropsToFormItem('maxCount', 1);
+    }
+
+    public static function createFileMultiple($field, $label = null): self
+    {
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        return (new self($field))->setType('file')
             ->setLabel($label);
+    }
+
+    public function setMaxCount(int $value): self
+    {
+        return $this->setKeyValue(self::rkMaxCount, $value);
     }
 
     public static function createFileConfigOption($field, $label = null, array $collections = []): self
@@ -21,7 +35,6 @@ class File extends FormInputBase implements ComponentInterface
             ->setKeyValue(self::rkReactJsConfigOptions, $collections)
             ->setLabel($label);
     }
-
 
 
 }

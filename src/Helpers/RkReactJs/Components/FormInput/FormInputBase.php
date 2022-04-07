@@ -98,6 +98,10 @@ class FormInputBase extends ComponentBase implements ComponentInterface
     {
         return $this->setKeyValue(self::extra, $value);
     }
+    public function setStoreOnField($field): self
+    {
+        return $this->setKeyValue(self::rkStoreOnField, $field);
+    }
 
     public function setRequired(bool $value = true): self
     {

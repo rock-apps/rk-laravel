@@ -18,6 +18,8 @@ class ComponentBase
     const decimals = 'decimals';
     const disabled = 'disabled';
     const extra = 'extra';
+    const rkStoreOnField = 'rkStoreOnField';
+    const rkMaxCount = 'rkMaxCount';
     const labels = 'labels';
     const options = 'options';
     const order = 'order';
@@ -90,6 +92,8 @@ class ComponentBase
                 'showIf' => $props->get(self::rkReactJsShowIf),
                 'hiddenIf' => $props->get(self::rkReactJsHideIf),
                 'hidden' => $props->get(self::rkReactJsHidden),
+                'storeOnField' => $props->get(self::rkStoreOnField),
+                'maxCount' => $props->get(self::rkMaxCount),
             ],
             'props' => $this->props->get(self::propsToComponent),
             'col' => $props->get(self::cols),

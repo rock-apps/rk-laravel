@@ -30,6 +30,7 @@ class FormPage extends PageBase implements PageInterface
             'onSubmit' => self::ON_SUBMIT_GO_TO,
             'onSubmitGoTo' => $url,
         ]);
+        return $this;
     }
 
     public function setOnSubmitRefreshWithKey(string $url, string $keyParams = 'id')
@@ -39,6 +40,7 @@ class FormPage extends PageBase implements PageInterface
             'onSubmitGoTo' => $url,
             'onSubmitKeyParam' => [$keyParams],
         ]);
+        return $this;
     }
 
     public function setOnSubmitRefreshWithKeyMultiple(string $url, array $keyParams)
@@ -48,6 +50,7 @@ class FormPage extends PageBase implements PageInterface
             'onSubmitGoTo' => $url,
             'onSubmitKeyParam' => $keyParams,
         ]);
+        return $this;
     }
 
     public function validation(): void
@@ -64,9 +67,13 @@ class FormPage extends PageBase implements PageInterface
         if ($this->pageProps['onSubmit'] === self::ON_SUBMIT_REFRESH_WITH_KEY) {
             $url = $this->pageProps['onSubmitGoTo'];
             $keyParams = $this->pageProps['onSubmitKeyParam'];
-            if (count(explode('::', $url)) !== count($keyParams)) {
+
+            $elements = count(explode('::', $url));
+            if($elements === 1 ) throw new ResourceException('É necessário passar ao menos um parâmetro (::) na url');
+
+            if (($elements - 1) !== count($keyParams)) {
                 $kp = implode(',', $keyParams);
-                throw new ResourceException("A quantidade de parâmetros na url ($url) é diferente dos parâmetros enviados ($kp)");
+                throw new ResourceException("A quantidade de parâmetros na url ($url) é diferente dos parâmetros enviados ($kp)" . count(explode('::', $url)) . count($keyParams));
             }
         }
 

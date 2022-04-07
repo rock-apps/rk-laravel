@@ -32,7 +32,7 @@ class PageBase
             'components' => method_exists($this, 'adjustValidationToReact') ? $this->adjustValidationToReact() : null,
             'table' => isset($this->table) ? $this->table->exportToReact() : [],
             'tabs' => method_exists($this, 'getTabsValues') ? $this->getTabsValues() : null,
-            'morph' => isset($this->morphValues) ? $this->morphValues : null,
+            'morph' => $this->morphValues ?? null,
         ];
     }
 

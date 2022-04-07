@@ -215,6 +215,13 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
     use Commenter;
     use Geographical;
 
+    public string $human_name = 'ModelBase';
+
+    public static function getHumanName()
+    {
+        return (new self)->human_name;
+    }
+
     const GENDER_MALE = 'MALE';
     const GENDER_FEMALE = 'FEMALE';
 
