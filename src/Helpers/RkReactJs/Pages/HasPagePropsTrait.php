@@ -3,15 +3,19 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
 use Illuminate\Support\Collection;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\WebComponentBase;
 
 trait HasPagePropsTrait
 {
     public Collection $pageProps;
 
-    public function setPageProps(array $value = [])
+    public function setPageProps(array $values = [])
     {
-        if ($value) $this->pageProps = collect($value);
+        if (!isset($this->pageProps)) {
+            $this->pageProps = collect([]);
+        }
+
+        if ($values) $this->pageProps = $this->pageProps->merge($values);
+
         return $this;
     }
 
