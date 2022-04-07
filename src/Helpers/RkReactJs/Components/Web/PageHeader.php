@@ -10,7 +10,7 @@ class PageHeader extends WebComponentBase implements ComponentInterface
 {
     use ComponentHasChildrenComponentsTrait;
 
-    const STYLE = ['borderBottom' => '1px solid #cccccc', 'padding' => '0 24px'];
+    const STYLE = ['borderBottom' => '1px solid #cccccc', 'padding' => '0 24px', 'margin' => '0 12px'];
 
     public static function create($title = '', $subtitle = '', array $props = [], array $extra = [], array $children = [], $style = self::STYLE, $field = null): self
     {

@@ -8,10 +8,10 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 trait HasFormPageTrait
 {
     use HasComponentsPageTrait;
+    use HasReduxTrait;
 
     /** @var \Callable $renderLabel */
     public $renderLabel = null;
-    public string $formModel = '';
     public array $rules;
     public array $autofill = [];
     public bool $formCardShow = true;
@@ -39,9 +39,9 @@ trait HasFormPageTrait
         return $this->rules;
     }
 
-    public function setForm($action_url, array $autofill = [], string $model = ''): self
+    public function setForm($action_url, array $autofill = [], string $redux_model = ''): self
     {
-        $this->formModel = Str::slug($model, '_');
+        $this->setReduxProps($redux_model);
         $this->formActionUrl = $action_url;
         $this->autofill = $autofill;
         return $this;
@@ -62,7 +62,7 @@ trait HasFormPageTrait
     public function setMorph(array $morph)
     {
         foreach ($morph as $item) {
-            if(!isset($item['field']) ||!isset($item['value'])) {
+            if (!isset($item['field']) || !isset($item['value'])) {
                 throw new ResourceException('O array de morph precisa conter os campos field e value');
             }
         }
@@ -95,7 +95,6 @@ trait HasFormPageTrait
     public function getFormValues()
     {
         return [
-            'model' => $this->formModel,
             'actionUrl' => $this->formActionUrl,
             'autofill' => $this->autofill,
             'fixParams' => $this->fixParams,

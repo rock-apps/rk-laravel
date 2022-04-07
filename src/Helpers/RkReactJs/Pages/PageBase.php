@@ -25,8 +25,10 @@ class PageBase
         return [
             'pageHeader' => isset($this->pageHeader) ? $this->pageHeader->exportToReact() : [],
             'form' => method_exists($this, 'getFormValues') ? $this->getFormValues() : null,
+            'redux' => isset($this->reduxProps) ? $this->reduxProps->toArray() : [],
             'mainComponent' => $this->main_component,
             'page' => isset($this->pageProps) ? $this->pageProps->toArray() : [],
+            'broadcast' => isset($this->broadcastProps) ? $this->broadcastProps->toArray() : [],
             'components' => method_exists($this, 'adjustValidationToReact') ? $this->adjustValidationToReact() : null,
             'table' => isset($this->table) ? $this->table->exportToReact() : [],
             'tabs' => method_exists($this, 'getTabsValues') ? $this->getTabsValues() : null,

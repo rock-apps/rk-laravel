@@ -8,6 +8,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\WebComponentBase;
 class TabPage extends PageBase implements PageInterface
 {
     use HasPageHeaderTrait;
+    use HasReduxTrait;
 
     public array $tabPanes = [];
     public string $tabOrientation = 'vertical';
@@ -15,10 +16,12 @@ class TabPage extends PageBase implements PageInterface
     public bool $tabCardShow = true;
     public string $tabCardTitle = '';
     public string $tabCardSubtitle = '';
+    public string $reduxModel = '';
 
-    public function __construct()
+    public function __construct($redux_model = null)
     {
         $this->main_component = PageBase::MAIN_COMP_TAB;
+        $this->setReduxProps($redux_model);
     }
 
     public function setTabCard($cardShow = true, $cardTitle = '', $cardSubtitle = ''): self

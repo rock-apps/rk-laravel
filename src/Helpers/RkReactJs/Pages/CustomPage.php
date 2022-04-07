@@ -10,7 +10,7 @@ class CustomPage extends PageBase implements PageInterface
     use HasFormPageTrait;
     use HasPagePropsTrait;
 
-    public function __construct(array $rules)
+    public function __construct(array $rules = [])
     {
         $this->main_component = self::MAIN_COMP_CUSTOM;
         $this->rules = $rules;
