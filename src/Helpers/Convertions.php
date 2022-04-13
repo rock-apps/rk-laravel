@@ -19,4 +19,14 @@ class Convertions
         });
     }
 
+    public static function replaceBetween($str, $needle_start, $needle_end, $replacement) {
+        $pos = strpos($str, $needle_start);
+        $start = !$pos ? 0 : $pos + strlen($needle_start);
+
+        $pos = strpos($str, $needle_end, $start);
+        $end = !$start ? strlen($str) : $pos;
+
+
+        return substr_replace($str,$replacement,  $start, $end - $start);
+    }
 }

@@ -99,8 +99,6 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
 {
     use SoftDeletes, Auditable, Filterable;
 
-//    const CONSTA = \'CONSTA\';
-
     public string $transformer = ' . $this->singular_case . 'Transformer::class;
 
     protected $table = \'' . $this->plural . '\';
@@ -246,22 +244,16 @@ use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
 
 $factory->define(' . $this->singular_case . '::class, function (Faker $faker) {
+    //$status = \App\Models\ConfigOption::whereType(\App\Constants\Constants::STATUS_PROJETOS)->inRandomOrder()->firstOrFail();
     return [
+        ###### REPLACE-FACTORY-START ######
 //        \'consta\' => ' . $this->singular_case . '::CONSTA,
         \'rand\' => $faker->randomElement([0,1]),
         \'bool\' => true,
         \'date\' => now()->hour(8)->minutes(0)->second(0),
+        ###### REPLACE-FACTORY-END ######
     ];
 });
-
-$factory->afterCreatingState(' . $this->singular_case . '::class, \'state-a\', function (' . $this->singular_case . ' $' . $this->singular . ') {
-
-});
-
-//$factory->state(' . $this->singular_case . '::class, ' . $this->singular_case . '::CONSTA, function () {
-//    return [\'mode\' => \'ABCDEF\'];
-//});
-
 
 ';
 
