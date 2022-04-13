@@ -26,9 +26,9 @@ class ExportModelColumns extends Command
      */
     protected $description = 'Export Model Columns';
 
-    private string $table = '';
-    private string $model_name_case = '';
-    private string $model_name_low_case = '';
+    private ?string $table = '';
+    private ?string $model_name_case = '';
+    private ?string $model_name_low_case = '';
     private bool $is_package = false;
     private Collection $request_save_rules;
     private Collection $request_save_docs;
@@ -193,6 +193,7 @@ class ExportModelColumns extends Command
         $this->log->warn('-----------------------------------------------');
         $this->buildRequestIndexPageComponents();
 
+        $this->call('dev:update-ide-models');
         return 0;
     }
 

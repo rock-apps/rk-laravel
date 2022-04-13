@@ -45,8 +45,8 @@ class CreateStructure extends Command
         $this->plural = $this->ask('Digite o nome no plural. Ex.: posts, user_posts', 'user_posts');
         $this->singular_case = $this->ask('Digite o nome no singular com case. Ex.: Post, UserPost', 'UserPost');
         $this->plural_case = $this->ask('Digite o nome no plural com case. Ex.: Post, UserPosts', 'UserPosts');
-        $this->singular_pt = $this->ask('Digite o nome em português. Ex.: Postagem, Venda', $this->singular_case);
-        $this->plural_pt = $this->ask('Digite o nome em português no plural. Ex.: Postagens, Vendas', $this->plural_case);
+        $this->singular_pt = $this->ask('Digite o nome em português. Ex.: Postagem, Venda');
+        $this->plural_pt = $this->ask('Digite o nome em português no plural. Ex.: Postagens, Vendas');
         $this->url = Str::replaceFirst('_', '-', $this->plural);
         $this->upper = Str::upper($this->singular);
         $this->icon = $this->ask('Digite ícone do objeto com FontAwesome. Ex: home, users', 'cube');
@@ -108,7 +108,7 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
         \'object_id\' => \'int\',
         \'object_id\' => \'decimal:2\',
         \'object_id\' => \'boolean\',
-        ###### REPLACE-CASTS-START ######
+        ###### REPLACE-CASTS-END ######
     ];
 
     protected $dates = [];
@@ -492,7 +492,7 @@ class ' . $this->singular_case . 'SaveRequest extends RequestBase
         return [
             ###### REPLACE-SAVE-REQUEST-RULES-START ######
             \'name\' => \'required|string\',
-            ###### REPLACE-SAVE-REQUEST-RULES-START ######
+            ###### REPLACE-SAVE-REQUEST-RULES-END ######
         ];
     }
 
