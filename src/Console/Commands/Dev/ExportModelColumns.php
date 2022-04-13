@@ -170,16 +170,27 @@ class ExportModelColumns extends Command
         }
 
         $this->buildModelCast();
+        $this->log->warn('-----------------------------------------------');
         $this->buildModelFillable();
+        $this->log->warn('-----------------------------------------------');
         $this->buildModelRules();
+        $this->log->warn('-----------------------------------------------');
         $this->buildModelTransformer();
+        $this->log->warn('-----------------------------------------------');
         $this->buildModelFilter();
+        $this->log->warn('-----------------------------------------------');
         $this->buildModelFactory();
+        $this->log->warn('-----------------------------------------------');
         $this->buildRequestSaveBlock();
+        $this->log->warn('-----------------------------------------------');
         $this->buildRequestSaveRules();
+        $this->log->warn('-----------------------------------------------');
         $this->buildRequestSavePageComponents();
+        $this->log->warn('-----------------------------------------------');
         $this->buildRequestIndexBlock();
+        $this->log->warn('-----------------------------------------------');
         $this->buildRequestIndexRules();
+        $this->log->warn('-----------------------------------------------');
         $this->buildRequestIndexPageComponents();
 
         return 0;
@@ -293,7 +304,7 @@ class ExportModelColumns extends Command
             }
 
             if ($function) {
-                $data .= $function. PHP_EOL;
+                $data .= $function . PHP_EOL;
                 file_put_contents($this->log_file, $function . PHP_EOL, FILE_APPEND | LOCK_EX);
             }
 
@@ -325,21 +336,36 @@ class ExportModelColumns extends Command
     private function buildRequestSaveBlock(): void
     {
         $this->log->info('Request Save Doc Block');
+        $data = PHP_EOL;
         $this->request_save_docs['medias_upload'] = ' * @bodyParam medias_upload nullable';
         foreach ($this->request_save_docs as $column => $line) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            $data .= $line . PHP_EOL;
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
+        $data .= " * ";
+        $file = $this->getFilePath("Api/{$this->model_name_case}/{$this->model_name_case}SaveRequest.php");
+        $file_data = file_get_contents($file);
+        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-SAVE-REQUEST-ANOTATION-START ######', '###### REPLACE-SAVE-REQUEST-ANOTATION-END ######', $data);
+        file_put_contents($file, $file_data);
     }
 
     private function buildRequestSaveRules(): void
     {
         $this->log->info('Request Save Rules');
+        $data = PHP_EOL;
         $this->request_save_rules['medias_upload'] = "nullable | array";
         foreach ($this->request_save_rules as $column => $rules) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
-            file_put_contents($this->log_file, "'$column' => '$rules'," . PHP_EOL, FILE_APPEND | LOCK_EX);
+            $line = "\t\t'$column' => '$rules'," . PHP_EOL;
+            $data .= $line;
+            file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
+        $data .= "\t\t";
+        $file = $this->getFilePath("Api/{$this->model_name_case}/{$this->model_name_case}SaveRequest.php");
+        $file_data = file_get_contents($file);
+        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-SAVE-REQUEST-RULES-START ######', '###### REPLACE-SAVE-REQUEST-RULES-END ######', $data);
+        file_put_contents($file, $file_data);
     }
 
     private function buildRequestSavePageComponents(): void
@@ -347,7 +373,7 @@ class ExportModelColumns extends Command
         $this->log->info('Request Save Page Components');
         foreach ($this->request_save_page_component as $column => $column_data) {
             if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
-            file_put_contents($this->log_file, "$column_data" . PHP_EOL, FILE_APPEND | LOCK_EX);
+            file_put_contents($this->log_file, "\t\t$column_data" . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
 
     }
@@ -355,20 +381,35 @@ class ExportModelColumns extends Command
     private function buildRequestIndexBlock(): void
     {
         $this->log->info('Request Index Doc Block');
+        $data = PHP_EOL;
         foreach ($this->request_index_docs as $column => $line) {
             if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
+            $data .= $line . PHP_EOL;
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
+        $data .= " * ";
+        $file = $this->getFilePath("Api/{$this->model_name_case}/{$this->model_name_case}IndexRequest.php");
+        $file_data = file_get_contents($file);
+        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-INDEX-REQUEST-ANOTATION-START ######', '###### REPLACE-INDEX-REQUEST-ANOTATION-END ######', $data);
+        file_put_contents($file, $file_data);
     }
 
     private function buildRequestIndexRules(): void
     {
         $this->log->info('Request Index Rules');
+        $data = PHP_EOL;
         $this->request_save_rules['medias_upload'] = "nullable | array";
         foreach ($this->request_save_rules as $column => $rules) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
-            file_put_contents($this->log_file, "'$column' => '$rules'," . PHP_EOL, FILE_APPEND | LOCK_EX);
+            $line = "\t\t'$column' => '$rules'," . PHP_EOL;
+            $data .= $line;
+            file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
+        $data .= "\t\t";
+        $file = $this->getFilePath("Api/{$this->model_name_case}/{$this->model_name_case}IndexRequest.php");
+        $file_data = file_get_contents($file);
+        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-INDEX-REQUEST-RULES-START ######', '###### REPLACE-INDEX-REQUEST-RULES-END ######', $data);
+        file_put_contents($file, $file_data);
     }
 
     private function buildRequestIndexPageComponents(): void
@@ -376,7 +417,7 @@ class ExportModelColumns extends Command
         $this->log->info('Request Index Page Table Columns');
         foreach ($this->request_index_page_table_column as $column => $column_data) {
             if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
-            file_put_contents($this->log_file, "$column_data" . PHP_EOL, FILE_APPEND | LOCK_EX);
+            file_put_contents($this->log_file, "\t\t$column_data" . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
 
     }
