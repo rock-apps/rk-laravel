@@ -8,50 +8,18 @@ use Rockapps\RkLaravel\Models\User;
 
 class CreateStructure extends Command
 {
-    /**
-     * @var mixed
-     */
-    public $singular;
-    /**
-     * @var mixed
-     */
-    public $singular_case;
-    /**
-     * @var mixed
-     */
-    public $plural;
-    /**
-     * @var mixed
-     */
-    public $plural_case;
-    /**
-     * @var mixed
-     */
-    public $url;
-    /**
-     * @var mixed
-     */
-    public $upper;
-    /**
-     * @var mixed
-     */
-    public $react_route;
-    /**
-     * @var mixed
-     */
-    public $icon;
+    public string $singular = '';
+    public string $singular_case = '';
+    public string $singular_pt = '';
+    public string $plural_pt = '';
+    public string $plural = '';
+    public string $plural_case = '';
+    public string $url = '';
+    public string $upper = '';
+    public string $react_route = '';
+    public string $icon = '';
 
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'dev:structure';
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
     protected $description = 'Create Dev Struture';
 
     /**
@@ -77,6 +45,8 @@ class CreateStructure extends Command
         $this->plural = $this->ask('Digite o nome no plural. Ex.: posts, user_posts', 'user_posts');
         $this->singular_case = $this->ask('Digite o nome no singular com case. Ex.: Post, UserPost', 'UserPost');
         $this->plural_case = $this->ask('Digite o nome no plural com case. Ex.: Post, UserPosts', 'UserPosts');
+        $this->singular_pt = $this->ask('Digite o nome em português. Ex.: Postagem, Venda', $this->singular_case);
+        $this->plural_pt = $this->ask('Digite o nome em português no plural. Ex.: Postagens, Vendas', $this->plural_case);
         $this->url = Str::replaceFirst('_', '-', $this->plural);
         $this->upper = Str::upper($this->singular);
         $this->icon = $this->ask('Digite ícone do objeto com FontAwesome. Ex: home, users', 'cube');
@@ -129,26 +99,32 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
 {
     use SoftDeletes, Auditable, Filterable;
 
-    const CONSTA = \'CONSTA\';
+//    const CONSTA = \'CONSTA\';
 
     public string $transformer = ' . $this->singular_case . 'Transformer::class;
 
     protected $table = \'' . $this->plural . '\';
 
     protected $casts = [
+        ###### REPLACE-CASTS-START ######
         \'object_id\' => \'int\',
         \'object_id\' => \'decimal:2\',
         \'object_id\' => \'boolean\',
+        ###### REPLACE-CASTS-START ######
     ];
 
     protected $dates = [];
 
     protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
         \'object_type\',
+        ###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
+        ###### REPLACE-RULES-START ######
         \'title\' => \'nullable|string\',
+        ###### REPLACE-RULES-END ######
     ];
 
     protected $attributes = [
@@ -156,8 +132,8 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
     ];
 
     protected $validationMessages = [
-        \'error.save\' => \'Erro ao salvar ' . $this->singular_case . '.\',
-        \'error.not_found\' => \'' . $this->singular_case . ' não encontrado.\',
+        \'error.save\' => \'Erro ao salvar ' . $this->singular_pt . '.\',
+        \'error.not_found\' => \'' . $this->singular_pt . ' não encontrado.\',
     ];
 
     public function object()
@@ -198,6 +174,8 @@ class ' . $this->singular_case . 'Filter extends BaseModelFilter
         return $this;
     }
 
+    ###### REPLACE-FILTERS-START ######
+    ###### REPLACE-FILTERS-END ######
 }
 
 ';
@@ -231,6 +209,8 @@ class ' . $this->singular_case . 'Transformer extends TransformerBase
     public function transform(' . $this->singular_case . ' $' . $this->singular . ')
     {
         $return = [
+
+            ###### REPLACE-TRANSFORMER-START ######
             \'id\' => (int)$' . $this->singular . '->id,
             \'prop\' => (string)$' . $this->singular . '->prop,
             \'prop\' => (float)$' . $this->singular . '->prop,
@@ -238,6 +218,7 @@ class ' . $this->singular_case . 'Transformer extends TransformerBase
             \'deleted_at\' => (string)$' . $this->singular . '->deleted_at,
             \'created_at\' => (string)$' . $this->singular . '->created_at,
             \'updated_at\' => (string)$' . $this->singular . '->updated_at,
+            ###### REPLACE-TRANSFORMER-END ######
         ];
 
         return $return;
@@ -436,9 +417,12 @@ use App\Constants\RkReactRoutes;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Button;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
 
 /**
- * @bodyParam name string required
+###### REPLACE-INDEX-REQUEST-ANOTATION-START ######
+ * @queryParam name string required
+###### REPLACE-INDEX-REQUEST-ANOTATION-END ######
  */
 class ' . $this->singular_case . 'IndexRequest extends RequestBase
 {
@@ -450,21 +434,23 @@ class ' . $this->singular_case . 'IndexRequest extends RequestBase
     public function rules()
     {
         return [
+            ###### REPLACE-INDEX-REQUEST-RULES-START ######
             \'name\' => \'nullable|string\',
+            ###### REPLACE-INDEX-REQUEST-RULES-END ######
         ];
     }
 
     public function getPage(): PageInterface
     {
         return (new IndexPage($this->rules()))
-            ->setPageHeader("Lista de '.$this->plural_case.'")
+            ->setPageHeader(PageHeader::create("Lista de ' . $this->plural_pt . '"))
             ->setFormCard(true)
-            ->setForm("/'.$this->url.'",[],"'.$this->plural.'_index")
-            ->addButton(Button::createButton("Novo '.$this->plural_case.'", RkReactRoutes::'.$this->upper.' . "/store", "primary", Icons::'.$this->upper.'))
+            ->setForm("/' . $this->url . '",[],"' . $this->plural . '_index")
+            ->addButton(Button::createButton("Novo ' . $this->singular_pt . '", RkReactRoutes::' . $this->upper . ' . "/store", "primary", Icons::' . $this->upper . '))
             ->addComponents([
                 Number::createInputId("id"),
             ])->addTable((new Table())
-                ->addColumnLink("Nome", "name", RkReactRoutes::'.$this->upper.', "id")
+                ->addColumnLink("Nome", "name", RkReactRoutes::' . $this->upper . ', "id")
                 ->addColumnDate("Última Atualização", "updated_at", "DD/MM/YY HH:mm")
             );
     }
@@ -493,10 +479,14 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Date;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Switche;
+
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
 use App\Models\\' . $this->singular_case . ';
 
 /**
+###### REPLACE-SAVE-REQUEST-ANOTATION-START ######
  * @bodyParam name string required
+###### REPLACE-SAVE-REQUEST-ANOTATION-END ######
  */
 class ' . $this->singular_case . 'SaveRequest extends RequestBase
 {
@@ -508,7 +498,9 @@ class ' . $this->singular_case . 'SaveRequest extends RequestBase
     public function rules()
     {
         return [
+            ###### REPLACE-SAVE-REQUEST-RULES-START ######
             \'name\' => \'required|string\',
+            ###### REPLACE-SAVE-REQUEST-RULES-START ######
         ];
     }
 
@@ -516,8 +508,8 @@ class ' . $this->singular_case . 'SaveRequest extends RequestBase
     public function getPage(): PageInterface
     {
         return (new FormPage($this->rules()))
-            ->setPageHeader("Formulário de '.$this->plural_case.'")
-            ->setForm("/'.$this->url.'", '.$this->singular_case.'::factory([], 1, [], false)->toArray(), "'.$this->plural.'_save")
+            ->setPageHeader(PageHeader::create("Formulário de ' . $this->plural_pt . '"))
+            ->setForm("/' . $this->url . '", ' . $this->singular_case . '::factory([], 1, [], false)->toArray(), "' . $this->plural . '_save")
             ->addComponents([
                 Input::createString("name", "Razão Social")->setColsMedium(),
             ]);
@@ -602,7 +594,6 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
     use ApiCrudTestTrait;
     use MigrationTestTrait;
 
-
     public User $admin;
     public User $user;
     public array $model_data = [];
@@ -610,7 +601,7 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->setupMigration("/../..");
+//        $this->setupMigration("/../..");
 
         (new \RkRoleTableSeeder())->run();
 
@@ -643,7 +634,7 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
             \'model_id\' => $' . $this->singular . '[\'id\']
         ]);
 
-        $this->assertDatabaseHas(\''.$this->plural.'\', array_merge(
+        $this->assertDatabaseHas(\'' . $this->plural . '\', array_merge(
             [\'id\' => $' . $this->singular . '[\'id\']],
             $this->model_data
         ));
