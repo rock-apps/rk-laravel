@@ -112,7 +112,7 @@ class ExportModelColumns extends Command
                 case \Doctrine\DBAL\Types\DateType::class:
                     $type = 'date';
                     $faker = '$faker->dateTimeBetween(\'2000-01-01\',\'2022-01-01\')->format(\'Y-m-d\')';
-                    $this->request_index_page_table_column[$column->getName()] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/ YY HH:mm')";
+                    $this->request_index_page_table_column[$column->getName()] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/YY HH:mm')";
                     $this->request_save_page_component[$column->getName()] = "Date::createDate('{$column->getName()}','{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\FloatType::class:

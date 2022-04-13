@@ -437,12 +437,13 @@ class ' . $this->singular_case . 'IndexRequest extends RequestBase
         return (new IndexPage($this->rules()))
             ->setPageHeader(PageHeader::create("Lista de ' . $this->plural_pt . '","",[],[
                 Button::createButtonLink("Novo ' . $this->singular_pt . '", RkReactRoutes::' . $this->upper . ' . "/store", "primary", Icons::' . $this->upper . ')
-            ]))))
+            ]))
             ->setFormCard(true)
             ->setForm("/' . $this->url . '",[],"' . $this->plural . '_index")
             ->addComponents([
                 Number::createInputId("id"),
             ])->addTable((new Table())
+                ->addColumnLink("Cód.", "id", RkReactRoutes::' . $this->upper . ', "id")
                 ->addColumnLink("Nome", "name", RkReactRoutes::' . $this->upper . ', "id")
                 ->addColumnDate("Última Atualização", "updated_at", "DD/MM/YY HH:mm")
             );
@@ -604,17 +605,17 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
         $this->user = User::factory();
         $this->user->attachRole(Role::findOrFailByName(Constants::ROLE_USER));
 
-        $this->model_data = [
-            "priority_id" => $priority->id,
-            "title" => "Tarefa Teste",
-            "start_at" => now()->startOfDay(),
-            "end_at" => now()->endOfDay(),
-            "archived" => false,
-            "status" => Task::STATUS_A_FAZER,
-            "description" => "Descrição da Atividade",
-            "assignee_id" => $user->id,
-            "category_id" => $category->id,
-        ];
+        $this->model_data =  ' . $this->singular_case . '::factory([
+//            "priority_id" => $priority->id,
+//            "title" => "Tarefa Teste",
+//            "start_at" => now()->startOfDay(),
+//            "end_at" => now()->endOfDay(),
+//            "archived" => false,
+//            "status" => Task::STATUS_A_FAZER,
+//            "description" => "Descrição da Atividade",
+//            "assignee_id" => $user->id,
+//            "category_id" => $category->id,
+        ],1,[],false)->toArray();
     }
 
     public function testAdminCreate' . $this->singular_case . '()
