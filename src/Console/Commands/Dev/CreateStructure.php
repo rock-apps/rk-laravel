@@ -439,7 +439,7 @@ class ' . $this->singular_case . 'IndexRequest extends RequestBase
                 Button::createButtonLink("Novo ' . $this->singular_pt . '", RkReactRoutes::' . $this->upper . ' . "/store", "primary", Icons::' . $this->upper . ')
             ]))
             ->setFormCard(true)
-            ->setForm("/' . $this->url . '",[],"' . $this->plural . '_index")
+            ->setForm("/' . $this->url . '",[],"' . $this->plural . '")
             ->addComponents([
                 Number::createInputId("id"),
             ])->addTable((new Table())
@@ -503,7 +503,7 @@ class ' . $this->singular_case . 'SaveRequest extends RequestBase
     {
         return (new FormPage($this->rules()))
             ->setPageHeader(PageHeader::create("Formulário de ' . $this->plural_pt . '"))
-            ->setForm("/' . $this->url . '", ' . $this->singular_case . '::factory([], 1, [], false)->toArray(), "' . $this->plural . '_save")
+            ->setForm("/' . $this->url . '", ' . $this->singular_case . '::factory([], 1, [], false)->toArray(), "' . $this->plural . '")
             ->addComponents([
                 Input::createString("name", "Razão Social")->setColsMedium(),
             ]);
