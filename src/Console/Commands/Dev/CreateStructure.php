@@ -435,10 +435,11 @@ class ' . $this->singular_case . 'IndexRequest extends RequestBase
     public function getPage(): PageInterface
     {
         return (new IndexPage($this->rules()))
-            ->setPageHeader(PageHeader::create("Lista de ' . $this->plural_pt . '"))
+            ->setPageHeader(PageHeader::create("Lista de ' . $this->plural_pt . '","",[],[
+                Button::createButtonLink("Novo ' . $this->singular_pt . '", RkReactRoutes::' . $this->upper . ' . "/store", "primary", Icons::' . $this->upper . ')
+            ]))))
             ->setFormCard(true)
             ->setForm("/' . $this->url . '",[],"' . $this->plural . '_index")
-            ->addButton(Button::createButton("Novo ' . $this->singular_pt . '", RkReactRoutes::' . $this->upper . ' . "/store", "primary", Icons::' . $this->upper . '))
             ->addComponents([
                 Number::createInputId("id"),
             ])->addTable((new Table())
@@ -669,7 +670,7 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
 
     public function testAdminShow' . $this->singular_case . 's()
     {
-        $' . $this->singular . ' = ' . $this->singular_case . '::factory();
+        $' . $this->singular . ' = ' . $this->singular_case . '::factory($this->model_data);
 
         $this->callIndexByUri($this->admin, 200, \'/v1/' . $url . '/\' . $' . $this->singular . '->id)            ->assertJsonStructure([\'data\' => [
                 \'id\',// => (int)' . $this->singular . '->id,
