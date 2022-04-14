@@ -35,6 +35,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
         'file',
         'file_config_option',
         'password',
+        'kanban',
         'html',
         'phone',
         'radio',

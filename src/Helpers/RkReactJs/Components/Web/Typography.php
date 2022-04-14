@@ -6,6 +6,7 @@ use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentColsTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentFieldAutoTrait;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFormatTypeTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentShowHideTrait;
 use Rockapps\RkLaravel\Services\FakerService;
@@ -13,6 +14,8 @@ use function collect;
 
 class Typography extends WebComponentBase implements ComponentInterface
 {
+    use ComponentHasFormatTypeTrait;
+
     public static function createText($content, $field = null): self
     {
         return (new self($field))->setType('typography_text')

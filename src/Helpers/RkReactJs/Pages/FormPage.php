@@ -20,7 +20,9 @@ class FormPage extends PageBase implements PageInterface
         $this->main_component = self::MAIN_COMP_FORM;
         $this->rules = $rules;
         $this->setPageProps([
-            'onSubmit' => $onSubmit
+            'onSubmit' => $onSubmit,
+            'onSubmitGoTo'=>null,
+            'onSubmitKeyParam'=>null,
         ]);
     }
 
@@ -67,6 +69,7 @@ class FormPage extends PageBase implements PageInterface
         if ($this->pageProps['onSubmit'] === self::ON_SUBMIT_REFRESH_WITH_KEY) {
             $url = $this->pageProps['onSubmitGoTo'];
             $keyParams = $this->pageProps['onSubmitKeyParam'];
+            if(!$keyParams ||!$url) throw new ResourceException('É necessário executar o método setOnSubmitRefreshWithKey para o tipo '.self::ON_SUBMIT_REFRESH_WITH_KEY);
 
             $elements = count(explode('::', $url));
             if($elements === 1 ) throw new ResourceException('É necessário passar ao menos um parâmetro (::) na url');

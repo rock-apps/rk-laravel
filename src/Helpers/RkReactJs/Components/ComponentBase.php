@@ -37,6 +37,9 @@ class ComponentBase
     const rkReactJsUrl = 'rkReactJsUrl';
     const rkReactJsHidden = 'rkReactJsHidden';
     const rkReactJsConfigOptions = 'rkReactJsConfigOptions';
+    const rkReactJsUrlAction = 'rkReactJsUrlAction';
+    const rkReactJsModelKey = 'rkReactJsModelKey';
+    const rkReactJsColumnsList = 'rkReactJsColumnsList';
     const rows = 'rows';
     const showCount = 'showCount';
     const suffix = 'suffix';
@@ -94,6 +97,9 @@ class ComponentBase
                 'hidden' => $props->get(self::rkReactJsHidden),
                 'storeOnField' => $props->get(self::rkStoreOnField),
                 'maxCount' => $props->get(self::rkMaxCount),
+                'urlAction' => $props->get(self::rkReactJsUrlAction),
+                'modelKey' => $props->get(self::rkReactJsModelKey),
+                'columnsList' => $props->get(self::rkReactJsColumnsList),
             ],
             'props' => $this->props->get(self::propsToComponent),
             'col' => $props->get(self::cols),

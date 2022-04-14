@@ -13,16 +13,14 @@ class File extends FormInputBase implements ComponentInterface
         return (new self($field))->setType('file')
             ->setLabel($label)
             ->setMaxCount(1)
-            ->setPropsToFormItem('maxCount', 1)
-            ->setCols(24, 24, 24, 24, 1);
+            ->setPropsToFormItem('maxCount', 1);
     }
 
     public static function createFileMultiple($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('file')
-            ->setLabel($label)
-            ->setCols(24, 24, 24, 24, 1);
+            ->setLabel($label);
     }
 
     public function setMaxCount(int $value): self
