@@ -21,6 +21,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'button_link',
         'card',
         'calendar',
+        'calendar_week',
         'col',
         'divider',
         'descriptions',
