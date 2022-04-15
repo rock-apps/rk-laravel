@@ -9,10 +9,11 @@ class Kanban extends FormInputBase implements ComponentInterface
 {
     use ComponentHasChildrenComponentsTrait;
 
-    const STYLE_KANBAN = ['backgroundColor' => 'white', 'padding' => 10];
-    const STYLE_COLUMNS_TITLE = ['color' => 'black', 'margin' => 10, 'textAlign' => 'center', 'borderBottom' => '1px solid grey'];
-    const STYLE_COLUMNS = ['backgroundColor' => '#fefefe', 'margin' => 10, 'width' => 300, 'minWidth' => 300, 'padding' => 2, 'borderRadius' => 6,'border'=>'1px solid grey'];
-    const STYLE_ITEMS = ['backgroundColor' => 'red', 'marginTop' => 5, 'marginBotton' => 5,'borderRadius' => 6,'padding'=>5];
+    const STYLE_KANBAN = ['backgroundColor' => 'transparent', 'padding' => 0,'overflow-x'=>'scroll','minHeight'=>'70vh','::-webkit-scrollbar-track' =>['background'=> 'red']
+];
+    const STYLE_COLUMNS_TITLE = ['color' => '#535353', 'margin' => '10px 10px 20px 10px', 'padding'=>'0px 10px ','textAlign' => 'center', 'borderBottom' => '1px solid #535353'];
+    const STYLE_COLUMNS = ['backgroundColor' => '#e8e8e8', 'margin' => 10, 'width' => 300, 'minWidth' => 300, 'padding' => 5, 'border' => '1px solid #e8e8e8','borderRadius'=>'6px'];
+    const STYLE_ITEMS = ['backgroundColor' => 'transparent', 'marginTop' => 0, 'marginBotton' => 0,'borderRadius' => 6,'padding'=>5];
 
     public static function create($field, $model_key, $url, $url_action, iterable $columns): self
     {
