@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Transformers;
 
 use League\Fractal\TransformerAbstract;
 use Rockapps\RkLaravel\Models\Media;
+use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
@@ -14,11 +15,13 @@ class TransformerBase extends TransformerAbstract
     /**
      * A Fractal transformer.
      *
-     * @param HasMediaTrait|HasMedia $object
+     * @param HasMediaTrait|HasMedia|ModelBase $object
      * @return array
      */
     public function transformMedias($object, $first_id = null)
     {
+        if(!($object instanceof HasMedia)) return null;
+
         $medias = collect([]);
         foreach ($object->media as $media) {
             $transformer = MediaTransformer::class;
