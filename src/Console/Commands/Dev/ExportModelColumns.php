@@ -17,7 +17,7 @@ class ExportModelColumns extends Command
      *
      * @var string
      */
-    protected $signature = 'dev:export-model-columns {table?} {model_name_case?}  {model_name_low_case?} {pacote_projeto?}';
+    protected $signature = 'dev:export-model-columns {table?} {model_name_case?} {model_name_low_case?} {pacote_projeto?}';
 
     /**
      * The console command description.
@@ -107,10 +107,12 @@ class ExportModelColumns extends Command
         foreach ($columns as $column) {
             $cast = null;
             $faker = null;
+            $rule = null;
             switch (get_class($column->getType())) {
                 case \Doctrine\DBAL\Types\DateTimeType::class:
                 case \Doctrine\DBAL\Types\DateType::class:
                     $type = 'date';
+                    $rule = 'date';
                     $faker = '$faker->dateTimeBetween(\'2000-01-01\',\'2022-01-01\')->format(\'Y-m-d\')';
                     $this->request_index_page_table_column[$column->getName()] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/YY HH:mm')";
                     $this->request_save_page_component[$column->getName()] = "Date::createDate('{$column->getName()}','{$column->getName()}'),";
@@ -118,6 +120,7 @@ class ExportModelColumns extends Command
                 case \Doctrine\DBAL\Types\FloatType::class:
                     $cast = 'float';
                     $type = 'numeric';
+                    $rule = 'numeric';
                     $faker = '$faker->randomFloat(null,0,10000)';
                     $this->request_index_page_table_column[$column->getName()] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
                     $this->request_save_page_component[$column->getName()] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
@@ -127,6 +130,7 @@ class ExportModelColumns extends Command
                 case \Doctrine\DBAL\Types\BigIntType::class:
                     $type = 'numeric';
                     $cast = 'int';
+                    $rule = 'numeric';
                     $faker = '$faker->numberBetween(0,10000)';
                     $this->request_index_page_table_column[$column->getName()] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 0)";
                     $this->request_save_page_component[$column->getName()] = "Number::createNumber('{$column->getName()}',0,'{$column->getName()}'),";
@@ -134,6 +138,7 @@ class ExportModelColumns extends Command
                 case \Doctrine\DBAL\Types\DecimalType::class:
                     $type = 'numeric';
                     $cast = 'float';
+                    $rule = 'numeric';
                     $faker = '$faker->randomFloat(2,0,10000)';
                     $this->request_index_page_table_column[$column->getName()] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
                     $this->request_save_page_component[$column->getName()] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
@@ -141,10 +146,12 @@ class ExportModelColumns extends Command
                 case \Doctrine\DBAL\Types\ArrayType::class:
                     $type = 'array';
                     $cast = 'array';
+                    $rule = 'array';
                     break;
                 case \Doctrine\DBAL\Types\BooleanType::class:
                     $type = 'bool';
                     $cast = 'bool';
+                    $rule = 'bool';
                     $faker = '$faker->boolean()';
                     $this->request_index_page_table_column[$column->getName()] = "->addColumnBool('{$column->getName()}', '{$column->getName()}')";
                     $this->request_save_page_component[$column->getName()] = "Switche::create('{$column->getName()}','{$column->getName()}'),";
@@ -152,6 +159,7 @@ class ExportModelColumns extends Command
                 case \Doctrine\DBAL\Types\StringType::class:
                 default:
                     $type = 'string';
+                    // Não há $rule pois trava o save para string. E envios de números são rejeitados
                     $faker = '$faker->words(3,true)';
                     $this->request_index_page_table_column[$column->getName()] = "->addColumnString('{$column->getName()}', '{$column->getName()}')";
                     $this->request_save_page_component[$column->getName()] = "Input::createString('{$column->getName()}','{$column->getName()}'),";
@@ -160,8 +168,8 @@ class ExportModelColumns extends Command
 
             $cast ? ($this->model_cast[$column->getName()] = $cast) : null;
             $this->model_fillable[] = $column->getName();
-            $this->model_rules[$column->getName()] = ($column->getNotnull() ? 'required' : 'nullable') . "|$type";
-            $this->request_save_rules[$column->getName()] = "nullable|$type";
+            $this->model_rules[$column->getName()] = ($column->getNotnull() ? 'required' : 'nullable') . ($rule ? "|$rule" : null);
+            $this->request_save_rules[$column->getName()] = "nullable" . ($rule ? "|$rule" : null);
             $this->request_save_docs[$column->getName()] = " * @bodyParam {$column->getName()} $type";
             $this->request_index_docs[$column->getName()] = " * @queryParam {$column->getName()} $type";
             $this->model_transfomer[$column->getName()] = $type;
@@ -292,7 +300,12 @@ class ExportModelColumns extends Command
                     $function = "\tpublic function $function_name(\$value){return \$this->whereDate('$column', \$value); }";
                     break;
                 case 'string':
-                    $function = "\tpublic function $function_name(\$value){return \$this->whereLike('$column', \$value); }";
+                    if (Str::contains($column, '_type')) {
+                        // Quando a função for um morph, não pode haver like
+                        $function = "\tpublic function $function_name(\$value){return \$this->where('$column', \$value); }";
+                    } else {
+                        $function = "\tpublic function $function_name(\$value){return \$this->whereLike('$column', \$value); }";
+                    }
                     break;
                 case 'numeric':
                     $function = "\tpublic function $function_name(\$value){return \$this->where('$column', \$value); }";
@@ -355,7 +368,7 @@ class ExportModelColumns extends Command
     {
         $this->log->info('Request Save Rules');
         $data = PHP_EOL;
-        $this->request_save_rules['medias_upload'] = "nullable | array";
+        $this->request_save_rules['medias_upload'] = "nullable|array";
         foreach ($this->request_save_rules as $column => $rules) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
             $line = "\t\t'$column' => '$rules'," . PHP_EOL;
@@ -399,7 +412,7 @@ class ExportModelColumns extends Command
     {
         $this->log->info('Request Index Rules');
         $data = PHP_EOL;
-        $this->request_save_rules['medias_upload'] = "nullable | array";
+        $this->request_save_rules['medias_upload'] = "nullable|array";
         foreach ($this->request_save_rules as $column => $rules) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
             $line = "\t\t'$column' => '$rules'," . PHP_EOL;

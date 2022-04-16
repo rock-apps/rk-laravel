@@ -88,7 +88,10 @@ class ControllerBase extends BaseController
         $media_obj = [];
         if (!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
 
-        if (!$media_uploads || !is_array($media_uploads)) return $media_obj;
+        if (!$media_uploads) return $media_obj;
+
+        if (is_string($media_uploads)) $media_uploads = [$media_uploads];
+
 
         $images = [];
         foreach ($media_uploads as $media_upload) {
@@ -97,7 +100,7 @@ class ControllerBase extends BaseController
                 $new_image = Image::storeMediable(
                     $item->get('base64'),
                     $object,
-                    $item->get('collection','default'),
+                    $item->get('collection', 'default'),
                     $item->get('extension'),
                     $item->get('name'),
                     $item->get('width'),
