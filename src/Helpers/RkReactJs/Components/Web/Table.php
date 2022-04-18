@@ -30,6 +30,17 @@ class Table extends WebComponentBase implements ComponentInterface
         ]);
         return $this;
     }
+    public function addColumnHtml($label, $field, $width = null, $tooltip = null): self
+    {
+        $this->columns->add([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'html',
+            'width' => $width,
+            'tooltip' => $tooltip,
+        ]);
+        return $this;
+    }
 
     public function addColumnTag($label, $field, $width = null, $tooltip = null): self
     {
