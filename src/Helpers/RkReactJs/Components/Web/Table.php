@@ -9,9 +9,9 @@ class Table extends WebComponentBase implements ComponentInterface
 {
     public Collection $columns;
     public array $tableProps = [];
-    const DEFAULT_PROPS = ['style' => ['border' => '1px solid #e8e8e8','borderRadius'=>'6px']];
+    const DEFAULT_PROPS = ['style' => ['border' => '1px solid #e8e8e8', 'borderRadius' => '6px']];
 
-    public function __construct(array $props = self::DEFAULT_PROPS,$field = '')
+    public function __construct(array $props = self::DEFAULT_PROPS, $field = '')
     {
         parent::__construct($field);
         $this->columns = collect([]);
@@ -30,6 +30,7 @@ class Table extends WebComponentBase implements ComponentInterface
         ]);
         return $this;
     }
+
     public function addColumnTag($label, $field, $width = null, $tooltip = null): self
     {
         $this->columns->add([
@@ -90,6 +91,14 @@ class Table extends WebComponentBase implements ComponentInterface
         return $this;
     }
 
+    public function addActionButtons(bool $delete, bool $edit)
+    {
+        return $this->setKeyValue(self::rkReactJsTableActionButtons, [
+            'actionDelete' => $delete,
+            'actionEdit' => $edit,
+        ]);
+    }
+
     public function addColumnDate($label, $field, $format = 'DD/MM/YY HH:mm', $width = null, $tooltip = null): self
     {
         $this->columns->add([
@@ -115,7 +124,7 @@ class Table extends WebComponentBase implements ComponentInterface
         return $this;
     }
 
-    public function addColumnAvatar($label, $field, $size=50,$width = null, $tooltip = null): self
+    public function addColumnAvatar($label, $field, $size = 50, $width = null, $tooltip = null): self
     {
         $this->columns->add([
             'label' => $label,
@@ -177,6 +186,7 @@ class Table extends WebComponentBase implements ComponentInterface
         ]);
         return $this;
     }
+
     public function addColumnFile($label, $field, $width = null, $tooltip = null): self
     {
         $this->columns->add([
