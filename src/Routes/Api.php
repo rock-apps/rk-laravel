@@ -302,12 +302,12 @@ class Api
     public static function comments(Router $api, $class = CommentController::class)
     {
         $api->post('comments', $class . '@store');
+        $api->get('comments', $class . '@index');
     }
 
     public static function commentsAdmin(Router $api, $class = CommentController::class)
     {
         $api->put('comments/{id}', $class . '@update');
-        $api->get('comments', $class . '@index');
         $api->get('comments/{id}', $class . '@show');
         $api->delete('comments/{id}', $class . '@destroy');
     }

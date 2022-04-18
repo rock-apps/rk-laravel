@@ -39,11 +39,12 @@ trait HasFormPageTrait
         return $this->rules;
     }
 
-    public function setForm($action_url, array $autofill = [], string $redux_model = ''): self
+    public function setForm($action_url, array $autofill, string $redux_model): self
     {
         $this->setReduxProps($redux_model);
         $this->formActionUrl = $action_url;
         $this->autofill = $autofill;
+        if(!$redux_model) throw new ResourceException('É necessário definir o ReduxModel');
         return $this;
     }
 

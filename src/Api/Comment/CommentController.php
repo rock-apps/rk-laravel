@@ -26,10 +26,10 @@ class CommentController extends ControllerBase
      */
     public function index()
     {
-        /** @var Collection $Comments */
-        $Comments = Comment::filter(request()->all(), CommentFilter::class)->get();
+        /** @var Collection $comments */
+        $comments = Comment::filter(request()->all(), CommentFilter::class)->get();
 
-        return $this->showAll($Comments, 200, CommentTransformer::class);
+        return $this->showAll($comments, 200, CommentTransformer::class);
     }
 
 
@@ -43,10 +43,10 @@ class CommentController extends ControllerBase
      */
     public function show($id)
     {
-        /** @var Comment $Comment */
-        $Comment = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
+        /** @var Comment $comment */
+        $comment = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
 
-        return $this->showOne($Comment, 200);
+        return $this->showOne($comment, 200);
     }
 
     /**
@@ -55,16 +55,22 @@ class CommentController extends ControllerBase
      * @param int $id
      *
      * @return \Illuminate\Http\JsonResponse
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      * @transformer \Rockapps\RkLaravel\Transformers\CommentTransformer
      */
     public function update(CommentSaveRequest $request, $id)
     {
-        /** @var Comment $Comment */
-        $Comment = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
-        $Comment->fill($request->all());
-        $Comment->save();
+        /** @var Comment $comment */
+        $comment = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
+        $comment->fill($request->except('medias_upload'));
+        $comment->save();
+        $this->addMedias($comment, $request->get('medias_upload'));
 
-        return $this->showOne($Comment, 200);
+        return $this->showOne($comment, 200);
     }
 
     /**
@@ -77,12 +83,12 @@ class CommentController extends ControllerBase
      */
     public function destroy($id)
     {
-        /** @var Comment $Comment */
-        $Comment = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
-        $Comment->delete();
+        /** @var Comment $comment */
+        $comment = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
+        $comment->delete();
 
-        if (method_exists($Comment->commenter, 'notify')) {
-            $Comment->commenter->notify(new CommentDeleted($Comment));
+        if (method_exists($comment->commenter, 'notify')) {
+            $comment->commenter->notify(new CommentDeleted($comment));
         }
 
         return $this->successDelete();
@@ -95,6 +101,11 @@ class CommentController extends ControllerBase
      * @authenticated
      * @param CommentSaveRequest $request
      * @return \Illuminate\Http\JsonResponse
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
+     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      */
     public function store(CommentSaveRequest $request)
     {
@@ -102,6 +113,7 @@ class CommentController extends ControllerBase
         $comment->commenter_id = \Auth::getUser()->id;
         $comment->commenter_type = get_class(\Auth::getUser());
         $comment->save();
+        $this->addMedias($comment, $request->get('medias_upload'));
 
         return $this->showOne($comment, 201, CommentTransformer::class);
     }

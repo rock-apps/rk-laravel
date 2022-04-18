@@ -12,6 +12,7 @@ class UserSingleTransformer extends TransformerBase
         return [
             'id' => (int)$user->id,
             'name' => (string)$user->name,
+            'photo' => (string)$user->photo,
         ];
     }
 }

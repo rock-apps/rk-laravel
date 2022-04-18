@@ -8,6 +8,8 @@ use Rockapps\RkLaravel\Traits\Like\Likeable;
 use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\Traits\Commentable;
+use Spatie\MediaLibrary\HasMedia\HasMedia;
+use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 
 /**
  * Rockapps\RkLaravel\Models\Comment
@@ -56,19 +58,54 @@ use Rockapps\RkLaravel\Traits\Commentable;
  * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
  */
-class Comment extends ModelBase implements CommentableInterface, \OwenIt\Auditing\Contracts\Auditable
+class Comment extends ModelBase implements CommentableInterface, \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Likeable, Commentable, Auditable;
-    // Disable Laravel's mass assignment protection
-    protected $guarded = [];
+    use SoftDeletes, Likeable, Commentable, Auditable, HasMediaTrait;
+
+    public string $human_name = 'Comentário';
 
     protected $casts = [
-        'is_approved' => 'bool'
+        ###### REPLACE-CASTS-START ######
+        'id' => 'int',
+        'is_approved' => 'bool',
+        'commenter_id' => 'int',
+        'commentable_id' => 'int',
+        ###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+        'comment',
+        'is_approved',
+        'commenter_type',
+        'commenter_id',
+        'commentable_type',
+        'commentable_id',
+        ###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+        'comment' => 'required',
+        'is_approved' => 'required|bool',
+        'commenter_type' => 'required',
+        'commenter_id' => 'required|numeric',
+        'commentable_type' => 'required',
+        'commentable_id' => 'required|numeric',
+        ###### REPLACE-RULES-END ######
     ];
 
     protected $attributes = [
-        'is_approved' => true
+        'is_approved' => true,
     ];
+
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar Comentário.',
+        'error.not_found' => 'Comentário não encontrado.',
+    ];
+
 
     public function commenter()
     {

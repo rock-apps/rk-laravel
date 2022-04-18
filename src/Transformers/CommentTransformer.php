@@ -15,6 +15,7 @@ class CommentTransformer extends TransformerBase
      */
     public function transform(Comment $comment)
     {
+
         $fractal = fractal($comment->commenter, new UserSingleTransformer);
         return [
             'id' => (int)$comment->id,
@@ -24,6 +25,7 @@ class CommentTransformer extends TransformerBase
             'commenter_id' => (int)$comment->commenter_id,
             'comment' => (string)$comment->getAttribute('comment'),
             'user_id' => $comment->commenter ? $comment->commenter->id : null,
+            'medias' => $this->transformMedias($comment),
             'user' => $fractal->toArray()['data'],
             'created_at' => (string)$comment->created_at,
         ];

@@ -18,7 +18,7 @@ class TabPage extends PageBase implements PageInterface
     public string $tabCardSubtitle = '';
     public string $reduxModel = '';
 
-    public function __construct($redux_model = null)
+    public function __construct(string $redux_model)
     {
         $this->main_component = PageBase::MAIN_COMP_TAB;
         $this->setReduxProps($redux_model);
