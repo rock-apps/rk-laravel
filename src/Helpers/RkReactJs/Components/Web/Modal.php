@@ -2,11 +2,10 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
-use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasChildrenComponentsTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasRequestTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
 class Modal extends WebComponentBase implements ComponentInterface
 {
@@ -33,5 +32,18 @@ class Modal extends WebComponentBase implements ComponentInterface
             ->setRequest($request)
             ->setType('modal_page')
             ->setPropsToComponent(array_merge(self::DEFAULT_PROPS, $props));
+    }
+
+    public function setMorph(array $morph)
+    {
+//        dd($morph);
+        foreach ($morph as $item) {
+            if (!isset($item['field']) || !isset($item['value'])) {
+                throw new ResourceException('O array de morph precisa conter os campos field e value');
+            }
+        }
+
+        $this->setKeyValue(self::morph, $morph);
+        return $this;
     }
 }

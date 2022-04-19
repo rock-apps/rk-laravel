@@ -14,6 +14,7 @@ class ComponentBase
     const rkReactJsHideIf = 'rkReactJsHideIf';
     const allowClear = 'allowClear';
     const cols = 'cols';
+    const morph = 'morph';
     const childComponents = 'childComponents';
     const decimals = 'decimals';
     const disabled = 'disabled';
@@ -107,6 +108,7 @@ class ComponentBase
             ],
             'props' => $this->props->get(self::propsToComponent),
             'col' => $props->get(self::cols),
+            'morph' => $props->get(self::morph),
             'columns' => isset($this->columns) ? $this->columns->toArray() : null,
             'childComponents' => $props->get(self::childComponents) ? $props->get(self::childComponents)->map(function (ComponentInterface $c) use ($formData) {
                 return $c->exportToReact($formData);
