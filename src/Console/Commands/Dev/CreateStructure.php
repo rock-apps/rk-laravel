@@ -505,7 +505,7 @@ class ' . $this->singular_case . 'SaveRequest extends RequestBase
             ->setPageHeader(PageHeader::create("Formulário de ' . $this->plural_pt . '"))
             ->setForm("/' . $this->url . '", ' . $this->singular_case . '::factory([], 1, [], false)->toArray(), "' . $this->plural . '")
             ->addComponents([
-                Input::createString("name", "Razão Social")->setColsMedium(),
+                Input::createString("name", "Nome")->setColsMedium(),
             ]);
     }
 }
