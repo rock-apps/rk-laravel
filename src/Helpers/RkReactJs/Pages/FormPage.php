@@ -9,6 +9,7 @@ class FormPage extends PageBase implements PageInterface
     use HasPageHeaderTrait;
     use HasFormPageTrait;
     use HasPagePropsTrait;
+    use HasModalsPageTrait;
 
     const ON_SUBMIT_GO_BACK = 'GO_BACK'; // Ao salvar, volta para a página principal
     const ON_SUBMIT_REFRESH_WITH_KEY = 'ON_SUBMIT_REFRESH_WITH_KEY'; // Ao salvar, incluir o id na url

@@ -30,13 +30,27 @@ class Button extends WebComponentBase implements ComponentInterface
                 'block' => $block
             ]);
     }
+
     public static function createButtonAction($label, $link, $type = 'primary', $icon = null, $block = true): self
     {
+//        Button::createButtonAction('ACTION', 'GET', '/users', ['a' => true], 'redux_model', 'id')
         return (new self())->setType('button_action')
             ->setPropsToComponent([
                 'label' => $label,
                 'type' => $type,
                 'link' => $link,
+                'icon' => $icon,
+                'block' => $block
+            ]);
+    }
+    public static function createButtonOpenModal(string $modal_field,$label, $type = 'primary', $icon = null, $block = true): self
+    {
+//        Button::createButtonAction('ACTION', 'GET', '/users', ['a' => true], 'redux_model', 'id')
+        return (new self())->setType('button_open_modal')
+            ->setPropsToComponent([
+                'label' => $label,
+                'type' => $type,
+                'modal_field' => $modal_field,
                 'icon' => $icon,
                 'block' => $block
             ]);

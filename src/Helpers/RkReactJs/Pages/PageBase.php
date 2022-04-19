@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Modal;
 
 class PageBase
 {
@@ -30,6 +31,7 @@ class PageBase
             'page' => isset($this->pageProps) ? $this->pageProps->toArray() : [],
             'broadcast' => isset($this->broadcastProps) ? $this->broadcastProps->toArray() : [],
             'components' => method_exists($this, 'adjustValidationToReact') ? $this->adjustValidationToReact() : null,
+            'modals' => isset($this->modals) ? $this->modals->map(function(Modal $modal){ return $modal->exportToReact();}) : [],
             'table' => isset($this->table) ? $this->table->exportToReact() : [],
             'tabs' => method_exists($this, 'getTabsValues') ? $this->getTabsValues() : null,
             'morph' => $this->morphValues ?? null,

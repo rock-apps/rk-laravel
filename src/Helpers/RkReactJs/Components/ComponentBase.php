@@ -41,6 +41,7 @@ class ComponentBase
     const rkReactJsModelKey = 'rkReactJsModelKey';
     const rkReactJsColumnsList = 'rkReactJsColumnsList';
     const rkReactJsTableActionButtons = 'rkReactJsTableActionButtons';
+    const rkReactJsRequest = 'rkReactJsRequest';
     const rows = 'rows';
     const showCount = 'showCount';
     const suffix = 'suffix';
@@ -102,6 +103,7 @@ class ComponentBase
                 'modelKey' => $props->get(self::rkReactJsModelKey),
                 'columnsList' => $props->get(self::rkReactJsColumnsList),
                 'tableActionButtons' =>$props->get(self::rkReactJsTableActionButtons),
+                'request' =>$props->get(self::rkReactJsRequest),
             ],
             'props' => $this->props->get(self::propsToComponent),
             'col' => $props->get(self::cols),

@@ -19,6 +19,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
     const TYPES = [
         'button_action',
         'button_link',
+        'button_open_modal',
         'card',
         'calendar',
         'calendar_week',
@@ -26,6 +27,8 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'divider',
         'descriptions',
         'descriptions_item',
+        'modal',
+        'modal_page',
         'page_header',
         'statistics',
         'tabs',
