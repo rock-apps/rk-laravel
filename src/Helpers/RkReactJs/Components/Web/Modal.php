@@ -34,6 +34,13 @@ class Modal extends WebComponentBase implements ComponentInterface
             ->setPropsToComponent(array_merge(self::DEFAULT_PROPS, $props));
     }
 
+    /**
+     * @param array $morph
+     * @return $this
+     *
+     * ->setMorph([['field' => 'purchase_id', 'value' => 'id']]),
+     *
+     */
     public function setMorph(array $morph)
     {
 //        dd($morph);
