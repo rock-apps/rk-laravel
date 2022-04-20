@@ -20,6 +20,16 @@ class Number extends FormInputBase implements ComponentInterface
             ->setLabel($label);
     }
 
+    public static function createPercentual($field, $decimals = 2, $label = null): self
+    {
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        return (new self($field))->setType('perc')
+            ->setKeyValue(self::prefix, '')
+            ->setKeyValue(self::suffix, '')
+            ->setKeyValue(self::decimals, $decimals)
+            ->setLabel($label);
+    }
+
     public static function createCurrency($field, $label = null, $decimals = 2, $prefix = 'R$ '): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */

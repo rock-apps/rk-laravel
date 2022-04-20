@@ -16,12 +16,12 @@ class Typography extends WebComponentBase implements ComponentInterface
 {
     use ComponentHasFormatTypeTrait;
 
-    public static function createText($content, $field = null): self
+    public static function createText($content, $field = null,array $props = []): self
     {
         return (new self($field))->setType('typography_text')
-            ->setPropsToComponent([
+            ->setPropsToComponent(array_merge($props,[
                 'content' => $content,
-            ])
+            ]))
             ->setKeyValue(self::cols, [])
             ->setKeyValue('order', 1);
     }

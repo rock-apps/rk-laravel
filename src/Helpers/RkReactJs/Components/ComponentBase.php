@@ -11,6 +11,7 @@ class ComponentBase
 {
     const propsToComponent = 'propsToComponent';
     const rkReactJsShowIf = 'rkReactJsShowIf';
+    const rkReactJsDisableIf = 'rkReactJsDisableIf';
     const rkReactJsHideIf = 'rkReactJsHideIf';
     const allowClear = 'allowClear';
     const cols = 'cols';
@@ -97,6 +98,7 @@ class ComponentBase
                 'configOptions' => $props->get(self::rkReactJsConfigOptions),
                 'showIf' => $props->get(self::rkReactJsShowIf),
                 'hiddenIf' => $props->get(self::rkReactJsHideIf),
+                'disableIf' => $props->get(self::rkReactJsDisableIf),
                 'hidden' => $props->get(self::rkReactJsHidden),
                 'storeOnField' => $props->get(self::rkStoreOnField),
                 'maxCount' => $props->get(self::rkMaxCount),

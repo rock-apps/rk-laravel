@@ -19,6 +19,11 @@ class Table extends WebComponentBase implements ComponentInterface
         $this->setPropsToComponent($props);
     }
 
+    public static function create(array $props = self::DEFAULT_PROPS, $field = '')
+    {
+        return (new self($props, $field));
+    }
+
     public function addColumnString($label, $field, $width = null, $tooltip = null): self
     {
         $this->columns->add([
@@ -30,6 +35,7 @@ class Table extends WebComponentBase implements ComponentInterface
         ]);
         return $this;
     }
+
     public function addColumnHtml($label, $field, $width = null, $tooltip = null): self
     {
         $this->columns->add([
@@ -221,6 +227,7 @@ class Table extends WebComponentBase implements ComponentInterface
             'suffix' => $suffix,
             'width' => $width,
             'tooltip' => $tooltip,
+            'align' => 'right',
         ]);
         return $this;
     }
@@ -240,6 +247,24 @@ class Table extends WebComponentBase implements ComponentInterface
         return $this;
     }
 
+    public function addColumnButtons($label, $field, $buttons = [], $width = null, $tooltip = null): self
+    {
+//        foreach ($buttons as $button) {
+//            if(!(instan))
+//        }
+        $this->columns->add([
+            'label' => $label,
+            'field' => $field,
+            'buttons' => collect($buttons)->map(function (Button $button) {
+                return $button->exportToReact();
+            }),
+            'type' => 'buttons',
+            'width' => $width,
+            'tooltip' => $tooltip,
+        ]);
+        return $this;
+    }
+
     public function addColumnCurrency($label, $field, $decimals = 2, $prefix = 'R$ ', $suffix = '', $width = null, $tooltip = null): self
     {
         $this->columns->add([
@@ -251,6 +276,7 @@ class Table extends WebComponentBase implements ComponentInterface
             'suffix' => $suffix,
             'width' => $width,
             'tooltip' => $tooltip,
+            'align' => 'right',
         ]);
         return $this;
     }

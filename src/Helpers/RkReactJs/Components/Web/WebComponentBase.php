@@ -25,8 +25,8 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'calendar_week',
         'col',
         'divider',
-        'descriptions',
-        'descriptions_item',
+        'description',
+        'description_item',
         'list_item',
         'modal',
         'modal_page',
@@ -41,6 +41,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'kpi_metrics_trend',
         'kpi_metrics_value',
         'row',
+        'statistic',
     ];
 
     public Collection $props;

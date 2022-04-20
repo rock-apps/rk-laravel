@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentColsTrait;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentDisableTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentShowHideTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
@@ -16,6 +17,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
 {
     use ComponentColsTrait;
     use ComponentShowHideTrait;
+    use ComponentDisableTrait;
 
     const TYPES = [
         'cpf',
@@ -38,6 +40,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
         'kanban',
         'html',
         'phone',
+        'readonly',
         'radio',
         'select',
         'select_action',
@@ -99,6 +102,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
     {
         return $this->setKeyValue(self::extra, $value);
     }
+
     public function setStoreOnField($field): self
     {
         return $this->setKeyValue(self::rkStoreOnField, $field);

@@ -31,6 +31,17 @@ class Button extends WebComponentBase implements ComponentInterface
         ]);
     }
 
+    public function setStyleIconLink($icon, $style = [], $block = false)
+    {
+        return $this->setPropsToComponent([
+            'label' => '',
+            'type' => 'link',
+            'icon' => $icon,
+            'block' => $block,
+            'style' => array_merge(['margin' => 0], $style),
+        ]);
+    }
+
     public static function createButtonAction($action, $method, $url, $params, $redux_model, $prop, $label): self
     {
         return (new self())->setType('button_action')

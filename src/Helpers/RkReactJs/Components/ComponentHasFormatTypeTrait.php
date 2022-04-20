@@ -5,7 +5,7 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components;
 
 trait ComponentHasFormatTypeTrait
 {
-    
+
     public function setFormatTypeNumber($decimals = 2, $prefix = null, $suffix = null, $tooltip = null): self
     {
         return $this->setKeyValue(self::rkReactJsFormatType, [
@@ -23,7 +23,7 @@ trait ComponentHasFormatTypeTrait
             'type' => 'string',
             'tooltip' => $tooltip,
         ]);
-        
+
     }
 
     public function setFormatTypeTag($tooltip = null): self
@@ -177,4 +177,12 @@ trait ComponentHasFormatTypeTrait
             'tooltip' => $tooltip,
         ]);
     }
+
+    public function setFormatPrefix($prefix): self
+    {
+        return $this->setKeyValue(self::rkReactJsFormatType, array_merge($this->props[self::rkReactJsFormatType],[
+            'prefix' => $prefix,
+        ]));
+    }
+
 }

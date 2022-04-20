@@ -26,7 +26,7 @@ class Description extends WebComponentBase implements ComponentInterface
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))
-            ->setType('descriptions')
+            ->setType('description')
             ->setChildComponents($children)
             ->setColsFullWidth()
             ->setPropsToComponent($props)

@@ -1,0 +1,33 @@
+<?php
+
+namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
+
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFormatTypeTrait;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
+
+class Tag extends WebComponentBase implements ComponentInterface
+{
+    use ComponentHasFormatTypeTrait;
+
+    const VALUE_STYLE = [];
+
+    public static function create($field, $value, $title, $props = [], array $value_style = self::VALUE_STYLE): self
+    {
+        return (new self($field))
+            ->setType('tag')
+            ->setPropsToComponent(array_merge([
+//                'decimalSeparator' => '',
+//                'formatter' => '',
+//                'groupSeparator' => '',
+//                'loading' => '',
+//                'precision' => '',
+                'prefix' => '',
+                'suffix' => '',
+                'title' => $title,
+                'value' => $value,
+                'valueStyle' => $value_style ?: self::VALUE_STYLE,
+            ], $props));
+
+    }
+
+}
