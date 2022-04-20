@@ -11,11 +11,17 @@ class Readonly extends FormInputBase implements ComponentInterface
     use InputPlaceholderTrait;
     use ComponentHasFormatTypeTrait;
 
-    public static function create($field, $label): self
+    const STYLE_DANGER = ['style' => ['color' => 'red']];
+    const STYLE_SUCCESS = ['style' => ['color' => 'green']];
+    const STYLE_MUTED = ['style' => ['color' => 'grey']];
+    const STYLE_WARNING = ['style' => ['color' => 'yellow']];
+
+    public static function create($field, $label, array $props = []): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('readonly')
-            ->setLabel($label);
+            ->setLabel($label)
+            ->setPropsToComponent($props);
     }
 
 }
