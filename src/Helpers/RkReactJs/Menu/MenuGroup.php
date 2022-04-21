@@ -31,7 +31,7 @@ class MenuGroup implements MenuElement
 
     public static function create(string $title, string $icon = '', array $elements = [], $id = ''): self
     {
-        return new self($title, $icon, $elements, $id);
+        return new self($title, $icon, array_filter($elements), $id);
     }
 
     public function toArray(): array
