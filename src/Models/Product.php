@@ -125,9 +125,9 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     ];
     const TYPE_NAME = [
         self::TYPE_SERVICE_PRESENTIAL => 'Serviço Presencial',
-        self::TYPE_SERVICE_REMOTE=>'Serviço Remoto',
-        self::TYPE_PRODUCT_VIRTUAL=>'Produto Virtual',
-        self::TYPE_PRODUCT_PHYSICAL=>'Produto Físico',
+        self::TYPE_SERVICE_REMOTE => 'Serviço Remoto',
+        self::TYPE_PRODUCT_VIRTUAL => 'Produto Virtual',
+        self::TYPE_PRODUCT_PHYSICAL => 'Produto Físico',
     ];
 
     const INSTANCE_MAIN = 'MAIN';

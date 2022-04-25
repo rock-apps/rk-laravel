@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\ModelFilters\BannerFilter;
 use Rockapps\RkLaravel\Transformers\BannerTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\Models\Media;
 
 
 /**
@@ -57,7 +58,8 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  */
 class Banner extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Auditable, Filterable, HasMediaTrait;
+    use SoftDeletes, Auditable, Filterable;
+    use HasMediaTrait;
 
     public $transformer = BannerTransformer::class;
 
@@ -99,6 +101,23 @@ class Banner extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, 
         return $this->morphTo('object');
     }
 
+    /**
+     * @param Media|null $media
+     * @throws \Spatie\Image\Exceptions\InvalidManipulation
+     */
+    public function registerMediaConversions(Media $media = null)
+    {
+        $this->addMediaConversion('thumb')
+            ->keepOriginalImageFormat()
+            ->width(640)
+//            ->height(232)
+            ->sharpen(10);
+
+        $this->addMediaConversion('cover')
+            ->keepOriginalImageFormat()
+            ->width(1280)
+            ->sharpen(10);
+    }
 
     public function modelFilter()
     {
