@@ -16,6 +16,17 @@ class File extends FormInputBase implements ComponentInterface
             ->setPropsToFormItem('maxCount', 1);
     }
 
+    public static function createFileSingleUrl($field, $label = null): self
+    {
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        /** @noinspection PhpPossiblePolymorphicInvocationInspection */
+        return (new self($field))->setType('file')
+            ->setPropsToInput('listType','picture-card')
+            ->setLabel($label)
+            ->setMaxCount(1)
+            ;
+    }
+
     public static function createFileMultiple($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
@@ -25,7 +36,8 @@ class File extends FormInputBase implements ComponentInterface
 
     public function setMaxCount(int $value): self
     {
-        return $this->setKeyValue(self::rkMaxCount, $value);
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        return $this->setPropsToInput('maxCount',$value);
     }
 
     public static function createFileConfigOption($field, $label = null, array $collections = []): self

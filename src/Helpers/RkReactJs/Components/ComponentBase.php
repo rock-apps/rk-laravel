@@ -21,7 +21,6 @@ class ComponentBase
     const disabled = 'disabled';
     const extra = 'extra';
     const rkStoreOnField = 'rkStoreOnField';
-    const rkMaxCount = 'rkMaxCount';
     const labels = 'labels';
     const options = 'options';
     const order = 'order';
@@ -101,7 +100,6 @@ class ComponentBase
                 'disableIf' => $props->get(self::rkReactJsDisableIf),
                 'hidden' => $props->get(self::rkReactJsHidden),
                 'storeOnField' => $props->get(self::rkStoreOnField),
-                'maxCount' => $props->get(self::rkMaxCount),
                 'urlAction' => $props->get(self::rkReactJsUrlAction),
                 'modelKey' => $props->get(self::rkReactJsModelKey),
                 'columnsList' => $props->get(self::rkReactJsColumnsList),
