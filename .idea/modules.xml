@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/rk-laravel.iml" filepath="$PROJECT_DIR$/.idea/rk-laravel.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/RK Laravel.iml" filepath="$PROJECT_DIR$/.idea/RK Laravel.iml" />
     </modules>
   </component>
 </project>

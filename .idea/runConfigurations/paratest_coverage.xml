@@ -1,10 +1,10 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="paratest coverage" type="BatchConfigurationType" factoryName="Batch">
-    <module name="rk-laravel" />
+    <module name="RK Laravel" />
     <option name="INTERPRETER_OPTIONS" value="" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
     <option name="PARENT_ENVS" value="true" />
-    <option name="SCRIPT_NAME" value="$PROJECT_DIR$/vendor/bin/paratest.bat" />
+    <option name="SCRIPT_NAME" value="./vendor/bin/paratest.bat" />
     <option name="PARAMETERS" value="-p8 -c phpunit.local.xml --coverage-html=build/coverage C:\webserver\rk-laravel\tests\Unit" />
     <method v="2" />
   </configuration>
