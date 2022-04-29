@@ -70,7 +70,8 @@ class FormInputBase extends ComponentBase implements ComponentInterface
 
     public function setPropsToInput($prop, $value): self
     {
-        return $this->setKeyValue(self::propsToInput, [$prop => $value]);
+        $value = array_merge($this->props->get(self::propsToInput, []), [$prop =>$value]);
+        return $this->setKeyValue(self::propsToInput, $value);
     }
 
     public function setDisabled($value): self
