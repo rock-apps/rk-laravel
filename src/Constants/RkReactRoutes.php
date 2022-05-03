@@ -1,10 +1,4 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: erick
- * Date: 20/04/2019
- * Time: 09:38
- */
 
 namespace Rockapps\RkLaravel\Constants;
 

@@ -2,9 +2,12 @@
 
 namespace Rockapps\RkLaravel\Api\Parameter;
 
-use App\Constants\Icons;
 use Rockapps\RkLaravel\Api\RequestBase;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\FormInputBase;
+use Rockapps\RkLaravel\Constants\RkReactRedux;
+use Rockapps\RkLaravel\Constants\RkReactRoutes;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\IndexPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
@@ -22,26 +25,26 @@ class ParameterIndexRequest extends RequestBase
     public function getPage(): PageInterface
     {
         return (new IndexPage($this->rules()))
-            ->setPageHeader('Lista de Parâmetros')
+            ->setPageHeader(PageHeader::create('Lista de Parâmetros'))
             ->setFormCard(true)
-            ->setForm('/parameters', [], 'parameters_index')
-//            ->addButton(WebComponentBase::createButton('Novo Parâmetro', RkReactRoutes::PARAMETER . '/store', 'primary', Icons::PARAMETER))
-//            ->addComponent(FormInputBase::createInputId('id'))
-            ->addComponent(FormInputBase::createInputString('name', 'Nome'))
-//            ->addComponent(FormInputBase::createInputSelectBool('active', 'Ativo'))
-            ->addTable((new \Rockapps\RkLaravel\Helpers\RkReactJs\Components\Table())
-//                ->addColumnLink('Nome', 'name', RkReactRoutes::PARAMETER, 'id')
-                ->addColumnString('Cód', 'id')
-                ->addColumnString('Tipo', 'type')
+            ->setForm('/parameters', [], RkReactRedux::PARAMETER)
+            ->addComponents([
+                Number::createInputId('id'),
+                Input::createString('name', 'Nome'),
+            ])
+            ->addTable((new \Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table())
+                ->addColumnLink('Cód.', 'id', RkReactRoutes::PARAMETER, 'id')
                 ->addColumnString('Nome', 'name')
-                ->addColumnBool('Somente Leitura', 'readonly')
+                ->addColumnBool('Leitura', 'readonly')
+                ->addColumnString('Key', 'key')
                 ->addColumnString('Grupo', 'group')
-                ->addColumnString('Valor STR', 'value')
-                ->addColumnNumber('Valor FLOAT', 'value_float',4)
-                ->addColumnBool('Valor BOOL', 'value_bool')
-                ->addColumnCurrency('Valor $$', 'value_currency')
-                ->addColumnNumber('Valor INT', 'value_int')
+                ->addColumnString('Tipo', 'type')
                 ->addColumnString('Descrição', 'description')
+                ->addColumnString('Valor', 'value')
+                ->addColumnNumber('V. Float', 'value_float',6)
+                ->addColumnBool('V. Bool', 'value_bool')
+                ->addColumnNumber('V. Int', 'value_int',0)
+                ->addColumnCurrency('V. Currency', 'value_currency')
             );
     }
 
