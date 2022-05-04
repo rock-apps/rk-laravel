@@ -101,6 +101,7 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'tenant_id' => 'int',
         'user_id' => 'int',
         ###### REPLACE-CASTS-END ######
+        'meta' => 'array',
     ];
 
     protected $dates = [];

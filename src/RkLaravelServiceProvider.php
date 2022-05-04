@@ -184,6 +184,7 @@ class RkLaravelServiceProvider extends ServiceProvider
         $this->app->singleton('meta-bag', function () {
             return new MetaBag();
         });
+
         $this->app->singleton('log-request', function () {
             return new LogRequest();
         });
