@@ -1,0 +1,198 @@
+<?php
+
+namespace Rockapps\RkLaravel\Models;
+
+use EloquentFilter\Filterable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
+use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\ModelFilters\ConfigOptionFilter;
+use Rockapps\RkLaravel\Transformers\ConfigOptionTransformer;
+use Spatie\MediaLibrary\HasMedia\HasMedia;
+use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+
+
+/**
+ * App\Models\ConfigOption
+ *
+ * @property int $id
+ * @property string $slug
+ * @property string $type
+ * @property string $name
+ * @property string|null $short_name
+ * @property string|null $object_type
+ * @property string|null $description
+ * @property bool $active
+ * @property bool $system
+ * @property bool $readonly
+ * @property string|null $color
+ * @property string|null $back_color
+ * @property string|null $icon
+ * @property string|null $icon_family
+ * @property int|null $parent_id
+ * @property int|null $image
+ * @property int|null $sequence
+ * @property string|null $meta
+ * @property int|null $company_id
+ * @property int|null $tenant_id
+ * @property int|null $user_id
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $object
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption filter($input = [], $filter = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption newQuery()
+ * @method static \Illuminate\Database\Query\Builder|ConfigOption onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption query()
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereBackColor($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereColor($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereCompanyId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereEndsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereIcon($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereIconFamily($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereImage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereLike($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereMeta($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereObjectType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereParentId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereReadonly($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereSequence($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereShortName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereSlug($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereSystem($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereTenantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereUserId($value)
+ * @method static \Illuminate\Database\Query\Builder|ConfigOption withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|ConfigOption withoutTrashed()
+ * @mixin \Eloquent
+ */
+class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
+{
+    use SoftDeletes, Auditable, Filterable, HasMediaTrait;
+
+    public string $transformer = ConfigOptionTransformer::class;
+
+    protected $table = 'config_options';
+
+    protected $casts = [
+        ###### REPLACE-CASTS-START ######
+        'id' => 'int',
+        'active' => 'bool',
+        'system' => 'bool',
+        'readonly' => 'bool',
+        'parent_id' => 'int',
+        'image' => 'int',
+        'sequence' => 'int',
+        'company_id' => 'int',
+        'tenant_id' => 'int',
+        'user_id' => 'int',
+        ###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+        'slug',
+        'type',
+        'name',
+        'short_name',
+        'object_type',
+        'description',
+        'active',
+        'system',
+        'readonly',
+        'color',
+        'back_color',
+        'icon',
+        'icon_family',
+        'parent_id',
+        'image',
+        'sequence',
+        'meta',
+        'company_id',
+        'tenant_id',
+        'user_id',
+        ###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+        'slug' => 'required',
+        'type' => 'required',
+        'name' => 'required',
+        'short_name' => 'nullable',
+        'object_type' => 'nullable',
+        'description' => 'nullable',
+        'active' => 'required|bool',
+        'system' => 'required|bool',
+        'readonly' => 'required|bool',
+        'color' => 'nullable',
+        'back_color' => 'nullable',
+        'icon' => 'nullable',
+        'icon_family' => 'nullable',
+        'parent_id' => 'nullable|numeric',
+        'image' => 'nullable|numeric',
+        'sequence' => 'nullable|numeric',
+        'meta' => 'nullable',
+        'company_id' => 'nullable|numeric',
+        'tenant_id' => 'nullable|numeric',
+        'user_id' => 'nullable|numeric',
+        ###### REPLACE-RULES-END ######
+    ];
+
+    protected $attributes = [
+        'active' => true,
+        'system' => false,
+        'readonly' => false,
+    ];
+
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar Configuração.',
+        'error.not_found' => 'Configuração não encontrado.',
+    ];
+
+    public function object()
+    {
+        return $this->morphTo('object');
+    }
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(ConfigOptionFilter::class);
+    }
+
+    public function validate(array $rules = array())
+    {
+        if (!$this->slug) {
+            $this->slug = Str::slug($this->name);
+        } else {
+            $this->slug = Str::slug($this->slug);
+        }
+
+        $this->type = Str::slug($this->type);
+
+        return parent::validate($rules);
+    }
+
+    public static function getAllTransformedByType(string $type): array
+    {
+        return self::whereType($type)->get()->map(function (ConfigOption $c) {
+            return $c->transform();
+        })->toArray();
+    }
+}

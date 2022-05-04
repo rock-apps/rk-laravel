@@ -57,6 +57,8 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Comment withoutTrashed()
  * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
+ * @property-read int|null $media_count
  */
 class Comment extends ModelBase implements CommentableInterface, \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {

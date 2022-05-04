@@ -17,6 +17,7 @@ use Rockapps\RkLaravel\Api\Category\CategoryController;
 use Rockapps\RkLaravel\Api\Chat\ChatController;
 use Rockapps\RkLaravel\Api\Comment\CommentController;
 use Rockapps\RkLaravel\Api\Company\CompanyController;
+use Rockapps\RkLaravel\Api\ConfigOption\ConfigOptionController;
 use Rockapps\RkLaravel\Api\Configuration\ConfigurationController;
 use Rockapps\RkLaravel\Api\Contact\ContactController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
@@ -168,6 +169,19 @@ class Api
         $api->post('posts', $class . '@store');
         $api->put('posts/{id}', $class . '@update');
         $api->delete('posts/{id}', $class . '@destroy');
+    }
+
+    public static function configOptions(Router $api, $class = ConfigOptionController::class)
+    {
+        $api->get('config-options', $class . '@index');
+        $api->get('config-options/{id}', $class . '@show');
+    }
+
+    public static function configOptionsAdmin(Router $api, $class = ConfigOptionController::class)
+    {
+        $api->post('config-options', $class . '@store');
+        $api->put('config-options/{id}', $class . '@update');
+        $api->delete('config-options/{id}', $class . '@destroy');
     }
 
     public static function products(Router $api, $class = ProductController::class)

@@ -4,6 +4,10 @@ namespace Rockapps\RkLaravel;
 
 use Illuminate\Database\Eloquent\Factory;
 use Illuminate\Support\ServiceProvider;
+use Rockapps\RkLaravel\Console\Commands\Dev\CreateStructure;
+use Rockapps\RkLaravel\Console\Commands\Dev\ExportModelColumns;
+use Rockapps\RkLaravel\Console\Commands\Dev\UpdateIdeModel;
+use Rockapps\RkLaravel\Console\Commands\SendScheduledPushNotification;
 use Rockapps\RkLaravel\Helpers\Meta\MetaBag;
 use Rockapps\RkLaravel\Models\LogRequest;
 
@@ -141,6 +145,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_log_requests_table',
             'create_job_run_table',
             'add_platform_to_user_device',
+            'create_config_options_table',
         ];
 
         $publish = [];
@@ -176,5 +181,12 @@ class RkLaravelServiceProvider extends ServiceProvider
         $this->app->singleton('log-request', function () {
             return new LogRequest();
         });
+
+        $this->commands([
+            CreateStructure::class,
+            ExportModelColumns::class,
+            UpdateIdeModel::class,
+            SendScheduledPushNotification::class
+        ]);
     }
 }

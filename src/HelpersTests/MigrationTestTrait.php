@@ -83,6 +83,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/create_log_requests_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_job_run_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_platform_to_user_device.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_config_options_table.php.stub';
 
         // run the up() method of that migration class
         (new \CreateParametersTable)->up();
@@ -156,6 +157,8 @@ trait MigrationTestTrait
         (new \CreateLogRequestsTable())->up();
         (new \CreateJobRunTable())->up();
         (new \AddPlatformToUserDevice())->up();
+        (new \CreateConfigOptionsTable())->up();
+
 
     }
 }

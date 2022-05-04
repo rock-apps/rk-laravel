@@ -7,6 +7,8 @@ use App;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use Rockapps\RkLaravel\Console\Commands\Dev\CreateStructure;
+use Rockapps\RkLaravel\Console\Commands\Dev\ExportModelColumns;
+use Rockapps\RkLaravel\Console\Commands\Dev\UpdateIdeModel;
 
 class Kernel extends ConsoleKernel
 {
@@ -24,7 +26,6 @@ class Kernel extends ConsoleKernel
          */
 //        SendScheduledPushNotification::class,
 //        UpdateOngoingSubscription::class,
-        CreateStructure::class,
     ];
 
     /**

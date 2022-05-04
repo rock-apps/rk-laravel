@@ -45,6 +45,7 @@ $api->version('v1', function (Router $api) {
             Api::companies($api);
             Api::comments($api);
             Api::configuration($api);
+            Api::configOptions($api);
             Api::creditCards($api);
             Api::ordersVirtualUnits($api);
             Api::payments($api);
@@ -75,6 +76,7 @@ $api->version('v1', function (Router $api) {
             Api::categoriesAdmin($api);
             Api::commentsAdmin($api);
             Api::companiesAdmin($api);
+            Api::configOptionsAdmin($api);
             Api::mediasAdmin($api);
             Api::ordersVirtualUnitsAdmin($api);
             Api::parametersAdmin($api);
@@ -93,8 +95,8 @@ $api->version('v1', function (Router $api) {
     });
     $api->get('faker', function () {
 
-        $a = \Rockapps\RkLaravel\Services\FakerService::getImageBase64(\Rockapps\RkLaravel\Services\FakerService::TYPE_ANIMALS);
-        $a = \Rockapps\RkLaravel\Services\FakerService::getImageBase64(\Rockapps\RkLaravel\Services\FakerService::TYPE_FASHION_CLOTHES);
+        $a = \Rockapps\RkLaravel\Services\FakerService::getImageBase64(\Rockapps\RkLaravel\Services\FakerService::IMAGE_TYPE_ANIMALS);
+        $a = \Rockapps\RkLaravel\Services\FakerService::getImageBase64(\Rockapps\RkLaravel\Services\FakerService::IMAGE_TYPE_FASHION_CLOTHES);
 //        dump($a);
 dd();
 //        dd('faker');
