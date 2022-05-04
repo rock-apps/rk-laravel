@@ -1,0 +1,64 @@
+<?php
+
+namespace Rockapps\RkLaravel\HelpersForms;
+
+
+use Illuminate\Database\Eloquent\Builder;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Select;
+use RockApps\RkLaravel\Models\ConfigOption;
+
+class Selects
+{
+    public static function configOption($config_type, $field, $label, $custom_name = 'name', $fixParams = [])
+    {
+        return Select::createSelect($field, ConfigOption::where('type', $config_type)
+            ->when($fixParams, function (Builder $b) use ($fixParams) {
+                foreach ($fixParams as $field => $value) {
+                    $b->where($field, $value);
+                }
+                return $b;
+            })
+            ->get()->map(function (ConfigOption $o) use ($custom_name) {
+                return Select::buildOption($o->id, $o->getAttribute($custom_name) . ($o->active ? '' : ' (inativo)'));
+            }), $label);
+    }
+
+    public static function configOptionAction($config_type, $field, $label, $custom_name = 'name', $fixParams = [])
+    {
+        return Select::createSelectAction($field, '/config-options', $custom_name, array_merge($fixParams, ['type' => $config_type]), $label);
+    }
+
+    public static function users($field, $label, $custom_name = 'name', $fixParams = [])
+    {
+        return Select::createSelectAction($field, '/users', $custom_name, $fixParams, $label);
+    }
+
+    public static function usersByRole($field, $label, string $role, $custom_name = 'name', $fixParams = [])
+    {
+        return Select::createSelectAction($field, '/users', $custom_name, array_merge([
+            'roles' => $role
+        ], $fixParams), $label);
+    }
+
+    public static function companies($field, $label = 'Empresa', $custom_name = 'name', $fixParams = [])
+    {
+        return Select::createSelectAction($field, '/companies', $custom_name, $fixParams, $label);
+    }
+
+    public static function products($field, $label = 'Produto', $custom_name = 'name', $fixParams = [])
+    {
+        return Select::createSelectAction($field, '/products', $custom_name, $fixParams, $label);
+    }
+
+    public static function plans($field, $label = 'Plano', $custom_name = 'name', $fixParams = [])
+    {
+        return Select::createSelectAction($field, '/plans', $custom_name, $fixParams, $label);
+    }
+
+    public static function usersByRoleMultiples($field, $label, string $role, $custom_name = 'name', $fixParams = [])
+    {
+        return Select::createSelectActionMultiple($field, '/users', $custom_name, array_merge([
+            'roles' => $role
+        ], $fixParams), $label);
+    }
+}
