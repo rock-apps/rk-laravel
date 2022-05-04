@@ -4,10 +4,16 @@ namespace Rockapps\RkLaravel;
 
 use Illuminate\Database\Eloquent\Factory;
 use Illuminate\Support\ServiceProvider;
+use Rockapps\RkLaravel\Console\Commands\CloseFailedPushNotification;
 use Rockapps\RkLaravel\Console\Commands\Dev\CreateStructure;
 use Rockapps\RkLaravel\Console\Commands\Dev\ExportModelColumns;
 use Rockapps\RkLaravel\Console\Commands\Dev\UpdateIdeModel;
+use Rockapps\RkLaravel\Console\Commands\GetUserToken;
+use Rockapps\RkLaravel\Console\Commands\ResetPassword;
 use Rockapps\RkLaravel\Console\Commands\SendScheduledPushNotification;
+use Rockapps\RkLaravel\Console\Commands\UpdateOngoingSubscription;
+use Rockapps\RkLaravel\Console\Commands\UpdateProcessingPayments;
+use Rockapps\RkLaravel\Console\Commands\UserAnonimize;
 use Rockapps\RkLaravel\Helpers\Meta\MetaBag;
 use Rockapps\RkLaravel\Models\LogRequest;
 
@@ -183,10 +189,21 @@ class RkLaravelServiceProvider extends ServiceProvider
         });
 
         $this->commands([
+            # Dev
             CreateStructure::class,
             ExportModelColumns::class,
             UpdateIdeModel::class,
-            SendScheduledPushNotification::class
+            # Users
+            UserAnonimize::class,
+            ResetPassword::class,
+            GetUserToken::class,
+            # Subscriptions
+            UpdateOngoingSubscription::class,
+            # Payments
+            UpdateProcessingPayments::class,
+            # Push Notifications
+            SendScheduledPushNotification::class,
+            CloseFailedPushNotification::class,
         ]);
     }
 }
