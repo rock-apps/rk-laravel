@@ -11,6 +11,7 @@ class PageBase
 
     public const MAIN_COMP_INDEX = 'IndexRequest';
     public const MAIN_COMP_FORM = 'StoreRequest';
+    public const MAIN_COMP_FORM_SINGLE = 'StoreSingleRequest';
     public const MAIN_COMP_TAB = 'TabRequest';
     public const MAIN_COMP_LIST_FORM = 'ListFormRequest';
     public const MAIN_COMP_CUSTOM = 'CustomRequest';
