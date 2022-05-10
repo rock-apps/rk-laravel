@@ -25,7 +25,7 @@ class Number extends FormInputBase implements ComponentInterface
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('perc')
             ->setKeyValue(self::prefix, '')
-            ->setKeyValue(self::suffix, '')
+            ->setKeyValue(self::suffix, '%')
             ->setKeyValue(self::decimals, $decimals)
             ->setLabel($label);
     }

@@ -5,11 +5,11 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 
-class Table extends WebComponentBase implements ComponentInterface
+class Table extends WebComponentBase
 {
     public Collection $columns;
     public array $tableProps = [];
-    const DEFAULT_PROPS = ['style' => ['border' => '1px solid #e8e8e8', 'borderRadius' => '6px']];
+    public const DEFAULT_PROPS = ['style' => ['border' => '1px solid #e8e8e8', 'borderRadius' => '6px']];
 
     public function __construct(array $props = self::DEFAULT_PROPS, $field = '')
     {
@@ -19,7 +19,7 @@ class Table extends WebComponentBase implements ComponentInterface
         $this->setPropsToComponent($props);
     }
 
-    public static function create(array $props = self::DEFAULT_PROPS, $field = '')
+    public static function create(array $props = self::DEFAULT_PROPS, $field = ''): Table
     {
         return (new self($props, $field));
     }
@@ -216,13 +216,13 @@ class Table extends WebComponentBase implements ComponentInterface
         return $this;
     }
 
-    public function addColumnNumber($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
+    public function addColumnNumber($label, $field, $decimal = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
     {
         $this->columns->add([
             'label' => $label,
             'field' => $field,
             'type' => 'number',
-            'decimals' => $decimals,
+            'decimal' => $decimal,
             'prefix' => $prefix,
             'suffix' => $suffix,
             'width' => $width,
@@ -232,13 +232,13 @@ class Table extends WebComponentBase implements ComponentInterface
         return $this;
     }
 
-    public function addColumnPercent($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
+    public function addColumnPercent($label, $field, $decimal = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
     {
         $this->columns->add([
             'label' => $label,
             'field' => $field,
-            'type' => 'percent',
-            'decimals' => $decimals,
+            'type' => 'perc',
+            'decimal' => $decimal,
             'prefix' => $prefix,
             'suffix' => $suffix,
             'width' => $width,
@@ -265,13 +265,13 @@ class Table extends WebComponentBase implements ComponentInterface
         return $this;
     }
 
-    public function addColumnCurrency($label, $field, $decimals = 2, $prefix = 'R$ ', $suffix = '', $width = null, $tooltip = null): self
+    public function addColumnCurrency($label, $field, $decimal = 2, $prefix = 'R$ ', $suffix = '', $width = null, $tooltip = null): self
     {
         $this->columns->add([
             'label' => $label,
             'field' => $field,
             'type' => 'number',
-            'decimals' => $decimals,
+            'decimal' => $decimal,
             'prefix' => $prefix,
             'suffix' => $suffix,
             'width' => $width,

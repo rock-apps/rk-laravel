@@ -3,13 +3,14 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFormatTypeTrait;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFormula;
 
-class Statistic extends WebComponentBase implements ComponentInterface
+class Statistic extends WebComponentBase
 {
     use ComponentHasFormatTypeTrait;
+    use ComponentHasFormula;
 
-    const VALUE_STYLE = [];
+    public const VALUE_STYLE = [];
 
     public static function create($field, $value, $title, $props = [], array $value_style = self::VALUE_STYLE): self
     {

@@ -11,6 +11,7 @@ class ComponentBase
 {
     const propsToComponent = 'propsToComponent';
     const rkReactJsShowIf = 'rkReactJsShowIf';
+    const rkReactJsFormula = 'rkReactJsFormula';
     const rkReactJsDisableIf = 'rkReactJsDisableIf';
     const rkReactJsHideIf = 'rkReactJsHideIf';
     const allowClear = 'allowClear';
@@ -48,7 +49,7 @@ class ComponentBase
     const suffix = 'suffix';
     const tooltip = 'tooltip';
 
-    const TYPES = [];
+    public const TYPES = [];
 
     public Collection $props;
     public string $field;
@@ -105,6 +106,7 @@ class ComponentBase
                 'columnsList' => $props->get(self::rkReactJsColumnsList),
                 'tableActionButtons' =>$props->get(self::rkReactJsTableActionButtons),
                 'request' =>$props->get(self::rkReactJsRequest),
+                'formula' =>$props->get(self::rkReactJsFormula),
             ],
             'props' => $this->props->get(self::propsToComponent),
             'col' => $props->get(self::cols),

@@ -10,7 +10,7 @@ trait ComponentHasFormatTypeTrait
     {
         return $this->setKeyValue(self::rkReactJsFormatType, [
             'type' => 'number',
-            'decimals' => $decimals,
+            'decimal' => $decimals,
             'prefix' => $prefix,
             'suffix' => $suffix,
             'tooltip' => $tooltip,
