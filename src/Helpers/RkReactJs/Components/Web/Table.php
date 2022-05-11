@@ -36,6 +36,11 @@ class Table extends WebComponentBase
         return $this;
     }
 
+    public function setReduxModel($redux_model): self
+    {
+        return $this->setKeyValue(self::rkReactJsTableReduxModel, $redux_model);
+    }
+
     public function addColumnHtml($label, $field, $width = null, $tooltip = null): self
     {
         $this->columns->add([

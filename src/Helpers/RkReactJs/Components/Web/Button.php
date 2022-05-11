@@ -2,9 +2,9 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 
-class Button extends WebComponentBase implements ComponentInterface
+class Button extends WebComponentBase
 {
     public function __construct($field = null)
     {
@@ -42,16 +42,16 @@ class Button extends WebComponentBase implements ComponentInterface
         ]);
     }
 
-    public static function createButtonAction($action, $method, $url, $params, $redux_model, $prop, $label): self
+    public static function createButtonAction(string $url, string $method, string $label = null, array $params = [], string $redux_model = null): self
     {
+        if(!in_array($method,['GET','POST','PUT','DELETE'])) throw new ResourceException('Método inválido');
+
         return (new self())->setType('button_action')
             ->setPropsToComponent([
-                'action' => $action,
                 'method' => $method,
                 'url' => $url,
-                'params' => $params,
-                'redux_model' => $redux_model,
-                'prop' => $prop
+                'fixParams' => $params,
+                'model' => $redux_model,
             ])
             ->customize($label);
     }
