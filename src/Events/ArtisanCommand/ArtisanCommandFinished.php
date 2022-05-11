@@ -14,6 +14,7 @@ class ArtisanCommandFinished implements ShouldBroadcast
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     private $command;
+    private $lines;
 
     public function __construct(User $user, string $command, array $lines)
     {
