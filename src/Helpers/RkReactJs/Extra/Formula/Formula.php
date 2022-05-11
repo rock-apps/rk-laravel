@@ -5,9 +5,9 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Extra\Formula;
 class Formula
 {
     public FormulaOperation $operation;
-    public FormulaCondition $condition;
+    public ?FormulaCondition $condition;
 
-    public static function create(FormulaOperation $operation, FormulaCondition $condition): self
+    public static function create(FormulaOperation $operation, FormulaCondition $condition = null): self
     {
         $f = new self;
         $f->operation = $operation;
@@ -17,7 +17,12 @@ class Formula
 
     public function export(): array
     {
-//        return $this->operation->export();
-        return array_merge($this->operation->export(), ['condition' => $this->condition->export()]);
+        $export = $this->operation->export();
+
+        if ($this->condition) {
+            $export = array_merge($export, ['condition' => $this->condition->export()]);
+        }
+
+        return $export;
     }
 }
