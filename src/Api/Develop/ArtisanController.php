@@ -5,6 +5,9 @@ namespace Rockapps\RkLaravel\Api\Develop;
 use Dingo\Api\Http\Request;
 use Exception;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Events\ArtisanCommand\ArtisanCommandFinished;
+use Rockapps\RkLaravel\Events\ArtisanCommand\ArtisanCommandStarted;
+use Rockapps\RkLaravel\Helpers\Meta\MetaMessage;
 use Rockapps\RkLaravel\Services\FakerService;
 
 /**
@@ -15,23 +18,23 @@ use Rockapps\RkLaravel\Services\FakerService;
  */
 class ArtisanController extends ControllerBase
 {
-    /**
-     * Get Image in Base64
-     *
-     * @authenticated
-     * @queryParam type optional
-     * @return \Illuminate\Http\JsonResponse
-     * @throws Exception
-     * @response { "image" : "base64" }
-     */
-    public function getImage(Request $request)
+
+    public function run(Request $request): \Illuminate\Http\JsonResponse
     {
-        $type = $request->get('type');
+        $command = $request->get('command');
+        \Artisan::call($command);
 
-        return $this->successResponse([
-            'image' => FakerService::getImageBase64($type)
-        ]);
+        event(new ArtisanCommandStarted(\Auth::getUser(), $command));
+
+        $output = collect([]);
+        foreach (explode(PHP_EOL, \Artisan::output()) as $k => $line) {
+            $output->add(['id' => $k, 'message' => $line]);
+        }
+
+        event(new ArtisanCommandFinished(\Auth::getUser(), $command, $output->toArray()));
+        MetaMessage::addPopup('Execução Concluída', "Comando: $command",'success');
+
+        return $this->showData($output);
     }
-
 
 }
