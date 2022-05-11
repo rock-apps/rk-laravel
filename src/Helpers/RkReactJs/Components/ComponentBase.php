@@ -68,7 +68,7 @@ class ComponentBase
         return $this;
     }
 
-    public function setType($type)
+    public function setType($type): ComponentBase
     {
         if (!in_array($type, $this::TYPES)) {
             throw new ResourceException("Tipo de componente inválido: $type");
@@ -77,7 +77,7 @@ class ComponentBase
         return $this;
     }
 
-    public function setField(string $field = '')
+    public function setField(string $field = ''): ComponentBase
     {
         $this->field = $field;
         return $this;
@@ -105,10 +105,10 @@ class ComponentBase
                 'urlAction' => $props->get(self::rkReactJsUrlAction),
                 'modelKey' => $props->get(self::rkReactJsModelKey),
                 'columnsList' => $props->get(self::rkReactJsColumnsList),
-                'tableActionButtons' =>$props->get(self::rkReactJsTableActionButtons),
-                'model' =>$props->get(self::rkReactJsTableReduxModel),
-                'request' =>$props->get(self::rkReactJsRequest),
-                'formula' =>$props->get(self::rkReactJsFormula),
+                'tableActionButtons' => $props->get(self::rkReactJsTableActionButtons),
+                'model' => $props->get(self::rkReactJsTableReduxModel),
+                'request' => $props->get(self::rkReactJsRequest),
+                'formula' => $props->get(self::rkReactJsFormula),
             ],
             'props' => $this->props->get(self::propsToComponent),
             'col' => $props->get(self::cols),

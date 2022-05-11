@@ -6,12 +6,12 @@ use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 
-class Select extends FormInputBase implements ComponentInterface
+class Select extends FormInputBase
 {
     use InputPlaceholderTrait;
     use InputAllowClearTrait;
 
-    public static function buildOption($id, $name, $disabled = false, $className = null)
+    public static function buildOption($id, $name, $disabled = false, $className = null): array
     {
         return ['id' => $id, 'name' => $name, 'disabled' => $disabled, 'className' => $className];
     }
@@ -399,6 +399,24 @@ class Select extends FormInputBase implements ComponentInterface
     public function setSelectCustomName($value): self
     {
         return $this->setKeyValue(self::rkReactJsSelectCustomName, $value);
+    }
+
+    /**
+     * Permite que uma propriedade seja injetada em outra propriedade
+     * Não pode ser utilizada a propriedade esperada 'product' para não conflitar
+     *
+     * Selects::productsFromSupplier('product_id', $p->supplier)->setFieldObject('productObj')
+     *
+     * Dessa forma pode obter o dado no front
+     * Typography::createText('productObj.unit_value')
+     *
+     * @param $fieldName
+     * @return Select
+     */
+    public function setFieldObject($fieldName): self
+    {
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        return $this->setPropsToFormItem('fieldObject',$fieldName);
     }
 
     public function setFixParams($value): self

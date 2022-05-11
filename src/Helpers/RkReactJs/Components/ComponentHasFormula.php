@@ -2,79 +2,22 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components;
 
+use Rockapps\RkLaravel\Helpers\RkReactJs\Extra\Formula\Formula;
+
 trait ComponentHasFormula
 {
-    public static function buildCondition($field, array $values): array
+    public function setFormula(Formula $formula): self
     {
-        return [
-            'field' => $field,
-            'values' => $values,
-        ];
-    }
-
-    public function setFormula($formula, array $condition = []): self
-    {
-        return $this->setKeyValue(self::rkReactJsFormula, array_merge($formula, $condition));
+        return $this->setKeyValue(self::rkReactJsFormula, [$formula->export()]);
     }
 
     public function setFormulas(array $formulas): self
     {
-        return $this->setKeyValue(self::rkReactJsFormula, $formulas);
-    }
-
-    public static function buildFormula(array $formula, $condition): array
-    {
-        return array_merge($formula, ['condition' => $condition]);
-    }
-
-    public static function sumChild_NAO_IMPLEMENTADO($propname_to_sum): array
-    {
-        return [
-            'propToSum' => $propname_to_sum,
-            'operator' => 'childsum'
-        ];
-    }
-
-    public static function sumIf_NAO_IMPLEMENTADO($propname_to_sum, $prop_compare, array $values): array
-    {
-        return [
-            'propToSum' => $propname_to_sum,
-            'operator' => 'sumif',
-            'propToCompare' => $prop_compare,
-            'values' => $values
-        ];
-    }
-
-    public static function sum(array $values): array
-    {
-        return [
-            'values' => $values,
-            'operator' => '+',
-        ];
-    }
-
-
-    public static function minus(array $values): array
-    {
-        return [
-            'values' => $values,
-            'operator' => '-',
-        ];
-    }
-
-    public static function multiply(array $values): array
-    {
-        return [
-            'values' => $values,
-            'operator' => '*',
-        ];
-    }
-
-    public static function divide(array $values): array
-    {
-        return [
-            'values' => $values,
-            'operator' => '/',
-        ];
+        $data = [];
+        foreach ($formulas as $formula) {
+            /** @var Formula $formula */
+            $data[] = $formula->export();
+        }
+        return $this->setKeyValue(self::rkReactJsFormula, $data);
     }
 }
