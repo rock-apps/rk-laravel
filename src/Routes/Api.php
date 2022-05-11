@@ -22,6 +22,7 @@ use Rockapps\RkLaravel\Api\Configuration\ConfigurationController;
 use Rockapps\RkLaravel\Api\Contact\ContactController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\CustomAttributes\CustomAttributesController;
+use Rockapps\RkLaravel\Api\Develop\ArtisanController;
 use Rockapps\RkLaravel\Api\Faker\FakerController;
 use Rockapps\RkLaravel\Api\LogRequest\LogRequestController;
 use Rockapps\RkLaravel\Api\Media\MediaController;
@@ -177,6 +178,10 @@ class Api
         $api->get('config-options/{id}', $class . '@show');
     }
 
+    public static function artisanAdmin(Router $api, $class = ArtisanController::class)
+    {
+        $api->post('artisan/run', $class . '@run');
+    }
     public static function configOptionsAdmin(Router $api, $class = ConfigOptionController::class)
     {
         $api->post('config-options', $class . '@store');
