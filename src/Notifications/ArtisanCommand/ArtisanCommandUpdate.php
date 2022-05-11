@@ -16,12 +16,14 @@ class ArtisanCommandUpdate extends Notification implements ShouldQueue
     private $command;
     private $lines;
     private $user;
+    private $progress;
 
-    public function __construct(string $command, array $lines, User $user = null)
+    public function __construct(string $command, array $lines, float $progress = 0, User $user = null)
     {
         $this->command = $command;
         $this->lines = $lines;
         $this->user = $user;
+        $this->progress = $progress;
     }
 
     public function via($notifiable): array
@@ -39,6 +41,7 @@ class ArtisanCommandUpdate extends Notification implements ShouldQueue
         return [
             'command' => $this->command,
             'lines' => $this->lines,
+            'progress' => $this->progress,
             'created_at' => (string)\Carbon\Carbon::now()
         ];
     }

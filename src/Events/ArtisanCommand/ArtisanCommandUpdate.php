@@ -15,18 +15,21 @@ class ArtisanCommandUpdate implements ShouldBroadcast
 
     private $command;
     private $lines;
+    private $progress;
 
-    public function __construct(User $user, array $lines, string $command)
+    public function __construct(User $user, array $lines, string $command, float $progress = 0)
     {
         $this->command = $command;
         $this->lines = $lines;
-        $user->notify(new \Rockapps\RkLaravel\Notifications\ArtisanCommand\ArtisanCommandUpdate($command, $lines, $user));
+        $this->progress = $progress;
+        $user->notify(new \Rockapps\RkLaravel\Notifications\ArtisanCommand\ArtisanCommandUpdate($command, $lines, $progress, $user));
     }
 
     public function broadcastWith(): array
     {
         return [
             'command' => $this->command,
+            'progress' => $this->progress,
             'lines' => $this->lines,
         ];
     }
