@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Http\Middleware;
 
 use Closure;
+use Rockapps\RkLaravel\Jobs\UserLastAccessUpdateJob;
 
 class UserLastAccessUpdate
 {
@@ -16,10 +17,18 @@ class UserLastAccessUpdate
     public function handle($request, Closure $next)
     {
         $user = \Auth::getUser();
-        if($user) {
-            \DB::table('users')
-                ->where('id', $user->id)
-                ->update(['last_access_at' => now()->format('Y-m-d H:i:s')]);
+
+        /**
+         * Este middleware precisa ser executado após o rk.auth
+         * para garantir que o usuário foi autenticado
+         */
+        if ($user) {
+            $diff = config('rk-laravel.user.last_access_middleware_diff_seconds', 60 * 60 * 24);
+            if ($user->last_access_at->diffInSeconds(now()) >= $diff) {
+                UserLastAccessUpdateJob::dispatch([
+                    'user' => $user,
+                ]);
+            }
         }
 
         return $next($request);

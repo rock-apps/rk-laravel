@@ -417,6 +417,7 @@ return [
         'transformer_sigle' => \Rockapps\RkLaravel\Transformers\UserSingleTransformer::class,
         'get_balance_service' => \Rockapps\RkLaravel\Services\UserGetBalanceService::class,
         'user_self_destroy_service' => \Rockapps\RkLaravel\Services\UserSelfDestroyService::class,
+        'last_access_middleware_diff_seconds' => 60 * 60 * 24, // 1 dia
     ],
     'company' => [
         'can_receive_order_service' => \Rockapps\RkLaravel\Services\CompanyCanReceiveOrderService::class,

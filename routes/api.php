@@ -14,7 +14,8 @@ $api = app(Router::class);
 
 $api->version('v1', function (Router $api) {
 
-    $api->group(['middleware' => ['sentry', 'user.suspended', 'user.last.access', 'rk.maintenance', 'log.request.before', 'log.request.after']], function (Router $api) {
+    $api->group(['middleware' => ['sentry', 'user.suspended', 'rk.maintenance', 'log.request.before', 'log.request.after']], function (Router $api) {
+
 
         Api::fakerSupport($api);
         Api::auth($api);
@@ -33,8 +34,11 @@ $api->version('v1', function (Router $api) {
             return ['data' => 'ok'];
         });
 
-        $api->group(['middleware' => ['rk.auth']], function (Router $api) {
+        $api->group(['middleware' => ['rk.auth','user.last.access']], function (Router $api) {
 
+            $api->get('test/user-last-access', function () {
+                return ['data' => 'ok'];
+            });
             Api::addresses($api);
             Api::bankAccounts($api);
             Api::bankTransfers($api);
