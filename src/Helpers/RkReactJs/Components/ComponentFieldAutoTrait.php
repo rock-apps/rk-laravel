@@ -6,7 +6,7 @@ use Rockapps\RkLaravel\Services\FakerService;
 
 trait ComponentFieldAutoTrait
 {
-
+    /** @noinspection ReturnTypeCanBeDeclaredInspection */
     public function setField($field = '')
     {
         $this->field = (string)$field ?: FakerService::randomString(10);

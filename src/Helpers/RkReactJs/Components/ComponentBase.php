@@ -68,7 +68,7 @@ class ComponentBase
         return $this;
     }
 
-    public function setType($type): ComponentBase
+    public function setType($type): self
     {
         if (!in_array($type, $this::TYPES)) {
             throw new ResourceException("Tipo de componente inválido: $type");
@@ -77,7 +77,8 @@ class ComponentBase
         return $this;
     }
 
-    public function setField(string $field = ''): ComponentBase
+    /** @noinspection ReturnTypeCanBeDeclaredInspection */
+    public function setField(string $field = '')
     {
         $this->field = $field;
         return $this;

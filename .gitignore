@@ -8,3 +8,7 @@ storage/database.sqlite
 _ide_helper.php
 /bootstrap/cache/*
 /phpunit.local.xml
+/.idea/dbnavigator.xml
+/dump.html
+/.idea/sonarlint/issuestore/index.pb
+/.idea/laravel-idea.xml
