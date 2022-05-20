@@ -26,6 +26,7 @@ class Handler extends ExceptionHandler
 //        \Illuminate\Http\Exceptions\HttpResponseException::class,
 //        \Illuminate\Database\Eloquent\ModelNotFoundException::class,
         \Illuminate\Session\TokenMismatchException::class,
+        \Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class,
 //        \Illuminate\Validation\ValidationException::class,
 //        \Dingo\Api\Exception\StoreResourceFailedException::class
     ];
