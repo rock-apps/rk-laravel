@@ -2,52 +2,46 @@
 
 namespace Rockapps\RkLaravel\Api\Audit;
 
-use OwenIt\Auditing\Contracts\Auditable;
-use OwenIt\Auditing\Models\Audit;
+use Rockapps\RkLaravel\Models\Audit;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
-use Rockapps\RkLaravel\Models\ModelBase;
-use Rockapps\RkLaravel\Transformers\AuditTransformer;
 
 /**
- * @resource Audit
- * @group Audits
+ * @group Audit
  *
  * Audit API Requests
  */
 class AuditController extends ControllerBase
 {
     /**
-     * Get All Audits
+     * Get All Audit
      *
-     * @transformerCollection \Rockapps\RkLaravel\Transformers\AuditTransformer
      * @param AuditIndexRequest $request
-     * @return \Illuminate\Http\JsonResponse
-     * @throws \Illuminate\Validation\ValidationException
-     * @authenticated
+     * @return JsonResponse
+     * @throws ValidationException
+     * @transformerCollection \App\Transformers\AuditTransformer
      */
-    public function index(AuditIndexRequest $request)
+    public function index(AuditIndexRequest $request): JsonResponse
     {
-        /** @var Auditable|\Rockapps\RkLaravel\Traits\Auditable|ModelBase $model */
-        $model = $request->get('auditable_type');
-        $auditable = $model::where('id', $request->get('auditable_id'))->first();
-
-        return $this->showAll($auditable->audits()->get(), 200, AuditTransformer::class);
+        $audits = Audit::filter($request->all())->get();
+        return $this->showAll($audits);
     }
+
 
     /**
-     * Show Audit
+     * Get specific Audit
      *
-     * @transformer \Rockapps\RkLaravel\Transformers\AuditTransformer
-     * @authenticated
-     * @param $id
-     * @return \Illuminate\Http\JsonResponse
+     * @transformer \App\Transformers\AuditTransformer
+     * @queryParam Audit required The id of the Audit.
+     * @param int $id
+     * @return JsonResponse
      */
-    public function show($id)
+    public function show($id): JsonResponse
     {
-        $audit = Audit::where('id', $id)->firstOrFail();
-
-        return $this->showOne($audit, 200, AuditTransformer::class);
+        /** @varAudit$audit */
+        $audit = Audit::filter()->findOrFail($id);
+        return $this->showOne($audit, 200);
     }
-
 
 }
