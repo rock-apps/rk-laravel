@@ -23,12 +23,12 @@ class RequestBase extends FormRequest
         throw new RequestValidationException('Dados Inválidos', $validator->errors());
     }
 
-    public function authorize(): bool
+    public function authorize()
     {
         return true;
     }
 
-    public function rules(): array
+    public function rules()
     {
         return [
         ];
