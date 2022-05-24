@@ -61,7 +61,7 @@ class BankAccountSaveRequest extends RequestBase
             ];
         }
 
-        throw new ResourceException('Tipo de conta inválido' . $this->get('type'));
+        return [];
 
     }
 
