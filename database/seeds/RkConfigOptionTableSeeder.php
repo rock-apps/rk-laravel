@@ -11,12 +11,12 @@ class RkConfigOptionTableSeeder extends Seeder
     {
         if (env('DB_CONNECTION') !== 'sqlite') \DB::statement('SET FOREIGN_KEY_CHECKS = 0');
 
-
-        foreach ([
-                     Str::title(str_replace('-', ' ', Constants::CO_CAT_POSTS)),
-                     Str::title(str_replace('-', ' ', Constants::CO_PRIORIDADES)),
-                 ] as $datum) ConfigOption::create([
-            'name' => $datum,
+        $data = [
+            Constants::CO_CAT_POSTS,
+            Constants::CO_PRIORIDADES,
+        ];
+        foreach ($data as $datum) ConfigOption::create([
+            'name' => Str::title(str_replace('-', ' ', $datum)),
             'type' => Constants::CO_CONFIGURATIONS,
             'icon_family' => 'FontAwesome',
             'icon' => 'caret-right'

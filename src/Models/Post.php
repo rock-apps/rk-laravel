@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\ModelFilters\PostFilter;
 use Rockapps\RkLaravel\Traits\Commentable;
@@ -179,7 +181,7 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
         'end_at' => 'nullable|date',
     ];
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         if (!$this->slug) {
             $this->slug = Str::slug($this->title);
@@ -190,6 +192,10 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
         if (!$this->approved_at) {
             $this->approved_at = now();
         }
+
+        $cat = ConfigOption::whereType(Constants::CO_CAT_POSTS)->find($this->category_id);
+        if (!$cat) throw new ResourceException("Categoria Inválida");
+
         return parent::validate($rules);
     }
 

@@ -3,6 +3,18 @@
 namespace Rockapps\RkLaravel\Api\Post;
 
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Constants\RkReactRedux;
+use Rockapps\RkLaravel\Constants\RkReactRoutes;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Date;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\File;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Html;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Select;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormPage;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
+use Rockapps\RkLaravel\Models\ConfigOption;
+use Rockapps\RkLaravel\Models\Post;
 
 /**
  * @bodyParam name string required
@@ -19,12 +31,30 @@ use Rockapps\RkLaravel\Api\RequestBase;
  */
 class PostSaveRequest extends RequestBase
 {
-    public function authorize()
+    public function getPage(): PageInterface
     {
-        return true;
+        return (new FormPage($this->rules()))
+            ->setFormCard(false)
+            ->setForm('/posts', Post::factory([], 1, [], false)->toArray(), RkReactRedux::POST)
+            ->setOnSubmitRefreshWithKey(RkReactRoutes::POST . '/::')
+            ->addComponents([
+                Input::createString('title', 'Título')->setColsMedium(),
+                Input::createString('heading', 'Subtítulo')->setColsMedium(),
+                Select::createSelect('status', collect(Post::STATUSES)->map(function ($v) {
+                    return Select::buildOption($v, Post::STATUS_NAME[$v]);
+                }), 'Status'),
+                Select::createSelect('priority_id', ConfigOption::whereType(Constants::CO_PRIORIDADES)->get()->map(function (ConfigOption $co) {
+                    return Select::buildOption($co->id, $co->name);
+                }), 'Prioridade')->setColsSmall(),
+                Select::createSelectAction('category_id', '/config-options', 'name', ['type' => Constants::CO_CAT_POSTS], 'Categoria'),
+                Date::createDateTime('start_at', 'Início da Publicação'),
+                Date::createDateTime('end_at', 'Fim da Publicação'),
+                Html::create('content', 'Conteúdo')->setColsFullWidth(),
+                File::createFileMultiple('medias_upload', 'Anexos'),
+            ]);
     }
 
-    public function rules()
+    public function rules(): array
     {
         return [
             'title' => 'required|string',
