@@ -25,10 +25,10 @@ class RkConfigOptionTableSeeder extends Seeder
         $data = ['Comunicado', 'Informe'];
         foreach ($data as $datum) ConfigOption::create(['name' => $datum, 'type' => Constants::CO_CAT_POSTS]);
 
-        ConfigOption::create(['name' => 'Baixa', 'type' => Constants::CO_PRIORIDADES, 'color' => '#d4d4d4', 'back_color' => '#7d7d7d']);
-        ConfigOption::create(['name' => 'Normal', 'type' => Constants::CO_PRIORIDADES, 'color' => '#7d93ba', 'back_color' => '#0249c4']);
-        ConfigOption::create(['name' => 'Alta', 'type' => Constants::CO_PRIORIDADES, 'color' => '#c29180', 'back_color' => '#c93600']);
-        ConfigOption::create(['name' => 'Urgente', 'type' => Constants::CO_PRIORIDADES, 'color' => '#c7919f', 'back_color' => '#bd0032']);
+        ConfigOption::create(['name' => 'Baixa', 'type' => Constants::CO_PRIORIDADES, 'color' => '#fff', 'back_color' => '#7d7d7d']);
+        ConfigOption::create(['name' => 'Normal', 'type' => Constants::CO_PRIORIDADES, 'color' => '#fff', 'back_color' => '#0249c4']);
+        ConfigOption::create(['name' => 'Alta', 'type' => Constants::CO_PRIORIDADES, 'color' => '#fff', 'back_color' => '#c93600']);
+        ConfigOption::create(['name' => 'Urgente', 'type' => Constants::CO_PRIORIDADES, 'color' => '#fff', 'back_color' => '#bd0032']);
 
     }
 }
