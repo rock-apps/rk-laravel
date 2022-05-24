@@ -50,11 +50,12 @@ class BaseModelFilter extends ModelFilter
         if (filter_var($value, FILTER_VALIDATE_BOOLEAN)) {
             return $this->where($column, filter_var($value, FILTER_VALIDATE_BOOLEAN));
         }
+        return $this;
     }
 
     public function category($value)
     {
-        if (!method_exists($this->getModel(), 'categories')) throw new RequestValidationException('Este recurso não possui categorias');
+        if (!method_exists($this->getModel(), 'categories')) return $this;
 # TODO: Testar multiplas categorias no filtro com WHEREIN
         return $this->whereHas('categories', function (Builder $query) use ($value) {
             $query->where('category_id', $value);
@@ -74,13 +75,14 @@ class BaseModelFilter extends ModelFilter
         }
         return $this;
     }
+
     public function variants($values){
         return $this->variant($values);
     }
 
     public function favorites($value)
     {
-        if (!method_exists($this->getModel(), 'favorites')) throw new RequestValidationException('Este recurso não é favoritável');
+        if (!method_exists($this->getModel(), 'favorites')) return $this;
 
         $class = get_class($this->getModel());
         $parts = explode(Str::lower($class), '\\');
@@ -176,7 +178,7 @@ class BaseModelFilter extends ModelFilter
 
         if (!\Schema::hasColumn($this->getModel()->getTable(),$field))
         {
-            throw new RequestValidationException("Este campo não existe: {$field}");
+            throw new RequestValidationException("Este campo não existe: $field");
         }
 
         return ['field' => $field, 'value' => $value];

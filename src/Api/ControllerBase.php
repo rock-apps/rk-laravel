@@ -2,56 +2,42 @@
 
 namespace Rockapps\RkLaravel\Api;
 
+use Auth;
+use Cache;
+use DB;
 use Dingo\Api\Http\Request;
+use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
-use JWTAuth;
 use Rockapps\RkLaravel\Exceptions\RequestValidationException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\ModelBase;
-use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Services\AuditService;
 use Rockapps\RkLaravel\Services\CheckObjectPermissionService;
 use Rockapps\RkLaravel\Transformers\AuditTransformer;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
-use Tymon\JWTAuth\Exceptions\JWTException;
-use Tymon\JWTAuth\Exceptions\TokenExpiredException;
-use Tymon\JWTAuth\Exceptions\TokenInvalidException;
 
 class ControllerBase extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
-    /** @var User $currentUser */
-    protected $currentUser;
-
-    public function __construct()
-    {
-        try {
-            if (!$this->currentUser = JWTAuth::parseToken()->authenticate()) {
-                return $this->errorResponse('user_not_found', 404);
-            }
-
-        } catch (TokenExpiredException $e) {
-            return $this->errorResponse('Token Expirado', 403);
-        } catch (TokenInvalidException $e) {
-            return $this->errorResponse('Token Inválido', 403);
-        } catch (JWTException $e) {
-            return $this->errorResponse('Token Ausente', 403);
-        }
-        return true;
-    }
-
-    protected function errorResponse($message, $code)
+    protected function errorResponse($message, $code): JsonResponse
     {
         return response()->json([
             'error' => $message,
@@ -65,7 +51,7 @@ class ControllerBase extends BaseController
      * @param int $code
      * @return bool
      */
-    public function checkValidator($validator, $message = 'Requisiçao Inválida', $code = 500)
+    public function checkValidator($validator, $message = 'Requisiçao Inválida', $code = 500): bool
     {
         if ($validator->errors()->count()) {
             throw new RequestValidationException($message, $validator->errors());
@@ -75,18 +61,18 @@ class ControllerBase extends BaseController
 
     /**
      * @param ModelBase|HasMediaTrait|HasMedia $object
-     * @param $media_uploads
+     * @param array|string $media_uploads
      * @return array
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     * @throws FileCannotBeAdded
+     * @throws DiskDoesNotExist
+     * @throws FileDoesNotExist
+     * @throws FileIsTooBig
+     * @throws InvalidBase64Data
      */
-    public function addMedias($object, $media_uploads = [])
+    public function addMedias($object, $media_uploads = []): array
     {
         $media_obj = [];
-        if (!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
+        if (!isset($object->id)) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
 
         if (!$media_uploads) return $media_obj;
 
@@ -120,13 +106,13 @@ class ControllerBase extends BaseController
      * @param ModelBase|HasMediaTrait|HasMedia $object
      * @param array $medias_collection_upload
      * @return array|null
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     * @throws FileCannotBeAdded
+     * @throws DiskDoesNotExist
+     * @throws FileDoesNotExist
+     * @throws FileIsTooBig
+     * @throws InvalidBase64Data
      */
-    public function addMediasCollection($object, $medias_collection_upload)
+    public function addMediasCollection($object, $medias_collection_upload): ?array
     {
         if (!$medias_collection_upload) return null;
         if (!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
@@ -154,13 +140,13 @@ class ControllerBase extends BaseController
      * @param string $object_type
      * @return array
      */
-    public function syncVariants(BelongsToMany $object_relation, $items, $object_type)
+    public function syncVariants(BelongsToMany $object_relation, array $items, $object_type): array
     {
         $items = collect($items);
 
         if (is_numeric($items->first())) {
 
-            \DB::table('object_variants')
+            DB::table('object_variants')
                 ->where('object_type', '=', $object_type)
                 ->where('object_id', '=', $object_relation->getParent()->id)
                 ->delete();
@@ -179,13 +165,13 @@ class ControllerBase extends BaseController
      * @param ModelBase|HasMediaTrait|HasMedia $object
      * @param $media_upload
      * @return string
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     * @throws FileCannotBeAdded
+     * @throws DiskDoesNotExist
+     * @throws FileDoesNotExist
+     * @throws FileIsTooBig
+     * @throws InvalidBase64Data
      */
-    public function addMedia(ModelBase $object, $media_upload)
+    public function addMedia(ModelBase $object, $media_upload): ?string
     {
         if ($media_upload) {
             if (!$object->id) throw new ResourceException('O objeto precisa ser criado antes de anexar uma mídia');
@@ -196,51 +182,47 @@ class ControllerBase extends BaseController
     }
 
 
-    protected function successDelete($data = '', $code = 200)
+    protected function successDelete($data = ['message' => 'ok'], $code = 200): JsonResponse
     {
-        if (!$data) {
-            $data = ['message' => 'ok'];
-        }
+        $data = $this->processMeta($data);
         return $this->successResponse($data, $code);
     }
 
-    protected function successResponse($data, $code = 200)
+    protected function successResponse($data, $code = 200): JsonResponse
     {
+        $data = $this->processMeta($data);
         return response()->json($data, $code);
     }
 
-    protected function successResponseOk()
+    protected function successResponseOk(): JsonResponse
     {
-        return response()->json(['status' => 'ok'], 200);
+        $data = $this->processMeta(['status' => 'ok']);
+        return response()->json($data);
     }
 
-    protected function showOne(Model $model, $code = 200, $transformer = null, $cache_tags = null, $cache_key = null)
+    protected function showOne(Model $model, $code = 200, $transformer = null, $cache_tags = null, $cache_key = null): JsonResponse
     {
         if ($cache_key) {
-            $cached = \Cache::tags($cache_tags)->get($cache_key);
+            $cached = Cache::tags($cache_tags)->get($cache_key);
             if ($cached) {
                 return $this->successResponse($cached, $code);
             }
         }
 
-        $model = $this->transformData($model, $transformer);
+        $data = $this->transformData($model, $transformer);
 
         if ($cache_key) {
-            \Cache::tags($cache_tags)->put($cache_key, $model, config('rk-laravel.cache.parameters.ttl', 60));
+            Cache::tags($cache_tags)->put($cache_key, $data, config('rk-laravel.cache.parameters.ttl', 60));
         }
 
-        return $this->successResponse($model, $code);
+        return $this->successResponse($data, $code);
     }
 
-    protected function transformData($data, $transformer = null)
+    protected function transformData($data, $transformer = null): array
     {
         if (!$transformer) {
 
-            if ($data instanceof Collection) {
-                if (!$data->count()) return ['data' => []];
-                $elements = explode('\\', get_class($data->first()));
-            } else if ($data instanceof LengthAwarePaginator) {
-                /** @var @data LengthAwarePaginator */
+            if ($data instanceof Collection || $data instanceof LengthAwarePaginator) {
                 if (!$data->count()) return ['data' => []];
                 $elements = explode('\\', get_class($data->first()));
             } else {
@@ -259,8 +241,7 @@ class ControllerBase extends BaseController
                 $transformer = '\\App\\Transformers\\' . $elements[2] . 'Transformer';
             }
         }
-        $transformation = fractal($data, new $transformer);
-        return $this->processMeta($transformation->toArray());
+        return fractal($data, new $transformer)->toArray();
     }
 
     private function processMeta($data)
@@ -271,14 +252,14 @@ class ControllerBase extends BaseController
         try {
             $data['meta']['messages'] = app('meta-bag')->toArray();
             app('meta-bag')->clear();
-        } catch (\Exception $e) {
-            dump($e);
+        } catch (Exception $e) {
+//            dump($e);
         }
 
         return $data;
     }
 
-    private function message($message, $code)
+    private function message($message, $code): JsonResponse
     {
         return response()->json(['message' => $message], $code);
     }
@@ -311,14 +292,12 @@ class ControllerBase extends BaseController
         $service = config('rk-laravel.permission.object.service', CheckObjectPermissionService::class);
 
         // Dispara exception on failure
-        return $service::run(\Auth::getUser(), $object, $action, $throw_exception);
+        return $service::run(Auth::getUser(), $object, $action, $throw_exception);
     }
 
     protected function showData(Collection $data, $code = 200)
     {
-        $data = ['data' => $data];
-        $data = $this->processMeta($data);
-        return $this->successResponse($data, $code);
+        return $this->successResponse(['data' => $data], $code);
     }
 
     /**
@@ -327,36 +306,36 @@ class ControllerBase extends BaseController
      * @param null $transformer
      * @param array $cache_tags
      * @param null $cache_key
-     * @return \Illuminate\Http\JsonResponse
-     * @throws \Illuminate\Validation\ValidationException
+     * @return JsonResponse
+     * @throws ValidationException
      */
-    protected function showAll(Collection $collection, $code = 200, $transformer = null, $cache_tags = null, $cache_key = null)
+    protected function showAll(Collection $collection, $code = 200, $transformer = null, $cache_tags = null, $cache_key = null): JsonResponse
     {
         if ($cache_key) {
-            $cached = \Cache::tags($cache_tags)->get($cache_key);
+            $cached = Cache::tags($cache_tags)->get($cache_key);
             if ($cached) {
                 return $this->successResponse($cached, $code);
             }
         }
 
         if ($collection->isEmpty()) {
-            return $this->successResponse(['data' => $collection], $code);
+            return $this->successResponse(['data' => []], $code);
         }
         $collection = $this->paginate($collection);
 
-        $collection = $this->transformData($collection, $transformer);
+        $data = $this->transformData($collection, $transformer);
 
         if ($cache_key) {
-            \Cache::tags($cache_tags)->put($cache_key, $collection, config('rk-laravel.cache.parameters.ttl', 60));
+            Cache::tags($cache_tags)->put($cache_key, $data, config('rk-laravel.cache.parameters.ttl', 60));
         }
 
-        return $this->successResponse($collection, $code);
+        return $this->successResponse($data, $code);
     }
 
     /**
      * @param Collection $collection
      * @return LengthAwarePaginator|Collection
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     protected function paginate(Collection $collection)
     {
