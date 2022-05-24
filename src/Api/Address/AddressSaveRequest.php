@@ -3,9 +3,13 @@
 namespace Rockapps\RkLaravel\Api\Address;
 
 use Rockapps\RkLaravel\Api\RequestBase;
-use Rockapps\RkLaravel\Constants\RkReactRoutes;
-use Rockapps\RkLaravel\Helpers\RkReactJs\FormData;
+use Rockapps\RkLaravel\Constants\RkReactRedux;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Select;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\ListFormPage;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
+use Rockapps\RkLaravel\Models\Address;
 
 
 /**
@@ -27,22 +31,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
  */
 class AddressSaveRequest extends RequestBase
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules():array
     {
         return [
             'name' => 'sometimes',
@@ -62,16 +51,36 @@ class AddressSaveRequest extends RequestBase
         ];
     }
 
-    public function getPage() :PageInterface
+    public function getPage(): PageInterface
     {
-        return (new FormData($this->rules()))
-            ->addInputString('id')
-            ->setCols('id', 24, 24, 6, 4)
-            ->setLabel('id', 'Código')
-            ->addInputString('name')
-            ->setCols('name', 24, 24, 6, 5)
-            ->setLabel('name', 'Nome')
-            ->toArray();
+        return (new ListFormPage($this->rules()))
+            ->setForm('/addresses', Address::factory([], 1, [], false)->toArray(), RkReactRedux::ADDRESS)
+            ->setMorph([
+                ['field' => 'relate_type', 'value' => '_class'],
+                ['field' => 'relate_id', 'value' => 'id'],
+                ['field' => 'related_type', 'value' => '_class'],
+                ['field' => 'related_id', 'value' => 'id'],
+            ])
+            ->addTable((new Table([]))
+//            ->addColumnLink('Nome', 'name', RkReactRoutes::PRODUCT, 'id')
+                ->addColumnString('Rua', 'street')
+                ->addColumnString('Número', 'number')
+                ->addColumnString('Complemento', 'complement')
+                ->addColumnString('Bairro', 'district')
+                ->addColumnString('Estado', 'state')
+                ->addColumnDate('Última Atualização', 'updated_at', 'DD/MM/YY HH:mm')
+                ->addActionButtons(1, 1))
+            ->addComponents([
+                Input::createString('name', 'Nome'),
+                Input::createZipCode('zipcode'),
+                Input::createString('street', 'Rua'),
+                Input::createString('number', 'Número'),
+                Input::createString('complement', 'Complemento'),
+                Input::createString('district', 'Bairro'),
+                Input::createString('city', 'Cidade'),
+                Select::createSelectStateBR('state', 'Estado'),
+                Select::createSelectCountries('country', 'País')->setInitialValue('Brasil')
+            ]);
     }
 
 }

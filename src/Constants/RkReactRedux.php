@@ -2,23 +2,23 @@
 
 namespace Rockapps\RkLaravel\Constants;
 
-class RkReactRedux extends \Rockapps\RkLaravel\Constants\RkReactRoutes
+class RkReactRedux
 {
-    const ASSIGNEE = 'assignee';
-    const AUDIT = 'audit';
-    const BANK_ACCOUNT = 'bank_account';
-    const COMMENT = 'comment';
-    const DASHBOARD = 'dashboard';
-    const AGENDA = 'agenda';
-    const EMPLOYEE = 'employee';
-    const CALENDAR = 'calendar_calendar';
-    const TEAM = 'team';
-    const PARAMETER = 'parameter';
-    const PURCHASE = 'purchase';
-    const POST = 'post';
-    const POST_VIEW = 'post_view';
-    const KB = 'knowledge_base';
-    const CONFIG_OPTIONS = 'config_option';
-    const PRODUCT_STOCK = 'product_stock';
+    public const ASSIGNEE = 'assignee';
+    public const AUDIT = 'audit';
+    public const BANK_ACCOUNT = 'bank_account';
+    public const COMMENT = 'comment';
+    public const DASHBOARD = 'dashboard';
+    public const AGENDA = 'agenda';
+    public const EMPLOYEE = 'employee';
+    public const CALENDAR = 'calendar_calendar';
+    public const TEAM = 'team';
+    public const PARAMETER = 'parameter';
+    public const PURCHASE = 'purchase';
+    public const POST = 'post';
+    public const POST_VIEW = 'post_view';
+    public const KB = 'knowledge_base';
+    public const CONFIG_OPTIONS = 'config_option';
+    public const PRODUCT_STOCK = 'product_stock';
 
 }
