@@ -2,12 +2,21 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Eloquent;
 use EloquentFilter\Filterable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\ModelFilters\PostFilter;
 use Rockapps\RkLaravel\Traits\Commentable;
+use Rockapps\RkLaravel\Traits\HasAssignees;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Traits\Like\Likeable;
 use Rockapps\RkLaravel\Traits\Rate\Rateable;
@@ -20,36 +29,36 @@ use Spatie\MediaLibrary\Models\Media;
 /**
  * Rockapps\RkLaravel\Models\Post
  *
- * @property \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Category[] $categories
+ * @property Collection|\Rockapps\RkLaravel\Models\Category[] $categories
  * @property-read int|null $categories_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Comment[] $comments
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Comment[] $comments
  * @property-read int|null $comments_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $likes
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Rating[] $likes
  * @property-read int|null $likes_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
+ * @property-read Collection|\Spatie\MediaLibrary\Models\Media[] $media
  * @property-read int|null $media_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $ratings
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Rating[] $ratings
  * @property-read int|null $ratings_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $votes
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Rating[] $votes
  * @property-read int|null $votes_count
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post filter($input = [], $filter = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post newQuery()
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post filter($input = [], $filter = null)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post newModelQuery()
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post newQuery()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Post onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post query()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereBeginsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereEndsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereLike($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post withAllCategories($categories)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post withAnyCategories($categories)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post withCategories($categories)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post query()
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereEndsWith($column, $value, $boolean = 'and')
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereLike($column, $value, $boolean = 'and')
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post withAllCategories($categories)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post withAnyCategories($categories)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post withCategories($categories)
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Post withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post withoutAnyCategories()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post withoutCategories($categories)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post withoutAnyCategories()
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post withoutCategories($categories)
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Post withoutTrashed()
- * @mixin \Eloquent
+ * @mixin Eloquent
  * @property int $id
  * @property string $title
  * @property string|null $heading
@@ -58,31 +67,43 @@ use Spatie\MediaLibrary\Models\Media;
  * @property string $owner_type
  * @property int $owner_id
  * @property string $visibility
- * @property \Illuminate\Support\Carbon $posted_at
- * @property \Illuminate\Support\Carbon $approved_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereApprovedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereHeading($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereOwnerId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereOwnerType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post wherePostedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereSlug($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereTitle($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereVisibility($value)
- * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $owner
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\PostBlock[] $blocks
+ * @property Carbon $posted_at
+ * @property Carbon $approved_at
+ * @property Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereApprovedAt($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereCreatedAt($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereDeletedAt($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereHeading($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereOwnerId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereOwnerType($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post wherePostedAt($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereSlug($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereStatus($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereTitle($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereUpdatedAt($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereVisibility($value)
+ * @property-read Model|Eloquent $owner
+ * @property-read Collection|\Rockapps\RkLaravel\Models\PostBlock[] $blocks
  * @property-read int|null $blocks_count
  * @property string|null $type
  * @property string|null $content
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereContent($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Post whereType($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereContent($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Post whereType($value)
+ * @property int|null $category_id
+ * @property int|null $priority_id
+ * @property Carbon|null $start_at
+ * @property Carbon|null $end_at
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Assignee[] $assignees
+ * @property-read int|null $assignees_count
+ * @property-read \Rockapps\RkLaravel\Models\ConfigOption|null $categoryOption
+ * @property-read \Rockapps\RkLaravel\Models\ConfigOption|null $priorityOption
+ * @method static Builder|Post whereCategoryId($value)
+ * @method static Builder|Post whereEndAt($value)
+ * @method static Builder|Post wherePriorityId($value)
+ * @method static Builder|Post whereStartAt($value)
  */
 class Post extends ModelBase implements CommentableInterface, HasMedia
 {
@@ -91,6 +112,7 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
     use Commentable;
     use HasMediaTrait;
     use HasCategories;
+    use HasAssignees;
 
     const STATUS_DRAFT = 'DRAFT';
     const STATUS_PENNDING = 'PENDING';
@@ -116,21 +138,27 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
 
     protected $dates = [
         'posted_at',
-        'approved_at'
+        'approved_at',
+        'start_at',
+        'end_at',
     ];
 
     protected $fillable = [
         'title',
         'heading',
         'slug',
-        'type',
         'content',
+        'type',
         'status',
         'owner_id',
         'owner_type',
         'visibility',
-        'posted_at',
         'approved_at',
+        'posted_at',
+        'category_id',
+        'priority_id',
+        'start_at',
+        'end_at',
     ];
 
     protected $rules = [
@@ -145,6 +173,10 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
         'visibility' => 'nullable|string',
         'approved_at' => 'nullable|date',
         'posted_at' => 'nullable|date',
+        'category_id' => 'nullable|numeric',
+        'priority_id' => 'nullable|numeric',
+        'start_at' => 'nullable|date',
+        'end_at' => 'nullable|date',
     ];
 
     public function validate(array $rules = array())
@@ -161,17 +193,17 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
         return parent::validate($rules);
     }
 
-    public function blocks()
+    public function blocks(): HasMany
     {
         return $this->hasMany(PostBlock::class, 'post_id', 'id');
     }
 
-    public function owner()
+    public function owner(): MorphTo
     {
         return $this->morphTo('owner');
     }
 
-    public function registerMediaConversions(Media $media = null)
+    public function registerMediaConversions(Media $media = null): void
     {
         $this->addMediaConversion('thumb')
             ->width(600)
@@ -179,7 +211,17 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
             ->sharpen(10);
     }
 
-    public function modelFilter()
+    public function categoryOption(): HasOne
+    {
+        return $this->hasOne(ConfigOption::class, 'id', 'category_id');
+    }
+
+    public function priorityOption(): HasOne
+    {
+        return $this->hasOne(ConfigOption::class, 'id', 'priority_id');
+    }
+
+    public function modelFilter(): ?string
     {
         return $this->provideFilter(PostFilter::class);
     }

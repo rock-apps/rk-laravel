@@ -40,6 +40,7 @@ $api->version('v1', function (Router $api) {
                 return ['data' => 'ok'];
             });
             Api::addresses($api);
+            Api::assignees($api);
             Api::bankAccounts($api);
             Api::bankTransfers($api);
             Api::banners($api);
@@ -51,6 +52,7 @@ $api->version('v1', function (Router $api) {
             Api::configuration($api);
             Api::configOptions($api);
             Api::creditCards($api);
+            Api::customAttributes($api);
             Api::ordersVirtualUnits($api);
             Api::payments($api);
             Api::paymentMethods($api);
@@ -62,7 +64,7 @@ $api->version('v1', function (Router $api) {
             Api::search($api);
             Api::shippingMethods($api);
             Api::subscriptions($api);
-            Api::customAttributes($api);
+            Api::teams($api);
             Api::userLogged($api);
             Api::users($api);
             Api::vouchers($api);
@@ -92,6 +94,7 @@ $api->version('v1', function (Router $api) {
             Api::rolesAdmin($api);
             Api::usersAdmin($api);
             Api::subscriptionsAdmin($api);
+            Api::mailTemplatesAdmin($api);
             Api::variantsAdmin($api);
             Api::vouchersAdmin($api);
         });

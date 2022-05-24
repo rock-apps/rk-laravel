@@ -152,6 +152,10 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_job_run_table',
             'add_platform_to_user_device',
             'create_config_options_table',
+            'add_fields_to_post',
+            'create_assignees_table',
+            'create_mail_templates_table',
+            'create_teams_table',
         ];
 
         $publish = [];

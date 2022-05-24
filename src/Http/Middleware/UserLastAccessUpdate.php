@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Http\Middleware;
 
 use Closure;
+use Illuminate\Http\Request;
 use Rockapps\RkLaravel\Jobs\UserLastAccessUpdateJob;
 
 class UserLastAccessUpdate
@@ -10,7 +11,7 @@ class UserLastAccessUpdate
     /**
      * Handle an incoming request.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param Request $request
      * @param \Closure $next
      * @return mixed
      */
@@ -24,7 +25,7 @@ class UserLastAccessUpdate
          */
         if ($user) {
             $diff = config('rk-laravel.user.last_access_middleware_diff_seconds', 60 * 60 * 24);
-            if ($user->last_access_at->diffInSeconds(now()) >= $diff) {
+            if (!$user->last_access_at || $user->last_access_at->diffInSeconds(now()) >= $diff) {
                 UserLastAccessUpdateJob::dispatch([
                     'user' => $user,
                 ]);

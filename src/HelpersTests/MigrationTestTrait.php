@@ -84,6 +84,10 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/create_job_run_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_platform_to_user_device.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_config_options_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_fields_to_post.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_assignees_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_mail_templates_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_teams_table.php.stub';
 
         // run the up() method of that migration class
         (new \CreateParametersTable)->up();
@@ -158,6 +162,10 @@ trait MigrationTestTrait
         (new \CreateJobRunTable())->up();
         (new \AddPlatformToUserDevice())->up();
         (new \CreateConfigOptionsTable())->up();
+        (new \AddFieldsToPost())->up();
+        (new \CreateAssigneesTable())->up();
+        (new \CreateMailTemplatesTable())->up();
+        (new \CreateTeamsTable())->up();
 
 
     }

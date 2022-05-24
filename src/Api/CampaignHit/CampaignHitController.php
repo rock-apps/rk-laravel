@@ -2,12 +2,12 @@
 
 namespace App\Api\CampaignHit;
 
-use App\Models\CampaignHit;
 use DB;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Models\CampaignHit;
 
 /**
  * @group CampaignHit

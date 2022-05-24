@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Rockapps\RkLaravel\Exceptions\AccessModelDeniedException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
@@ -41,14 +42,14 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         'error.access_denied' => 'Você não possui permissão para acessar esse registro.',
     ];
 
-    public static function getHumanName()
+    public static function getHumanName(): string
     {
         $human = (new self)->human_name;
-        if($human === 'ModelBase') $human = self::class;
+        if ($human === 'ModelBase') $human = self::class;
         return $human;
     }
 
-    public static function getRulesRequest()
+    public static function getRulesRequest(): array
     {
         $self = new self();
         return \property_exists($self, 'rules') ? $self->rules : [];
@@ -144,7 +145,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
 
     }
 
-    public function canRead($user = null, $throw_exception = true)
+    public function canRead($user = null, $throw_exception = true): bool
     {
         if (!$user) $user = \Auth::getUser();
         return $this->checkPermission($user, self::PERMISSION_READ, $throw_exception);
@@ -154,29 +155,39 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
      * Utilizar essa função no método autorize das requests
      * Estender essa função para o projeto atual
      *
-     * @param User|null $user
+     * @param User $user
      * @param string $action
      * @param bool $throw_exception
      * @return bool
      */
-    public function checkPermission($user = null, $action = self::PERMISSION_WRITE, $throw_exception = true)
+    public function checkPermission($user, $action = self::PERMISSION_WRITE, $throw_exception = true): bool
     {
-        // Esta função precisa ser sobrescrita no projeto.
-        throw new ResourceException('A função checkPermission precisa ser rescrita conforme o projeto.');
-        if (1) return true;
+        $has_access = Assignee::where('assignee_type', get_class($user))
+            ->where('assignee_id', $user->id)
+            ->where('object_type', get_class($this))
+            ->where('object_id', $this->id)
+            ->when($action === self::PERMISSION_WRITE, static function (Builder $q) {
+                return $q->where('can_write', 1);
+            })
+            ->when($action === self::PERMISSION_READ, static function (Builder $q) {
+                return $q->where('can_read', 1);
+            })
+            ->exists();
 
-        $validationMessages = $this->getValidationMessages();
+        if($has_access) return true;
+
+        $valMessages = $this->getValidationMessages();
 
         $message = "Você não possui permissão para acessar esse registro";
-        if (key_exists('error.access_denied', $validationMessages)) {
-            $message = $validationMessages['error.not_found'];
+        if (array_key_exists('error.access_denied', $valMessages)) {
+            $message = $valMessages['error.access_denied'];
         }
         if ($throw_exception) throw new AccessModelDeniedException($message);
 
         return false;
     }
 
-    public function canWrite($user = null, $throw_exception = true)
+    public function canWrite($user = null, $throw_exception = true): bool
     {
         if (!$user) $user = \Auth::getUser();
         return $this->checkPermission($user, self::PERMISSION_WRITE, $throw_exception);
@@ -194,7 +205,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
      * @param array $fillable
      * @return Relation
      */
-    public function syncRelationHasMany($attributes, $relation, $delete = true, $fillable = [])
+    public function syncRelationHasMany($attributes, $relation, $delete = true, $fillable = []): Relation
     {
         $c = collect($attributes);
 

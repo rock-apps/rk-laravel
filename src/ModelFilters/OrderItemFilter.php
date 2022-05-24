@@ -3,8 +3,6 @@
 namespace Rockapps\RkLaravel\ModelFilters;
 
 use App\Constants\Constant;
-use App\Models\Company;
-use EloquentFilter\ModelFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Rockapps\RkLaravel\Constants\Constants;
 

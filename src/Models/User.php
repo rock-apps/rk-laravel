@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Rockapps\RkLaravel\Traits\CheckAssigneeAccess;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Notifiable;
@@ -27,6 +28,7 @@ use Rockapps\RkLaravel\Traits\HasAddress;
 use Rockapps\RkLaravel\Traits\HasAddresses;
 use Rockapps\RkLaravel\Traits\HasBankRecipient;
 use Rockapps\RkLaravel\Traits\HasConfiguration;
+use Rockapps\RkLaravel\Traits\HasTeams;
 use Rockapps\RkLaravel\Traits\Like\CanLike;
 use Rockapps\RkLaravel\Traits\Payer;
 use Rockapps\RkLaravel\Traits\Rate\CanRate;
@@ -194,6 +196,8 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
  * @method static Builder|User whereVirtualUnitBalance($value)
  * @property \Illuminate\Support\Carbon|null $last_access_at
  * @method static Builder|User whereLastAccessAt($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Team[] $teams
+ * @property-read int|null $teams_count
  */
 class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\Contracts\Auditable, JWTSubject, HasMedia, BankRecipientInterface, PayerInterface, CommenterInterface, FavoriterInterface
 {
@@ -214,6 +218,8 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
     use CanRate, CanVote, CanLike;
     use Commenter;
     use Geographical;
+    use CheckAssigneeAccess;
+    use HasTeams;
 
     public string $human_name = 'ModelBase';
 

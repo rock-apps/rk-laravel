@@ -2,15 +2,16 @@
 
 namespace Rockapps\RkLaravel\Tests\Api;
 
-use Rockapps\RkLaravel\Models\ConfigOption;
-use Rockapps\RkLaravel\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use RkRoleTableSeeder;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\Category;
+use Rockapps\RkLaravel\Models\ConfigOption;
 use Rockapps\RkLaravel\Models\Role;
+use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
 class ConfigOptionApiTest extends RequestTestCase
@@ -19,19 +20,16 @@ class ConfigOptionApiTest extends RequestTestCase
     use ApiCrudTestTrait;
     use MigrationTestTrait;
 
-    /* @var \Illuminate\Database\Eloquent\Model|User */
-    public $admin;
-    /* @var \Illuminate\Database\Eloquent\Model|User */
-    public $user;
-    /* @var \Illuminate\Database\Eloquent\Model|Category */
-    public $category;
+    public User $admin;
+    public User $user;
+    public Category $category;
 
     public function setUp(): void
     {
         parent::setUp();
         $this->setupMigration('/../..');
 
-        (new \RkRoleTableSeeder())->run();
+        (new RkRoleTableSeeder())->run();
 
         $this->admin = factory(User::class)->create();
         $this->admin->attachRole(Role::findOrFailByName(Constants::ROLE_ADMIN));
@@ -42,7 +40,7 @@ class ConfigOptionApiTest extends RequestTestCase
         $this->category = factory(Category::class)->create();
     }
 
-    public function testAdminCreateConfigOption()
+    public function testAdminCreateConfigOption(): void
     {
         $data = [
             'slug' => 'chave A',
@@ -68,7 +66,7 @@ class ConfigOptionApiTest extends RequestTestCase
 
     }
 
-    public function testAdminUpdateConfigOption()
+    public function testAdminUpdateConfigOption(): void
     {
         /** @var ConfigOption config_option */
         $config_option = ConfigOption::factory();
@@ -99,7 +97,7 @@ class ConfigOptionApiTest extends RequestTestCase
         ]);
     }
 
-    public function testAdminDestroyConfigOption()
+    public function testAdminDestroyConfigOption(): void
     {
         /** @var ConfigOption config_option */
         $config_option = ConfigOption::factory();
@@ -111,7 +109,7 @@ class ConfigOptionApiTest extends RequestTestCase
         $this->assertNotNull($config_option->deleted_at);
     }
 
-    public function testAdminIndexConfigOptions()
+    public function testAdminIndexConfigOptions(): void
     {
         ConfigOption::factory(['active' => true, 'name' => 'Teste'], 2);
         ConfigOption::factory(['active' => false, 'object_type' => 'MODEL'], 2);
@@ -126,7 +124,7 @@ class ConfigOptionApiTest extends RequestTestCase
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
     }
 
-    public function testAdminShowConfigOptions()
+    public function testAdminShowConfigOptions(): void
     {
         $config_option = ConfigOption::factory();
 

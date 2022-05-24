@@ -10,7 +10,7 @@ class ConfigOptionUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    public function testConfigOption()
+    public function testConfigOption(): void
     {
         $config_option = ConfigOption::factory([
 //            'registration_id' => $registration->id,

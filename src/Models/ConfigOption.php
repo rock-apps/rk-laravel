@@ -2,8 +2,14 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Eloquent;
 use EloquentFilter\Filterable;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\ConfigOptionFilter;
@@ -36,16 +42,16 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @property int|null $company_id
  * @property int|null $tenant_id
  * @property int|null $user_id
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
- * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $object
+ * @property-read Model|Eloquent $object
  * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption filter($input = [], $filter = null)
  * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption newQuery()
- * @method static \Illuminate\Database\Query\Builder|ConfigOption onlyTrashed()
+ * @method static Builder|ConfigOption onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
  * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption query()
  * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
@@ -76,9 +82,11 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ConfigOption whereUserId($value)
- * @method static \Illuminate\Database\Query\Builder|ConfigOption withTrashed()
- * @method static \Illuminate\Database\Query\Builder|ConfigOption withoutTrashed()
- * @mixin \Eloquent
+ * @method static Builder|ConfigOption withTrashed()
+ * @method static Builder|ConfigOption withoutTrashed()
+ * @mixin Eloquent
+ * @property-read Collection|\Spatie\MediaLibrary\Models\Media[] $media
+ * @property-read int|null $media_count
  */
 class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
@@ -164,20 +172,20 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar Configuração.',
-        'error.not_found' => 'Configuração não encontrado.',
+        'error.not_found' => 'Configuração não encontrada.',
     ];
 
-    public function object()
+    public function object(): MorphTo
     {
         return $this->morphTo('object');
     }
 
-    public function modelFilter()
+    public function modelFilter(): string
     {
         return $this->provideFilter(ConfigOptionFilter::class);
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         if (!$this->slug) {
             $this->slug = Str::slug($this->name);

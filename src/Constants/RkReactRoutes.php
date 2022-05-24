@@ -6,23 +6,27 @@ use ReflectionClass;
 
 class RkReactRoutes
 {
-
-    const ADDRESS = '/address';
-    const DASHBOARD = '/dashboard';
-    const LOG_REQUEST = '/log-request';
-    const OPTION = '/option';
-    const POST = '/post';
-    const PRODUCT = '/product';
-    const PARAMETER = '/parameter';
+    public const ADDRESS = '/address';
+    public const ASSIGNEE = '/assignee';
+    public const CONFIG_OPTIONS = '/config-options';
+    public const DASHBOARD = '/dashboard';
+    public const EMPLOYEE = '/employee';
+    public const LOG_REQUEST = '/log-request';
+    public const OPTION = '/option';
+    public const PARAMETER = '/parameter';
+    public const POST = '/post';
+    public const POST_VIEW = '/post/view';
+    public const PRODUCT = '/product';
+    public const TEAM = '/team';
+    public const TEMPLATE_EMAIL = '/mail-template';
 
     /**
      * @return array
      * @codeCoverageIgnore
      */
-    public static function ALL()
+    public static function ALL(): array
     {
-        $reflectionClass = new ReflectionClass(self::class);
-        return $reflectionClass->getConstants();
+        return (new ReflectionClass(self::class))->getConstants();
     }
 
 }

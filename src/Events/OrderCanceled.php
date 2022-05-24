@@ -2,15 +2,15 @@
 
 namespace Rockapps\RkLaravel\Events;
 
-use App\Models\Admin;
-use App\Models\Checkpoint;
-use Rockapps\RkLaravel\Models\Order;
-use Rockapps\RkLaravel\Transformers\OrderTransformer;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Rockapps\RkLaravel\Models\Admin;
+use Rockapps\RkLaravel\Models\Checkpoint;
+use Rockapps\RkLaravel\Models\Order;
+use Rockapps\RkLaravel\Transformers\OrderTransformer;
 
 class OrderCanceled implements ShouldBroadcast
 {

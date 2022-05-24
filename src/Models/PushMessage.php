@@ -2,9 +2,9 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use App\Models\IntegrationSebrae;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Rockapps\RkLaravel\Models\IntegrationSebrae;
 use Rockapps\RkLaravel\Notifications\PushMessageSent;
 
 /**
