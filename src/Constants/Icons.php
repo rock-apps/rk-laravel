@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Constants;
 
 class Icons
 {
+    public const ARTISAN = 'skull';
     public const ADD = 'add';
     public const AUDIT = 'fingerprint';
     public const ASSIGNEE = 'user-check';

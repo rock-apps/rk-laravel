@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Constants;
 class RkReactRedux
 {
     public const ASSIGNEE = 'assignee';
+    public const ARTISAN = 'artisan';
     public const AUDIT = 'audit';
     public const BANK_ACCOUNT = 'bank_account';
     public const COMMENT = 'comment';
