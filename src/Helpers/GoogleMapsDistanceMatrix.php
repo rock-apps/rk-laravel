@@ -30,36 +30,36 @@ class GoogleMapsDistanceMatrix
      * REQUEST_DENIED indicates the webpage is not allowed to use the directions service.
      * UNKNOWN_ERROR indicates a directions request could not be processed due to a server error. The request may succeed if you try again.
      */
-    const ERROR_NOT_FOUND = 'Não foi possível encontrar o endereço solicitado.';
-    const ERROR_ZERO_RESULTS = 'Não foi possível encontrar uma rota para os endereços solicitados.';
-    const ERROR_MAX_WAYPOINTS_EXCEEDED = 'A rota ultrapassou a quantidade de checkpoints permitidos.';
-    const ERROR_MAX_ROUTE_LENGTH_EXCEEDED = 'A rota ultrapassou o tamanho permitido.';
-    const ERROR_MAX_DIMENSIONS_EXCEEDED = 'Dimensões máximas atingidas.';
-    const ERROR_INVALID_REQUEST = 'Requisição inválida. Verifique os parâmetros utilizados';
-    const ERROR_OVER_QUERY_LIMIT = 'O limite de solicitações de rota foi atingido.';
-    const ERROR_REQUEST_DENIED = 'A requisição não foi autorizada pelo Google Maps.';
-    const ERROR_UNKNOWN_ERROR = 'Ocorreu um erro de comunicação. Tente novamente.';
-    const ERROR_INVALID_KEY = 'Chave de Integração do Google Maps Inválida.';
-    const ERROR_EMPTY_ORIGIN = 'Favor insira ao menos uma origem.';
-    const ERROR_EMPTY_DESTINATION = 'Favor insira ao menos um destino para traçar a rota.';
-    const ERROR_GOOGLE_COMM_ERROR = 'Ocorreu um erro de comunicação com o Google Maps.';
-    const ERROR_INVALID_LAT = 'Latitude inválida.';
-    const ERROR_INVALID_LONG = 'Longitude inválida.';
-    const ERROR_INVALID_ADDRESS = 'Endereço inválido.';
-    const MODE_BICYCLING = 'bicycling';
-    const MODE_DRIVING = 'driving';
-    const MODE_WALKING = 'walking';
-    const MODE_TRANSIT = 'transit';
-    public $origins = [];
-    public $destinations = [];
+    public const ERROR_NOT_FOUND = 'Não foi possível encontrar o endereço solicitado.';
+    public const ERROR_ZERO_RESULTS = 'Não foi possível encontrar uma rota para os endereços solicitados.';
+    public const ERROR_MAX_WAYPOINTS_EXCEEDED = 'A rota ultrapassou a quantidade de checkpoints permitidos.';
+    public const ERROR_MAX_ROUTE_LENGTH_EXCEEDED = 'A rota ultrapassou o tamanho permitido.';
+    public const ERROR_MAX_DIMENSIONS_EXCEEDED = 'Dimensões máximas atingidas.';
+    public const ERROR_INVALID_REQUEST = 'Requisição inválida. Verifique os parâmetros utilizados';
+    public const ERROR_OVER_QUERY_LIMIT = 'O limite de solicitações de rota foi atingido.';
+    public const ERROR_REQUEST_DENIED = 'A requisição não foi autorizada pelo Google Maps.';
+    public const ERROR_UNKNOWN_ERROR = 'Ocorreu um erro de comunicação. Tente novamente.';
+    public const ERROR_INVALID_KEY = 'Chave de Integração do Google Maps Inválida.';
+    public const ERROR_EMPTY_ORIGIN = 'Favor insira ao menos uma origem.';
+    public const ERROR_EMPTY_DESTINATION = 'Favor insira ao menos um destino para traçar a rota.';
+    public const ERROR_GOOGLE_COMM_ERROR = 'Ocorreu um erro de comunicação com o Google Maps.';
+    public const ERROR_INVALID_LAT = 'Latitude inválida.';
+    public const ERROR_INVALID_LONG = 'Longitude inválida.';
+    public const ERROR_INVALID_ADDRESS = 'Endereço inválido.';
+    public const MODE_BICYCLING = 'bicycling';
+    public const MODE_DRIVING = 'driving';
+    public const MODE_WALKING = 'walking';
+    public const MODE_TRANSIT = 'transit';
+    public array $origins = [];
+    public array $destinations = [];
     public $result = null;
     public $key = null;
 
     // https://developers.google.com/maps/documentation/distance-matrix/intro
-    public $uri = null;
-    public $options = [];
-    public $mode = self::MODE_DRIVING;
-    public $language = 'pt-BR';
+    public string $uri = '';
+    public array $options = [];
+    public string $mode = self::MODE_DRIVING;
+    public string $language = 'pt-BR';
 
     public function __construct()
     {
@@ -68,10 +68,9 @@ class GoogleMapsDistanceMatrix
             throw new IntegrationException(self::ERROR_INVALID_KEY);
         }
         $this->key = $key;
-        return $this;
     }
 
-    public function addOriginByLatLong($lat, $long)
+    public function addOriginByLatLong($lat, $long): GoogleMapsDistanceMatrix
     {
         if (!$lat) {
             throw new ResourceException(self::ERROR_INVALID_LAT);
@@ -83,7 +82,7 @@ class GoogleMapsDistanceMatrix
         return $this;
     }
 
-    public function addOriginByAddress($address, $number, $city, $state, $country)
+    public function addOriginByAddress($address, $number, $city, $state, $country): void
     {
         if (!$address || !$number || !$city || !$state || !$country) {
             throw new ResourceException(self::ERROR_INVALID_ADDRESS);
@@ -93,7 +92,7 @@ class GoogleMapsDistanceMatrix
         ]));
     }
 
-    public function addDestinationByLatLong($lat, $long)
+    public function addDestinationByLatLong($lat, $long): GoogleMapsDistanceMatrix
     {
         if (!$lat) {
             throw new ResourceException(self::ERROR_INVALID_LAT);
@@ -105,7 +104,7 @@ class GoogleMapsDistanceMatrix
         return $this;
     }
 
-    public function addDestinationByAddress($address, $number, $city, $state, $country)
+    public function addDestinationByAddress($address, $number, $city, $state, $country): void
     {
         if (!$address || !$number || !$city || !$state || !$country) {
             throw new ResourceException(self::ERROR_INVALID_ADDRESS);
@@ -115,17 +114,17 @@ class GoogleMapsDistanceMatrix
         ]));
     }
 
-    public function setMode($mode)
+    public function setMode($mode): void
     {
         $this->mode = $mode;
     }
 
-    public function setLanguage($language)
+    public function setLanguage($language): void
     {
         $this->language = $language;
     }
 
-    public function calculate()
+    public function calculate(): GoogleMapsDistanceMatrix
     {
         $mode = $this->mode;
         $language = $this->language;
@@ -184,7 +183,7 @@ class GoogleMapsDistanceMatrix
 
     }
 
-    public function toArray()
+    public function toArray(): array
     {
         return [
             'origins' => $this->origins,
@@ -198,7 +197,7 @@ class GoogleMapsDistanceMatrix
         ];
     }
 
-    private function throwException($message)
+    private function throwException($message): void
     {
         Sentry::capture($message, $this->toArray());
         throw new ResourceException($message);
@@ -230,7 +229,7 @@ class GoogleMapsDistanceMatrix
      * @param bool $total
      * @return array
      */
-    public function getDuration($total = false)
+    public function getDuration($total = false): array
     {
         $duration = 0;
         $durations = [];

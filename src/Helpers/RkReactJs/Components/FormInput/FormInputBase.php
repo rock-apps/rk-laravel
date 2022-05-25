@@ -36,6 +36,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
         'datetime_range',
         'file',
         'file_config_option',
+        'google_address_autocomplete',
         'password',
         'kanban',
         'html',

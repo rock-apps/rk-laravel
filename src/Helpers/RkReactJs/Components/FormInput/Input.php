@@ -110,10 +110,19 @@ class Input extends FormInputBase implements ComponentInterface
             ->setLabel($label)
             ->setColsSmall();
     }
+
     public static function createColorPicker($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('color_picker')
+            ->setLabel($label)
+            ->setColsSmall();
+    }
+
+    public static function createGoogleAddressAutoComplete($field, $label = null): self
+    {
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        return (new self($field))->setType('google_address_autocomplete')
             ->setLabel($label)
             ->setColsSmall();
     }

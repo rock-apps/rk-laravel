@@ -12,6 +12,7 @@ class RkReactRedux
     public const AGENDA = 'agenda';
     public const EMPLOYEE = 'employee';
     public const CALENDAR = 'calendar_calendar';
+    public const LOG_REQUEST = 'log_request';
     public const TEAM = 'team';
     public const PARAMETER = 'parameter';
     public const PURCHASE = 'purchase';

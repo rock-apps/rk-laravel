@@ -4,9 +4,7 @@ namespace Rockapps\RkLaravel\Constants;
 
 class Icons
 {
-
     public const ADD = 'add';
-//    const AUDIT = 'shield-alt';
     public const AUDIT = 'fingerprint';
     public const ASSIGNEE = 'user-check';
     public const CALENDAR = 'calendar';
@@ -30,6 +28,7 @@ class Icons
     public const TEMPLATE_EMAIL = 'mail-bulk';
     public const COMPANY = 'briefcase';
     public const CONTACT = 'user-alt';
+    public const REPORT = 'file-chart-line';
     public const ADDRESS = 'map-marker-alt';
     public const BANK_ACCOUNT = 'money-check';
     public const LINK_RELATION = 'link';
