@@ -118,7 +118,7 @@ class Input extends FormInputBase implements ComponentInterface
             ->setColsSmall();
     }
 
-    public static function createGoogleAddressAutoComplete($field, $label = null, array $custom_inputs = []): self
+    public static function createGoogleAddressAutoComplete($field, $label = 'Digite o Endereço', array $custom_inputs = []): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('google_address_autocomplete')
