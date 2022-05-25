@@ -3,6 +3,16 @@
 namespace Rockapps\RkLaravel\Api\PushNotification;
 
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Constants\RkReactRedux;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Date;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Readonly;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormPage;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
+use Rockapps\RkLaravel\HelpersForms\Selects;
+use Rockapps\RkLaravel\Models\PushNotification;
 
 /**
  * @bodyParam name required string,
@@ -17,16 +27,11 @@ use Rockapps\RkLaravel\Api\RequestBase;
  */
 class PushNotificationSaveRequest extends RequestBase
 {
-    public function authorize()
-    {
-        return true;
-    }
-
-    public function rules()
+    public function rules():array
     {
         return [
             'name' => 'required|string',
-            'channel' => 'nullable|string',
+            'status' => 'required|string',
             'type' => 'required|string',
             'destination' => 'required|string',
             'scheduled_at' => 'required|date',
@@ -35,5 +40,22 @@ class PushNotificationSaveRequest extends RequestBase
             'object_type' => 'nullable|string',
             'objecT_id' => 'nullable|int',
         ];
+    }
+
+    public function getPage(): PageInterface
+    {
+        return (new FormPage($this->rules()))
+            ->setPageHeader(PageHeader::create("Formulário de Notificação"))
+            ->setForm("/push-notifications", PushNotification::factory([], 1, [], false)->toArray(), RkReactRedux::PUSH_NOTIFICATION)
+            ->addComponents([
+                Readonly::create('id','Cód.')->setColsExtraSmall(),
+                Input::createString('name','Nome')->setRequired(),
+                Input::createString('type','Tipo')->setRequired(),
+                Date::createDateTime('scheduled_at','Data do Envio')->setRequired(),
+                Selects::pushNotificationStatus()->setRequired(),
+                Selects::pushNotificationDestinations()->setRequired(),
+                Input::createString('title','Título')->setRequired(),
+                Input::createString('body','Mensagem')->setColsFullWidth(),
+            ]);
     }
 }

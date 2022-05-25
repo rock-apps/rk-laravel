@@ -6,10 +6,12 @@ namespace Rockapps\RkLaravel\HelpersForms;
 use Illuminate\Database\Eloquent\Builder;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Select;
 use RockApps\RkLaravel\Models\ConfigOption;
+use Rockapps\RkLaravel\Models\PushNotification;
+use Rockapps\RkLaravel\Services\PushNotificationService;
 
 class Selects
 {
-    public static function configOption($config_type, $field, $label, $custom_name = 'name', $fixParams = [])
+    public static function configOption($config_type, $field, $label, $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelect($field, ConfigOption::where('type', $config_type)
             ->when($fixParams, function (Builder $b) use ($fixParams) {
@@ -23,39 +25,57 @@ class Selects
             }), $label);
     }
 
-    public static function configOptionAction($config_type, $field, $label, $custom_name = 'name', $fixParams = [])
+    public static function pushNotificationStatus($field = 'status', $label = 'Status'): Select
+    {
+        return Select::createSelect($field, [
+            Select::buildOption(PushNotification::STATUS_SCHEDULED, 'Agendado'),
+            Select::buildOption(PushNotification::STATUS_SENDING, 'Enviando'),
+            Select::buildOption(PushNotification::STATUS_FINISHED, 'Finalizado'),
+        ], $label);
+    }
+
+    public static function pushNotificationDestinations($field = 'destination', $label = 'Destinatários'): Select
+    {
+        $service = \config('rk-laravel.push_notification.service', PushNotificationService::class);
+
+        return Select::createSelect($field, collect($service::destinations())->map(function ($item) {
+            return Select::buildOption($item['key'], $item['label']);
+        }), $label);
+    }
+
+    public static function configOptionAction($config_type, $field, $label, $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelectAction($field, '/config-options', $custom_name, array_merge($fixParams, ['type' => $config_type]), $label);
     }
 
-    public static function users($field, $label, $custom_name = 'name', $fixParams = [])
+    public static function users($field, $label, $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelectAction($field, '/users', $custom_name, $fixParams, $label);
     }
 
-    public static function usersByRole($field, $label, string $role, $custom_name = 'name', $fixParams = [])
+    public static function usersByRole($field, $label, string $role, $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelectAction($field, '/users', $custom_name, array_merge([
             'roles' => $role
         ], $fixParams), $label);
     }
 
-    public static function companies($field, $label = 'Empresa', $custom_name = 'name', $fixParams = [])
+    public static function companies($field, $label = 'Empresa', $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelectAction($field, '/companies', $custom_name, $fixParams, $label);
     }
 
-    public static function products($field, $label = 'Produto', $custom_name = 'name', $fixParams = [])
+    public static function products($field, $label = 'Produto', $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelectAction($field, '/products', $custom_name, $fixParams, $label);
     }
 
-    public static function plans($field, $label = 'Plano', $custom_name = 'name', $fixParams = [])
+    public static function plans($field, $label = 'Plano', $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelectAction($field, '/plans', $custom_name, $fixParams, $label);
     }
 
-    public static function usersByRoleMultiples($field, $label, string $role, $custom_name = 'name', $fixParams = [])
+    public static function usersByRoleMultiples($field, $label, string $role, $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelectActionMultiple($field, '/users', $custom_name, array_merge([
             'roles' => $role

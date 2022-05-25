@@ -3,6 +3,17 @@
 namespace Rockapps\RkLaravel\Api\PushNotification;
 
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Constants\Icons;
+use Rockapps\RkLaravel\Constants\RkReactRedux;
+use Rockapps\RkLaravel\Constants\RkReactRoutes;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Button;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\IndexPage;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
+use Rockapps\RkLaravel\HelpersForms\Selects;
 
 /**
  * @queryParam object_type
@@ -15,12 +26,8 @@ use Rockapps\RkLaravel\Api\RequestBase;
  */
 class PushNotificationIndexRequest extends RequestBase
 {
-    public function authorize()
-    {
-        return true;
-    }
 
-    public function rules()
+    public function rules(): array
     {
         return [
             'object_type' => 'sometimes|string',
@@ -32,4 +39,33 @@ class PushNotificationIndexRequest extends RequestBase
             'scheduled_at_end' => 'sometimes|date',
         ];
     }
+
+    public function getPage(): PageInterface
+    {
+        return (new IndexPage($this->rules()))
+            ->setPageHeader(PageHeader::create("Lista de Push Notifications", "", [], [
+                Button::createButtonLink("Nova Notificação", RkReactRoutes::PUSH_NOTIFICATION . "/store", "primary", Icons::PUSH_NOTIFICATION)
+            ]))
+            ->setFormCard(true)
+            ->setForm("/push-notifications", [], RkReactRedux::PUSH_NOTIFICATION)
+            ->addComponents([
+                Number::createInputId('id'),
+                Input::createString('Título'),
+                Selects::pushNotificationStatus(),
+                Selects::pushNotificationDestinations(),
+            ])->addTable((new Table())
+                ->addColumnLink("Cód.", "id", RkReactRoutes::PUSH_NOTIFICATION, "id")
+                ->addColumnString("Nome", "name")
+                ->addColumnString("Título", "title")
+                ->addColumnString("Status", "status")
+                ->addColumnString("Destinatário", "destination")
+                ->addColumnDate("Agendamento", "scheduled_at", "DD/MM/YY HH:mm")
+                ->addColumnPercent( '%','_total_perc',0,'','','','Percentual')
+                ->addColumnNumber( 'T','_total_count',0,'','','','Total de Envios')
+                ->addColumnNumber( 'E','_total_error',0,'','','','Erro')
+                ->addColumnNumber( 'S','_total_success',0,'','','','Sucesso')
+                ->addColumnNumber( 'A','_total_waiting',0,'','','','Aguardando Envio')
+            );
+    }
+
 }

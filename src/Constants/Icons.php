@@ -24,6 +24,7 @@ class Icons
     public const PRODUCT = 'shopping-cart';
     public const PRODUCT_STOCK = 'boxes';
     public const PROJECT = 'glass-cheers';
+    public const PUSH_NOTIFICATION = 'comment-alt-lines';
     public const PURCHASE = 'cash-register';
     public const PANEL_INFO = 'pencil';
     public const TEMPLATE_EMAIL = 'mail-bulk';

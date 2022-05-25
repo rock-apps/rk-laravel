@@ -16,6 +16,7 @@ class RkReactRoutes
     public const PARAMETER = '/parameter';
     public const POST = '/post';
     public const POST_VIEW = '/post/view';
+    public const PUSH_NOTIFICATION = '/push-notification';
     public const PRODUCT = '/product';
     public const REPORT = '/report';
     public const TEAM = '/team';
