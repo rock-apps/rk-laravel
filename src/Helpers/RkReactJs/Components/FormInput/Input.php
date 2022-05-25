@@ -88,8 +88,7 @@ class Input extends FormInputBase implements ComponentInterface
             ->setKeyValue(self::suffix, '')
             ->setKeyValue(self::decimals, $decimals)
             ->setLabel($label)
-            ->setColsExtraSmall()
-            ;
+            ->setColsExtraSmall();
     }
 
     public static function createCurrency($field, $decimals = 2, $prefix = 'R$ ', $label = null): self
@@ -119,11 +118,21 @@ class Input extends FormInputBase implements ComponentInterface
             ->setColsSmall();
     }
 
-    public static function createGoogleAddressAutoComplete($field, $label = null): self
+    public static function createGoogleAddressAutoComplete($field, $label = null, array $custom_inputs = []): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))->setType('google_address_autocomplete')
             ->setLabel($label)
-            ->setColsSmall();
+            ->setPropsToInput('custom_inputs', $custom_inputs ?: [
+                'route' => 'street',
+                'street_number' => 'number',
+                'subpremise' => 'complement',
+                'sublocality_level_1' => 'district',
+                'administrative_area_level_2' => 'city',
+                'administrative_area_level_1' => 'state',
+                'postal_code' => 'zipcode',
+                'country' => 'country',
+            ])
+            ->setColsMedium();
     }
 }
