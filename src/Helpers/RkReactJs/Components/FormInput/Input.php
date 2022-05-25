@@ -132,6 +132,8 @@ class Input extends FormInputBase implements ComponentInterface
                 'administrative_area_level_1' => 'state',
                 'postal_code' => 'zipcode',
                 'country' => 'country',
+                'lat' => 'lat',
+                'lng' => 'lng',
             ])
             ->setColsMedium();
     }
