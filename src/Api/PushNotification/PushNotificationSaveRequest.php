@@ -38,7 +38,7 @@ class PushNotificationSaveRequest extends RequestBase
             'title' => 'required|string',
             'body' => 'nullable|string',
             'object_type' => 'nullable|string',
-            'objecT_id' => 'nullable|int',
+            'object_id' => 'nullable|numeric',
         ];
     }
 

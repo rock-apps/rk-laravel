@@ -181,10 +181,10 @@ return [
         /*
          * Application Service Providers...
          */
-        App\Providers\AppServiceProvider::class,
-        App\Providers\AuthServiceProvider::class,
-        App\Providers\EventServiceProvider::class,
-        App\Providers\RouteServiceProvider::class,
+        App\SampleProviders\AppServiceProvider::class,
+        App\SampleProviders\AuthServiceProvider::class,
+        App\SampleProviders\EventServiceProvider::class,
+        App\SampleProviders\RouteServiceProvider::class,
         \Rockapps\RkLaravel\Providers\BroadcastServiceProvider::class,
         RkLaravelServiceProvider::class,
         \Rockapps\RkLaravel\Providers\ApiServiceProvider::class,

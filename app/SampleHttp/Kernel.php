@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http;
+namespace App\SampleHttp;
 
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Rockapps\RkLaravel\Http\Middleware\LogRequest;

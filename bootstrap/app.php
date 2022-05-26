@@ -38,13 +38,13 @@ require __DIR__.'/environment.php';
 
 $app->singleton(
     Illuminate\Contracts\Http\Kernel::class,
-    App\Http\Kernel::class
+    App\SampleHttp\Kernel::class
 //    \Orchestra\Testbench\Http\Kernel::class
 );
 
 $app->singleton(
     Illuminate\Contracts\Console\Kernel::class,
-    App\Console\Kernel::class
+    App\SampleConsole\Kernel::class
 );
 
 $app->singleton(

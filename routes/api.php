@@ -25,10 +25,10 @@ $api->version('v1', function (Router $api) {
         Api::validation($api);
 
 
-        $api->get('sample/test', \App\Api\Sample\SampleController::class . '@test');
-        $api->post('sample/test', \App\Api\Sample\SampleController::class . '@testPost');
-        $api->get('maintenance/off', \App\Api\Sample\SampleController::class . '@maintenanceOff');
-        $api->get('maintenance/on', \App\Api\Sample\SampleController::class . '@maintenanceOn');
+        $api->get('sample/test', \App\SampleApi\SampleController::class . '@test');
+        $api->post('sample/test', \App\SampleApi\SampleController::class . '@testPost');
+        $api->get('maintenance/off', \App\SampleApi\SampleController::class . '@maintenanceOff');
+        $api->get('maintenance/on', \App\SampleApi\SampleController::class . '@maintenanceOn');
 
         $api->get('maintenance/force', function () {
             return ['data' => 'ok'];
