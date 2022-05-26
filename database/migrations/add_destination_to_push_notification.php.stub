@@ -13,7 +13,10 @@ class AddDestinationToPushNotification extends Migration
     public function up()
     {
         \Schema::table('push_notifications', function (Blueprint $table) {
-            $table->nullableMorphs('destination_model');
+
+            $table->string('destination_model_type')->nullable();
+            $table->integer('destination_model_id')->nullable();
+
             $table->integer('total_count')->nullable();
             $table->integer('total_error')->nullable();
             $table->integer('total_success')->nullable();
