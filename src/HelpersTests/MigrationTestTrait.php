@@ -88,6 +88,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/create_assignees_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_mail_templates_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_teams_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_destination_to_push_notification.php.stub';
 
         // run the up() method of that migration class
         (new \CreateParametersTable)->up();
@@ -166,6 +167,7 @@ trait MigrationTestTrait
         (new \CreateAssigneesTable())->up();
         (new \CreateMailTemplatesTable())->up();
         (new \CreateTeamsTable())->up();
+        (new \AddDestinationToPushNotification())->up();
 
 
     }

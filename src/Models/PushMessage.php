@@ -89,32 +89,14 @@ class PushMessage extends ModelBase
         'sent_at',
     ];
 
-    public static function boot()
-    {
-        parent::saved(function (PushMessage $pushMessage) {
-            $remainingMessages = PushMessage::wherePushNotificationId($pushMessage->push_notification_id)
-                ->whereStatus(PushMessage::STATUS_WAITING)
-                ->count();
-
-            if ($remainingMessages === 0) {
-
-                $pushNotification = $pushMessage->pushNotification;
-                if ($pushNotification->canApply(PushNotification::STATUS_FINISHED)) {
-                    $pushNotification->apply(PushNotification::STATUS_FINISHED);
-                    $pushNotification->finished_at = now();
-                    $pushNotification->save();
-                }
-            }
-        });
-
-        parent::boot();
-    }
-
-
     public function send(): bool
     {
         if ($this->isSent()) return true;
-        $this->user->notify(new PushMessageSent($this));
+
+        /** @var PushMessageSent $notification */
+        $notification = config('rk-laravel.push_notification.notification_sent', PushMessageSent::class);
+        if ($notification) $this->user->notify(new $notification($this));
+
         return true;
     }
 

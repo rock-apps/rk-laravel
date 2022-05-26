@@ -4,24 +4,33 @@ namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Console\Commands\SendScheduledPushNotification;
+use Rockapps\RkLaravel\Events\PushNotificationFinished;
+use Rockapps\RkLaravel\Events\PushNotificationSending;
 use Rockapps\RkLaravel\Models\Banner;
 use Rockapps\RkLaravel\Models\PushMessage;
 use Rockapps\RkLaravel\Models\PushNotification;
+use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Notifications\PushMessageSent;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
 class PushNotificationUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    function setUp(): void
+    public function setUp(): void
     {
         parent::setUp();
 
         (new \RkRoleTableSeeder())->run();
     }
 
-    function test_push_notification_cli_send_scheduled()
+    public function test_push_notification_cli_send_scheduled(): void
     {
+        $this->expectsEvents([
+            PushNotificationSending::class,
+            PushNotificationFinished::class,
+        ]);
+
         /** @var PushNotification $pn */
         $banner = factory(Banner::class)->create();
         $pn = factory(PushNotification::class)
@@ -32,14 +41,16 @@ class PushNotificationUnitTest extends UnitTestCase
                 'object_id' => $banner->id,
                 'scheduled_at' => now()->addMinutes(10)
             ]);
+//         Ao validar dispara um erro de teste
+//        $this->expectsNotification(Us;er::findOrFail(1), PushMessageSent::class);
 
         $pn->refresh();
         $this->assertEquals(PushNotification::STATUS_SCHEDULED, $pn->status);
         $pn->scheduled_at = now()->subMinutes(5);
         $pn->save();
 
-        $cli = new SendScheduledPushNotification();
-        $cli->handle();
+        \Artisan::call('push-notification:send-scheduled');
+
         $pn->refresh();
         $this->assertEquals(PushNotification::STATUS_SENDING, $pn->status);
 
@@ -51,12 +62,11 @@ class PushNotificationUnitTest extends UnitTestCase
             $pm->save();
         });
 
-        /**
-         * Por algum motivo o states não está atualizando aqui Apesar o status realmente ter trocado
-         * E foi verificado no PushMessage Boot
-         */
-//        $pn->fresh();
-//        $this->assertEquals(PushNotification::STATUS_FINISHED, $pn->status);
+        \Artisan::call('push-notification:send-scheduled');
+
+        $pn->refresh();
+        $this->assertEquals(PushNotification::STATUS_FINISHED, $pn->status);
+
     }
 
 

@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class AddDestinationToPushNotification extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        \Schema::table('push_notifications', function (Blueprint $table) {
+            $table->nullableMorphs('destination_model');
+            $table->integer('total_count')->nullable();
+            $table->integer('total_error')->nullable();
+            $table->integer('total_success')->nullable();
+            $table->integer('total_waiting')->nullable();
+            $table->float('total_perc')->nullable();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        \Schema::table('subscriptions', function (Blueprint $table) {
+            //
+        });
+    }
+}

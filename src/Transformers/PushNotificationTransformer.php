@@ -13,7 +13,7 @@ class PushNotificationTransformer extends TransformerBase
      * @param PushNotification $pushNotification
      * @return array
      */
-    public function transform(PushNotification $pushNotification)
+    public function transform(PushNotification $pushNotification): array
     {
         $success = $pushNotification->pushMessagesTotalSuccess();
         $total = $pushNotification->pushMessagesTotalCount();
@@ -36,6 +36,10 @@ class PushNotificationTransformer extends TransformerBase
             '_total_success' => $success,
             '_total_waiting' => $pushNotification->pushMessagesTotalWaiting(),
             '_total_perc' => $perc,
+
+            'destination_model_id' => $pushNotification->destination_model_id,
+            'destination_model_type' => $pushNotification->destination_model_type,
+            'destination_model' => $pushNotification->destinationModel ? $pushNotification->destinationModel->transform():null,
 
             'created_at' => (string)$pushNotification->created_at,
             'updated_at' => (string)$pushNotification->updated_at,

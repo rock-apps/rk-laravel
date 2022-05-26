@@ -3,6 +3,7 @@
 
 namespace Rockapps\RkLaravel\Traits\States;
 
+use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Events\PushNotificationFinished;
 use Rockapps\RkLaravel\Events\PushNotificationSending;
 use Rockapps\RkLaravel\Models\PushMessage;
@@ -125,20 +126,29 @@ trait PushNotificationStateTrait
         $event = config('rk-laravel.push_notification.event_sending', PushNotificationSending::class);
         if ($event) event(new $event($pushNotification));
 
-        $pushNotification->pushMessages()->chunk(200, function (PushMessage $pushMessage) {
-            $pushMessage->send();
+        $pushNotification->pushMessages()->chunk(200, function (Collection $items) {
+            $items->each(function (PushMessage $pushMessage) {
+                $pushMessage->send();
+            });
         });
     }
 
     public function FINISHED(): void
     {
         $this->finished_at = now();
+
+        $this->total_count = $this->pushMessagesTotalSuccess();
+        $this->total_error = $this->pushMessagesTotalSuccess();
+        $this->total_success = $this->pushMessagesTotalSuccess();
+        $this->total_waiting = $this->pushMessagesTotalSuccess();
+        $this->total_perc = $this->total_count ? $this->total_success / $this->total_count : 0;
     }
 
     public static function afterFINISHED(PushNotification $pushNotification, TransitionEvent $te): void
     {
+
         /** @var PushNotificationSending $event */
-        $event = config('rk-laravel.push_notification.event_sending', PushNotificationFinished::class);
+        $event = config('rk-laravel.push_notification.event_finished', PushNotificationFinished::class);
         if ($event) event(new $event($pushNotification));
     }
 }

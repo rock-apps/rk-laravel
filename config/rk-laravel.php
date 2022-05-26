@@ -513,6 +513,7 @@ return [
         'service' => \Rockapps\RkLaravel\Services\PushNotificationService::class,
         'event_sending' => \Rockapps\RkLaravel\Events\PushNotificationSending::class,
         'event_finished' => \Rockapps\RkLaravel\Events\PushNotificationFinished::class,
+        'notification_sent' => \Rockapps\RkLaravel\Notifications\PushMessageSent::class,
         'queue' => 'default',
         'remove_device_on_error' => true,
         'send_to_sentry_on_error' => false,

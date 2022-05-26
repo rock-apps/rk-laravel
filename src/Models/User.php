@@ -2,7 +2,6 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use Rockapps\RkLaravel\Traits\CheckAssigneeAccess;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Notifiable;
@@ -21,6 +20,7 @@ use Rockapps\RkLaravel\Services\UserGetBalanceService;
 use Rockapps\RkLaravel\Traits\Attributes\UserAttributesTrait;
 use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Traits\CanRedeemVouchers;
+use Rockapps\RkLaravel\Traits\CheckAssigneeAccess;
 use Rockapps\RkLaravel\Traits\Commenter;
 use Rockapps\RkLaravel\Traits\Favoriter;
 use Rockapps\RkLaravel\Traits\Geographical;
@@ -335,7 +335,7 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
 
         static::created(function ($user) {
             /** @var $user User */
-            $user->saveConfiguration(config('rk-laravel.configuration.default',[]));
+            $user->saveConfiguration(config('rk-laravel.configuration.default', []));
         });
     }
 
@@ -381,7 +381,7 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
      * @param int $qty
      * @return self[]|self|$this|$this[]
      */
-    public static function factory(array $attributes = [], int $qty = 1,array $states = [], bool $create = true)
+    public static function factory(array $attributes = [], int $qty = 1, array $states = [], bool $create = true)
     {
         $class = get_called_class();
 
@@ -755,5 +755,15 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
     public function checkObjectPermission($user, $action)
     {
         return $user === $this->id || $user->hasRole('admin');
+    }
+
+    /**
+     * Specifies the user's FCM tokens
+     */
+    public function routeNotificationForFcm(): array
+    {
+        return $this->devices()->where('provider', 'fcm')->get()->map(function (UserDevice $device) {
+            return $device->registration_id;
+        })->toArray();
     }
 }

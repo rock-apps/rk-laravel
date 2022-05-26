@@ -8,7 +8,9 @@ use Iben\Statable\Models\StateHistory;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
@@ -16,6 +18,7 @@ use Rockapps\RkLaravel\ModelFilters\PushNotificationFilter;
 use Rockapps\RkLaravel\Services\PushNotificationService;
 use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Traits\States\PushNotificationStateTrait;
+use Rockapps\RkLaravel\Transformers\PushNotificationTransformer;
 
 /**
  * Rockapps\RkLaravel\Models\PushNotification
@@ -74,6 +77,21 @@ use Rockapps\RkLaravel\Traits\States\PushNotificationStateTrait;
  * @property-read Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
  * @method static Builder|PushNotification isPast()
+ * @property string|null $destination_model_type
+ * @property int|null $destination_model_id
+ * @property int|null $total_count
+ * @property int|null $total_error
+ * @property int|null $total_success
+ * @property int|null $total_waiting
+ * @property float|null $total_perc
+ * @method static Builder|PushNotification whereDestinationModelId($value)
+ * @method static Builder|PushNotification whereDestinationModelType($value)
+ * @method static Builder|PushNotification whereTotalCount($value)
+ * @method static Builder|PushNotification whereTotalError($value)
+ * @method static Builder|PushNotification whereTotalPerc($value)
+ * @method static Builder|PushNotification whereTotalSuccess($value)
+ * @method static Builder|PushNotification whereTotalWaiting($value)
+ * @property-read Model|\Eloquent $destinationModel
  */
 class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -86,11 +104,22 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
 
     public const CHANNEL_PUSH = 'PUSH';
 
+    public string $transformer = PushNotificationTransformer::class;
+
     protected $attributes = [
         'channel' => self::CHANNEL_PUSH,
         'status' => self::STATUS_SCHEDULED,
     ];
 
+    protected $casts = [
+        'destination_model_id' => 'int',
+        'total_count' => 'int',
+        'total_error' => 'int',
+        'total_success' => 'int',
+        'total_waiting' => 'int',
+        'total_perc' => 'float',
+
+    ];
     protected $dates = [
         'scheduled_at',
         'started_at',
@@ -105,17 +134,21 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
         'scheduled_at' => 'required|date',
         'title' => 'required|string',
         'body' => 'nullable|string',
+        'destination_model_id' => 'nullable|numeric',
+        'destination_model_type' => 'nullable',
     ];
 
     protected $fillable = [
         'name',
         'type',
         'destination',
+        'destination_model_id',
+        'destination_model_type',
         'scheduled_at',
         'title',
         'body',
         'object_id',
-        'object_type'
+        'object_type',
     ];
 
     public function validate(array $rules = array()): bool
@@ -141,27 +174,36 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
 
     public function pushMessagesTotalCount(): int
     {
+        if ($this->status === self::STATUS_FINISHED && !$this->total_count) return $this->total_count;
         return $this->hasMany(PushMessage::class, 'push_notification_id', 'id')->count();
     }
 
     public function pushMessagesTotalSuccess(): int
     {
+        if ($this->status === self::STATUS_FINISHED && !$this->total_success) return $this->total_success;
         return $this->pushMessages()->where('status', PushMessage::STATUS_SUCCESS)->count();
     }
 
     public function pushMessagesTotalError(): int
     {
+        if ($this->status === self::STATUS_FINISHED && !$this->total_error) return $this->total_error;
         return $this->pushMessages()->where('status', PushMessage::STATUS_ERROR)->count();
     }
 
     public function pushMessagesTotalWaiting(): int
     {
+        if ($this->status === self::STATUS_FINISHED) return $this->total_waiting;
         return $this->pushMessages()->where('status', PushMessage::STATUS_WAITING)->count();
     }
 
     public function pushMessages(): HasMany
     {
         return $this->hasMany(PushMessage::class, 'push_notification_id', 'id');
+    }
+
+    public function destinationModel(): MorphTo
+    {
+        return $this->morphTo('destination_model');
     }
 
     public function scopeIsPast($query): Builder

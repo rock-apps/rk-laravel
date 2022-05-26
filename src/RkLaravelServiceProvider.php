@@ -156,6 +156,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_assignees_table',
             'create_mail_templates_table',
             'create_teams_table',
+            'add_destination_to_push_notification',
         ];
 
         $publish = [];

@@ -30,7 +30,7 @@ class PushNotificationControllerTest extends RequestTestCase
 
     public function testIndexPushNotificationDestinations()
     {
-        $this->callIndexByUri($this->user_admin, 200, '/v1/push-notifications/destinations', null, 2)
+        $this->callIndexByUri($this->user_admin, 200, '/v1/push-notifications/destinations', null, 3)
             ->assertJsonFragment([
                 'key' => 'USERS_ALL'
             ]);
@@ -52,6 +52,7 @@ class PushNotificationControllerTest extends RequestTestCase
     {
         $data = [
             'name' => 'Push Notification Name',
+            'status' => PushNotification::STATUS_SCHEDULED,
             'channel' => PushNotification::CHANNEL_PUSH,
             'type' => PushNotification::CHANNEL_PUSH,
             'destination' => \Rockapps\RkLaravel\Services\PushNotificationService::destinations()[0]['key'],
@@ -65,6 +66,7 @@ class PushNotificationControllerTest extends RequestTestCase
         $this->assertDatabaseHas('push_notifications', [
             'id' => $pn['id'],
             'name' => 'Push Notification Name',
+            'status' => PushNotification::STATUS_SCHEDULED,
             'channel' => PushNotification::CHANNEL_PUSH,
             'type' => PushNotification::CHANNEL_PUSH,
             'destination' => \Rockapps\RkLaravel\Services\PushNotificationService::destinations()[0]['key'],
@@ -80,6 +82,7 @@ class PushNotificationControllerTest extends RequestTestCase
         $date = now()->addDay()->format('Y-m-d');
         $this->callUpdateByUri($this->user_admin, 200, '/v1/push-notifications/' . $pn->id, [
             'name' => 'Teste',
+            'status' => PushNotification::STATUS_SCHEDULED,
             'type' => $pn->type,
             'destination' => $pn->destination,
             'scheduled_at' => $date,

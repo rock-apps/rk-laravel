@@ -4,42 +4,39 @@ namespace Rockapps\RkLaravel\Console\Commands;
 
 use DB;
 use Illuminate\Console\Command;
+use Rockapps\RkLaravel\Models\PushMessage;
 use Rockapps\RkLaravel\Models\PushNotification;
 
 class SendScheduledPushNotification extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'push-notification:send-scheduled';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
     protected $description = 'Send scheduled Push Notification';
 
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
+    public function handle(): int
     {
-        parent::__construct();
-    }
 
-    /**
-     * Execute the console command.
-     *
-     * @return mixed
-     * @throws \Exception
-     */
-    public function handle()
-    {
+        DB::beginTransaction();
+
+        $pns = PushNotification::isPast()
+            ->where('status', PushNotification::STATUS_SENDING)
+            ->get();
+
+        foreach ($pns as $pn) {
+
+            $count = $pn->pushMessages()
+                ->where('status', PushMessage::STATUS_WAITING)
+                ->count();
+
+            if ($count === 0 && $pn->canApply(PushNotification::STATUS_FINISHED)) {
+                $pn->apply(PushNotification::STATUS_FINISHED);
+                $pn->save();
+            }
+        }
+
+        DB::commit();
+
+
         DB::beginTransaction();
         $pns = PushNotification::isPast()
             ->where('status', PushNotification::STATUS_SCHEDULED)
@@ -51,6 +48,7 @@ class SendScheduledPushNotification extends Command
             $push_notification->save();
         }
         DB::commit();
+
 
         return 0;
     }

@@ -12,6 +12,7 @@ class PushNotificationService
         return collect([
             ['id' => 1, 'key' => 'USERS_ALL', 'label' => 'Todos os Usuários'],
             ['id' => 2, 'key' => 'USERS_ADMIN', 'label' => 'Todos os Administradores'],
+            ['id' => 9999, 'key' => 'CUSTOM', 'label' => 'Customizado'],
         ]);
     }
 
