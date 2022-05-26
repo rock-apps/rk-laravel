@@ -221,13 +221,13 @@ class Table extends WebComponentBase
         return $this;
     }
 
-    public function addColumnNumber($label, $field, $decimal = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
+    public function addColumnNumber($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
     {
         $this->columns->add([
             'label' => $label,
             'field' => $field,
             'type' => 'number',
-            'decimal' => $decimal,
+            'decimals' => $decimals,
             'prefix' => $prefix,
             'suffix' => $suffix,
             'width' => $width,
@@ -237,13 +237,13 @@ class Table extends WebComponentBase
         return $this;
     }
 
-    public function addColumnPercent($label, $field, $decimal = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
+    public function addColumnPercent($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
     {
         $this->columns->add([
             'label' => $label,
             'field' => $field,
             'type' => 'perc',
-            'decimal' => $decimal,
+            'decimals' => $decimals,
             'prefix' => $prefix,
             'suffix' => $suffix,
             'width' => $width,
@@ -270,13 +270,13 @@ class Table extends WebComponentBase
         return $this;
     }
 
-    public function addColumnCurrency($label, $field, $decimal = 2, $prefix = 'R$ ', $suffix = '', $width = null, $tooltip = null): self
+    public function addColumnCurrency($label, $field, $decimals = 2, $prefix = 'R$ ', $suffix = '', $width = null, $tooltip = null): self
     {
         $this->columns->add([
             'label' => $label,
             'field' => $field,
             'type' => 'number',
-            'decimal' => $decimal,
+            'decimals' => $decimals,
             'prefix' => $prefix,
             'suffix' => $suffix,
             'width' => $width,
