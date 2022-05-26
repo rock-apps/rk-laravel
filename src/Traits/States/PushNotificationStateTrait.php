@@ -3,8 +3,13 @@
 
 namespace Rockapps\RkLaravel\Traits\States;
 
+use Rockapps\RkLaravel\Events\PushNotificationFinished;
 use Rockapps\RkLaravel\Events\PushNotificationSending;
+use Rockapps\RkLaravel\Models\PushMessage;
 use Rockapps\RkLaravel\Models\PushNotification;
+use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Services\PushNotificationService;
+use SM\Event\TransitionEvent;
 
 trait PushNotificationStateTrait
 {
@@ -41,6 +46,17 @@ trait PushNotificationStateTrait
                 'history' => [
                     'do' => '\Rockapps\RkLaravel\Helpers\StateHistoryManager@storeHistory',
                 ],
+
+                PushNotification::STATUS_SENDING => [
+                    'on' => PushNotification::STATUS_SENDING,
+                    'do' => self::class . '@afterSENDING',
+                    'args' => ['object', 'event'],
+                ],
+                PushNotification::STATUS_FINISHED => [
+                    'on' => PushNotification::STATUS_FINISHED,
+                    'do' => self::class . '@afterFINISHED',
+                    'args' => ['object', 'event'],
+                ],
             ],
 
             'before' => [
@@ -51,20 +67,22 @@ trait PushNotificationStateTrait
         ],
     ];
 
-    public function getNextStates()
+    public function getNextStates(): array
     {
         $transitions = collect(self::$state_machine['transitions']);
 
         $next_states = [];
         foreach ($transitions as $transition => $values) {
 
-            if (in_array($this->status, $values['from'])) {
+            if (in_array($this->status, $values['from'], true)) {
                 $label = null;
                 switch ($values['to']) {
 //                    case PushNotification::STATUS_FINISHED:
 //                    case PushNotification::STATUS_SCHEDULED:
                     case PushNotification::STATUS_SENDING:
                         $label = 'Enviar push notification';
+                        break;
+                    default:
                         break;
                 }
                 if ($label) {
@@ -79,15 +97,48 @@ trait PushNotificationStateTrait
         return $next_states;
     }
 
-    public function SENDING()
+    public function SENDING(): void
     {
         $this->started_at = now();
-        event(new PushNotificationSending($this));
+
+        /** @var PushNotificationService $service */
+        $service_class = config('rk-laravel.push_notification.service', PushNotificationService::class);
+        $service = new $service_class();
+
+        /** @var User[] $users */
+        $users = $service::findUsersByKey($this->destination);
+
+        foreach ($users as $user) {
+            foreach ($user->devices as $device) {
+                $pushMessage = new PushMessage();
+                $pushMessage->user_id = $user->id;
+                $pushMessage->user_device_id = $device->id;
+                $pushMessage->push_notification_id = $this->id;
+                $pushMessage->save();
+            }
+        }
     }
 
-    public function FINISHED()
+    public static function afterSENDING(PushNotification $pushNotification, TransitionEvent $te): void
+    {
+        /** @var PushNotificationSending $event */
+        $event = config('rk-laravel.push_notification.event_sending', PushNotificationSending::class);
+        if ($event) event(new $event($pushNotification));
+
+        $pushNotification->pushMessages()->chunk(200, function (PushMessage $pushMessage) {
+            $pushMessage->send();
+        });
+    }
+
+    public function FINISHED(): void
     {
         $this->finished_at = now();
     }
 
+    public static function afterFINISHED(PushNotification $pushNotification, TransitionEvent $te): void
+    {
+        /** @var PushNotificationSending $event */
+        $event = config('rk-laravel.push_notification.event_sending', PushNotificationFinished::class);
+        if ($event) event(new $event($pushNotification));
+    }
 }

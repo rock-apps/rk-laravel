@@ -86,7 +86,7 @@ trait PaymentStateTrait
         $next_states = [];
         foreach ($transitions as $transition => $values) {
 
-            if (in_array($this->status, $values['from'])) {
+            if (in_array($this->status, $values['from'], true)) {
                 $label = null;
                 switch ($values['to']) {
 //                    case Payment::STATUS_NOT_STARTED:

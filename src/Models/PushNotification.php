@@ -80,11 +80,11 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
     use SoftDeletes, Filterable, Statable, Auditable;
     use PushNotificationStateTrait;
 
-    const STATUS_SENDING = 'SENDING';
-    const STATUS_SCHEDULED = 'SCHEDULED';
-    const STATUS_FINISHED = 'FINISHED';
+    public const STATUS_SENDING = 'SENDING';
+    public const STATUS_SCHEDULED = 'SCHEDULED';
+    public const STATUS_FINISHED = 'FINISHED';
 
-    const CHANNEL_PUSH = 'PUSH';
+    public const CHANNEL_PUSH = 'PUSH';
 
     protected $attributes = [
         'channel' => self::CHANNEL_PUSH,
@@ -126,6 +126,7 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
         $valid = $service::destinations()->filter(function ($destination) {
             return $this->destination === $destination['key'];
         });
+
         if (!$valid->count()) {
             throw new ResourceException('Destinatário de Push Notification inválido');
         }
