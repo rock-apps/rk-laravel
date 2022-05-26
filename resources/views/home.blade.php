@@ -5,7 +5,7 @@
         <div class="row">
             <div class="col-md-8 col-md-offset-2">
                 <div class="panel panel-default">
-                    <div class="panel-heading">Home</div>
+                    <div class="panel-heading">Início</div>
 
                     <div class="panel-body">
                         @if (session('status'))
@@ -14,10 +14,7 @@
                             </div>
                         @endif
 
-                        You are logged in!
-
-
-                            <a href="/telescope"> Telescope </a>
+                        Bem-vindo!
                     </div>
                 </div>
             </div>
