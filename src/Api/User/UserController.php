@@ -31,9 +31,11 @@ class UserController extends ControllerBase
      */
     public function index(UserIndexRequest $request)
     {
-        $users = User::filter($request->all())->get();
+        /** @var @var User $model */
+        $model = config('rk-laravel.user.model',User::class);
+        $users = $model::filter($request->all())->get();
 
-        $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
+        $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
         return $this->showAll($users, 200, $transformer);
     }
 
@@ -50,7 +52,9 @@ class UserController extends ControllerBase
      */
     public function store(UserSaveRequest $request)
     {
-        $user = new User($request->all());
+        /** @var @var User $model */
+        $model = config('rk-laravel.user.model',User::class);
+        $user = new $model($request->all());
         $user->save();
 
         foreach ($request->get('roles',[]) as $role => $has_role) {
@@ -75,8 +79,9 @@ class UserController extends ControllerBase
      */
     public function show($id)
     {
-        /** @var User $user */
-        $user = User::findOrFail($id);
+        /** @var @var User $model */
+        $model = config('rk-laravel.user.model',User::class);
+        $user = $model::findOrFail($id);
 
         $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 200, $transformer);
@@ -99,8 +104,9 @@ class UserController extends ControllerBase
      */
     public function update(UserSaveRequest $request, $id)
     {
-        /** @var User $user */
-        $user = User::findOrFail($id);
+        /** @var @var User $model */
+        $model = config('rk-laravel.user.model',User::class);
+        $user = $model::findOrFail($id);
         $user->fill($request->all());
         $path = Image::storeMediable($request->get('photo_upload'), $user);
         if ($path) $user->photo = $path->getUrl();
@@ -132,7 +138,9 @@ class UserController extends ControllerBase
         /** @var User $user */
         $user = \Auth::getUser();
         if ($user->hasRole('admin')) {
-            $user = User::findOrFail($request->get('id'));
+            /** @var @var User $model */
+            $model = config('rk-laravel.user.model',User::class);
+            $user = $model::findOrFail($request->get('id'));
         }
 
         $user = PagarMeCustomer::save($user);
@@ -156,8 +164,9 @@ class UserController extends ControllerBase
      */
     public function roleAdd($user_id, $role_id)
     {
-        /** @var User $user */
-        $user = User::findOrFail($user_id);
+        /** @var @var User $model */
+        $model = config('rk-laravel.user.model',User::class);
+        $user = $model::findOrFail($user_id);
         /** @var Role $role */
         $role = Role::find($role_id);
         if (!$role) {
@@ -189,8 +198,9 @@ class UserController extends ControllerBase
      */
     public function roleDestroy($user_id, $role_id)
     {
-        /** @var User $user */
-        $user = User::findOrFail($user_id);
+        /** @var @var User $model */
+        $model = config('rk-laravel.user.model',User::class);
+        $user = $model::findOrFail($user_id);
         /** @var Role $role */
         $role = Role::find($role_id);
         if (!$role) {
