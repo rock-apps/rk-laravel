@@ -107,7 +107,7 @@ trait PushNotificationStateTrait
         $service = new $service_class();
 
         /** @var User[] $users */
-        $users = $service::findUsersByKey($this->destination);
+        $users = $service::findUsersByKey($this->destination, $this);
 
         foreach ($users as $user) {
             foreach ($user->devices as $device) {

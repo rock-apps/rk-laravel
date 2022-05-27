@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Readonly;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Row;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 use Rockapps\RkLaravel\HelpersForms\Selects;
@@ -54,6 +55,10 @@ class PushNotificationSaveRequest extends RequestBase
                 Date::createDateTime('scheduled_at','Data do Envio')->setRequired(),
                 Selects::pushNotificationStatus()->setRequired(),
                 Selects::pushNotificationDestinations()->setRequired(),
+                Selects::users('destination_model_id_user','Usuário')->setShowIf('destination',['USER'])->setStoreOnField('destination_model_id'),
+                Selects::teams('destination_model_id_team','Time')->setShowIf('destination',['TEAM'])->setStoreOnField('destination_model_id'),
+                Selects::roles('destination_model_id_role','Papel')->setShowIf('destination',['ROLE'])->setStoreOnField('destination_model_id'),
+                Row::create([])->setColsFullWidth(),
                 Input::createString('title','Título')->setRequired(),
                 Input::createString('body','Mensagem')->setColsFullWidth(),
             ]);

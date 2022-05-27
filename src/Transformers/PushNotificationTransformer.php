@@ -39,7 +39,8 @@ class PushNotificationTransformer extends TransformerBase
 
             'destination_model_id' => $pushNotification->destination_model_id,
             'destination_model_type' => $pushNotification->destination_model_type,
-            'destination_model' => $pushNotification->destinationModel ? $pushNotification->destinationModel->transform():null,
+            // Está dando erro. Verificar no test unit
+//            'destination_model' => $pushNotification->destinationModel ? $pushNotification->destinationModel->transform():null,
 
             'created_at' => (string)$pushNotification->created_at,
             'updated_at' => (string)$pushNotification->updated_at,

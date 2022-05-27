@@ -44,8 +44,10 @@ class SendScheduledPushNotification extends Command
             ->get();
 
         foreach ($pns as $push_notification) {
+            $this->info("Notificação enviada: ".$push_notification->name);
             $push_notification->apply(PushNotification::STATUS_SENDING);
             $push_notification->save();
+            $this->info("Mensagens: ".$push_notification->pushMessages()->count());
         }
         DB::commit();
 

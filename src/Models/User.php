@@ -762,8 +762,23 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
      */
     public function routeNotificationForFcm(): array
     {
-        return $this->devices()->where('provider', 'fcm')->get()->map(function (UserDevice $device) {
+        $messaging = app('firebase.messaging');
+//        $messaging = (new FcmService())->messaging;
+
+        $devices = $this->devices()->where('provider', 'fcm')->get()->map(function (UserDevice $device) {
             return $device->registration_id;
         })->toArray();
+
+        // Checagem de tokens válidos
+        $result = $messaging->validateRegistrationTokens($devices);
+
+        foreach ($result['unknown'] as $token) {
+            UserDevice::where('registration_id', $token)->delete();
+        }
+        foreach ($result['invalid'] as $token) {
+            UserDevice::where('registration_id', $token)->delete();
+        }
+
+        return $result['valid'];
     }
 }

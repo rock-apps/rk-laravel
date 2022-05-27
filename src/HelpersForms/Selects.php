@@ -52,6 +52,14 @@ class Selects
     {
         return Select::createSelectAction($field, '/users', $custom_name, $fixParams, $label);
     }
+    public static function teams($field, $label, $custom_name = 'name', $fixParams = []): Select
+    {
+        return Select::createSelectAction($field, '/teams', $custom_name, $fixParams, $label);
+    }
+    public static function roles($field, $label, $custom_name = 'name', $fixParams = []): Select
+    {
+        return Select::createSelectAction($field, '/roles', $custom_name, $fixParams, $label);
+    }
 
     public static function usersByRole($field, $label, string $role, $custom_name = 'name', $fixParams = []): Select
     {

@@ -42,7 +42,15 @@ class PushMessageSent extends Notification implements ShouldQueue
 
     public function via(): array
     {
-        return ['database', 'broadcast', FcmChannel::class, ExpoChannel::class];
+        if($this->pushMessage->device->provider === 'fcm') {
+            return [FcmChannel::class];
+        }
+
+        if($this->pushMessage->device->provider === 'expo') {
+            return [ExpoChannel::class];
+        }
+
+        return ['database', 'broadcast'];
     }
 
     public function toBroadcast(): BroadcastMessage
@@ -81,18 +89,13 @@ class PushMessageSent extends Notification implements ShouldQueue
         $pushNotification = $this->pushNotification;
         $pushMessage = $this->pushMessage;
 
-        return FcmMessage::create()
-            ->setData([
-                'id' => $pushMessage->id,
-                'name' => $pushNotification->name,
-                'type' => $pushNotification->type,
-                'destination' => $pushNotification->destination,
-                'scheduled_at' => (string)$pushNotification->scheduled_at,
-                'title' => $pushNotification->title,
-                'body' => (string)$pushNotification->body,
-                'object_id' => (int)$pushNotification->object_id,
-                'object_type' => (string)$pushNotification->object_type,
-            ])
+        $data = [];
+        foreach ($this->toArray() as $k => $v) {
+            $data[$k] = (string)$v;
+        }
+
+        $fcm = FcmMessage::create()
+            ->setData($data)
             ->setNotification(\NotificationChannels\Fcm\Resources\Notification::create()
                 ->setTitle($pushNotification->title)
                 ->setBody($pushNotification->body)
@@ -105,6 +108,12 @@ class PushMessageSent extends Notification implements ShouldQueue
             )->setApns(
                 ApnsConfig::create()
                     ->setFcmOptions(ApnsFcmOptions::create()->setAnalyticsLabel('analytics_ios')));
+
+
+        $pushMessage->response = json_encode($fcm->toArray(), JSON_THROW_ON_ERROR);
+        $pushMessage->save();
+
+        return $fcm;
     }
 
     public function toExpo(): void
