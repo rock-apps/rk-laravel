@@ -27,7 +27,7 @@ trait StateBaseTrait
      */
     public function getNextStates($user = null): array
     {
-        $transitions = collect(static::class::$state_machine['transitions']);
+        $transitions = collect((static::class)::$state_machine['transitions']);
 
         $next_states = [];
         foreach ($transitions as $transition => $values) {
