@@ -2,10 +2,12 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use App\Services\FcmService;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
+use Kreait\Firebase\Contract\Messaging;
 use Laravel\Passport\HasApiTokens;
 use QCod\Gamify\Gamify;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
@@ -763,22 +765,23 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
     public function routeNotificationForFcm(): array
     {
         $messaging = app('firebase.messaging');
-//        $messaging = (new FcmService())->messaging;
 
         $devices = $this->devices()->where('provider', 'fcm')->get()->map(function (UserDevice $device) {
             return $device->registration_id;
         })->toArray();
 
-        // Checagem de tokens válidos
-        $result = $messaging->validateRegistrationTokens($devices);
+        return $devices;
 
-        foreach ($result['unknown'] as $token) {
-            UserDevice::where('registration_id', $token)->delete();
-        }
-        foreach ($result['invalid'] as $token) {
-            UserDevice::where('registration_id', $token)->delete();
-        }
-
-        return $result['valid'];
+//        // Checagem de tokens válidos - não precisa mais pois está send removido no retorno dos envios no FcmChannel
+//        $result = $messaging->validateRegistrationTokens($devices);
+//
+//        foreach ($result['unknown'] as $token) {
+//            UserDevice::where('registration_id', $token)->delete();
+//        }
+//        foreach ($result['invalid'] as $token) {
+//            UserDevice::where('registration_id', $token)->delete();
+//        }
+//
+//        return $result['valid'];
     }
 }

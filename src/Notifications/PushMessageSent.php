@@ -7,7 +7,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
-use NotificationChannels\Fcm\FcmChannel;
 use NotificationChannels\Fcm\FcmMessage;
 use NotificationChannels\Fcm\Resources\AndroidConfig;
 use NotificationChannels\Fcm\Resources\AndroidFcmOptions;
@@ -15,6 +14,7 @@ use NotificationChannels\Fcm\Resources\AndroidNotification;
 use NotificationChannels\Fcm\Resources\ApnsConfig;
 use NotificationChannels\Fcm\Resources\ApnsFcmOptions;
 use Rockapps\RkLaravel\Channels\ExpoChannel;
+use Rockapps\RkLaravel\Channels\FcmChannel;
 use Rockapps\RkLaravel\Helpers\ExpoPushMessage;
 use Rockapps\RkLaravel\Models\PushMessage;
 use Rockapps\RkLaravel\Models\PushNotification;
@@ -26,27 +26,30 @@ class PushMessageSent extends Notification implements ShouldQueue
     /**
      * @var PushMessage
      */
-    protected $pushMessage;
+    public $pushMessage;
     /**
      * @var PushNotification
      */
-    protected $pushNotification;
+    public $pushNotification;
 
     public function __construct(PushMessage $pushMessage, PushNotification $pushNotification = null)
     {
         $this->queue = config('rk-laravel.push_notification.queue', 'default');
         $this->pushMessage = $pushMessage;
-        if (!$pushNotification) $pushNotification = $pushMessage->pushNotification;
-        $this->pushNotification = $pushNotification;
+        if ($pushNotification) {
+            $this->pushNotification = $pushNotification;
+        } else {
+            $this->pushNotification = $pushMessage->pushNotification;
+        }
     }
 
     public function via(): array
     {
-        if($this->pushMessage->device->provider === 'fcm') {
+        if ($this->pushMessage->device->provider === 'fcm') {
             return [FcmChannel::class];
         }
 
-        if($this->pushMessage->device->provider === 'expo') {
+        if ($this->pushMessage->device->provider === 'expo') {
             return [ExpoChannel::class];
         }
 
