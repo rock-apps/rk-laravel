@@ -65,6 +65,18 @@ class Table extends WebComponentBase
         return $this;
     }
 
+    public function addColumnTagState($label, $field, $width = null, $tooltip = null): self
+    {
+        $this->columns->add([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'tag_state',
+            'width' => $width,
+            'tooltip' => $tooltip,
+        ]);
+        return $this;
+    }
+
     /**
      *
      *
