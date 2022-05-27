@@ -4,7 +4,7 @@ namespace Rockapps\RkLaravel\Constants;
 
 class RkReactRedux
 {
-    public const ADDRESS = 'ADDRESS';
+    public const ADDRESS = 'address';
     public const ASSIGNEE = 'assignee';
     public const ARTISAN = 'artisan';
     public const AUDIT = 'audit';
