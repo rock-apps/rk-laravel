@@ -52,7 +52,7 @@ class FcmChannel
      * @throws \NotificationChannels\Fcm\Exceptions\CouldNotSendNotification
      * @throws \Kreait\Firebase\Exception\FirebaseException
      */
-    public function send($notifiable, PushMessageSent $notification)
+    public function send($notifiable, Notification $notification)
     {
         $token = $notifiable->routeNotificationFor('fcm', $notification);
 
