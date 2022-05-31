@@ -87,26 +87,26 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     use BankTransferStateTrait;
     use BankTransferAttributesTrait;
 
-    const TYPE_DOC = 'DOC';
-    const TYPE_TED = 'TED';
-    const TYPE_CREDITO_CONTA = 'CREDITO_EM_CONTA';
-    const TYPE_MANUAL = 'MANUAL';
-    const TYPE_NEW = 'NEW';
-    const TYPE_PIX = 'PIX';
-    const TYPES = [self::TYPE_NEW, self::TYPE_DOC, self::TYPE_TED, self::TYPE_CREDITO_CONTA, self::TYPE_MANUAL, self::TYPE_PIX];
+    public const TYPE_DOC = 'DOC';
+    public const TYPE_TED = 'TED';
+    public const TYPE_CREDITO_CONTA = 'CREDITO_EM_CONTA';
+    public const TYPE_MANUAL = 'MANUAL';
+    public const TYPE_NEW = 'NEW';
+    public const TYPE_PIX = 'PIX';
+    public const TYPES = [self::TYPE_NEW, self::TYPE_DOC, self::TYPE_TED, self::TYPE_CREDITO_CONTA, self::TYPE_MANUAL, self::TYPE_PIX];
 
-    const GATEWAY_PAGARME_TRANSFER = 'PAGARME_TRANSFER';
-    const GATEWAY_PAGARME_PAYMENT_SPLIT = 'PAGARME_PAYMENT_SPLIT';
-    const GATEWAY_MANUAL = 'MANUAL';
-    const GATEWAYS = [self::GATEWAY_MANUAL, self::GATEWAY_PAGARME_TRANSFER, self::GATEWAY_PAGARME_PAYMENT_SPLIT];
+    public const GATEWAY_PAGARME_TRANSFER = 'PAGARME_TRANSFER';
+    public const GATEWAY_PAGARME_PAYMENT_SPLIT = 'PAGARME_PAYMENT_SPLIT';
+    public const GATEWAY_MANUAL = 'MANUAL';
+    public const GATEWAYS = [self::GATEWAY_MANUAL, self::GATEWAY_PAGARME_TRANSFER, self::GATEWAY_PAGARME_PAYMENT_SPLIT];
 
-    const STATUS_REQUESTED = 'REQUESTED'; // Não faz parte do PAGARME
-    const STATUS_PENDING_TRANSFER = 'PENDING_TRANSFER';
-    const STATUS_TRANSFERRED = 'TRANSFERRED';
-    const STATUS_FAILED = 'FAILED';
-    const STATUS_PROCESSING = 'PROCESSING';
-    const STATUS_CANCELED = 'CANCELED';
-    const STATUSES = [self::STATUS_REQUESTED, self::STATUS_PENDING_TRANSFER, self::STATUS_TRANSFERRED, self::STATUS_PROCESSING, self::STATUS_FAILED, self::STATUS_CANCELED];
+    public const STATUS_REQUESTED = 'REQUESTED'; // Não faz parte do PAGARME
+    public const STATUS_PENDING_TRANSFER = 'PENDING_TRANSFER';
+    public const STATUS_TRANSFERRED = 'TRANSFERRED';
+    public const STATUS_FAILED = 'FAILED';
+    public const STATUS_PROCESSING = 'PROCESSING';
+    public const STATUS_CANCELED = 'CANCELED';
+    public const STATUSES = [self::STATUS_REQUESTED, self::STATUS_PENDING_TRANSFER, self::STATUS_TRANSFERRED, self::STATUS_PROCESSING, self::STATUS_FAILED, self::STATUS_CANCELED];
 
     protected $attributes = [
         'fee' => 0,

@@ -229,6 +229,7 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
 
     public function modelFilter(): ?string
     {
-        return $this->provideFilter(PostFilter::class);
+        $filter = config('rk-laravel.post.filter', \Rockapps\RkLaravel\ModelFilters\PostFilter::class);
+        return $this->provideFilter($filter);
     }
 }
