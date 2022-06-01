@@ -136,11 +136,11 @@ class ControllerBase extends BaseController
 
     /**
      * @param BelongsToMany $object_relation
-     * @param array $items
+     * @param ?array $items
      * @param string $object_type
      * @return array
      */
-    public function syncVariants(BelongsToMany $object_relation, array $items, $object_type): array
+    public function syncVariants(BelongsToMany $object_relation, ?array $items = [], $object_type = null): array
     {
         $items = collect($items);
 
