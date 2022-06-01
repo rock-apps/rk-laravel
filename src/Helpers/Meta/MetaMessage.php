@@ -18,19 +18,27 @@ class MetaMessage
     public const SOCKET_ACTION_URL_REFRESH = 'URL_REFRESH';
     public const SOCKET_ACTION_FILL_REDUX_OBJECT = 'FILL_REDUX_OBJECT';
     public const SOCKET_ACTION_FILL_REDUX_LIST = 'FILL_REDUX_LIST';
+    public const SOCKET_ACTION_TOAST = 'TOAST';
+    public const SOCKET_ACTION_POPUP = 'POPUP';
 
     public static function addFlash($title, $body = '', $class = 'info'): MetaMessage
     {
         return self::addMetaMessage($title, $body, $class, self::TYPE_FLASH);
     }
 
-    public static function addMetaMessage($title, $body = '', $class = 'info', $type = self::TYPE_FLASH): MetaMessage
+    public static function createMetaMessage($title, $body = '', $class = 'info', $type = self::TYPE_FLASH): MetaMessage
     {
         $message = new self();
         $message->title = $title;
         $message->body = $body;
         $message->class = $class;
         $message->type = $type;
+        return $message;
+    }
+
+    public static function addMetaMessage($title, $body = '', $class = 'info', $type = self::TYPE_FLASH): MetaMessage
+    {
+        $message = self::createMetaMessage($title, $body, $class, $type);
         app('meta-bag')->addMessage($message);
         return $message;
     }
@@ -53,12 +61,28 @@ class MetaMessage
         return self::addMetaMessage($title, $body, $class, self::TYPE_TOAST);
     }
 
-    public static function createSocketChannelUrlRefresh(string $channel, string $event): array
+    /**
+     * Para action SOCKET_ACTION_TOAST ou SOCKET_ACTION_POPUP é necessário colocar os dados do popup ou toast no evento
+     *
+     *
+     * public function broadcastWith()
+     * {
+     *   return MetaMessage::createMetaMessage('Novos pedidos disponíveis!', 'Veja no final da lista', 'info', MetaMessage::TYPE_POPUP)->toArray();
+     * }
+     *
+     *
+     *
+     * @param string $channel
+     * @param string $event
+     * @param array $actions
+     * @return array
+     */
+    public static function createSocketChannel(string $channel, string $event, array $actions): array
     {
         return [
             'channel' => $channel,
             'event' => $event,
-            'action' => self::SOCKET_ACTION_URL_REFRESH,
+            'actions' => $actions,
         ];
     }
 
@@ -67,7 +91,7 @@ class MetaMessage
         return [
             'channel' => $channel,
             'event' => $event,
-            'action' => self::SOCKET_ACTION_FILL_REDUX,
+            'actions' => [self::SOCKET_ACTION_FILL_REDUX_OBJECT],
             'redux' => $redux,
         ];
     }
@@ -77,7 +101,7 @@ class MetaMessage
         return [
             'channel' => $channel,
             'event' => $event,
-            'action' => self::SOCKET_ACTION_FILL_REDUX,
+            'actions' => [self::SOCKET_ACTION_FILL_REDUX_LIST],
             'redux' => $redux,
         ];
     }

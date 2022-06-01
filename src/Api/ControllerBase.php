@@ -136,7 +136,7 @@ class ControllerBase extends BaseController
 
     /**
      * @param BelongsToMany $object_relation
-     * @param ?array $items
+     * @param array $items
      * @param string $object_type
      * @return array
      */
