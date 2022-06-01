@@ -2,15 +2,23 @@
 
 namespace Rockapps\RkLaravel\Api\User;
 
+use Auth;
+use Cache;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data;
 
 /**
  * @resource User
@@ -27,12 +35,12 @@ class UserController extends ControllerBase
      * @param UserIndexRequest $request
      * @return JsonResponse
      * @authenticated
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
-    public function index(UserIndexRequest $request)
+    public function index(UserIndexRequest $request): JsonResponse
     {
         /** @var @var User $model */
-        $model = config('rk-laravel.user.model',User::class);
+        $model = config('rk-laravel.user.model', User::class);
         $users = $model::filter($request->all())->get();
 
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
@@ -48,16 +56,25 @@ class UserController extends ControllerBase
      * @authenticated
      * @param UserSaveRequest $request
      * @return JsonResponse
+     * @throws DiskDoesNotExist
+     * @throws FileCannotBeAdded
+     * @throws FileDoesNotExist
+     * @throws FileIsTooBig
+     * @throws InvalidBase64Data
      * @authenticated
      */
-    public function store(UserSaveRequest $request)
+    public function store(UserSaveRequest $request): JsonResponse
     {
         /** @var @var User $model */
-        $model = config('rk-laravel.user.model',User::class);
+        $model = config('rk-laravel.user.model', User::class);
         $user = new $model($request->all());
-        $user->save();
+        $path = Image::storeMediable($request->get('photo_upload'), $user);
+        if ($path) $user->photo = $path->getUrl();
 
-        foreach ($request->get('roles',[]) as $role => $has_role) {
+        $user->save();
+        $this->addMediasCollection($user, $request->get('medias_collection_upload'));
+
+        foreach ($request->get('roles', []) as $role => $has_role) {
             if (!$has_role) continue;
             $role = Role::findOrFailByName($role);
             $user->attachRole($role);
@@ -77,10 +94,10 @@ class UserController extends ControllerBase
      * @param int $id
      * @return JsonResponse
      */
-    public function show($id)
+    public function show($id): JsonResponse
     {
         /** @var @var User $model */
-        $model = config('rk-laravel.user.model',User::class);
+        $model = config('rk-laravel.user.model', User::class);
         $user = $model::findOrFail($id);
 
         $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
@@ -95,25 +112,26 @@ class UserController extends ControllerBase
      * @param UserSaveRequest $request
      * @param int $id
      * @return JsonResponse
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     * @throws FileCannotBeAdded
+     * @throws DiskDoesNotExist
+     * @throws FileDoesNotExist
+     * @throws FileIsTooBig
+     * @throws InvalidBase64Data
      * @queryParam id required The id of the user.
      */
-    public function update(UserSaveRequest $request, $id)
+    public function update(UserSaveRequest $request, $id): JsonResponse
     {
         /** @var @var User $model */
-        $model = config('rk-laravel.user.model',User::class);
+        $model = config('rk-laravel.user.model', User::class);
         $user = $model::findOrFail($id);
         $user->fill($request->all());
         $path = Image::storeMediable($request->get('photo_upload'), $user);
         if ($path) $user->photo = $path->getUrl();
 
+        $this->addMediasCollection($user, $request->get('medias_collection_upload'));
         $user->save();
 
-        foreach ($request->get('roles',[]) as $role => $add_role) {
+        foreach ($request->get('roles', []) as $role => $add_role) {
             $role = Role::findOrFailByName($role);
             $user->detachRole($role);
             if ($add_role) {
@@ -133,13 +151,13 @@ class UserController extends ControllerBase
      * @param UserCreateCustomerPagarMeRequest $request
      * @return JsonResponse
      */
-    public function createCustomerPagarme(UserCreateCustomerPagarMeRequest $request)
+    public function createCustomerPagarme(UserCreateCustomerPagarMeRequest $request): JsonResponse
     {
         /** @var User $user */
-        $user = \Auth::getUser();
+        $user = Auth::getUser();
         if ($user->hasRole('admin')) {
             /** @var @var User $model */
-            $model = config('rk-laravel.user.model',User::class);
+            $model = config('rk-laravel.user.model', User::class);
             $user = $model::findOrFail($request->get('id'));
         }
 
@@ -162,10 +180,10 @@ class UserController extends ControllerBase
      * @return Response
      * @throws Exception
      */
-    public function roleAdd($user_id, $role_id)
+    public function roleAdd($user_id, $role_id): JsonResponse
     {
         /** @var @var User $model */
-        $model = config('rk-laravel.user.model',User::class);
+        $model = config('rk-laravel.user.model', User::class);
         $user = $model::findOrFail($user_id);
         /** @var Role $role */
         $role = Role::find($role_id);
@@ -177,7 +195,7 @@ class UserController extends ControllerBase
         }
 
         # O pacote Entrust cria cache em cima das roles. É necessário limpar.
-        \Cache::tags(config('entrust.role_user_table'))->flush();
+        Cache::tags(config('entrust.role_user_table'))->flush();
 
         $transformer = config('rk-laravel.user.transformer') ?: UserTransformer::class;
         return $this->showOne($user, 201, $transformer);
@@ -196,10 +214,10 @@ class UserController extends ControllerBase
      * @return Response
      * @throws Exception
      */
-    public function roleDestroy($user_id, $role_id)
+    public function roleDestroy($user_id, $role_id): JsonResponse
     {
         /** @var @var User $model */
-        $model = config('rk-laravel.user.model',User::class);
+        $model = config('rk-laravel.user.model', User::class);
         $user = $model::findOrFail($user_id);
         /** @var Role $role */
         $role = Role::find($role_id);
@@ -211,7 +229,7 @@ class UserController extends ControllerBase
 
         $user->save();
         # O pacote Entrust cria cache em cima das roles. É necessário limpar.
-        \Cache::tags(config('entrust.role_user_table'))->flush();
+        Cache::tags(config('entrust.role_user_table'))->flush();
 
         $user->refresh();
 

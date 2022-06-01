@@ -3,10 +3,25 @@
 namespace Rockapps\RkLaravel\ModelFilters;
 
 
+use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Models\Post;
+
 class PostFilter extends BaseModelFilter
 {
     public $relations = [];
 
+    public function setup()
+    {
+        $user = \Auth::getUser();
+
+        if ($user && $user->hasRole(Constants::ROLE_ADMIN)) {
+            return $this;
+        }
+
+        return $this->where('status', Post::STATUS_APPROVED)
+            ->whereDate('start_at', '<=', now())
+            ->whereDate('end_at', '>=', now());
+    }
 
     public function title($value){return $this->whereLike('title', $value); }
     public function heading($value){return $this->whereLike('heading', $value); }
