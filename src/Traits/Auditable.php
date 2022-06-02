@@ -11,9 +11,14 @@ trait Auditable
     {
         if (php_sapi_name() === 'cli' || php_sapi_name() === 'phpdbg' || getenv('APP_ENV') === 'testing') {
             // Usado somente nos testes audit
-            if (config('audit.force_in_test')) {
-                return true;
+            try {
+                if (config('audit.force_in_test')) {
+                    return true;
+                }
+            }catch (\Exception $e){
+
             }
+
             return false;
         }
 
