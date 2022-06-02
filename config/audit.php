@@ -154,7 +154,8 @@ return [
     |
     */
 
-    'console' => false,
+    'console' => env('AUDIT_CONSOLE',true),
+
 
     /**
      * Usado somente nos testes

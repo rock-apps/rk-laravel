@@ -67,10 +67,6 @@ $factory->afterCreatingState(Company::class, 'with-media', function (Company $co
 
 $factory->afterCreating(Company::class, function (Company $company) {
 
-    $company
-        ->addMediaFromUrl('https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_92x30dp.png')
-        ->toMediaCollection('default');
-
     if (!$company->address_id) {
         $address = factory(Address::class)->create([
             'related_id' => $company->responsible_id,
