@@ -6,12 +6,15 @@ use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Notifications\Events\NotificationFailed;
 use Illuminate\Notifications\Notification;
+use Kreait\Firebase\Exception\FirebaseException;
 use Kreait\Firebase\Exception\MessagingException;
+use Kreait\Firebase\Messaging;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Kreait\Firebase\Messaging\Message;
 use Kreait\Firebase\Messaging\MulticastSendReport;
 use Kreait\Firebase\Messaging\SendReport;
 use NotificationChannels\Fcm\Exceptions\CouldNotSendNotification;
+use NotificationChannels\Fcm\FcmMessage;
 use ReflectionException;
 use Rockapps\RkLaravel\Models\PushMessage;
 use Rockapps\RkLaravel\Models\UserDevice;
@@ -50,9 +53,10 @@ class FcmChannel
      * @return array
      *
      * @throws \NotificationChannels\Fcm\Exceptions\CouldNotSendNotification
-     * @throws \Kreait\Firebase\Exception\FirebaseException
+     * @throws FirebaseException
+     * @noinspection SlowArrayOperationsInLoopInspection
      */
-    public function send($notifiable, Notification $notification)
+    public function send($notifiable, Notification $notification): array
     {
         $token = $notifiable->routeNotificationFor('fcm', $notification);
 
@@ -111,20 +115,23 @@ class FcmChannel
         $devices_error = UserDevice::whereIn('registration_id', $invalid_tokens)->get();
         $devices_success = UserDevice::whereIn('registration_id', $valid_tokens)->get();
 
-        PushMessage::whereIn('user_device_id', $devices_error->pluck('id')->toArray())
-            ->where('push_notification_id',$notification->pushNotification->id)
-            ->update([
-                'sent_at' => now(),
-                'status' => PushMessage::STATUS_ERROR
-            ]);
-        PushMessage::whereIn('user_device_id', $devices_success->pluck('id')->toArray())
-            ->where('push_notification_id',$notification->pushNotification->id)
-            ->update([
-                'sent_at' => now(),
-                'status' => PushMessage::STATUS_SUCCESS
-            ]);
+        if (isset($notification->pushNotification)) {
+            PushMessage::whereIn('user_device_id', $devices_error->pluck('id')->toArray())
+                ->where('push_notification_id', $notification->pushNotification->id)
+                ->update([
+                    'sent_at' => now(),
+                    'status' => PushMessage::STATUS_ERROR
+                ]);
+            PushMessage::whereIn('user_device_id', $devices_success->pluck('id')->toArray())
+                ->where('push_notification_id', $notification->pushNotification->id)
+                ->update([
+                    'sent_at' => now(),
+                    'status' => PushMessage::STATUS_SUCCESS
+                ]);
+        }
+
         UserDevice::whereIn('registration_id', $invalid_tokens)
-            ->where('provider','fcm')
+            ->where('provider', 'fcm')
             ->delete();
 
         return $responses;
@@ -132,9 +139,9 @@ class FcmChannel
 
 
     /**
-     * @return \Kreait\Firebase\Messaging
+     * @return Messaging
      */
-    protected function messaging()
+    protected function messaging(): Messaging
     {
         try {
             $messaging = app('firebase.manager')->project($this->fcmProject)->messaging();
@@ -153,9 +160,9 @@ class FcmChannel
      * @return array
      *
      * @throws \Kreait\Firebase\Exception\MessagingException
-     * @throws \Kreait\Firebase\Exception\FirebaseException
+     * @throws FirebaseException
      */
-    protected function sendToFcm(Message $fcmMessage, $token)
+    protected function sendToFcm(Message $fcmMessage, $token): array
     {
         if ($fcmMessage instanceof CloudMessage) {
             $fcmMessage = $fcmMessage->withChangedTarget('token', $token);
@@ -174,9 +181,9 @@ class FcmChannel
      * @return \Kreait\Firebase\Messaging\MulticastSendReport
      *
      * @throws \Kreait\Firebase\Exception\MessagingException
-     * @throws \Kreait\Firebase\Exception\FirebaseException
+     * @throws FirebaseException
      */
-    protected function sendToFcmMulticast($fcmMessage, array $tokens)
+    protected function sendToFcmMulticast($fcmMessage, array $tokens): MulticastSendReport
     {
         return $this->messaging()->sendMulticast($fcmMessage, $tokens);
     }
@@ -189,7 +196,7 @@ class FcmChannel
      * @param \Throwable $exception
      * @return array|null
      */
-    protected function failedNotification($notifiable, Notification $notification, Throwable $exception)
+    protected function failedNotification($notifiable, Notification $notification, Throwable $exception): ?array
     {
         return $this->events->dispatch(new NotificationFailed(
             $notifiable,

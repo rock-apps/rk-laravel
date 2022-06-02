@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankTransfer;
 use Rockapps\RkLaravel\ModelFilters\BankTransferFilter;
+use Rockapps\RkLaravel\Services\BankTransferService;
 use Rockapps\RkLaravel\Traits\Attributes\BankTransferAttributesTrait;
 use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Traits\States\BankTransferStateTrait;
@@ -156,6 +157,18 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'error.save' => 'Erro ao salvar a transferência.',
         'error.not_found' => 'Transferência não encontrada.',
     ];
+    public static function boot()
+    {
+        parent::boot();
+        self::creating(function(BankTransfer $bankTransfer){
+
+            /** @var BankTransferService $service */
+            $service = config('rk-laravel.bank_transfer.service', BankTransferService::class);
+            if ($service) {
+                $bankTransfer = $service::validate($bankTransfer);
+            }
+        });
+    }
 
     public function payment()
     {

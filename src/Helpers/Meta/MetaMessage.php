@@ -77,12 +77,29 @@ class MetaMessage
      * @param array $actions
      * @return array
      */
-    public static function createSocketChannel(string $channel, string $event, array $actions): array
+    public static function createSocketChannel(string $channel, string $event, array $actions, bool $is_collection = false, string $url = null): array
     {
+//        dd([
+//            \Request::url(),
+//            \Request::fullUrl(),
+//            \Request::getBaseUrl(),
+//            \Request::getHost(),
+//            \Request::getHttpHost(),
+//            \Request::getSchemeAndHttpHost(),
+//
+//            \Request::query(),
+////                \Request::get(),
+//            \Request::getQueryString(),
+//            \Request::getRequestUri(),
+//        ]);
         return [
             'channel' => $channel,
             'event' => $event,
             'actions' => $actions,
+            'full_url' => str_replace(\Request::getSchemeAndHttpHost() . '/' . env('API_PREFIX'), '', \Request::fullUrl()),
+            'url' => $url ?: str_replace(\Request::getSchemeAndHttpHost(), '', \Request::url()),
+            'query_params' => \Request::query(),
+            'is_collection' => $is_collection
         ];
     }
 
