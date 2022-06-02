@@ -2,6 +2,9 @@
 
 namespace Rockapps\RkLaravel\Helpers\Meta;
 
+use Illuminate\Support\Str;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
+
 class MetaMessage
 {
     public string $title = '';
@@ -16,8 +19,7 @@ class MetaMessage
     public const TYPE_SOCKET_CHANNELS = 'socket-channels';
 
     public const SOCKET_ACTION_URL_REFRESH = 'URL_REFRESH';
-    public const SOCKET_ACTION_FILL_REDUX_OBJECT = 'FILL_REDUX_OBJECT';
-    public const SOCKET_ACTION_FILL_REDUX_LIST = 'FILL_REDUX_LIST';
+    public const SOCKET_ACTION_ME_REFRESH = 'ME_REFRESH';
     public const SOCKET_ACTION_TOAST = 'TOAST';
     public const SOCKET_ACTION_POPUP = 'POPUP';
 
@@ -75,51 +77,32 @@ class MetaMessage
      * @param string $channel
      * @param string $event
      * @param array $actions
+     * @param string|null $model
+     * @param bool $is_collection
+     * @param string|null $url
+     * @param string|null $model_group
      * @return array
      */
-    public static function createSocketChannel(string $channel, string $event, array $actions, bool $is_collection = false, string $url = null): array
+    public static function createSocketChannel(string $channel, string $event, array $actions, string $model = null, bool $is_collection = false, string $url = null, string $model_group = null): array
     {
-//        dd([
-//            \Request::url(),
-//            \Request::fullUrl(),
-//            \Request::getBaseUrl(),
-//            \Request::getHost(),
-//            \Request::getHttpHost(),
-//            \Request::getSchemeAndHttpHost(),
-//
-//            \Request::query(),
-////                \Request::get(),
-//            \Request::getQueryString(),
-//            \Request::getRequestUri(),
-//        ]);
+        foreach ($actions as $action) {
+            if (!in_array($action, [
+                self::SOCKET_ACTION_URL_REFRESH,
+                self::SOCKET_ACTION_ME_REFRESH,
+                self::SOCKET_ACTION_TOAST,
+                self::SOCKET_ACTION_POPUP,
+            ], true)) throw new ResourceException('Action inválida no Meta Message');
+        }
         return [
             'channel' => $channel,
             'event' => $event,
             'actions' => $actions,
-            'full_url' => str_replace(\Request::getSchemeAndHttpHost() . '/' . env('API_PREFIX'), '', \Request::fullUrl()),
-            'url' => $url ?: str_replace(\Request::getSchemeAndHttpHost(), '', \Request::url()),
+            'model' => Str::lower($model),
+            'model_group' => Str::lower($model_group),
+            'full_url' => str_replace(\Request::getSchemeAndHttpHost() . '/' . config('api.prefix'), '', \Request::fullUrl()),
+            'url' => $url ?: str_replace(\Request::getSchemeAndHttpHost() . '/' . config('api.prefix'), '', \Request::url()),
             'query_params' => \Request::query(),
             'is_collection' => $is_collection
-        ];
-    }
-
-    public static function createSocketChannelFillReduxObject(string $channel, string $event, string $redux): array
-    {
-        return [
-            'channel' => $channel,
-            'event' => $event,
-            'actions' => [self::SOCKET_ACTION_FILL_REDUX_OBJECT],
-            'redux' => $redux,
-        ];
-    }
-
-    public static function createSocketChannelFillReduxList(string $channel, string $event, string $redux): array
-    {
-        return [
-            'channel' => $channel,
-            'event' => $event,
-            'actions' => [self::SOCKET_ACTION_FILL_REDUX_LIST],
-            'redux' => $redux,
         ];
     }
 

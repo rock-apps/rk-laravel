@@ -8,6 +8,7 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Constants\RkReactRedux;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Helpers\Meta\MetaMessage;
@@ -34,7 +35,7 @@ class UserLoggedController extends ControllerBase
      * @param ValidateSignUpTokenRequest $request
      * @return JsonResponse
      */
-    public function validateSignUpToken(ValidateSignUpTokenRequest $request)
+    public function validateSignUpToken(ValidateSignUpTokenRequest $request): JsonResponse
     {
         $user = Auth::getUser();
 
@@ -65,7 +66,7 @@ class UserLoggedController extends ControllerBase
      * @return JsonResponse
      * @authenticated
      */
-    public function addDevice(Request $request, $registration_id)
+    public function addDevice(Request $request, $registration_id): JsonResponse
     {
         /** @var User $user */
         $user = Auth::getUser();
@@ -109,7 +110,7 @@ class UserLoggedController extends ControllerBase
      * @throws Exception
      * @authenticated
      */
-    public function removeDevice($registration_id)
+    public function removeDevice($registration_id): JsonResponse
     {
         /** @var UserDevice $device */
         $device = UserDevice::whereUserId(Auth::getUser()->id)
@@ -134,7 +135,7 @@ class UserLoggedController extends ControllerBase
      * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
      * @authenticated
      */
-    public function updateMe(UserSaveRequest $request)
+    public function updateMe(UserSaveRequest $request): JsonResponse
     {
         /** @var User $user */
         $user = Auth::getUser();
@@ -174,7 +175,7 @@ class UserLoggedController extends ControllerBase
      * @return JsonResponse
      * @authenticated
      */
-    public function sendActivationEmail(Request $request)
+    public function sendActivationEmail(Request $request): JsonResponse
     {
         /** @var User $user */
         $user = Auth::getUser();
@@ -198,7 +199,7 @@ class UserLoggedController extends ControllerBase
      * @return JsonResponse
      * @authenticated
      */
-    public function sendSignUpTokenEmail(Request $request)
+    public function sendSignUpTokenEmail(Request $request): JsonResponse
     {
         /** @var User $user */
         $user = Auth::getUser();
@@ -228,7 +229,7 @@ class UserLoggedController extends ControllerBase
      * @return JsonResponse
      * @authenticated
      */
-    public function invite(UserInviteRequest $request)
+    public function invite(UserInviteRequest $request): JsonResponse
     {
         /** @var User $user */
         $user = Auth::getUser();
@@ -244,12 +245,20 @@ class UserLoggedController extends ControllerBase
      * @return JsonResponse
      * @authenticated
      */
-    public function me()
+    public function me(): JsonResponse
     {
         $user = Auth::getUser();
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
-        if (!\App::environment('production')) MetaMessage::addPopup('Atenção!', 'Você está no ambiente ' . env('APP_ENV'));
+        if (!\App::environment('production')) {
+            MetaMessage::addPopup('Atenção!', 'Você está no ambiente ' . config('app.env'));
+        }
+
+        MetaMessage::addSocketChannel([
+            MetaMessage::createSocketChannel("private-App.User.$user->id", 'UserUpdated', [
+                MetaMessage::SOCKET_ACTION_ME_REFRESH,
+            ]),
+        ]);
 
         return $this->showOne($user, 200, $transformer);
     }
@@ -261,7 +270,7 @@ class UserLoggedController extends ControllerBase
      * @return JsonResponse
      * @authenticated
      */
-    public function destroyMe()
+    public function destroyMe(): JsonResponse
     {
         $user = Auth::getUser();
 
