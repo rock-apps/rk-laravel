@@ -36,7 +36,7 @@ class UserManagementControllerTest extends RequestTestCase
         $this->user_admin->attachRole($this->role);
     }
 
-    public function testGetAllUsers()
+    public function testGetAllUsers(): void
     {
         factory(User::class, 20)->create();
 
@@ -53,7 +53,7 @@ class UserManagementControllerTest extends RequestTestCase
 
     }
 
-    public function testGetSpecificUser()
+    public function testGetSpecificUser(): void
     {
         $user = factory(User::class)->create();
 
@@ -61,7 +61,7 @@ class UserManagementControllerTest extends RequestTestCase
             ->assertJsonFragment(['name' => $user->name]);
     }
 
-    public function testCreateUser()
+    public function testCreateUser(): void
     {
         $this->callStoreByUri($this->user_admin, 201, 'v1/users', [
             'name' => 'Usuário',
@@ -79,12 +79,12 @@ class UserManagementControllerTest extends RequestTestCase
      *
      * Test: PUT /api/user
      */
-    public function testUpdateUser()
+    public function testUpdateUser(): void
     {
         $user = factory(User::class)->create();
         $data = [
             'name' => 'Foo Updated',
-            'suspended' => 1
+            'suspended' => true
         ];
         $this->callUpdateByUri($this->user_admin,200,"v1/users/$user->id", $data)
             ->assertJsonFragment($data);

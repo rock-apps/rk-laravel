@@ -55,11 +55,11 @@ class CompanyCanReceiveOrderService
         } else {
             $return[] = ['key' => 'Empresa ativada', 'value' => true];
         }
-        if (!$company->media()->count()) {
-            $return[] = ['key' => 'Foto da loja', 'value' => false];
-        } else {
-            $return[] = ['key' => 'Foto da loja', 'value' => true];
-        }
+//        if (!$company->media()->count()) {
+//            $return[] = ['key' => 'Foto da loja', 'value' => false];
+//        } else {
+//            $return[] = ['key' => 'Foto da loja', 'value' => true];
+//        }
         if ($company->deliver_estimate_time === null) {
             $return[] = ['key' => 'Tempo de entrega', 'value' => false];
         } else {

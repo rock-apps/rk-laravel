@@ -4,9 +4,9 @@ namespace Rockapps\RkLaravel\Models;
 
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\CampaignFilter;
 use Rockapps\RkLaravel\Traits\HasCategories;
+use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Transformers\CampaignTransformer;
 
 
@@ -159,9 +159,12 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
 //        dump($campaigns->toArray());
 //        dump($campaigns[0]->elements->toArray());
-        $campaigns = $campaigns->filter(function (Campaign $campaign) use ($element_type) {
-            if ($campaign->elements()->where('element_type', $element_type)->count()) return true;
-        });
+
+        if($element_type) {
+            $campaigns = $campaigns->filter(function (Campaign $campaign) use ($element_type) {
+                if ($campaign->elements()->where('element_type', $element_type)->count()) return true;
+            });
+        }
 
 //        dump($campaigns->toArray());
         $campaigns = $campaigns->filter(function (Campaign $campaign) {

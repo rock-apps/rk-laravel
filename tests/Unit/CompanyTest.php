@@ -19,7 +19,7 @@ class CompanyTest extends UnitTestCase
         $category = factory(Category::class)->create();
         $company = factory(\Rockapps\RkLaravel\Models\Company::class)->states(['with-media'])->create();
         $this->assertNotNull($company->logo);
-        $this->assertCount(2,$company->media);
+        $this->assertCount(1,$company->media);
         $this->assertInstanceOf(\Rockapps\RkLaravel\Models\Company::class, $company);
     }
 

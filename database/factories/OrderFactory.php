@@ -12,7 +12,7 @@ $factory->define(Order::class, function (Faker $faker) {
     return [
         'status' => Order::STATUS_DRAFT,
         'user_id' => factory(User::class)->state(\Rockapps\RkLaravel\Constants\Constants::ROLE_USER)->create()->id,
-        'company_id' => factory(\Rockapps\RkLaravel\Models\Company::class)->state('with-products')->create()->id,
+        'company_id' => \Rockapps\RkLaravel\Models\Company::factory([],1,['with-products','with-media-collection'])->id,
         'description' => $faker->paragraph(1),
     ];
 });

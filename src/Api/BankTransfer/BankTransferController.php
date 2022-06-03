@@ -5,6 +5,8 @@ namespace Rockapps\RkLaravel\Api\BankTransfer;
 use Auth;
 use DB;
 use Exception;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeRecipient;
 use Rockapps\RkLaravel\Models\BankAccount;
@@ -26,16 +28,16 @@ class BankTransferController extends ControllerBase
      *
      * @transformerCollection \Rockapps\RkLaravel\Transformers\BankTransferTransformer
      * @param BankTransferIndexRequest $request
-     * @return \Illuminate\Http\JsonResponse
-     * @throws \Illuminate\Validation\ValidationException
+     * @return JsonResponse
+     * @throws ValidationException
      * @authenticated
      */
-    public function index(BankTransferIndexRequest $request)
+    public function index(BankTransferIndexRequest $request): JsonResponse
     {
-        $BankTransfers = BankTransfer::filter($request->all())->get();
+        $class = config('rk-laravel.bank_transfer.model', BankTransfer::class);
+        $bankTransfers = $class::filter($request->all())->get();
 
-        $transformer = config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class);
-        return $this->showAll($BankTransfers, 200, $transformer);
+        return $this->showAll($bankTransfers, 200, config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class));
     }
 
     /**
@@ -44,14 +46,14 @@ class BankTransferController extends ControllerBase
      * @transformer \Rockapps\RkLaravel\Transformers\BankTransferTransformer
      * @authenticated
      * @param $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public function show($id)
+    public function show($id): JsonResponse
     {
-        $BankTransfer = BankTransfer::whereId($id)->filter()->firstOrFail();
+        $class = config('rk-laravel.bank_transfer.model', BankTransfer::class);
+        $bankTransfer = $class::whereId($id)->filter()->firstOrFail();
 
-        $transformer = config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class);
-        return $this->showOne($BankTransfer, 200, $transformer);
+        return $this->showAll($bankTransfer, 200, config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class));
     }
 
     /**
@@ -62,10 +64,10 @@ class BankTransferController extends ControllerBase
      * @transformer \Rockapps\RkLaravel\Transformers\BankTransferTransformer
      * @authenticated
      * @param BankTransferSaveRequest $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      * @throws Exception
      */
-    public function store(BankTransferSaveRequest $request)
+    public function store(BankTransferSaveRequest $request): JsonResponse
     {
         DB::beginTransaction();
 
@@ -74,7 +76,8 @@ class BankTransferController extends ControllerBase
         $user_class = config('rk-laravel.user.model', User::class);
         $user = $user_class::whereId($user->id)->firstOrFail();
 
-        $bankTransfer = new BankTransfer();
+        $class = config('rk-laravel.bank_transfer.model', BankTransfer::class);
+        $bankTransfer = new $class();
 
         if ($user->hasRole('admin')) {
             $bankTransfer->fill($request->all());
@@ -89,7 +92,7 @@ class BankTransferController extends ControllerBase
                     ->firstOrFail();
             }
 
-            if (in_array($request->get('gateway'), [BankTransfer::GATEWAY_PAGARME_TRANSFER, BankTransfer::GATEWAY_PAGARME_PAYMENT_SPLIT])) {
+            if (in_array($request->get('gateway'), [BankTransfer::GATEWAY_PAGARME_TRANSFER, BankTransfer::GATEWAY_PAGARME_PAYMENT_SPLIT], true)) {
                 $bankAccountObject = PagarMeRecipient::save($bankAccountObject, $user, true);
             }
 
@@ -113,8 +116,7 @@ class BankTransferController extends ControllerBase
 
         DB::commit();
 
-        $transformer = config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class);
-        return $this->showOne($bankTransfer, 201, $transformer);
+        return $this->showAll($bankTransfer, 201, config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class));
     }
 
     /**
@@ -124,21 +126,21 @@ class BankTransferController extends ControllerBase
      * @authenticated
      * @param BankTransferSaveRequest $request
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      * @throws Exception
      */
-    public function update(BankTransferSaveRequest $request, $id)
+    public function update(BankTransferSaveRequest $request, $id): JsonResponse
     {
         DB::beginTransaction();
 
-        $bankTransfer = BankTransfer::filter()->where('id', $id)->firstOrFail();
+        $class = config('rk-laravel.bank_transfer.model', BankTransfer::class);
+        $bankTransfer = $class::whereId($id)->filter()->firstOrFail();
         $bankTransfer->fill($request->all());
         $bankTransfer->save();
 
         DB::commit();
 
-        $transformer = config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class);
-        return $this->showOne($bankTransfer, 200, $transformer);
+        return $this->showAll($bankTransfer, 200, config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class));
     }
 
     /**
@@ -147,16 +149,17 @@ class BankTransferController extends ControllerBase
      * @authenticated
      * @queryParam id required The id of the BankTransfer.
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      * @throws Exception
      * @response { "message" : "ok" }
      */
-    public function destroy($id)
+    public function destroy($id): JsonResponse
     {
-        /** @var BankTransfer $BankTransfer */
-        $BankTransfer = BankTransfer::filter()->where('id', $id)->firstOrFail();
+        /** @var BankTransfer $bankTransfer */
+        $class = config('rk-laravel.bank_transfer.model', BankTransfer::class);
+        $bankTransfer = $class::whereId($id)->filter()->firstOrFail();
 
-        $BankTransfer->delete();
+        $bankTransfer->delete();
 
         return $this->successDelete();
     }

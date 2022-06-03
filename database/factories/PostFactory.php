@@ -12,8 +12,11 @@ use Rockapps\RkLaravel\Models\User;
 
 $factory->define(Post::class, function (Faker $faker) {
 
-    $priority = ConfigOption::whereType(Constants::CO_PRIORIDADES)->inRandomOrder()->firstOrFail();
-    $category = ConfigOption::whereType(Constants::CO_CAT_POSTS)->inRandomOrder()->firstOrFail();
+    $priority = ConfigOption::whereType(Constants::CO_PRIORIDADES)->inRandomOrder()->first();
+    $category = ConfigOption::whereType(Constants::CO_CAT_POSTS)->inRandomOrder()->first();
+
+    if(!$priority) $priority = ConfigOption::factory(['type'=>Constants::CO_PRIORIDADES]);
+    if(!$category) $category = ConfigOption::factory(['type'=>Constants::CO_CAT_POSTS]);
 
     $user = User::query()->inRandomOrder()->first();
     if(!$user) $user = \factory(User::class)->create();

@@ -8,6 +8,7 @@ class Icons
     public const ADD = 'add';
     public const AUDIT = 'fingerprint';
     public const ASSIGNEE = 'user-check';
+    public const BANK_TRANSFER = 'money-check-alt';
     public const CALENDAR = 'calendar';
     public const CALENDAR_EVENT = 'calendar-check';
     public const COMMENT = 'comments';

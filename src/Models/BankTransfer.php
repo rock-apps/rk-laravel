@@ -157,10 +157,11 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'error.save' => 'Erro ao salvar a transferência.',
         'error.not_found' => 'Transferência não encontrada.',
     ];
+
     public static function boot()
     {
         parent::boot();
-        self::creating(function(BankTransfer $bankTransfer){
+        self::creating(static function(BankTransfer $bankTransfer){
 
             /** @var BankTransferService $service */
             $service = config('rk-laravel.bank_transfer.service', BankTransferService::class);
@@ -210,12 +211,13 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return parent::delete();
     }
 
-    public function modelFilter()
+    public function modelFilter(): ?string
     {
-        return $this->provideFilter(BankTransferFilter::class);
+        $filter = config('rk-laravel.bank_transfer.filter', \Rockapps\RkLaravel\ModelFilters\BankTransferFilter::class);
+        return $this->provideFilter($filter);
     }
 
-    public function transfered()
+    public function transfered(): \Illuminate\Database\Eloquent\Relations\MorphTo
     {
         return $this->morphTo('transfered');
     }
@@ -225,7 +227,7 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return $this->belongsTo(BankAccount::class, 'bank_account_id', 'id')->withTrashed();
     }
 
-    public function syncWithGateway()
+    public function syncWithGateway(): BankTransfer
     {
         return PagarMeBankTransfer::sync($this);
     }

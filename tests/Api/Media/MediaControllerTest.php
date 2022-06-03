@@ -49,8 +49,8 @@ class MediaControllerTest extends RequestTestCase
         $media1 = Image::storeMediable(Constants::LOGO_RK_B64, $product);
         $media2 = Image::storeMediable(Constants::LOGO_RK_B64, $product);
 
-        $this->assertEquals(3, $media1->order_column);
-        $this->assertEquals(4, $media2->order_column);
+        $this->assertEquals(1, $media1->order_column);
+        $this->assertEquals(2, $media2->order_column);
 
         $this->callUpdateByUri($this->admin, 200, 'v1/medias/reorder', [
             'medias' => [

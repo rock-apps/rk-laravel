@@ -28,15 +28,15 @@ class PushNotificationControllerTest extends RequestTestCase
         $this->user_admin = factory(User::class)->state(Constants::ROLE_ADMIN)->create(['email' => 'test@email.com', 'password' => '123456']);
     }
 
-    public function testIndexPushNotificationDestinations()
+    public function testIndexPushNotificationDestinations(): void
     {
-        $this->callIndexByUri($this->user_admin, 200, '/v1/push-notifications/destinations', null, 3)
+        $this->callIndexByUri($this->user_admin, 200, '/v1/push-notifications/destinations', null, 6)
             ->assertJsonFragment([
                 'key' => 'USERS_ALL'
             ]);
     }
 
-    public function testIndexPushNotification()
+    public function testIndexPushNotification(): void
     {
         factory(PushNotification::class, 2)->create(['type' => 'INFO', 'status' => PushNotification::STATUS_FINISHED]);
         factory(PushNotification::class, 2)->create(['type' => 'WARN', 'status' => PushNotification::STATUS_SCHEDULED]);
@@ -48,7 +48,7 @@ class PushNotificationControllerTest extends RequestTestCase
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
     }
 
-    public function testCreatePushNotification()
+    public function testCreatePushNotification(): void
     {
         $data = [
             'name' => 'Push Notification Name',
@@ -75,7 +75,7 @@ class PushNotificationControllerTest extends RequestTestCase
         ]);
     }
 
-    public function testUpdatePushNotification()
+    public function testUpdatePushNotification(): void
     {
         $pn = factory(PushNotification::class)->create(['status' => PushNotification::STATUS_SCHEDULED, 'scheduled_at' => now()->addDays(10)]);
 
@@ -104,7 +104,7 @@ class PushNotificationControllerTest extends RequestTestCase
         ]);
     }
 
-    public function testShowPushNotification()
+    public function testShowPushNotification(): void
     {
         $pn = factory(PushNotification::class)->create();
 
@@ -126,7 +126,7 @@ class PushNotificationControllerTest extends RequestTestCase
             ]]);
     }
 
-    public function testDestroyPushNotification()
+    public function testDestroyPushNotification(): void
     {
         $pn = factory(PushNotification::class)->create();
 

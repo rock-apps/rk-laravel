@@ -19,7 +19,7 @@ class PaymentUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    function setUp(): void
+    public function setUp(): void
     {
         parent::setUp();
 
@@ -33,7 +33,7 @@ class PaymentUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function payment_create()
+    public function payment_create(): void
     {
         /** @var Payment $payment */
         $payment = factory(Payment::class)->states('cash')->create();
@@ -45,7 +45,7 @@ class PaymentUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function payment_create_new_then_charge_approve_then_cancel()
+    public function payment_create_new_then_charge_approve_then_cancel(): void
     {
         /** @var Payment $payment */
 
@@ -64,7 +64,7 @@ class PaymentUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function payment_method_bank_not_allowed()
+    public function payment_method_bank_not_allowed(): void
     {
         $user = factory(User::class)->create([
             'can_pay_with_bank' => false,
@@ -81,7 +81,7 @@ class PaymentUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function payment_create_credit_card_in_pagar_me_success_sync()
+    public function payment_create_credit_card_in_pagar_me_success_sync(): void
     {
         $user = factory(User::class)->state('pgm')->create();
         $address = factory(Address::class)->create([
@@ -111,7 +111,7 @@ class PaymentUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function payment_create_credit_card_in_pagar_me_success_async()
+    public function payment_create_credit_card_in_pagar_me_success_async(): void
     {
         $user = factory(User::class)->state('pgm')->create();
         $address = factory(Address::class)->create([
@@ -152,7 +152,7 @@ class PaymentUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function payment_create_pix_in_pagar_me_success_async()
+    public function payment_create_pix_in_pagar_me_success_async(): void
     {
         $user = factory(User::class)->states(['pgm', 'pix'])->create();
         $address = factory(Address::class)->create([
@@ -197,7 +197,7 @@ class PaymentUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function payment_create_credit_card_in_pagar_me_reject()
+    public function payment_create_credit_card_in_pagar_me_reject(): void
     {
         $user = factory(User::class)->state('pgm')->create();
         $address = factory(Address::class)->create([
@@ -230,7 +230,7 @@ class PaymentUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function payment_create_boleto_in_pagar_me_success()
+    public function payment_create_boleto_in_pagar_me_success(): void
     {
         $user = factory(User::class)->state('pgm')->create([
             'can_pay_with_boleto' => true
@@ -277,15 +277,17 @@ class PaymentUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function payment_refund_webhook()
+    public function payment_refund_webhook(): void
     {
         /** @var Payment $payment */
-        $payment = factory(Payment::class)->state('cc-paid')->create();
+        $payment = Payment::factory(['value' => 50], 1, ['cc-paid']);
         $payment->charge('Teste Refund');
         $this->assertTrue($payment->isPaid());
 
+//        dd(PagarMe::initApi()->transactions()->get(['id' => $payment->pgm_transaction_id,]));
         $transaction = PagarMe::initApi()->transactions()->refund([
             'id' => $payment->pgm_transaction_id,
+            'refund_amount'=>5000
         ]);
         PagarMe::webhook([
             'id' => $payment->pgm_transaction_id,
@@ -298,7 +300,7 @@ class PaymentUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function payment_refund_manual()
+    public function payment_refund_manual(): void
     {
         /** @var Payment $payment */
         $payment = factory(Payment::class)->state('cc-paid')->create();
@@ -318,7 +320,7 @@ class PaymentUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function payment_bank_transfer_manual()
+    public function payment_bank_transfer_manual(): void
     {
         /** @var Payment $payment */
         $payment = factory(Payment::class)->state('bank')->create();

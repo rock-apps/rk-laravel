@@ -125,6 +125,8 @@ return [
         'pgm_receiver_transfer_interval' => 'monthly',
         'pgm_receiver_transfer_enabled' => true,
         'pgm_receiver_transfer_day' => 5,
+        'model' => \Rockapps\RkLaravel\Models\BankTransfer::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\BankTransferFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\BankTransferTransformer::class,
         'service' => \Rockapps\RkLaravel\Services\BankTransferService::class,
         'bank_list' => [

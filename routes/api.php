@@ -97,6 +97,7 @@ $api->version('v1', function (Router $api) {
             Api::mailTemplatesAdmin($api);
             Api::variantsAdmin($api);
             Api::vouchersAdmin($api);
+            Api::validation($api);
         });
 
     });

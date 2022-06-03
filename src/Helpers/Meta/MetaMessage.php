@@ -20,6 +20,7 @@ class MetaMessage
 
     public const SOCKET_ACTION_URL_REFRESH = 'URL_REFRESH';
     public const SOCKET_ACTION_ME_REFRESH = 'ME_REFRESH';
+    public const SOCKET_ACTION_ME_UPDATE = 'ME_UPDATE';
     public const SOCKET_ACTION_TOAST = 'TOAST';
     public const SOCKET_ACTION_POPUP = 'POPUP';
 
@@ -89,6 +90,7 @@ class MetaMessage
             if (!in_array($action, [
                 self::SOCKET_ACTION_URL_REFRESH,
                 self::SOCKET_ACTION_ME_REFRESH,
+                self::SOCKET_ACTION_ME_UPDATE,
                 self::SOCKET_ACTION_TOAST,
                 self::SOCKET_ACTION_POPUP,
             ], true)) throw new ResourceException('Action inválida no Meta Message');
