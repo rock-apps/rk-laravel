@@ -48,7 +48,7 @@ class CampaignApiTest extends RequestTestCase
         $this->category = factory(Category::class)->create();
     }
 
-    public function testAdminCreateCampaign()
+    public function testAdminCreateCampaign(): void
     {
         $data = [
             'active' => true,
@@ -76,7 +76,7 @@ class CampaignApiTest extends RequestTestCase
 
     }
 
-    public function testAdminUpdateCampaign()
+    public function testAdminUpdateCampaign(): void
     {
         /** @var Campaign campaign */
         $campaign = Campaign::factory(['company_id' => $this->admin->company_id], 1, ['with-elements']);
@@ -111,7 +111,7 @@ class CampaignApiTest extends RequestTestCase
         $this->assertCount(3, $campaign->elements()->get());
     }
 
-    public function testAdminDestroyCampaign()
+    public function testAdminDestroyCampaign(): void
     {
         /** @var Campaign campaign */
         $campaign = Campaign::factory(['company_id' => $this->admin->company_id]);
@@ -123,7 +123,7 @@ class CampaignApiTest extends RequestTestCase
         $this->assertNotNull($campaign->deleted_at);
     }
 
-    public function testAdminIndexCampaigns()
+    public function testAdminIndexCampaigns(): void
     {
         /** @var User $admin2 */
         $admin2 = factory(User::class)->create();
@@ -146,7 +146,7 @@ class CampaignApiTest extends RequestTestCase
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
     }
 
-    public function testAdminShowCampaigns()
+    public function testAdminShowCampaigns(): void
     {
         $campaign = Campaign::factory(['company_id' => $this->admin->company_id]);
 
@@ -156,7 +156,7 @@ class CampaignApiTest extends RequestTestCase
         ]]);
     }
 
-    public function testUserHitCampaigns()
+    public function testUserHitCampaigns(): void
     {
         /** @var Campaign $campaign */
         $campaign = Campaign::factory([
@@ -179,7 +179,7 @@ class CampaignApiTest extends RequestTestCase
         $this->assertEquals(1, $campaign->hits()->where('method', CampaignHit::METHOD_CLICK)->count());
     }
 
-    public function testUserFilterCampaigns()
+    public function testUserFilterCampaigns(): void
     {
         /** @var Campaign $campaign */
         $campaign = Campaign::factory([

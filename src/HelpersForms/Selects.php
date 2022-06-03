@@ -3,8 +3,10 @@
 namespace Rockapps\RkLaravel\HelpersForms;
 
 
+use Rockapps\RkLaravel\Constants\Constants;
 use Illuminate\Database\Eloquent\Builder;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Select;
+use Rockapps\RkLaravel\Models\BankTransfer;
 use RockApps\RkLaravel\Models\ConfigOption;
 use Rockapps\RkLaravel\Models\PushNotification;
 use Rockapps\RkLaravel\Services\PushNotificationService;
@@ -48,14 +50,39 @@ class Selects
         return Select::createSelectAction($field, '/config-options', $custom_name, array_merge($fixParams, ['type' => $config_type]), $label);
     }
 
+    public static function bankTransferStatus($field = 'status', $label = 'Status')
+    {
+        return Select::createSelectSimpleArray($field, BankTransfer::STATUSES, $label)->setColsSmall();
+
+//
+//        return Select::createSelect($field, ConfigOption::where('type', Constants::BANK_TRANSFER_STATUS)->get()
+//            ->map(function (ConfigOption $c) {
+//                return Select::buildOption($c->short_name ?: $c->name, $c->name);
+//            }), $label)
+//            ->setColsSmall();
+    }
+
+    public static function bankTransferTypes($field = 'type', $label = 'Tipo')
+    {
+        return Select::createSelectSimpleArray($field, BankTransfer::TYPES, $label)->setColsSmall();
+    }
+    public static function bankTransferGateways($field = 'gateway', $label = 'Gateway')
+    {
+        return Select::createSelectSimpleArray($field, BankTransfer::GATEWAYS, $label)
+            ->setInitialValue(BankTransfer::GATEWAY_MANUAL)
+            ->setColsSmall();
+    }
+
     public static function users($field, $label, $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelectAction($field, '/users', $custom_name, $fixParams, $label);
     }
+
     public static function teams($field, $label, $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelectAction($field, '/teams', $custom_name, $fixParams, $label);
     }
+
     public static function roles($field, $label, $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelectAction($field, '/roles', $custom_name, $fixParams, $label);

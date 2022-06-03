@@ -11,6 +11,7 @@ class Constants
     public const CO_TIMES = 'times';
     public const CO_PRIORIDADES = 'prioridades';
     public const CO_CAT_POSTS = 'categorias-postagens';
+    public const BANK_TRANSFER_STATUS = 'status-transferencias-bancarias';
 
     public const MARKETPLACE_MODE_DISABLED = false;
     public const MARKETPLACE_MODE_CENTRALIZED = 'MARKETPLACE_MODE_CENTRALIZED'; // Um gateway com split

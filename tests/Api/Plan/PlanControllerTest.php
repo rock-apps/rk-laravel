@@ -2,7 +2,10 @@
 
 namespace Rockapps\RkLaravel\Tests\Api\Plan;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use RkRoleTableSeeder;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
@@ -20,15 +23,15 @@ class PlanControllerTest extends RequestTestCase
     use ApiCrudTestTrait;
     use MigrationTestTrait;
 
-    /* @var \Illuminate\Database\Eloquent\Model|\Rockapps\RkLaravel\Models\User */
+    /* @var Model|\Rockapps\RkLaravel\Models\User */
     public $user_admin;
-    /* @var \Illuminate\Database\Eloquent\Model|User */
+    /* @var Model|User */
     public $user_user;
-    /* @var \Illuminate\Database\Eloquent\Model|Category */
+    /* @var Model|Category */
     public $category;
-    /** @var \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|object|Role|null */
+    /** @var Builder|Model|object|Role|null */
     public $role;
-    /** @var \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|object|Company|null */
+    /** @var Builder|Model|object|Company|null */
     public $company;
 
     public function setUp(): void
@@ -36,7 +39,7 @@ class PlanControllerTest extends RequestTestCase
         parent::setUp();
         $this->setupMigration('/../..');
 
-        (new \RkRoleTableSeeder())->run();
+        (new RkRoleTableSeeder())->run();
         $this->role = Role::whereName(Constants::ROLE_ADMIN)->first();
         $this->user_admin = factory(User::class)->create(['email' => 'test@email.com', 'password' => '123456']);
         $this->user_admin->attachRole($this->role);
@@ -44,7 +47,7 @@ class PlanControllerTest extends RequestTestCase
         $this->user_user = factory(\Rockapps\RkLaravel\Models\User::class)->create(['email' => 'user@email.com', 'password' => '123456']);
     }
 
-    public function testCreatePlan()
+    public function testCreatePlan(): void
     {
         $variant = factory(Variant::class)->create();
 
@@ -74,7 +77,7 @@ class PlanControllerTest extends RequestTestCase
         ]);
     }
 
-    public function testUpdatePlan()
+    public function testUpdatePlan(): void
     {
         $plan = factory(Plan::class)->create([
             'value' => 50.5,
@@ -111,7 +114,7 @@ class PlanControllerTest extends RequestTestCase
         ]);
     }
 
-    public function testUpdatePlanVariants()
+    public function testUpdatePlanVariants(): void
     {
         $variant = factory(Variant::class)->create();
         $variant2 = factory(Variant::class)->create();
@@ -149,9 +152,9 @@ class PlanControllerTest extends RequestTestCase
         ]);
     }
 
-    public function testIndexPlans()
+    public function testIndexPlans(): void
     {
-        factory(Plan::class, 2)->create(['active' => true, 'name' => 'PLANO ESPECIAL', 'active_android' => true]);
+        factory(Plan::class, 2)->create(['active' => true, 'name' => 'PLANO ESPECIAL', 'active_android' => true,'google_product_id' => 'gogogo']);
         factory(Plan::class, 2)->create(['active' => false, 'active_ios' => false]);
 
         $this->callIndexByUri($this->user_admin, 200, '/v1/plans', null, 4);
@@ -163,7 +166,7 @@ class PlanControllerTest extends RequestTestCase
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
     }
 
-    public function testShowPlans()
+    public function testShowPlans(): void
     {
         $plan = factory(Plan::class)->create();
 

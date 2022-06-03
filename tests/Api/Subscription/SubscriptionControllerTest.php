@@ -2,7 +2,9 @@
 
 namespace Rockapps\RkLaravel\Tests\Api\Subscription;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use RkRoleTableSeeder;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\Address;
@@ -18,10 +20,10 @@ class SubscriptionControllerTest extends RequestTestCase
     use ApiCrudTestTrait;
     use MigrationTestTrait;
 
-    /* @var \Illuminate\Database\Eloquent\Model|User */
+    /* @var Model|User */
     public $user;
     /**
-     * @var \Illuminate\Database\Eloquent\Model|Plan
+     * @var Model|Plan
      */
     public $plan;
 
@@ -30,11 +32,11 @@ class SubscriptionControllerTest extends RequestTestCase
         parent::setUp();
         $this->setupMigration('/../..');
 
-        (new \RkRoleTableSeeder())->run();
+        (new RkRoleTableSeeder())->run();
 
     }
 
-    public function testSubscribePgmWithCrediCard()
+    public function testSubscribePgmWithCrediCard(): void
     {
         $this->user = factory(User::class)->state('pgm')->create(['email' => 'test@email.com', 'password' => '123456']);
         $this->plan = factory(Plan::class)->state('pgm')->create();
@@ -64,7 +66,7 @@ class SubscriptionControllerTest extends RequestTestCase
         $this->assertEquals(Subscription::STATUS_PAID, $subscription->status);
     }
 
-    public function testSubscribeWithBalance()
+    public function testSubscribeWithBalance(): void
     {
         /** @var User $user */
         /** @var Plan $planr */
@@ -76,7 +78,7 @@ class SubscriptionControllerTest extends RequestTestCase
     }
 
 
-    public function testIndexSubscriptions()
+    public function testIndexSubscriptions(): void
     {
         /** @var User $user */
         $user = User::factory();
@@ -92,7 +94,7 @@ class SubscriptionControllerTest extends RequestTestCase
     }
 
 
-    public function testGetSubscriptionSelectGateway()
+    public function testGetSubscriptionSelectGateway(): void
     {
         /** @var User $user */
         $user = User::factory();

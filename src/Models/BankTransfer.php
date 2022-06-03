@@ -2,8 +2,14 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Eloquent;
 use EloquentFilter\Filterable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankTransfer;
 use Rockapps\RkLaravel\ModelFilters\BankTransferFilter;
@@ -12,28 +18,29 @@ use Rockapps\RkLaravel\Traits\Attributes\BankTransferAttributesTrait;
 use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Traits\States\BankTransferStateTrait;
 use Rockapps\RkLaravel\Constants\Constants;
+
 /**
  * Rockapps\RkLaravel\Models\BankTransfer
  *
- * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
  * @property-read \Rockapps\RkLaravel\Models\BankAccount $creditCard
- * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $owner
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer filter($input = [], $filter = null)
+ * @property-read Model|Eloquent $owner
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer filter($input = [], $filter = null)
  * @method static bool|null forceDelete()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer newQuery()
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer newModelQuery()
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer newQuery()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\BankTransfer onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer query()
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer query()
  * @method static bool|null restore()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereBeginsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereEndsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereLike($column, $value, $boolean = 'and')
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereEndsWith($column, $value, $boolean = 'and')
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereLike($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\BankTransfer withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\BankTransfer withoutTrashed()
- * @mixin \Eloquent
+ * @mixin Eloquent
  * @property int $id
  * @property string|null $pgm_transfer_id
  * @property string|null $pgm_recipient_id
@@ -47,40 +54,40 @@ use Rockapps\RkLaravel\Constants\Constants;
  * @property int|null $bank_account_id
  * @property string|null $comments_operator
  * @property string $gateway
- * @property \Illuminate\Support\Carbon|null $funding_at
- * @property \Illuminate\Support\Carbon|null $funding_estimated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereBankAccountId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereCommentsOperator($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereFee($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereFundingAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereFundingEstimatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereGateway($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer wherePgmRecipientId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer wherePgmTransactionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer wherePgmTransferId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereTransferedId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereTransferedType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer whereValue($value)
- * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $transfered
+ * @property Carbon|null $funding_at
+ * @property Carbon|null $funding_estimated_at
+ * @property Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereBankAccountId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereCommentsOperator($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereCreatedAt($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereDeletedAt($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereFee($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereFundingAt($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereFundingEstimatedAt($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereGateway($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer wherePgmRecipientId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer wherePgmTransactionId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer wherePgmTransferId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereStatus($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereTransferedId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereTransferedType($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereType($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereUpdatedAt($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer whereValue($value)
+ * @property-read Model|Eloquent $transfered
  * @property-read \Rockapps\RkLaravel\Models\BankAccount|null $bankAccount
  * @property int|null $payment_id
  * @property-read \Rockapps\RkLaravel\Models\Payment|null $payment
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\BankTransfer wherePaymentId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\BankTransfer wherePaymentId($value)
  * @property string|null $currency
  * @property float|null $virtual_units
- * @method static \Illuminate\Database\Eloquent\Builder|BankTransfer whereCurrency($value)
- * @method static \Illuminate\Database\Eloquent\Builder|BankTransfer whereVirtualUnits($value)
+ * @method static Builder|BankTransfer whereCurrency($value)
+ * @method static Builder|BankTransfer whereVirtualUnits($value)
  * @property string|null $virtual_units_tax
- * @method static \Illuminate\Database\Eloquent\Builder|BankTransfer whereVirtualUnitsTax($value)
+ * @method static Builder|BankTransfer whereVirtualUnitsTax($value)
  */
 class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -161,12 +168,20 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     public static function boot()
     {
         parent::boot();
-        self::creating(static function(BankTransfer $bankTransfer){
+        self::creating(static function (BankTransfer $bankTransfer) {
 
             /** @var BankTransferService $service */
             $service = config('rk-laravel.bank_transfer.service', BankTransferService::class);
             if ($service) {
                 $bankTransfer = $service::validate($bankTransfer);
+            }
+        });
+        self::saved(static function (BankTransfer $bankTransfer) {
+
+            /** @var BankTransferService $service */
+            $service = config('rk-laravel.bank_transfer.service', BankTransferService::class);
+            if ($service && method_exists($service, 'updateBalance')) {
+                $service::updateBalance($bankTransfer);
             }
         });
     }
@@ -176,7 +191,7 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return $this->belongsTo(Payment::class)->withTrashed();
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         $rules['status'] = ['required'
 //            , Rule::in(self::TYPES) // Não está funcionando. Os testes estão falhando
@@ -203,9 +218,9 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return parent::validate($rules);
     }
 
-    public function delete()
+    public function delete(): ?bool
     {
-        if ($this->gateway === self::GATEWAY_PAGARME_PAYMENT_SPLIT || $this->gateway === self::GATEWAY_PAGARME_TRANSFER && $this->status !== self::STATUS_REQUESTED) {
+        if (($this->gateway === self::GATEWAY_PAGARME_PAYMENT_SPLIT || $this->gateway === self::GATEWAY_PAGARME_TRANSFER) && $this->status !== self::STATUS_REQUESTED) {
             throw new ResourceException('Não é possível excluir está transferência foi já está vinculada ao gateway');
         }
         return parent::delete();
@@ -217,7 +232,7 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return $this->provideFilter($filter);
     }
 
-    public function transfered(): \Illuminate\Database\Eloquent\Relations\MorphTo
+    public function transfered(): MorphTo
     {
         return $this->morphTo('transfered');
     }
@@ -225,6 +240,13 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     public function bankAccount()
     {
         return $this->belongsTo(BankAccount::class, 'bank_account_id', 'id')->withTrashed();
+    }
+
+    public function statusOption()
+    {
+        return $this->hasOne(ConfigOption::class, 'short_name', 'status')
+            ->where('type', Constants::BANK_TRANSFER_STATUS)
+            ->withTrashed();
     }
 
     public function syncWithGateway(): BankTransfer

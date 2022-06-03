@@ -2,8 +2,14 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Eloquent;
 use EloquentFilter\Filterable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
 use Rockapps\RkLaravel\ModelFilters\PlanFilter;
 use Rockapps\RkLaravel\Traits\Auditable;
@@ -13,9 +19,9 @@ use Rockapps\RkLaravel\Transformers\PlanTransformer;
  * Rockapps\RkLaravel\Models\Plan
  *
  * @property-read Address $address
- * @property-read \Illuminate\Database\Eloquent\Collection|Address[] $addresses
+ * @property-read Collection|Address[] $addresses
  * @property-read int|null $addresses_count
- * @property-read \Illuminate\Database\Eloquent\Collection|UserDevice[] $devices
+ * @property-read Collection|UserDevice[] $devices
  * @property-read int|null $devices_count
  * @property-write mixed $birth_date
  * @property-write mixed $document
@@ -23,10 +29,10 @@ use Rockapps\RkLaravel\Transformers\PlanTransformer;
  * @property-write mixed $mobile
  * @property-write mixed $photo
  * @property-write mixed $telephone
- * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|User newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|User query()
- * @mixin \Eloquent
+ * @method static Builder|User newModelQuery()
+ * @method static Builder|User newQuery()
+ * @method static Builder|User query()
+ * @mixin Eloquent
  * @property int $id
  * @property string $name
  * @property string $email
@@ -36,34 +42,34 @@ use Rockapps\RkLaravel\Transformers\PlanTransformer;
  * @property string $suspended
  * @property string $verified
  * @property string|null $verification_token
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property string|null $pgm_customer_id
  * @property int $can_pay_with_boleto
  * @property int $can_pay_with_bank
  * @property int $can_pay_with_cash
  * @property int $can_pay_with_cc
- * @method static \Illuminate\Database\Eloquent\Builder|User whereBirthDate($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithBank($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithBoleto($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithCash($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCanPayWithCc($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereDocument($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereEmail($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereGender($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereMobile($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User wherePassword($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User wherePgmCustomerId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User wherePhoto($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereRememberToken($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereSuspended($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereTelephone($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereVerificationToken($value)
- * @method static \Illuminate\Database\Eloquent\Builder|User whereVerified($value)
+ * @method static Builder|User whereBirthDate($value)
+ * @method static Builder|User whereCanPayWithBank($value)
+ * @method static Builder|User whereCanPayWithBoleto($value)
+ * @method static Builder|User whereCanPayWithCash($value)
+ * @method static Builder|User whereCanPayWithCc($value)
+ * @method static Builder|User whereCreatedAt($value)
+ * @method static Builder|User whereDocument($value)
+ * @method static Builder|User whereEmail($value)
+ * @method static Builder|User whereGender($value)
+ * @method static Builder|User whereId($value)
+ * @method static Builder|User whereMobile($value)
+ * @method static Builder|User whereName($value)
+ * @method static Builder|User wherePassword($value)
+ * @method static Builder|User wherePgmCustomerId($value)
+ * @method static Builder|User wherePhoto($value)
+ * @method static Builder|User whereRememberToken($value)
+ * @method static Builder|User whereSuspended($value)
+ * @method static Builder|User whereTelephone($value)
+ * @method static Builder|User whereUpdatedAt($value)
+ * @method static Builder|User whereVerificationToken($value)
+ * @method static Builder|User whereVerified($value)
  * @property float $value
  * @property string $gateway
  * @property int $days
@@ -77,64 +83,64 @@ use Rockapps\RkLaravel\Transformers\PlanTransformer;
  * @property int $invoice_reminder
  * @property string|null $comments_operator
  * @property string|null $deleted_at
- * @property-read \Illuminate\Database\Eloquent\Collection|Subscription[] $subscriptions
+ * @property-read Collection|Subscription[] $subscriptions
  * @property-read int|null $subscriptions_count
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereAtive($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereCharges($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereColor($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereCommentsOperator($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereDays($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereGateway($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereInstallments($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereInvoiceReminder($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan wherePaymentMethod($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan wherePgmPlanId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereTrialDays($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereActive($value)
+ * @method static Builder|Plan whereAtive($value)
+ * @method static Builder|Plan whereCharges($value)
+ * @method static Builder|Plan whereColor($value)
+ * @method static Builder|Plan whereCommentsOperator($value)
+ * @method static Builder|Plan whereDays($value)
+ * @method static Builder|Plan whereDeletedAt($value)
+ * @method static Builder|Plan whereGateway($value)
+ * @method static Builder|Plan whereInstallments($value)
+ * @method static Builder|Plan whereInvoiceReminder($value)
+ * @method static Builder|Plan wherePaymentMethod($value)
+ * @method static Builder|Plan wherePgmPlanId($value)
+ * @method static Builder|Plan whereTrialDays($value)
+ * @method static Builder|Plan whereValue($value)
+ * @method static Builder|Plan whereActive($value)
  * @property string $code
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereCode($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan filter($input = [], $filter = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereBeginsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereEndsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereLike($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereHeadline($value)
+ * @method static Builder|Plan whereCode($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Plan filter($input = [], $filter = null)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Plan paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Plan simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Plan whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static Builder|\Rockapps\RkLaravel\Models\Plan whereEndsWith($column, $value, $boolean = 'and')
+ * @method static Builder|\Rockapps\RkLaravel\Models\Plan whereLike($column, $value, $boolean = 'and')
+ * @method static Builder|\Rockapps\RkLaravel\Models\Plan whereHeadline($value)
  * @method static bool|null forceDelete()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Plan onlyTrashed()
  * @method static bool|null restore()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Plan withTrashed()
  * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Plan withoutTrashed()
- * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
  * @property string|null $apple_product_id
  * @property string|null $google_product_id
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereAppleProductId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Plan whereGoogleProductId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Plan whereAppleProductId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Plan whereGoogleProductId($value)
  * @property bool $active_ios
  * @property bool $active_android
  * @property string|null $description
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Variant[] $variants
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Variant[] $variants
  * @property-read int|null $variants_count
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereActiveAndroid($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereActiveIos($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereDescription($value)
+ * @method static Builder|Plan whereActiveAndroid($value)
+ * @method static Builder|Plan whereActiveIos($value)
+ * @method static Builder|Plan whereDescription($value)
  * @property int|null $product_id
  * @property-read \Rockapps\RkLaravel\Models\Product|null $product
- * @method static \Illuminate\Database\Eloquent\Builder|Plan whereProductId($value)
+ * @method static Builder|Plan whereProductId($value)
  */
 class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use Filterable, SoftDeletes, Auditable;
+    use SoftDeletes, Auditable;
 
-    const GATEWAY_MANUAL = 'MANUAL';
+    public const GATEWAY_MANUAL = 'MANUAL';
 
     // Disable Laravel's mass assignment protection
-    const GATEWAY_PAGARME = 'PAGARME';
-    const GATEWAY_IAP = 'IAP';
-    public $transformer = PlanTransformer::class;
+    public const GATEWAY_PAGARME = 'PAGARME';
+    public const GATEWAY_IAP = 'IAP';
+    public string $transformer = PlanTransformer::class;
     protected $guarded = [];
     protected $casts = [
         'value' => 'float',
@@ -155,8 +161,8 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'charges' => null,
         'installments' => 1,
         'active' => true,
-        'active_android' => true,
-        'active_ios' => true,
+        'active_android' => false,
+        'active_ios' => false,
         'invoice_reminder' => 4,
     ];
     protected $fillable = [
@@ -206,7 +212,7 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'error.not_found' => 'Plano não encontrado.',
     ];
 
-    public static function boot()
+    public static function boot():void
     {
         parent::boot();
         self::saved(function (Plan $plan) {
@@ -233,7 +239,7 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         });
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()):bool
     {
         if ($this->active_android) $rules['google_product_id'] = ['required', 'string', 'min:3'];
         if ($this->active_ios) $rules['apple_product_id'] = ['required', 'string', 'min:3'];
@@ -241,7 +247,7 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return parent::validate($rules);
     }
 
-    public function subscriptions()
+    public function subscriptions(): HasMany
     {
         return $this->hasMany(Subscription::class);
     }
@@ -251,13 +257,13 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return $this->hasOne(Product::class, 'id', 'product_id')->withTrashed();
     }
 
-    public function variants()
+    public function variants(): BelongsToMany
     {
         return $this->belongsToMany(Variant::class, 'object_variants', 'object_id', 'variant_id')
             ->wherePivot('object_type', '=', Plan::class);
     }
 
-    public function modelFilter()
+    public function modelFilter(): ?string
     {
         return $this->provideFilter(PlanFilter::class);
     }

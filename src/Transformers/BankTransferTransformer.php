@@ -24,6 +24,7 @@ class BankTransferTransformer extends TransformerBase
             'comments_operator' => null,
             'bank_account_id' => $bankTransfer->bank_account_id,
             'status' => (string)$bankTransfer->status,
+            'status_option' => $bankTransfer->statusOption ? $bankTransfer->statusOption->transform() : null,
             'payment_id' => $bankTransfer->payment_id,
             'value' => (float)$bankTransfer->value,
             'virtual_units' => (int)$bankTransfer->virtual_units,

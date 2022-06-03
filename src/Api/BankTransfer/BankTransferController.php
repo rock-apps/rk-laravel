@@ -66,6 +66,7 @@ class BankTransferController extends ControllerBase
      * @param BankTransferSaveRequest $request
      * @return JsonResponse
      * @throws Exception
+     * @noinspection NullPointerExceptionInspection
      */
     public function store(BankTransferSaveRequest $request): JsonResponse
     {
@@ -116,7 +117,7 @@ class BankTransferController extends ControllerBase
 
         DB::commit();
 
-        return $this->showAll($bankTransfer, 201, config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class));
+        return $this->showOne($bankTransfer, 201, config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class));
     }
 
     /**
@@ -140,7 +141,7 @@ class BankTransferController extends ControllerBase
 
         DB::commit();
 
-        return $this->showAll($bankTransfer, 200, config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class));
+        return $this->showOne($bankTransfer, 200, config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class));
     }
 
     /**

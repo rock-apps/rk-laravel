@@ -41,7 +41,7 @@ class BankTransferIndexRequest extends RequestBase
     {
         return (new IndexPage($this->rules()))
             ->setPageHeader(PageHeader::create("Lista de Transferências Bancárias","",[],[
-                Button::createButtonLink("Nova Transferência Pedido", RkReactRoutes::BANK_TRANSFER . "/store", "primary", Icons::BANK_TRANSFER)
+//                Button::createButtonLink("Nova Transferência Pedido", RkReactRoutes::BANK_TRANSFER . "/store", "primary", Icons::BANK_TRANSFER)
             ]))
             ->setFormCard(true)
             ->setForm("/bank-transfers",[],RkReactRedux::BANK_TRANSFER)
@@ -55,7 +55,9 @@ class BankTransferIndexRequest extends RequestBase
 //                ->addColumnLink("Cliente", "customer.name", RkReactRoutes::CUSTOMER, "customer_id")
 //                ->addColumnLink("Broder", "broder.name", RkReactRoutes::BRODER, "broder_id")
                 ->addColumnNumber("Valor", "value")
-                ->addColumnString("Status", "status")
+//                ->addColumnString("Status", "status")
+                ->addColumnTag("Status", "status_option")
+                ->addColumnString("Comentários", "comments_operator")
                 ->addColumnDate("Data Solicitada", "created_at", "DD/MM/YY HH:mm")
                 ->addColumnDate("Última Atualização", "updated_at", "DD/MM/YY HH:mm")
             );
