@@ -19,6 +19,7 @@ class MetaMessage
     public const TYPE_SOCKET_CHANNELS = 'socket-channels';
 
     public const SOCKET_ACTION_URL_REFRESH = 'URL_REFRESH';
+    public const SOCKET_ACTION_MODEL_UPDATE = 'MODEL_UPDATE';
     public const SOCKET_ACTION_ME_REFRESH = 'ME_REFRESH';
     public const SOCKET_ACTION_ME_UPDATE = 'ME_UPDATE';
     public const SOCKET_ACTION_TOAST = 'TOAST';
@@ -89,6 +90,7 @@ class MetaMessage
         foreach ($actions as $action) {
             if (!in_array($action, [
                 self::SOCKET_ACTION_URL_REFRESH,
+                self::SOCKET_ACTION_MODEL_UPDATE,
                 self::SOCKET_ACTION_ME_REFRESH,
                 self::SOCKET_ACTION_ME_UPDATE,
                 self::SOCKET_ACTION_TOAST,
