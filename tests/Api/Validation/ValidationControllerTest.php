@@ -4,6 +4,8 @@ namespace Rockapps\RkLaravel\Tests\Api\Validation;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Api\Auth\SignUpRequest;
+use Rockapps\RkLaravel\Api\BankTransfer\BankTransferIndexRequest;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\User;
@@ -25,31 +27,15 @@ class ValidationControllerTest extends RequestTestCase
 
         (new \RkRoleTableSeeder())->run();
 
-//        $this->user = factory(\Rockapps\RkLaravel\Models\User::class)->create(['email' => 'user@email.com', 'password' => '123456']);
+        $this->user = \Rockapps\RkLaravel\Models\User::factory([],1,[Constants::ROLE_ADMIN]);
     }
 
-    public function test_model_validation_rules()
-    {
-        $this->callIndexByUri($this->user, 200, '/v1/validations/rules/model', [
-            'model' => User::class
-        ])
-            ->assertJsonStructure(['data' => ['password', 'email']]);
-    }
-
-    public function test_model_validation_rules_fail()
-    {
-        $this->callIndexByUri($this->user, 422, '/v1/validations/rules/model', [
-            'model' => 'CLASS_NOT_FOUND'
-        ])
-            ->assertJsonFragment(['message' => 'Modelo não encontrado.']);
-    }
 
     public function test_request_validation_rules()
     {
         $this->callIndexByUri($this->user, 200, '/v1/validations/rules/request', [
-            'request' => SignUpRequest::class
-        ], null, 0)
-            ->assertJsonStructure(['data' => ['password', 'email']]);
+            'request' => BankTransferIndexRequest::class
+        ], null, 0);
     }
 
     public function test_request_validation_rules_fail()
