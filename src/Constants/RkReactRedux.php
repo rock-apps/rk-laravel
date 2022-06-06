@@ -20,6 +20,7 @@ class RkReactRedux
     public const PARAMETER = 'parameter';
     public const PUSH_NOTIFICATION = 'push_notification';
     public const PURCHASE = 'purchase';
+    public const PRODUCT = 'product';
     public const POST = 'post';
     public const POST_VIEW = 'post_view';
     public const KB = 'knowledge_base';
