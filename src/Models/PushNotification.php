@@ -95,12 +95,18 @@ use Rockapps\RkLaravel\Transformers\PushNotificationTransformer;
  */
 class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes, Filterable, Statable, Auditable;
+    use SoftDeletes, Statable, Auditable;
     use PushNotificationStateTrait;
 
     public const STATUS_SENDING = 'SENDING';
     public const STATUS_SCHEDULED = 'SCHEDULED';
     public const STATUS_FINISHED = 'FINISHED';
+
+    public const STATUS_NAME = [
+        self::STATUS_SENDING => 'Enviando',
+        self::STATUS_SCHEDULED => 'Agendado',
+        self::STATUS_FINISHED => 'Finalizado',
+    ];
 
     public const CHANNEL_PUSH = 'PUSH';
 
