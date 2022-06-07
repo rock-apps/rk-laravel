@@ -157,6 +157,9 @@ class UserLoggedController extends ControllerBase
 
         $user->save();
 
+        $this->addMediasCollection($user, $request->get('medias_collection_upload'));
+        $user->save();
+
         $notification = config('rk-laravel.sign_up.user_activation_notification');
         if ($notification && $send_activation_email) {
             $user->notify(new $notification($user));
