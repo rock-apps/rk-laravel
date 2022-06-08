@@ -5,7 +5,6 @@ namespace Rockapps\RkLaravel\Models;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Models\ModelBase;
 
 /**
  * Rockapps\RkLaravel\Models\Item
@@ -123,17 +122,19 @@ class OrderItem extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
 
     public function order()
     {
-        return $this->belongsTo(\Rockapps\RkLaravel\Models\Order::class, 'order_id', 'id');
+        $class = config('rk-laravel.order.model', \Rockapps\RkLaravel\Models\Order::class);
+        return $this->belongsTo($class, 'order_id', 'id');
     }
 
     public function product()
     {
-        return $this->belongsTo(\Rockapps\RkLaravel\Models\Product::class, 'product_id', 'id')->withTrashed();
+        $class = config('rk-laravel.product.model', \Rockapps\RkLaravel\Models\Product::class);
+        return $this->belongsTo($class, 'product_id', 'id')->withTrashed();
     }
 
     public function delete()
     {
-        if($this->order->status !== Order::STATUS_DRAFT){
+        if ($this->order->status !== Order::STATUS_DRAFT) {
             throw new ResourceException('Não é mais possível excluir um item deste pedido');
         }
         return parent::delete();
