@@ -7,7 +7,7 @@ use Rockapps\RkLaravel\Constants\Constants;
 use Illuminate\Database\Eloquent\Builder;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Select;
 use Rockapps\RkLaravel\Models\BankTransfer;
-use RockApps\RkLaravel\Models\ConfigOption;
+use Rockapps\RkLaravel\Models\ConfigOption;
 use Rockapps\RkLaravel\Models\PushNotification;
 use Rockapps\RkLaravel\Services\PushNotificationService;
 
