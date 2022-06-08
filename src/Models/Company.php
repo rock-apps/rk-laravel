@@ -324,7 +324,11 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         return $service::checkReady($this);
     }
 
-    public function products(): HasMany
+    /**
+     * @return HasMany
+     * @noinspection ReturnTypeCanBeDeclaredInspection
+     */
+    public function products()
     {
         return $this->hasMany(\Rockapps\RkLaravel\Models\Product::class, 'company_id', 'id');
     }
