@@ -18,7 +18,7 @@ class ProductTransformer extends TransformerBase
     {
         return [
             'id' => (int)$product->id,
-            'name' => (string)($product->name ? $product->name : $product->category->name),
+            'name' => (string)($product->name ?: $product->category->name),
             'description' => (string)$product->description,
             'sku' => (string)$product->sku,
             'active' => (bool)$product->active,
@@ -36,7 +36,7 @@ class ProductTransformer extends TransformerBase
             'deleted_at' => isset($product->deleted_at) ? (string)$product->deleted_at : null,
 
             'type' => (string)$product->type,
-            'type_name' => (string)Product::TYPE_NAME[$product->type],
+            'type_name' => Product::TYPE_NAME[$product->type] ?? $product->type,
             'instance' => (string)$product->instance,
             'variation_property' => (string)$product->variation_property,
             'variation_value' => (string)$product->variation_value,

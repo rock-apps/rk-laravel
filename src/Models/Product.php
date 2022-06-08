@@ -176,6 +176,9 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     protected $attributes = [
         'type' => Product::TYPE_PRODUCT_PHYSICAL,
         'instance' => Product::INSTANCE_MAIN,
+        'active_ios' => false,
+        'active_android' => false,
+        'virtual_units_release' => 0,
     ];
 
     protected $rules = [
