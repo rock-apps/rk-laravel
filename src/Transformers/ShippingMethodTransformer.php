@@ -29,7 +29,7 @@ class ShippingMethodTransformer extends TransformerBase
             'updated_at' => (string)$shipping_method->updated_at,
             'deleted_at' => isset($shipping_method->deleted_at) ? (string)$shipping_method->deleted_at : null,
             'address' => $shipping_method->address ? $shipping_method->address->transform(AddressTransformer::class) : null,
-            'company' => $shipping_method->company ? $shipping_method->company->transform(CompanySingleTransformer::class) : null,
+            'company' => $shipping_method->company ? $shipping_method->company->transform(config('rk-laravel.company.transformer_single',CompanySingleTransformer::class)) : null,
         ];
         $user = \Auth::getUser();
 

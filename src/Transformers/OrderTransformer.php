@@ -42,7 +42,7 @@ class OrderTransformer extends TransformerBase
             'voucher_discount_value' => (float)$order->voucher_discount_value,
             'total_value' => (float)$order->total_value,
             'company_id' => (int)$order->company_id,
-            'company' => $order->company ? $order->company->transform(CompanySingleTransformer::class) : null,
+            'company' => $order->company ? $order->company->transform(config('rk-laravel.company.transformer_single',CompanySingleTransformer::class)) : null,
             'credit_card_id' => (int)$order->credit_card_id,
             'credit_card' => $order->credit_card ? $order->credit_card->transform(CreditCardTransformer::class) : null,
             'validated_at' => (string)$order->approved_at,

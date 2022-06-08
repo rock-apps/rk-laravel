@@ -427,6 +427,7 @@ return [
         'model' => \Rockapps\RkLaravel\Models\Company::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\CompanyFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\CompanyTransformer::class,
+        'transformer_single' => \Rockapps\RkLaravel\Transformers\CompanySingleTransformer::class,
     ],
     'product' => [
         'model' => \Rockapps\RkLaravel\Models\Product::class,

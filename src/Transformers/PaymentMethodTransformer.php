@@ -29,7 +29,7 @@ class PaymentMethodTransformer extends TransformerBase
             'updated_at' => (string)$payment_method->updated_at,
             'deleted_at' => isset($payment_method->deleted_at) ? (string)$payment_method->deleted_at : null,
             'bank_account' => $payment_method->bankAccount ? $payment_method->bankAccount->transform(BankAccountSingleTransformer::class) : null,
-            'company' => $payment_method->company ? $payment_method->company->transform(CompanySingleTransformer::class) : null,
+            'company' => $payment_method->company ? $payment_method->company->transform(config('rk-laravel.company.transformer_single',CompanySingleTransformer::class)) : null,
         ];
         $user = \Auth::getUser();
 

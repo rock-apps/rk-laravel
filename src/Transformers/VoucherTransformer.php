@@ -31,7 +31,7 @@ class VoucherTransformer extends TransformerBase
             $return['available_qty'] = $voucher->availableQty();
             $return['max_redeem_qty'] = $voucher->max_redeem_qty;
             $return['company_id'] = $voucher->company_id;
-            $return['company'] = $voucher->company ? $voucher->company->transform(CompanySingleTransformer::class) : null;
+            $return['company'] = $voucher->company ? $voucher->company->transform(config('rk-laravel.company.transformer_single',CompanySingleTransformer::class)) : null;
             $return['campaign'] = $voucher->campaign;
         }
 

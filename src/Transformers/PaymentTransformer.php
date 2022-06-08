@@ -42,7 +42,7 @@ class PaymentTransformer extends TransformerBase
             '_next_states' => $payment->getNextStates(),
             'credit_card' => $payment->creditCard ? $payment->creditCard->transform(CreditCardTransformer::class) : null,
             'product' => $payment->product ? $payment->product->transform(ProductSingleTransformer::class) : null,
-            'company' => $payment->company ? $payment->company->transform(CompanySingleTransformer::class) : null,
+            'company' => $payment->company ? $payment->company->transform(config('rk-laravel.company.transformer_single',CompanySingleTransformer::class)) : null,
             'company_id' => $payment->company_id,
             'product_id' => $payment->product_id,
             'paid_at' => (string)$payment->paid_at,
