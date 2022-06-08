@@ -32,10 +32,11 @@ class MetaMessage
     public const SOCKET_ACTION_TOAST = 'TOAST';
     public const SOCKET_ACTION_POPUP = 'POPUP';
 
-    public static function addFlash($title, $id, $body = '', $class = 'info', $closeable = true): MetaMessage
+    public static function addFlash($title, $id, $body = '', $class = 'info', $closeable = true, $show=true): MetaMessage
     {
         return self::addMetaMessage($title, $id, $body, $class, self::TYPE_FLASH, [
-            'closeable' => $closeable
+            'closeable' => $closeable,
+            'show' => $show,
         ]);
     }
 
