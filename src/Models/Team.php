@@ -108,7 +108,8 @@ class Team extends ConfigOption
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'team_user', 'team_id', 'user_id');
+        $class = config('rk-laravel.user.model',User::class);
+        return $this->belongsToMany($class, 'team_user', 'team_id', 'user_id');
     }
 
     public function modelFilter(): string

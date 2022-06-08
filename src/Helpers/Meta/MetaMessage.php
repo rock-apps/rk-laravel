@@ -11,7 +11,14 @@ class MetaMessage
     public string $class = '';
     public string $body = '';
     public string $type = '';
+    public string $id = '';
     public array $channels = [];
+    public array $extra = [];
+
+    public const CLASS_SUCCESS = 'success';
+    public const CLASS_ERROR = 'error';
+    public const CLASS_INFO = 'info';
+    public const CLASS_WARNING = 'warning';
 
     public const TYPE_FLASH = 'flash';
     public const TYPE_TOAST = 'toast';
@@ -25,31 +32,35 @@ class MetaMessage
     public const SOCKET_ACTION_TOAST = 'TOAST';
     public const SOCKET_ACTION_POPUP = 'POPUP';
 
-    public static function addFlash($title, $body = '', $class = 'info'): MetaMessage
+    public static function addFlash($title, $id, $body = '', $class = 'info', $closeable = true): MetaMessage
     {
-        return self::addMetaMessage($title, $body, $class, self::TYPE_FLASH);
+        return self::addMetaMessage($title, $id, $body, $class, self::TYPE_FLASH, [
+            'closeable' => $closeable
+        ]);
     }
 
-    public static function createMetaMessage($title, $body = '', $class = 'info', $type = self::TYPE_FLASH): MetaMessage
+    public static function createMetaMessage($title, $id, $body = '', $class = 'info', $type = self::TYPE_FLASH, $extra = []): MetaMessage
     {
         $message = new self();
         $message->title = $title;
         $message->body = $body;
         $message->class = $class;
         $message->type = $type;
+        $message->id = $id;
+        $message->extra = $extra;
         return $message;
     }
 
-    public static function addMetaMessage($title, $body = '', $class = 'info', $type = self::TYPE_FLASH): MetaMessage
+    public static function addMetaMessage($title, $id, $body = '', $class = 'info', $type = self::TYPE_FLASH, $extra = []): MetaMessage
     {
-        $message = self::createMetaMessage($title, $body, $class, $type);
+        $message = self::createMetaMessage($title, $id, $body, $class, $type, $extra);
         app('meta-bag')->addMessage($message);
         return $message;
     }
 
-    public static function addPopup($title, $body = '', $class = 'info'): MetaMessage
+    public static function addPopup($title, $id, $body = '', $class = 'info'): MetaMessage
     {
-        return self::addMetaMessage($title, $body, $class, self::TYPE_POPUP);
+        return self::addMetaMessage($title, $id, $body, $class, self::TYPE_POPUP);
     }
 
     public static function clear(): MetaMessage
@@ -60,9 +71,9 @@ class MetaMessage
         return $message;
     }
 
-    public static function addToast($title, $body = '', $class = 'info'): MetaMessage
+    public static function addToast($title, $id, $body = '', $class = 'info'): MetaMessage
     {
-        return self::addMetaMessage($title, $body, $class, self::TYPE_TOAST);
+        return self::addMetaMessage($title, $id, $body, $class, self::TYPE_TOAST);
     }
 
     /**
@@ -133,6 +144,8 @@ class MetaMessage
             'body' => $this->body,
             'class' => $this->class,
             'type' => $this->type,
+            'id' => $this->id,
+            'extra' => $this->extra,
         ];
     }
 }
