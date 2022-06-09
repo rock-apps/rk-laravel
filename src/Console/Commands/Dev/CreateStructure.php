@@ -106,12 +106,15 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
     protected $casts = [
         ###### REPLACE-CASTS-START ######
         \'object_id\' => \'int\',
-        \'object_id\' => \'decimal:2\',
         \'object_id\' => \'boolean\',
         ###### REPLACE-CASTS-END ######
+        \'object_id\' => \'decimal:2\',
     ];
 
-    protected $dates = [];
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+        ###### REPLACE-DATES-END ######
+    ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
@@ -535,7 +538,7 @@ class ' . $this->singular_case . 'UnitTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test' . $this->singular_case . '()
+    public function test' . $this->singular_case . '(): void
     {
         $' . $this->singular . ' = ' . $this->singular_case . '::factory([
             \'registration_id\' => $registration->id,
@@ -574,7 +577,7 @@ namespace Tests\Api;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Rockapps\RkLaravel\Constants\Constants;
+use App\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use App\Models\\' . $this->singular_case . ';
@@ -618,7 +621,7 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
         ],1,[],false)->toArray();
     }
 
-    public function testAdminCreate' . $this->singular_case . '()
+    public function testAdminCreate' . $this->singular_case . '(): void
     {
         $' . $this->singular . ' = $this->callStoreByUri($this->admin, 201, "/v1/' . $url . '", $this->model_data, false)
             ->decodeResponseJson()[\'data\'];
@@ -635,7 +638,7 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
 
     }
 
-    public function testAdminUpdate' . $this->singular_case . '()
+    public function testAdminUpdate' . $this->singular_case . '(): void
     {
         /** @var ' . $this->singular_case . ' $' . $this->singular . ' */
         $' . $this->singular . ' = ' . $this->singular_case . '::factory($this->model_data);
@@ -657,7 +660,7 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
         ]);
     }
 
-    public function testAdminDestroy' . $this->singular_case . '()
+    public function testAdminDestroy' . $this->singular_case . '(): void
     {
         /** @var ' . $this->singular_case . ' $' . $this->singular . ' */
         $' . $this->singular . ' = ' . $this->singular_case . '::factory($this->model_data);
@@ -669,7 +672,7 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
         $this->assertNotNull($' . $this->singular . '->deleted_at);
     }
 
-    public function testAdminShow' . $this->singular_case . 's()
+    public function testAdminShow' . $this->singular_case . 's(): void
     {
         $' . $this->singular . ' = ' . $this->singular_case . '::factory($this->model_data);
 
@@ -679,7 +682,7 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
             ]]);
     }
 
-    public function testAdminIndex' . $this->singular_case . 's()
+    public function testAdminIndex' . $this->singular_case . 's(): void
     {
         ' . $this->singular_case . '::factory([\'active\' => true, \'title\' => \'Teste\'], 2);
         ' . $this->singular_case . '::factory([\'active\' => false, \'object_type\' => \'MODEL\', \'object_id\' => 1234], 2);

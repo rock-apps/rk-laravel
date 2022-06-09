@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection ALL */
 
 namespace Rockapps\RkLaravel\Console\Commands\Dev;
 
@@ -17,7 +17,7 @@ class ModelColumns extends Command
      *
      * @var string
      */
-    protected $signature = 'dev:model-columns {table?} {model_name_case?} {model_name_low_case?} {pacote_projeto?} {update_ide?}';
+    protected $signature = 'dev:model-columns {table?} {model_name_case?} {pacote_projeto?} {update_ide?}';
 
     /**
      * The console command description.
@@ -39,6 +39,7 @@ class ModelColumns extends Command
     private Collection $model_fillable;
     private Collection $model_filter;
     private Collection $model_rules;
+    private Collection $model_dates;
     private Collection $model_cast;
     private Collection $model_transfomer;
     private Collection $factory;
@@ -76,8 +77,7 @@ class ModelColumns extends Command
         $this->model_name_case = $this->argument('model_name_case');
         if (!$this->model_name_case) $this->model_name_case = $this->ask('Nome do modelo no singular com case. Ex.: Project, UserRole');
 
-        $this->model_name_low_case = $this->argument('model_name_low_case');
-        if (!$this->model_name_low_case) $this->model_name_low_case = $this->ask('Nome do modelo no singular com low case. Ex.: project, user_role');
+        $this->model_name_low_case = Str::snake($this->model_name_case);
 
         $pacote_projeto = $this->argument('pacote_projeto');
         if (!$pacote_projeto) $pacote_projeto = $this->choice('A criação é para o pacote ou projeto?', ['projeto', 'pacote'], 'projeto');
@@ -97,6 +97,9 @@ class ModelColumns extends Command
         $this->log->info("LOG File: $this->log_file");
 
         $columns = \Schema::getConnection()->getDoctrineSchemaManager()->listTableColumns($this->table);
+        $columns = collect($columns)->sortBy(function($column){
+            return $column->getName();
+        });
 
         $this->request_save_rules = collect([]);
         $this->request_save_docs = collect([]);
@@ -107,6 +110,7 @@ class ModelColumns extends Command
         $this->model_filter = collect([]);
         $this->model_rules = collect([]);
         $this->model_cast = collect([]);
+        $this->model_dates = collect([]);
         $this->model_transfomer = collect([]);
         $this->factory = collect([]);
         foreach ($columns as $column) {
@@ -121,6 +125,7 @@ class ModelColumns extends Command
                     $faker = '$faker->dateTimeBetween(\'2000-01-01\',\'2022-01-01\')->format(\'Y-m-d\')';
                     $this->request_index_page_table_column[$column->getName()] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/YY HH:mm')";
                     $this->request_save_page_component[$column->getName()] = "Date::createDate('{$column->getName()}','{$column->getName()}'),";
+                    $this->model_dates[] = $column->getName();
                     break;
                 case \Doctrine\DBAL\Types\FloatType::class:
                     $cast = 'float';
@@ -136,7 +141,11 @@ class ModelColumns extends Command
                     $type = 'numeric';
                     $cast = 'int';
                     $rule = 'numeric';
-                    $faker = '$faker->numberBetween(0,10000)';
+                    if(Str::contains($column->getName(),'_id')) {
+                        $faker = 'null';
+                    }else {
+                        $faker = '$faker->numberBetween(0,10000)';
+                    }
                     $this->request_index_page_table_column[$column->getName()] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 0)";
                     $this->request_save_page_component[$column->getName()] = "Number::createNumber('{$column->getName()}',0,'{$column->getName()}'),";
                     break;
@@ -188,6 +197,8 @@ class ModelColumns extends Command
         $this->log->warn('-----------------------------------------------');
         $this->buildModelRules();
         $this->log->warn('-----------------------------------------------');
+        $this->buildModelDates();
+        $this->log->warn('-----------------------------------------------');
         $this->buildModelTransformer();
         $this->log->warn('-----------------------------------------------');
         $this->buildModelFilter();
@@ -223,17 +234,30 @@ class ModelColumns extends Command
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
-        $file = $this->getFilePath("Models/$this->model_name_case.php");
+
+        $this->updateFile($data, "Models/$this->model_name_case.php", '###### REPLACE-CASTS-START ######', '###### REPLACE-CASTS-END ######');
+
+    }
+
+    private function updateFile($data, $path, $needle_start, $needle_end): void
+    {
+        $file = $this->getFilePath($path);
+        if (!$file) return;
         $file_data = file_get_contents($file);
-        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-CASTS-START ######', '###### REPLACE-CASTS-END ######', $data);
+        $file_data = Convertions::replaceBetween($file_data, $needle_start, $needle_end, $data);
         file_put_contents($file, $file_data);
     }
 
     private function getFilePath($path): string
     {
-        if ($this->is_package) $p = base_path(str_replace('//', '/', '/src/' . $path));
         $p = app_path($path);
-        if (!file_exists($p)) die("O arquivo $p não existe");
+        if ($this->is_package) {
+            $p = base_path(str_replace('//', '/', '/src/' . $path));
+        }
+        if (!file_exists($p)) {
+            $this->log->error("O arquivo $p não existe");
+            return '';
+        }
         return $p;
     }
 
@@ -248,10 +272,9 @@ class ModelColumns extends Command
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
-        $file = $this->getFilePath("Models/$this->model_name_case.php");
-        $file_data = file_get_contents($file);
-        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-FILLABLE-START ######', '###### REPLACE-FILLABLE-END ######', $data);
-        file_put_contents($file, $file_data);
+
+        $this->updateFile($data, "Models/$this->model_name_case.php", '###### REPLACE-FILLABLE-START ######', '###### REPLACE-FILLABLE-END ######');
+
     }
 
     private function buildModelRules(): void
@@ -265,10 +288,23 @@ class ModelColumns extends Command
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
-        $file = $this->getFilePath("Models/$this->model_name_case.php");
-        $file_data = file_get_contents($file);
-        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-RULES-START ######', '###### REPLACE-RULES-END ######', $data);
-        file_put_contents($file, $file_data);
+
+        $this->updateFile($data, "Models/$this->model_name_case.php", '###### REPLACE-RULES-START ######', '###### REPLACE-RULES-END ######');
+    }
+
+    private function buildModelDates(): void
+    {
+        $this->log->info('Model Dates');
+        $data = PHP_EOL;
+        foreach ($this->model_dates as $column) {
+            $line = "\t\t'$column'," . PHP_EOL;
+            $data .= $line;
+            file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
+        }
+        $data .= "\t\t";
+
+        $this->updateFile($data, "Models/$this->model_name_case.php", '###### REPLACE-DATES-START ######', '###### REPLACE-DATES-END ######');
+
     }
 
     private function buildModelTransformer(): void
@@ -289,10 +325,9 @@ class ModelColumns extends Command
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
-        $file = $this->getFilePath("Transformers/{$this->model_name_case}Transformer.php");
-        $file_data = file_get_contents($file);
-        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-TRANSFORMER-START ######', '###### REPLACE-TRANSFORMER-END ######', $data);
-        file_put_contents($file, $file_data);
+
+        $this->updateFile($data, "Transformers/{$this->model_name_case}Transformer.php", '###### REPLACE-TRANSFORMER-START ######', '###### REPLACE-TRANSFORMER-END ######');
+
     }
 
     private function buildModelFilter(): void
@@ -344,10 +379,8 @@ class ModelColumns extends Command
 
         }
         $data .= "\t";
-        $file = $this->getFilePath("ModelFilters/{$this->model_name_case}Filter.php");
-        $file_data = file_get_contents($file);
-        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-FILTERS-START ######', '###### REPLACE-FILTERS-END ######', $data);
-        file_put_contents($file, $file_data);
+
+        $this->updateFile($data, "ModelFilters/{$this->model_name_case}Filter.php", '###### REPLACE-FILTERS-START ######', '###### REPLACE-FILTERS-END ######');
     }
 
     private function buildModelFactory(): void
@@ -361,10 +394,17 @@ class ModelColumns extends Command
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
+
         $file = database_path("factories/{$this->model_name_case}Factory.php");
-        $file_data = file_get_contents($file);
-        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-FACTORY-START ######', '###### REPLACE-FACTORY-END ######', $data);
-        file_put_contents($file, $file_data);
+
+        if (!file_exists($file)) {
+            $this->log->error("O arquivo $file não existe");
+        } else {
+            $file_data = file_get_contents($file);
+            $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-FACTORY-START ######', '###### REPLACE-FACTORY-END ######', $data);
+            file_put_contents($file, $file_data);
+        }
+
     }
 
     private function buildRequestSaveBlock(): void
@@ -378,10 +418,8 @@ class ModelColumns extends Command
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
         $data .= " * ";
-        $file = $this->getFilePath("Api/{$this->model_name_case}/{$this->model_name_case}SaveRequest.php");
-        $file_data = file_get_contents($file);
-        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-SAVE-REQUEST-ANOTATION-START ######', '###### REPLACE-SAVE-REQUEST-ANOTATION-END ######', $data);
-        file_put_contents($file, $file_data);
+
+        $this->updateFile($data, "Api/{$this->model_name_case}/{$this->model_name_case}SaveRequest.php", '###### REPLACE-SAVE-REQUEST-ANOTATION-START ######', '###### REPLACE-SAVE-REQUEST-ANOTATION-END ######');
     }
 
     private function buildRequestSaveRules(): void
@@ -396,10 +434,8 @@ class ModelColumns extends Command
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
-        $file = $this->getFilePath("Api/{$this->model_name_case}/{$this->model_name_case}SaveRequest.php");
-        $file_data = file_get_contents($file);
-        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-SAVE-REQUEST-RULES-START ######', '###### REPLACE-SAVE-REQUEST-RULES-END ######', $data);
-        file_put_contents($file, $file_data);
+
+        $this->updateFile($data, "Api/{$this->model_name_case}/{$this->model_name_case}SaveRequest.php", '###### REPLACE-SAVE-REQUEST-RULES-START ######', '###### REPLACE-SAVE-REQUEST-RULES-END ######');
     }
 
     private function buildRequestSavePageComponents(): void
@@ -409,7 +445,6 @@ class ModelColumns extends Command
             if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
             file_put_contents($this->log_file, "\t\t$column_data" . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
-
     }
 
     private function buildRequestIndexBlock(): void
@@ -422,10 +457,9 @@ class ModelColumns extends Command
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
         $data .= " * ";
-        $file = $this->getFilePath("Api/{$this->model_name_case}/{$this->model_name_case}IndexRequest.php");
-        $file_data = file_get_contents($file);
-        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-INDEX-REQUEST-ANOTATION-START ######', '###### REPLACE-INDEX-REQUEST-ANOTATION-END ######', $data);
-        file_put_contents($file, $file_data);
+
+
+        $this->updateFile($data, "Api/{$this->model_name_case}/{$this->model_name_case}IndexRequest.php", '###### REPLACE-INDEX-REQUEST-ANOTATION-START ######', '###### REPLACE-INDEX-REQUEST-ANOTATION-END ######');
     }
 
     private function buildRequestIndexRules(): void
@@ -440,10 +474,8 @@ class ModelColumns extends Command
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
-        $file = $this->getFilePath("Api/{$this->model_name_case}/{$this->model_name_case}IndexRequest.php");
-        $file_data = file_get_contents($file);
-        $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-INDEX-REQUEST-RULES-START ######', '###### REPLACE-INDEX-REQUEST-RULES-END ######', $data);
-        file_put_contents($file, $file_data);
+
+        $this->updateFile($data, "Api/{$this->model_name_case}/{$this->model_name_case}IndexRequest.php", '###### REPLACE-INDEX-REQUEST-RULES-START ######', '###### REPLACE-INDEX-REQUEST-RULES-END ######');
     }
 
     private function buildRequestIndexPageComponents(): void

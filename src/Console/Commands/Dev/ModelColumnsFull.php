@@ -23,16 +23,6 @@ class ModelColumnsFull extends Command
      */
     protected $description = 'Export Model Columns With File';
 
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
-
     public function handle(): int
     {
         $file = './models.json';
@@ -71,7 +61,6 @@ class ModelColumnsFull extends Command
             $this->call("dev:model-columns", [
                 'table' => $datum['table'],
                 'model_name_case' => $datum['model_name_case'],
-                'model_name_low_case' => $datum['model_name_low_case'],
                 'pacote_projeto' => 'projeto',
                 'update_ide' => 'n'
             ]);
