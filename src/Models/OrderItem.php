@@ -11,20 +11,20 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
  *
  * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
- * @property-read \Rockapps\RkLaravel\Models\Order $order
- * @property-read \Rockapps\RkLaravel\Models\Product $product
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase filter($input = [], $filter = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem newQuery()
- * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\OrderItem onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem query()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereBeginsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereEndsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\OrderItem withTrashed()
- * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\OrderItem withoutTrashed()
+ * @property-read Order $order
+ * @property-read Product $product
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase filter($input = [], $filter = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem newQuery()
+ * @method static \Illuminate\Database\Query\Builder|OrderItem onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem query()
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase whereEndsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|ModelBase whereLike($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Query\Builder|OrderItem withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|OrderItem withoutTrashed()
  * @mixin \Eloquent
  * @property int $id
  * @property string|null $comments
@@ -36,39 +36,52 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem whereComments($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem whereOrderId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem whereProductId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem whereQuantity($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem whereTotalValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem whereUnitValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\OrderItem whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem whereComments($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem whereOrderId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem whereProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem whereQuantity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem whereTotalValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem whereUnitValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderItem whereUpdatedAt($value)
  */
 class OrderItem extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
     use SoftDeletes, Auditable;
 
     protected $casts = [
+        ###### REPLACE-CASTS-START ######
+        'id' => 'int',
         'quantity' => 'int',
         'unit_value' => 'float',
         'total_value' => 'float',
         'product_id' => 'int',
-        'order_id' => 'int'
+        'order_id' => 'int',
+        ###### REPLACE-CASTS-END ######
     ];
 
     protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
         'comments',
         'quantity',
         'unit_value',
         'total_value',
         'product_id',
+        'order_id',
+        ###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'comments' => 'nullable|string',
+        ###### REPLACE-RULES-START ######
+        'comments' => 'nullable',
+        'quantity' => 'nullable|numeric',
+        'unit_value' => 'nullable|numeric',
+        'total_value' => 'nullable|numeric',
+        'product_id' => 'nullable|numeric',
+        'order_id' => 'nullable|numeric',
+        ###### REPLACE-RULES-END ######
         'quantity' => 'required|numeric',
         'product_id' => 'required|numeric|exists:products,id',
         'order_id' => 'required|numeric|exists:orders,id',
@@ -77,6 +90,11 @@ class OrderItem extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
         'quantity' => 0,
         'unit_value' => 0,
         'total_value' => 0
+    ];
+
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar Item.',
+        'error.not_found' => 'Item não encontrado.',
     ];
 
     public static function boot()
@@ -95,7 +113,7 @@ class OrderItem extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
 
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()):bool
     {
         $product = Product::withTrashed()->findOrFail($this->product_id);
         $this->unit_value = $product->unit_value;
@@ -111,10 +129,9 @@ class OrderItem extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
             throw new ResourceException('Não é possível adicionar itens a este pedido.');
         }
 
-        if (!$this->id) {
-            if (!$product->active || $product->deleted_at) {
-                throw new ResourceException("O produto $product->name não está mais disponível.");
-            }
+        if (!$this->id && (!$product->active || $product->deleted_at)) {
+            throw new ResourceException("O produto $product->name não está mais disponível.");
+
         }
 
         return parent::validate($rules);
@@ -122,13 +139,13 @@ class OrderItem extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
 
     public function order()
     {
-        $class = config('rk-laravel.order.model', \Rockapps\RkLaravel\Models\Order::class);
+        $class = config('rk-laravel.order.model', Order::class);
         return $this->belongsTo($class, 'order_id', 'id');
     }
 
     public function product()
     {
-        $class = config('rk-laravel.product.model', \Rockapps\RkLaravel\Models\Product::class);
+        $class = config('rk-laravel.product.model', Product::class);
         return $this->belongsTo($class, 'product_id', 'id')->withTrashed();
     }
 

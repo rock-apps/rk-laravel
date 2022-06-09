@@ -337,7 +337,7 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
     public function getItemsValue()
     {
         $total = 0;
-        foreach ($this->items as $item) {
+        foreach ($this->items()->get() as $item) {
             /** @var OrderItem $item */
             $total += $item->total_value;
         }
