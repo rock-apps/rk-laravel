@@ -14,6 +14,8 @@ class RkReactRoutes
     public const EMPLOYEE = '/employee';
     public const LOG_REQUEST = '/log-request';
     public const OPTION = '/option';
+    public const ORDER = '/order';
+    public const ORDER_ITEM = '/order-item';
     public const PARAMETER = '/parameter';
     public const POST = '/post';
     public const POST_VIEW = '/post/view';
