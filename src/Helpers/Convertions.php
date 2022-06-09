@@ -3,6 +3,8 @@
 namespace Rockapps\RkLaravel\Helpers;
 
 
+use Illuminate\Support\Str;
+
 class Convertions
 {
     /**
@@ -19,7 +21,9 @@ class Convertions
         });
     }
 
-    public static function replaceBetween($str, $needle_start, $needle_end, $replacement) {
+    public static function replaceBetween($str, $needle_start, $needle_end, $replacement)
+    {
+        if (!Str::contains($str, [$needle_start, $needle_end])) return $str;
         $pos = strpos($str, $needle_start);
         $start = !$pos ? 0 : $pos + strlen($needle_start);
 
@@ -27,6 +31,6 @@ class Convertions
         $end = !$start ? strlen($str) : $pos;
 
 
-        return substr_replace($str,$replacement,  $start, $end - $start);
+        return substr_replace($str, $replacement, $start, $end - $start);
     }
 }

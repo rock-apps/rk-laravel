@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Helpers\Convertions;
 use Rockapps\RkLaravel\Traits\CustomLogTrait;
 
-class ExportModelColumns extends Command
+class ModelColumns extends Command
 {
     use CustomLogTrait;
 
@@ -17,7 +17,7 @@ class ExportModelColumns extends Command
      *
      * @var string
      */
-    protected $signature = 'dev:export-model-columns {table?} {model_name_case?} {model_name_low_case?} {pacote_projeto?}';
+    protected $signature = 'dev:model-columns {table?} {model_name_case?} {model_name_low_case?} {pacote_projeto?} {update_ide?}';
 
     /**
      * The console command description.
@@ -30,6 +30,7 @@ class ExportModelColumns extends Command
     private ?string $model_name_case = '';
     private ?string $model_name_low_case = '';
     private bool $is_package = false;
+    private bool $update_ide = false;
     private Collection $request_save_rules;
     private Collection $request_save_docs;
     private Collection $request_save_page_component;
@@ -81,6 +82,10 @@ class ExportModelColumns extends Command
         $pacote_projeto = $this->argument('pacote_projeto');
         if (!$pacote_projeto) $pacote_projeto = $this->choice('A criação é para o pacote ou projeto?', ['projeto', 'pacote'], 'projeto');
         $this->is_package = $pacote_projeto === 'pacote';
+
+        $update_ide = $this->argument('update_ide');
+        if (!$update_ide) $update_ide = $this->choice('A criação é para o pacote ou projeto?', ['s', 'n'], 's');
+        $this->update_ide = $update_ide === 's';
 
 
         // Inicia o logger
@@ -201,7 +206,10 @@ class ExportModelColumns extends Command
         $this->log->warn('-----------------------------------------------');
         $this->buildRequestIndexPageComponents();
 
-        $this->call('dev:update-ide-models');
+        if ($this->update_ide) {
+            $this->call('dev:update-ide-models');
+        }
+
         return 0;
     }
 
@@ -291,9 +299,21 @@ class ExportModelColumns extends Command
     {
         $this->log->info('Model Filter');
         $data = PHP_EOL;
+
+        $has_status_string = false;
+        foreach ($this->model_transfomer as $column => $type) {
+            if ($column === 'status') $has_status_string = true;
+        }
         foreach ($this->model_transfomer as $column => $type) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
-            $function_name = Str::camel(str_replace('_id', '', $column));
+
+            // Condição somente para casos onde já exista o status id com string e int (config Option)
+            if ($has_status_string && $column === 'status_id') {
+                $function_name = 'statusId';
+            } else {
+                $function_name = Str::camel(str_replace('_id', '', $column));
+            }
+
 
             switch ($type) {
                 case 'date':

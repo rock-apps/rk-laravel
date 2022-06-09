@@ -43,35 +43,23 @@ class UpdateIdeModel extends Command
     {
         $filename = '.env.local';
         if(!file_exists($filename)) {
-            $this->logError('Arquivo .env.local não encontrado');
+            $this->error('Arquivo .env.local não encontrado');
             return 1;
         }
 
-        if(env('DB_CONNECTION')!=='sqlite' || env('DB_DATABASE')!=='db_dump.sqlite') {
-            $this->logError('É necessário adicionar as variáveis no aquivo .env.local');
-            dump(["DB_CONNECTION=sqlite\nDB_DATABASE=db_dump.sqlite"]);
-            return 1;
-        }
+        # Define temporariamente a base para conexão
+        \Config::set('database.default','sqlite');
+        \Config::set('database.connections.sqlite.database','./db_dump.sqlite');
 
-        /*
-         * Tive que remover pois os comandos não estavam sendo executados com a variáveis novas
-         * Tentei remover o cache na mão, etc. Não adiantou.
-         */
-//        $original_contents = file_get_contents($filename);
-//        file_put_contents($filename, PHP_EOL.'DB_CONNECTION=sqlite' . PHP_EOL, FILE_APPEND | LOCK_EX);
-//        file_put_contents($filename, 'DB_DATABASE=db_dump.sqlite' . PHP_EOL, FILE_APPEND | LOCK_EX);
-
-        $this->logSuccess("Executando Migrate:fresh");
+        $this->info("Executando Migrate:fresh");
         $output = [];
         exec('php artisan migrate:fresh 2>&1', $output);
         dump($output);
 
-        $this->logSuccess("Executando ide-helper:models -W");
+        $this->info("Executando ide-helper:models -W");
         $output = [];
         exec('php artisan ide-helper:models -W 2>&1', $output);
         dump($output);
-
-//        file_put_contents($filename, $original_contents);
 
         return 0;
     }

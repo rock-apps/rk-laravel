@@ -6,7 +6,8 @@ use Illuminate\Database\Eloquent\Factory;
 use Illuminate\Support\ServiceProvider;
 use Rockapps\RkLaravel\Console\Commands\CloseFailedPushNotification;
 use Rockapps\RkLaravel\Console\Commands\Dev\CreateStructure;
-use Rockapps\RkLaravel\Console\Commands\Dev\ExportModelColumns;
+use Rockapps\RkLaravel\Console\Commands\Dev\ModelColumns;
+use Rockapps\RkLaravel\Console\Commands\Dev\ModelColumnsFull;
 use Rockapps\RkLaravel\Console\Commands\Dev\UpdateIdeModel;
 use Rockapps\RkLaravel\Console\Commands\GetUserToken;
 use Rockapps\RkLaravel\Console\Commands\ResetPassword;
@@ -197,7 +198,8 @@ class RkLaravelServiceProvider extends ServiceProvider
         $this->commands([
             # Dev
             CreateStructure::class,
-            ExportModelColumns::class,
+            ModelColumns::class,
+            ModelColumnsFull::class,
             UpdateIdeModel::class,
             # Users
             UserAnonimize::class,
