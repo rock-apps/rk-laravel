@@ -11,7 +11,7 @@ class MetaMessageUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    function test_geo_radius()
+    function test_meta():void
     {
         /** @var MetaBag $bag */
         $bag = app('meta-bag');
@@ -19,8 +19,8 @@ class MetaMessageUnitTest extends UnitTestCase
 
         $this->assertEmpty($bag->toArray());
 
-        MetaMessage::addFlash('title', 'body');
-        MetaMessage::addFlash('title');
+        MetaMessage::addFlash('title', 'ID');
+        MetaMessage::addFlash('title', 'ID2');
 
         $this->assertCount(2, $bag->toArray());
 

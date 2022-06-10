@@ -254,12 +254,9 @@ class UserLoggedController extends ControllerBase
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
         if (!\App::environment('production')) {
-            MetaMessage::addFlash('Atenção!', 'ENV_NOT_PROD','Você está no ambiente ' . config('app.env'),'info');
+            MetaMessage::addFlash('Atenção!', 'ENV_NOT_PROD','Você está no ambiente ' . config('app.env'),'info',1,10);
         }
 
-        if (!\App::environment('production')) {
-            MetaMessage::addPopup('Atenção 2!', 'ID_SECONDARY','Esse é um novo alerta ','error');
-        }
 
         MetaMessage::addSocketChannel([
             MetaMessage::createSocketChannel("private-App.User.$user->id", 'UserUpdated', [
