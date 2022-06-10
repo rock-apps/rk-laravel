@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
+use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
 use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\OrderVirtualUnit;
 use Rockapps\RkLaravel\Models\Payment;
@@ -40,7 +41,7 @@ class OrderVirtualUnitApiTest extends RequestTestCase
     /**
      * @throws \Exception
      */
-    public function test_index_order_user()
+    public function test_index_order_user(): void
     {
         $order = factory(OrderVirtualUnit::class)->create([
             'description' => 'teste',
@@ -60,7 +61,7 @@ class OrderVirtualUnitApiTest extends RequestTestCase
     /**
      * @throws \Exception
      */
-    public function test_index_order_admin()
+    public function test_index_order_admin(): void
     {
         $order = factory(OrderVirtualUnit::class)->create([
             'description' => 'teste',
@@ -89,13 +90,13 @@ class OrderVirtualUnitApiTest extends RequestTestCase
     /**
      * @throws \Exception
      */
-    public function test_order_payment_iap_apple()
+    public function test_order_payment_iap_apple(): void
     {
         /** @var User $user */
         /** @var Product $product */
         $user = $this->user;
         $company = factory(Company::class)->create();
-        $product = factory(Product::class)->states('apple-100min')->create(['company_id' => $company->id]);
+        $product = factory(Product::class)->states('apple-100min')->create(['company_id' => $company->id,'apple_product_id' => '123','active_ios' => true]);
 
         $this->assertEquals(0, $user->getBalance());
 
@@ -111,7 +112,7 @@ class OrderVirtualUnitApiTest extends RequestTestCase
 
         $order = OrderVirtualUnit::findOrFail($order['id']);
 
-        $this->assertEquals(OrderVirtualUnit::STATUS_CONFIRMED_PURCHASE, $order->status);
+        $this->assertEquals(PurchaseableInterface::STATUS_CONFIRMED_PURCHASE, $order->status);
         $this->assertEquals(Payment::STATUS_PAID, $order->payment->status);
 
         $this->assertDatabaseHas('orders_virtual_unit', ['id' => $order->id]);
@@ -122,7 +123,7 @@ class OrderVirtualUnitApiTest extends RequestTestCase
     /**
      * @throws \Exception
      */
-    public function test_store_order_manual()
+    public function test_store_order_manual(): void
     {
         /** @var User $user */
         /** @var Product $product */

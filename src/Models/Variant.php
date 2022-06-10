@@ -92,53 +92,71 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  */
 class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Auditable, Notifiable, Statable, Filterable, HasAddresses, HasMediaTrait, Rateable, HasCategories, Favoritable;
+    use SoftDeletes, Auditable, Notifiable, Statable, HasAddresses, HasMediaTrait, Rateable, HasCategories, Favoritable;
 
-    public $transformer = VariantTransformer::class;
+    public string $transformer = VariantTransformer::class;
+
+    protected $casts = [
+        ###### REPLACE-CASTS-START ######
+		'id' => 'int',
+		'sequence' => 'int',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'color',
+		'description',
+		'icon',
+		'icon_family',
+		'image',
+		'name',
+		'sequence',
+		'style',
+		'type',
+		'url',
+		'value',
+		'value_cast',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'color' => 'nullable',
+		'description' => 'nullable',
+		'icon' => 'nullable',
+		'icon_family' => 'nullable',
+		'image' => 'nullable',
+		'name' => 'required',
+		'sequence' => 'nullable|numeric',
+		'style' => 'nullable',
+		'type' => 'required',
+		'url' => 'nullable',
+		'value' => 'required',
+		'value_cast' => 'required',
+		###### REPLACE-RULES-END ######
+    ];
+
+    protected $guarded = [];
 
     protected $attributes = [
         'value_cast' => Parameter::TYPE_STRING
     ];
 
-    protected $casts = [
-        'id' => 'int',
-        'sequence' => 'int',
-    ];
-
-    protected $dates = [
-    ];
-
-    protected $fillable = [
-        'value',
-        'value_cast',
-        'type',
-        'name',
-        'description',
-        'icon',
-        'icon_family',
-        'color',
-        'sequence',
-        'url',
-        'style',
-    ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar a característica.',
         'error.not_found' => 'Característica não encontrada.',
     ];
-    protected $rules = [
-        'value' => 'required',
-        'value_cast' => 'required',
-        'type' => 'required',
-        'name' => 'required',
-        'description' => 'nullable',
-        'icon' => 'nullable',
-        'icon_family' => 'nullable',
-        'color' => 'nullable',
-        'sequence' => 'nullable|numeric',
-        'image' => 'nullable',
-    ];
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         $rules['value_cast'] = ['required', Rule::in(Parameter::TYPES)];
 

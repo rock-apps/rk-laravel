@@ -35,9 +35,15 @@ class CampaignController extends ControllerBase
      */
     public function actionView(Request $request)
     {
-        $filters = json_decode($request->get('element_filters'),1);
+        if(is_array($request->get('element_filters'))) {
+            $filters = $request->get('element_filters');
+        }else{
+            $filters = json_decode($request->get('element_filters'), 1, 512, JSON_THROW_ON_ERROR);
+        }
+
         if(!is_array($filters)) $filters = $request->get('element_filters');
-        $campaign = Campaign::getRandomActive($request->get('element_type'), $filters);
+
+        $campaign = Campaign::getRandomActive($request->get('element_type'));
 
         if (!$campaign) {
             return $this->showData(collect([]));
@@ -61,14 +67,13 @@ class CampaignController extends ControllerBase
         $element = $campaign_element->element;
         if (!$element) {
             return $this->showData(collect([]));
-            throw new ResourceException('O elemento não está disponível');
         }
 
         DB::beginTransaction();
 
         $user = \Auth::getUser();
         $hit = new CampaignHit();
-        $hit->user_id = $user ? $user->id : null;
+        $hit->user_id = $user->id ?? null;
         $hit->campaign_id = $campaign->id;
         $hit->method = CampaignHit::METHOD_VIEW;
         $hit->campaign_element_id = $campaign_element->id;
@@ -86,7 +91,6 @@ class CampaignController extends ControllerBase
         $medias = '';
 
         if ($element instanceof Banner) {
-            /** @var Banner $element */
 
             $image = (string)$element->image;
             $position = (string)$element->position;

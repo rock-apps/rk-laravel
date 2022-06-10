@@ -17,15 +17,16 @@ class MailTemplateTransformer extends TransformerBase
         $return = [
 
             ###### REPLACE-TRANSFORMER-START ######
+		'created_at' => (string) $mail_template->created_at,
+		'deleted_at' => (string) $mail_template->deleted_at,
+		'html_template' => $mail_template->html_template,
 		'id' => $mail_template->id,
 		'mailable' => $mail_template->mailable,
 		'name' => $mail_template->name,
-		'type' => $mail_template->type,
-		'substitutions' => $mail_template->substitutions,
 		'subject' => $mail_template->subject,
-		'html_template' => $mail_template->html_template,
+		'substitutions' => $mail_template->substitutions,
 		'text_template' => $mail_template->text_template,
-		'created_at' => (string) $mail_template->created_at,
+		'type' => $mail_template->type,
 		'updated_at' => (string) $mail_template->updated_at,
 		'medias' => $this->transformMedias($mail_template),
 		###### REPLACE-TRANSFORMER-END ######

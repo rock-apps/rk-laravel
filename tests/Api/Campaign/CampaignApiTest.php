@@ -192,12 +192,12 @@ class CampaignApiTest extends RequestTestCase
 
         $this->assertEquals(0, $campaign->hits()->count());
 
-        $this->callIndexByUri($this->admin, 422, '/v1/campaigns/action/view', [
+        $this->callIndexByUri($this->admin, 200, '/v1/campaigns/action/view', [
             'element_type' => Banner::class,
             'element_filters' => [
                 'position' => 'NAOEXISTENTE'
             ]
-        ], null, 0);
+        ], 0, 0);
 
         $data = $this->callIndexByUri($this->admin, 200, '/v1/campaigns/action/view', [
             'element_type' => Banner::class,

@@ -53,34 +53,54 @@ class DistanceMatrix extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
 {
     use SoftDeletes, Auditable;
 
-    const CREATE_MODE_GOOGLE = 'GOOGLE';
-    const CREATE_MODE_VINCENTY = 'VINCENTY';
-    const CREATE_MODE_HAVERSINE = 'HAVERSINE';
+    public const CREATE_MODE_GOOGLE = 'GOOGLE';
+    public const CREATE_MODE_VINCENTY = 'VINCENTY';
+    public const CREATE_MODE_HAVERSINE = 'HAVERSINE';
 
     protected $table = 'distance_matrices';
 
     protected $casts = [
-        'id' => 'int',
-        'distance' => 'int',
+        ###### REPLACE-CASTS-START ######
+		'destination_lat' => 'float',
+		'destination_long' => 'float',
+		'distance' => 'float',
+		'id' => 'int',
+		'origin_lat' => 'float',
+		'origin_long' => 'float',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'origin_lat',
-        'origin_long',
-        'destination_lat',
-        'destination_long',
-        'distance',
-        'mode',
+        ###### REPLACE-FILLABLE-START ######
+		'destination_lat',
+		'destination_long',
+		'distance',
+		'mode',
+		'origin_lat',
+		'origin_long',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'origin_lat' => 'required',
-        'origin_long' => 'required',
-        'destination_lat' => 'required',
-        'destination_long' => 'required',
-        'distance' => 'required',
-        'mode' => 'required',
+        ###### REPLACE-RULES-START ######
+		'destination_lat' => 'required|numeric',
+		'destination_long' => 'required|numeric',
+		'distance' => 'required|numeric',
+		'mode' => 'required',
+		'origin_lat' => 'required|numeric',
+		'origin_long' => 'required|numeric',
+		###### REPLACE-RULES-END ######
     ];
+
+    protected $guarded = [];
 
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar o distancia.',

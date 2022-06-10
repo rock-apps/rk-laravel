@@ -109,77 +109,93 @@ use Spatie\MediaLibrary\Models\Media;
  */
 class Post extends ModelBase implements CommentableInterface, HasMedia
 {
-    use SoftDeletes, Filterable;
+    use SoftDeletes;
     use Rateable, Votable, Likeable;
     use Commentable;
     use HasMediaTrait;
     use HasCategories;
     use HasAssignees;
 
-    const STATUS_DRAFT = 'DRAFT';
-    const STATUS_PENNDING = 'PENDING';
-    const STATUS_APPROVED = 'APPROVED';
-    const STATUSES = [
+    public const STATUS_DRAFT = 'DRAFT';
+    public const STATUS_PENNDING = 'PENDING';
+    public const STATUS_APPROVED = 'APPROVED';
+    public const STATUSES = [
         self::STATUS_DRAFT,
         self::STATUS_PENNDING,
         self::STATUS_APPROVED,
     ];
-    const STATUS_NAME = [
+    public const STATUS_NAME = [
         self::STATUS_DRAFT => 'Rascunho',
         self::STATUS_PENNDING => 'Pendente',
         self::STATUS_APPROVED => 'Aprovado',
     ];
 
-    public $transformer = PostTransformer::class;
-
-    protected $guarded = [];
+    public string $transformer = PostTransformer::class;
 
     protected $casts = [
-        'owner_id' => 'int',
+        ###### REPLACE-CASTS-START ######
+		'category_id' => 'int',
+		'id' => 'int',
+		'owner_id' => 'int',
+		'priority_id' => 'int',
+		###### REPLACE-CASTS-END ######
     ];
 
     protected $dates = [
-        'posted_at',
-        'approved_at',
-        'start_at',
-        'end_at',
+        ###### REPLACE-DATES-START ######
+		'approved_at',
+		'created_at',
+		'deleted_at',
+		'end_at',
+		'posted_at',
+		'start_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'title',
-        'heading',
-        'slug',
-        'content',
-        'type',
-        'status',
-        'owner_id',
-        'owner_type',
-        'visibility',
-        'approved_at',
-        'posted_at',
-        'category_id',
-        'priority_id',
-        'start_at',
-        'end_at',
+        ###### REPLACE-FILLABLE-START ######
+		'approved_at',
+		'category_id',
+		'content',
+		'end_at',
+		'heading',
+		'owner_id',
+		'owner_type',
+		'posted_at',
+		'priority_id',
+		'slug',
+		'start_at',
+		'status',
+		'title',
+		'type',
+		'visibility',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'title' => 'required|string',
-        'heading' => 'nullable|string',
-        'slug' => 'required|string',
-        'content' => 'nullable|string',
-        'type' => 'nullable|string',
+        ###### REPLACE-RULES-START ######
+		'approved_at' => 'required|date',
+		'category_id' => 'nullable|numeric',
+		'content' => 'nullable',
+		'end_at' => 'nullable|date',
+		'heading' => 'nullable',
+		'owner_id' => 'required|numeric',
+		'owner_type' => 'required',
+		'posted_at' => 'required|date',
+		'priority_id' => 'nullable|numeric',
+		'slug' => 'required',
+		'start_at' => 'nullable|date',
+		'status' => 'required',
+		'title' => 'required',
+		'type' => 'nullable',
+		'visibility' => 'required',
+		###### REPLACE-RULES-END ######
         'status' => 'required|string|in:DRAFT,PENDING,APPROVED',
-        'owner_id' => 'required|numeric',
-        'owner_type' => 'required|string',
-        'visibility' => 'nullable|string',
-        'approved_at' => 'nullable|date',
-        'posted_at' => 'nullable|date',
-        'category_id' => 'nullable|numeric',
-        'priority_id' => 'nullable|numeric',
-        'start_at' => 'nullable|date',
-        'end_at' => 'nullable|date',
     ];
+
+    protected $guarded = [];
+
 
     public function validate(array $rules = array()): bool
     {

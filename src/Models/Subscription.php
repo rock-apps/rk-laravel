@@ -110,24 +110,24 @@ use Rockapps\RkLaravel\Transformers\SubscriptionTransformer;
  */
 class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use HasPayer, Statable, Filterable, SoftDeletes;
+    use HasPayer, Statable, SoftDeletes;
     use Auditable;
     use SubscriptionStateTrait;
     use SubscriptionServiceTrait;
 
-    const GATEWAY_PAGARME = 'PAGARME';
-    const GATEWAY_APPLE = 'APPLE';
-    const GATEWAY_GOOGLE = 'GOOGLE';
-    const GATEWAY_MANUAL = 'MANUAL';
-    const GATEWAY_BALANCE = 'BALANCE';
-    const GATEWAYS = [
+    public const GATEWAY_PAGARME = 'PAGARME';
+    public const GATEWAY_APPLE = 'APPLE';
+    public const GATEWAY_GOOGLE = 'GOOGLE';
+    public const GATEWAY_MANUAL = 'MANUAL';
+    public const GATEWAY_BALANCE = 'BALANCE';
+    public const GATEWAYS = [
         self::GATEWAY_PAGARME,
         self::GATEWAY_APPLE,
         self::GATEWAY_GOOGLE,
         self::GATEWAY_MANUAL,
         self::GATEWAY_BALANCE,
     ];
-    const GATEWAY_NAME = [
+    public const GATEWAY_NAME = [
         self::GATEWAY_PAGARME => 'Pagar.Me',
         self::GATEWAY_APPLE => 'Apple',
         self::GATEWAY_GOOGLE => 'Google',
@@ -135,14 +135,14 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         self::GATEWAY_BALANCE => 'Saldo',
     ];
 
-    const PAYMENT_METHOD_CREDIT_CARD = 'CREDIT_CARD';
-    const PAYMENT_METHOD_PIX = 'PIX';
-    const PAYMENT_METHOD_BOLETO = 'BOLETO';
-    const PAYMENT_METHOD_FREE = 'FREE';
-    const PAYMENT_METHOD_BALANCE = 'BALANCE'; // reutilização de pontos ou saldo acumulado
-    const PAYMENT_METHOD_IAP = 'IAP';
-    const PAYMENT_METHOD_BANK_TRANSFER = 'BANK_TRANSFER';
-    const PAYMENT_METHODS = [
+    public const PAYMENT_METHOD_CREDIT_CARD = 'CREDIT_CARD';
+    public const PAYMENT_METHOD_PIX = 'PIX';
+    public const PAYMENT_METHOD_BOLETO = 'BOLETO';
+    public const PAYMENT_METHOD_FREE = 'FREE';
+    public const PAYMENT_METHOD_BALANCE = 'BALANCE'; // reutilização de pontos ou saldo acumulado
+    public const PAYMENT_METHOD_IAP = 'IAP';
+    public const PAYMENT_METHOD_BANK_TRANSFER = 'BANK_TRANSFER';
+    public const PAYMENT_METHODS = [
         self::PAYMENT_METHOD_CREDIT_CARD,
         self::PAYMENT_METHOD_PIX,
         self::PAYMENT_METHOD_BOLETO,
@@ -151,7 +151,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         self::PAYMENT_METHOD_IAP,
         self::PAYMENT_METHOD_BANK_TRANSFER,
     ];
-    const PAYMENT_METHOD_NAME = [
+    public const PAYMENT_METHOD_NAME = [
         self::PAYMENT_METHOD_CREDIT_CARD => 'Cartão de Crédito',
         self::PAYMENT_METHOD_PIX => 'PIX',
         self::PAYMENT_METHOD_BOLETO => 'Boleto',
@@ -161,15 +161,15 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         self::PAYMENT_METHOD_BANK_TRANSFER => 'Transferência Bancária',
     ];
 
-    const STATUS_NOT_STARTED = 'NOT_STARTED';
-    const STATUS_ACTIVE_MANUAL = 'ACTIVE_MANUAL';
-    const STATUS_TRIALING = 'TRIALING';
-    const STATUS_PAID = 'PAID';
-    const STATUS_PENDING_PAYMENT = 'PENDING_PAYMENT';
-    const STATUS_UNPAID = 'UNPAID';
-    const STATUS_CANCELED = 'CANCELED';
-    const STATUS_ENDED = 'ENDED';
-    const STATUS_NAME = [
+    public const STATUS_NOT_STARTED = 'NOT_STARTED';
+    public const STATUS_ACTIVE_MANUAL = 'ACTIVE_MANUAL';
+    public const STATUS_TRIALING = 'TRIALING';
+    public const STATUS_PAID = 'PAID';
+    public const STATUS_PENDING_PAYMENT = 'PENDING_PAYMENT';
+    public const STATUS_UNPAID = 'UNPAID';
+    public const STATUS_CANCELED = 'CANCELED';
+    public const STATUS_ENDED = 'ENDED';
+    public const STATUS_NAME = [
         self::STATUS_NOT_STARTED => 'Não Iniciado',
         self::STATUS_ACTIVE_MANUAL => 'Ativado Manualmente',
         self::STATUS_TRIALING => 'Trial',
@@ -180,51 +180,94 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         self::STATUS_ENDED => 'Finalizado',
     ];
 
-    const MODE_RECURRENT = 'RECURRENT';
-    const MODE_SINGLE = 'SINGLE';
-    const MODE_LIFETIME = 'LIFETIME';
-    const MODE_NAME = [
+    public const MODE_RECURRENT = 'RECURRENT';
+    public const MODE_SINGLE = 'SINGLE';
+    public const MODE_LIFETIME = 'LIFETIME';
+    public const MODE_NAME = [
         self::MODE_RECURRENT => 'Recorrente',
         self::MODE_SINGLE => 'Único',
         self::MODE_LIFETIME => 'Vitalício',
     ];
 
-    protected $transformer = SubscriptionTransformer::class;
+    protected string $transformer = SubscriptionTransformer::class;
 
-    protected $guarded = [];
+    protected $casts = [
+        ###### REPLACE-CASTS-START ######
+		'address_id' => 'int',
+		'credit_card_id' => 'int',
+		'id' => 'int',
+		'payer_id' => 'int',
+		'plan_id' => 'int',
+		'product_id' => 'int',
+		'subscriber_id' => 'int',
+		###### REPLACE-CASTS-END ######
+    ];
+
     protected $dates = [
-        'subscribed_at',
-        'expired_at',
-        'current_period_start',
-        'current_period_end',
-        'renewed_at',
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'current_period_end',
+		'current_period_start',
+		'deleted_at',
+		'expired_at',
+		'renewed_at',
+		'subscribed_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
-    protected $attributes = [
-        'status' => Subscription::STATUS_NOT_STARTED,
-//        'payment_method',
-//        'plan_id',
-//        'subscriber',
-//        'subscribed_at',
-//        'expired_at',
-    ];
+
     protected $fillable = [
-        'status',
-        'gateway',
-        'mode',
-        'payment_method',
-        'comments_operator',
-        'plan_id',
-        'address_id',
-        'product_id',
-        'subscriber_type',
-        'subscriber_id',
-        'subscribed_at',
-        'expired_at',
-        'renewed_at',
-        'current_period_start',
-        'current_period_end',
+        ###### REPLACE-FILLABLE-START ######
+		'address_id',
+		'android_transaction_id',
+		'apple_transaction_id',
+		'comments_operator',
+		'credit_card_id',
+		'current_period_end',
+		'current_period_start',
+		'expired_at',
+		'gateway',
+		'iap_receipt_id',
+		'mode',
+		'payer_id',
+		'payer_type',
+		'payment_method',
+		'pgm_subscription_id',
+		'plan_id',
+		'product_id',
+		'renewed_at',
+		'status',
+		'subscribed_at',
+		'subscriber_id',
+		'subscriber_type',
+		###### REPLACE-FILLABLE-END ######
     ];
+
     protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'address_id' => 'nullable|numeric',
+		'android_transaction_id' => 'nullable',
+		'apple_transaction_id' => 'nullable',
+		'comments_operator' => 'nullable',
+		'credit_card_id' => 'nullable|numeric',
+		'current_period_end' => 'nullable|date',
+		'current_period_start' => 'nullable|date',
+		'expired_at' => 'nullable|date',
+		'gateway' => 'required',
+		'iap_receipt_id' => 'nullable',
+		'mode' => 'required',
+		'payer_id' => 'required|numeric',
+		'payer_type' => 'required',
+		'payment_method' => 'required',
+		'pgm_subscription_id' => 'nullable',
+		'plan_id' => 'nullable|numeric',
+		'product_id' => 'nullable|numeric',
+		'renewed_at' => 'nullable|date',
+		'status' => 'required',
+		'subscribed_at' => 'nullable|date',
+		'subscriber_id' => 'required|numeric',
+		'subscriber_type' => 'required',
+		###### REPLACE-RULES-END ######
         'status' => 'required',
         'payment_method' => 'required|in:CREDIT_CARD,BOLETO,FREE,BALANCE,IAP,PIX',
         'mode' => 'required',
@@ -240,6 +283,16 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'current_period_end' => 'nullable|date',
         'renewed_at' => 'nullable|date',
         'product_id' => 'nullable|numeric|exists:products,id',
+    ];
+
+    protected $guarded = [];
+    protected $attributes = [
+        'status' => Subscription::STATUS_NOT_STARTED,
+//        'payment_method',
+//        'plan_id',
+//        'subscriber',
+//        'subscribed_at',
+//        'expired_at',
     ];
 
     protected $validationMessages = [
@@ -296,7 +349,7 @@ class Subscription extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return in_array($this->gateway, [self::GATEWAY_APPLE, self::GATEWAY_GOOGLE]);
     }
 
-    public function validate($rules = [])
+    public function validate($rules = []):bool
     {
         if ($this->gateway === self::GATEWAY_PAGARME) {
             if (!\in_array($this->payment_method, [self::PAYMENT_METHOD_CREDIT_CARD, self::PAYMENT_METHOD_BOLETO])) {

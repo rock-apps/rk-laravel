@@ -55,43 +55,61 @@ use Rockapps\RkLaravel\Transformers\VoucherTransformer;
  */
 class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use Filterable;
     use Auditable;
 
-    public $transformer = VoucherTransformer::class;
+    public string $transformer = VoucherTransformer::class;
 
-    protected $fillable = [
-        'model_id',
-        'model_type',
-        'code',
-        'data',
-        'expires_at',
-        'max_redeem_qty',
-        'company_id',
-        'campaign',
-    ];
-    /**
-     * The attributes that should be mutated to dates.
-     *
-     * @var array
-     */
-    protected $dates = [
-        'expires_at'
-    ];
     protected $casts = [
+        ###### REPLACE-CASTS-START ######
+		'company_id' => 'int',
+		'id' => 'int',
+		'max_redeem_qty' => 'int',
+		'model_id' => 'int',
+		###### REPLACE-CASTS-END ######
         'data' => 'collection',
         'max_redeem_qty' => 'int'
     ];
-    protected $attributes = [
-        'max_redeem_qty' => 1,
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'expires_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'campaign',
+		'code',
+		'company_id',
+		'data',
+		'expires_at',
+		'max_redeem_qty',
+		'model_id',
+		'model_type',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'campaign' => 'nullable',
+		'code' => 'required',
+		'company_id' => 'nullable|numeric',
+		'data' => 'nullable',
+		'expires_at' => 'nullable|date',
+		'max_redeem_qty' => 'nullable|numeric',
+		'model_id' => 'required|numeric',
+		'model_type' => 'required',
+		###### REPLACE-RULES-END ######
         'max_redeem_qty' => 'required|numeric|min:1',
         'company_id' => 'nullable|exists:companies,id',
         'campaign' => 'nullable',
         'code' => 'required',
     ];
+
+    protected $guarded = [];
+
 
     protected $validationMessages = [
         'error.save' => 'Erro ao realizar ao salvar o voucher.',
@@ -130,7 +148,7 @@ class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return $this->provideFilter(VoucherFilter::class);
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         if (!$this->code) {
             /** @var VoucherCodeGenerator $service */

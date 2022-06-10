@@ -14,14 +14,14 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
 /**
 ###### REPLACE-INDEX-REQUEST-ANOTATION-START ######
+ * @queryParam html_template string
  * @queryParam id numeric
  * @queryParam mailable string
  * @queryParam name string
- * @queryParam type string
- * @queryParam substitutions string
  * @queryParam subject string
- * @queryParam html_template string
+ * @queryParam substitutions string
  * @queryParam text_template string
+ * @queryParam type string
  * ###### REPLACE-INDEX-REQUEST-ANOTATION-END ######
  */
 class MailTemplateIndexRequest extends RequestBase

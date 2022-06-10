@@ -79,55 +79,55 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     use Auditable;
     use HasMediaTrait;
 
-    public $transformer = CategoryTransformer::class;
+    public string $transformer = CategoryTransformer::class;
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-        'active' => 'bool',
-        'id' => 'int',
-        'parent_category_id' => 'int',
-        'sequence' => 'int',
-        ###### REPLACE-CASTS-END ######
+		'active' => 'bool',
+		'id' => 'int',
+		'parent_category_id' => 'int',
+		'sequence' => 'int',
+		###### REPLACE-CASTS-END ######
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-        'created_at',
-        'deleted_at',
-        'updated_at',
-        ###### REPLACE-DATES-END ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-        'active',
-        'color_back',
-        'color_front',
-        'description',
-        'headline',
-        'icon',
-        'model_type',
-        'name',
-        'parent_category_id',
-        'sequence',
-        'slug',
-        ###### REPLACE-FILLABLE-END ######
+		'active',
+		'color_back',
+		'color_front',
+		'description',
+		'headline',
+		'icon',
+		'model_type',
+		'name',
+		'parent_category_id',
+		'sequence',
+		'slug',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-        'active' => 'required|bool',
-        'color_back' => 'required',
-        'color_front' => 'required',
-        'description' => 'nullable',
-        'headline' => 'nullable',
-        'icon' => 'nullable',
-        'model_type' => 'required',
-        'name' => 'required',
-        'parent_category_id' => 'nullable|numeric',
-        'sequence' => 'nullable|numeric',
-        'slug' => 'nullable',
-        ###### REPLACE-RULES-END ######
+		'active' => 'required|bool',
+		'color_back' => 'required',
+		'color_front' => 'required',
+		'description' => 'nullable',
+		'headline' => 'nullable',
+		'icon' => 'nullable',
+		'model_type' => 'required',
+		'name' => 'required',
+		'parent_category_id' => 'nullable|numeric',
+		'sequence' => 'nullable|numeric',
+		'slug' => 'nullable',
+		###### REPLACE-RULES-END ######
     ];
 
     protected $attributes = [
@@ -142,7 +142,7 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'error.not_found' => 'Categoria não encontrada.',
     ];
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         if (!$this->slug) $this->slug = Str::slug($this->name);
         $rules['slug'] = "required|unique:categories,slug,$this->id,id";

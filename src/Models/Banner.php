@@ -116,7 +116,7 @@ class Banner extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, 
         parent::boot();
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         return parent::validate($rules);
     }

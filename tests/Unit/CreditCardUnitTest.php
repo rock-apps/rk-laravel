@@ -14,8 +14,7 @@ class CreditCardUnitTest extends UnitTestCase
     use RefreshDatabase;
 
 
-    /** @test */
-    function credit_card_create_in_pagar_me()
+    public function test_credit_card_create_in_pagar_me(): void
     {
         /** @var User $user */
         $user = factory(User::class)->state('pgm')->create();
@@ -39,8 +38,7 @@ class CreditCardUnitTest extends UnitTestCase
 
     }
 
-    /** @test */
-    function credit_card_create_invalid()
+    public function test_credit_card_create_invalid(): void
     {
         /** @var User $user */
         $user = factory(User::class)->state('pgm')->create();
@@ -59,8 +57,7 @@ class CreditCardUnitTest extends UnitTestCase
 
     }
 
-    /** @test */
-    function credit_card_set_default()
+    public function test_credit_card_set_default(): void
     {
         /** @var User $user */
         $user = factory(User::class)->state('pgm')->create();

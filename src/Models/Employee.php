@@ -45,6 +45,8 @@ use Watson\Validating\ValidatingTrait;
  * @method static \Illuminate\Database\Query\Builder|Employee withTrashed()
  * @method static \Illuminate\Database\Query\Builder|Employee withoutTrashed()
  * @mixin \Eloquent
+ * @property int|null $user_id
+ * @method static \Illuminate\Database\Eloquent\Builder|Employee whereUserId($value)
  */
 class Employee extends ModelBase
 {
@@ -52,7 +54,45 @@ class Employee extends ModelBase
     use Auditable;
     use ValidatingTrait;
 
-    public $transformer = EmployeeTransformer::class;
+    public string $transformer = EmployeeTransformer::class;
+
+
+    protected $casts = [
+        ###### REPLACE-CASTS-START ######
+		'active' => 'bool',
+		'company_id' => 'int',
+		'id' => 'int',
+		'user_id' => 'int',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'active',
+		'company_id',
+		'position',
+		'user_id',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'active' => 'required|bool',
+		'company_id' => 'nullable|numeric',
+		'position' => 'nullable',
+		'user_id' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
+        'company_id' => 'required|numeric|exists:companies,id',
+        'user_id' => 'required|numeric|exists:users,id',
+    ];
 
     protected $guarded = [];
 
@@ -60,46 +100,19 @@ class Employee extends ModelBase
         'active' => true,
     ];
 
-    protected $casts = [
-        'company_id' => 'int',
-        'user_id' => 'int',
-        'active' => 'bool',
-    ];
-
-    protected $dates = [];
-
-    protected $fillable = [
-        'company_id',
-        'user_id',
-    ];
-
-    protected $rules = [
-
-        'company_id' => 'required|numeric|exists:companies,id',
-        'user_id' => 'required|numeric|exists:users,id',
-
-        'position' => 'nullable|string',
-        'active' => 'required|boolean',
-    ];
-
-    public function company()
+    public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         $model = config('rk-laravel.company.model', \Rockapps\RkLaravel\Models\Company::class);
         return $this->belongsTo($model, 'company_id', 'id');
     }
 
-    public function user()
+    public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         $model = config('rk-laravel.user.model', \Rockapps\RkLaravel\Models\User::class);
         return $this->belongsTo($model, 'user_id', 'id');
     }
 
-    /**
-     * Many-to-Many relations with Role.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
-     */
-    public function roles()
+    public function roles(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
         return $this->belongsToMany(Config::get('entrust.role'), Config::get('entrust.role_user_table'), Config::get('entrust.user_foreign_key'), Config::get('entrust.role_foreign_key'))
             ->where('company_id', $this->company_id);

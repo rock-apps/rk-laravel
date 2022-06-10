@@ -54,32 +54,60 @@ class OrderCondition extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
 {
     use SoftDeletes, Auditable;
 
-    const TYPE_DISCOUNT = 'DISCOUNT';
-    const TYPE_VOUCHER = 'VOUCHER';
-    const TYPE_SHIPPING = 'SHIPPING';
-    const TYPE_TAX = 'TAX';
+    public const TYPE_DISCOUNT = 'DISCOUNT';
+    public const TYPE_VOUCHER = 'VOUCHER';
+    public const TYPE_SHIPPING = 'SHIPPING';
+    public const TYPE_TAX = 'TAX';
 
     protected $casts = [
-        'quantity' => 'int',
-        'unit_value' => 'float',
-        'total_value' => 'float',
-        'order_id' => 'int'
+        ###### REPLACE-CASTS-START ######
+		'id' => 'int',
+		'order_id' => 'int',
+		'percentage' => 'float',
+		'sequence' => 'int',
+		'value' => 'float',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'comments',
-        'quantity',
-        'unit_value',
-        'total_value',
-        'product_id',
+        ###### REPLACE-FILLABLE-START ######
+		'comments',
+		'name',
+		'order_id',
+		'percentage',
+		'sequence',
+		'target',
+		'type',
+		'value',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'comments' => 'nullable|string',
-        'quantity' => 'required|numeric',
+        ###### REPLACE-RULES-START ######
+		'comments' => 'nullable',
+		'name' => 'required',
+		'order_id' => 'nullable|numeric',
+		'percentage' => 'nullable|numeric',
+		'sequence' => 'required|numeric',
+		'target' => 'required',
+		'type' => 'required',
+		'value' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
         'product_id' => 'required|numeric|exists:products,id',
         'order_id' => 'required|numeric|exists:orders,id',
     ];
+
+    protected $guarded = [];
+
+
     protected $attributes = [
         'quantity' => 0,
         'unit_value' => 0,
@@ -102,7 +130,7 @@ class OrderCondition extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
 
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         $product = Product::withTrashed()->findOrFail($this->product_id);
         $this->unit_value = $product->unit_value;

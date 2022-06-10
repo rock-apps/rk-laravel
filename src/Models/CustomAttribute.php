@@ -50,47 +50,60 @@ use Rockapps\RkLaravel\Transformers\CustomAttributesTransformer;
  */
 class CustomAttribute extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes, Auditable, Filterable;
+    use SoftDeletes, Auditable;
 
-    const CAST_INT = 'INT';
-    const CAST_FLOAT = 'FLOAT';
-    const CAST_STRING = 'STRING';
-    const CAST_BOOL = 'BOOL';
-    const CASTS = [
+    public const CAST_INT = 'INT';
+    public const CAST_FLOAT = 'FLOAT';
+    public const CAST_STRING = 'STRING';
+    public const CAST_BOOL = 'BOOL';
+    public const CASTS = [
         self::CAST_BOOL,
         self::CAST_FLOAT,
         self::CAST_INT,
         self::CAST_STRING,
     ];
-    public $transformer = CustomAttributesTransformer::class;
+    public string $transformer = CustomAttributesTransformer::class;
 
     protected $attributes = [
 //        'active' => false,
     ];
 
     protected $casts = [
-        'object_type' => 'string',
-        'object_id' => 'int',
-        'field' => 'string',
-        'cast' => 'string',
-        'value' => 'string',
+        ###### REPLACE-CASTS-START ######
+		'id' => 'int',
+		'object_id' => 'int',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'object_type',
-        'object_id',
-        'field',
-        'cast',
-        'value',
+        ###### REPLACE-FILLABLE-START ######
+		'cast',
+		'field',
+		'object_id',
+		'object_type',
+		'value',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'object_type' => 'required',
-        'object_id' => 'required',
-        'field' => 'required',
-        'cast' => 'required',
-        'value' => 'required',
+        ###### REPLACE-RULES-START ######
+		'cast' => 'required',
+		'field' => 'required',
+		'object_id' => 'nullable|numeric',
+		'object_type' => 'nullable',
+		'value' => 'required',
+		###### REPLACE-RULES-END ######
     ];
+
+    protected $guarded = [];
 
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar atributo.',
@@ -115,7 +128,7 @@ class CustomAttribute extends ModelBase implements \OwenIt\Auditing\Contracts\Au
         return $value;
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         $rules['cast'] = ['required', Rule::in(self::CASTS)];
 

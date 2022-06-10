@@ -73,35 +73,49 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  */
 class ObjectVariant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Auditable, Notifiable, Statable, Filterable, HasAddresses, HasMediaTrait, Rateable, HasCategories, Favoritable;
+    use SoftDeletes, Auditable, Notifiable, Statable, HasAddresses, HasMediaTrait, Rateable, HasCategories, Favoritable;
 
-    public $transformer = ObjectVariantTransformer::class;
+    public string $transformer = ObjectVariantTransformer::class;
 
     protected $table = 'object_variants';
     protected $attributes = [
     ];
 
     protected $casts = [
-        'id' => 'int',
-        'variant_id' => 'int',
+        ###### REPLACE-CASTS-START ######
+		'id' => 'int',
+		'object_id' => 'int',
+		'variant_id' => 'int',
+		###### REPLACE-CASTS-END ######
     ];
 
     protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'object_id',
-        'object_type',
-        'variant_id',
+        ###### REPLACE-FILLABLE-START ######
+		'object_id',
+		'object_type',
+		'variant_id',
+		###### REPLACE-FILLABLE-END ######
     ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'object_id' => 'required|numeric',
+		'object_type' => 'required',
+		'variant_id' => 'required|numeric',
+		###### REPLACE-RULES-END ######
+    ];
+
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar a característica.',
         'error.not_found' => 'Característica não encontrada.',
-    ];
-    protected $rules = [
-        'object_id' => 'required',
-        'object_type' => 'required',
-        'variant_id' => 'required',
     ];
 
     public static function boot()
@@ -109,7 +123,7 @@ class ObjectVariant extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         parent::boot();
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         return parent::validate($rules);
     }

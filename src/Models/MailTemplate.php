@@ -14,7 +14,7 @@ use Spatie\MailTemplates\Interfaces\MailTemplateInterface;
 
 
 /**
- * App\Models\MailTemplate
+ * Rockapps\RkLaravel\Models\MailTemplate
  *
  * @property int $id
  * @property string $mailable
@@ -59,7 +59,7 @@ use Spatie\MailTemplates\Interfaces\MailTemplateInterface;
  */
 class MailTemplate extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, MailTemplateInterface
 {
-    use SoftDeletes, Auditable, Filterable;
+    use SoftDeletes, Auditable;
 
     public string $transformer = MailTemplateTransformer::class;
 
@@ -71,29 +71,35 @@ class MailTemplate extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 		###### REPLACE-CASTS-END ######
     ];
 
-    protected $dates = [];
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
+		'html_template',
 		'mailable',
 		'name',
-		'type',
-		'substitutions',
 		'subject',
-		'html_template',
+		'substitutions',
 		'text_template',
+		'type',
 		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
+		'html_template' => 'required',
 		'mailable' => 'required',
 		'name' => 'nullable',
-		'type' => 'nullable',
-		'substitutions' => 'nullable',
 		'subject' => 'nullable',
-		'html_template' => 'required',
+		'substitutions' => 'nullable',
 		'text_template' => 'nullable',
+		'type' => 'nullable',
 		###### REPLACE-RULES-END ######
     ];
 

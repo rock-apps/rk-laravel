@@ -39,7 +39,7 @@ trait OrderVirtualUnitStateTrait
             'after' => [
 //                'after_ready' => [
 //                    'on' => 'READY',
-//                    'do' => '\App\Models\Event@storeHistory',
+//                    'do' => '\Rockapps\RkLaravel\Models\Event@storeHistory',
 //                ],
                 'history' => [
                     'do' => self::class . '@storeHistory',

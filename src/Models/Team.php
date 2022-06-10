@@ -16,7 +16,7 @@ use Rockapps\RkLaravel\Transformers\TeamTransformer;
 
 
 /**
- * App\Models\Team
+ * Rockapps\RkLaravel\Models\Team
  *
  * @property int $id
  * @property string $slug

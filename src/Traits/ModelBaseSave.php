@@ -52,7 +52,7 @@ trait ModelBaseSave
      * @param array $rules Validation rules
      * @return bool
      */
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         // check for overrides, then remove any empty rules
         $rules = (empty($rules)) ? $this->rules : $rules;

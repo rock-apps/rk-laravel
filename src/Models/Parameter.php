@@ -2,7 +2,6 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use EloquentFilter\Filterable;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -68,14 +67,14 @@ use Rockapps\RkLaravel\Traits\Auditable;
  */
 class Parameter extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes, Filterable, Auditable;
+    use SoftDeletes, Auditable;
 
-    const TYPE_FLOAT = 'FLOAT';
-    const TYPE_BOOL = 'BOOL';
-    const TYPE_STRING = 'STRING';
-    const TYPE_INT = 'INT';
-    const TYPE_CURRENCY = 'CURRENCY';
-    const TYPES = [
+    public const TYPE_FLOAT = 'FLOAT';
+    public const TYPE_BOOL = 'BOOL';
+    public const TYPE_STRING = 'STRING';
+    public const TYPE_INT = 'INT';
+    public const TYPE_CURRENCY = 'CURRENCY';
+    public const TYPES = [
         self::TYPE_FLOAT,
         self::TYPE_BOOL,
         self::TYPE_STRING,
@@ -84,37 +83,74 @@ class Parameter extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
     ];
 
     protected $casts = [
-        'value_int' => 'int',
+        ###### REPLACE-CASTS-START ######
+		'archived' => 'bool',
+		'hidden' => 'bool',
+		'id' => 'int',
+		'readonly' => 'bool',
+		'value_bool' => 'bool',
+		'value_currency' => 'float',
+		'value_float' => 'float',
+		'value_int' => 'int',
+		###### REPLACE-CASTS-END ######
         'value_currency' => 'decimal:2',
-        'value_float' => 'float',
-        'value_bool' => 'bool',
-        'readonly' => 'bool',
-        'hidden' => 'bool',
-        'archived' => 'bool'
     ];
 
-    protected $rules = [
-        'key' => 'required|string',
-        'group' => 'nullable|string',
-        'type' => 'required|string',
-        'description' => 'nullable|string',
-        'value' => 'nullable|string',
-        'value_float' => 'nullable|numeric',
-        'value_bool' => 'nullable|bool',
-        'value_int' => 'nullable|integer',
-        'value_currency' => 'nullable|numeric',
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'key',
-        'group',
-        'type',
-        'description',
-        'value',
-        'value_float',
-        'value_bool',
-        'value_int',
-        'value_currency',
+        ###### REPLACE-FILLABLE-START ######
+		'archived',
+		'description',
+		'group',
+		'hidden',
+		'key',
+		'name',
+		'readonly',
+		'type',
+		'value',
+		'value_bool',
+		'value_currency',
+		'value_float',
+		'value_int',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'archived' => 'required|bool',
+		'description' => 'nullable',
+		'group' => 'nullable',
+		'hidden' => 'required|bool',
+		'key' => 'required',
+		'name' => 'nullable',
+		'readonly' => 'required|bool',
+		'type' => 'required',
+		'value' => 'nullable',
+		'value_bool' => 'nullable|bool',
+		'value_currency' => 'nullable|numeric',
+		'value_float' => 'nullable|numeric',
+		'value_int' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
+    ];
+
+    protected $guarded = [];
+
+    protected $attributes = [
+        'archived' => false,
+        'hidden' => false,
+        'readonly' => false,
+    ];
+
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar parâmetro.',
+        'error.not_found' => 'Parâmetro não encontrado.',
     ];
 
     public static function boot()
@@ -145,7 +181,7 @@ class Parameter extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
         return $parameter;
     }
 
-    public function modelFilter()
+    public function modelFilter(): ?string
     {
         return $this->provideFilter(ParameterFilter::class);
     }

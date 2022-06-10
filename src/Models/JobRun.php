@@ -74,75 +74,97 @@ use Rockapps\RkLaravel\Transformers\JobRunTransformer;
  */
 class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use Auditable, Filterable, Statable;
+    use Auditable, Statable;
     use JobRunStateTrait;
 
-    const STATUS_CREATED = 'CREATED';
-    const STATUS_ONGOING = 'ONGOING';
-    const STATUS_FINISHED = 'FINISHED';
-    const STATUS_FAILED = 'FAILED';
-    const STATUS_CANCELED = 'CANCELED';
+    public const STATUS_CREATED = 'CREATED';
+    public const STATUS_ONGOING = 'ONGOING';
+    public const STATUS_FINISHED = 'FINISHED';
+    public const STATUS_FAILED = 'FAILED';
+    public const STATUS_CANCELED = 'CANCELED';
 
     public Logger $logger;
 
     public string $transformer = JobRunTransformer::class;
 
     protected $table = 'job_run';
+
+    protected $casts = [
+        ###### REPLACE-CASTS-START ######
+		'duration' => 'int',
+		'id' => 'int',
+		'log_echo' => 'bool',
+		'owner_id' => 'int',
+		'progress' => 'float',
+		'related_id' => 'int',
+		###### REPLACE-CASTS-END ######
+        'progress_text' => 'array',
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'finished_at',
+		'started_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'description',
+		'duration',
+		'error',
+		'finished_at',
+		'log',
+		'log_echo',
+		'log_file',
+		'log_name',
+		'name',
+		'owner_id',
+		'owner_type',
+		'progress',
+		'progress_text',
+		'related_id',
+		'related_type',
+		'started_at',
+		'status',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'description' => 'nullable',
+		'duration' => 'nullable|numeric',
+		'error' => 'nullable',
+		'finished_at' => 'nullable|date',
+		'log' => 'nullable',
+		'log_echo' => 'required|bool',
+		'log_file' => 'nullable',
+		'log_name' => 'required',
+		'name' => 'required',
+		'owner_id' => 'nullable|numeric',
+		'owner_type' => 'nullable',
+		'progress' => 'nullable|numeric',
+		'progress_text' => 'nullable',
+		'related_id' => 'nullable|numeric',
+		'related_type' => 'nullable',
+		'started_at' => 'nullable|date',
+		'status' => 'required',
+		###### REPLACE-RULES-END ######
+        'progress_text' => 'nullable|array',
+    ];
+
+    protected $guarded = [];
     protected $attributes = [
         'status' => self::STATUS_CREATED,
         'progress' => 0,
         'log_echo' => false,
         'log_name' => 'DEFAULT',
     ];
-    protected $casts = [
-        'duration' => 'int',
-        'related_id' => 'int',
-        'owner_id' => 'int',
-        'progress' => 'float',
-        'progress_text' => 'array',
-        'log_echo' => 'bool',
-    ];
-    protected $dates = [
-        'started_at',
-        'finished_at',
-    ];
-    protected $fillable = [
-        'log_echo',
-        'log_name',
-        'log_file',
-        'name',
-        'status',
-        'owner_type',
-        'owner_id',
-        'related_type',
-        'related_id',
-        'duration',
-        'log',
-        'progress',
-        'progress_text',
-        'started_at',
-        'finished_at',
-    ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar o JobRun.',
         'error.not_found' => 'JobRun não encontrado.',
-    ];
-    protected $rules = [
-        'log_echo' => 'required|bool',
-        'log_name' => 'nullable',
-        'log_file' => 'nullable',
-        'name' => 'required',
-        'status' => 'required',
-        'owner_type' => 'nullable',
-        'owner_id' => 'nullable|numeric',
-        'related_type' => 'nullable',
-        'related_id' => 'nullable|numeric',
-        'duration' => 'nullable|numeric',
-        'log' => 'nullable',
-        'progress' => 'nullable|numeric',
-        'progress_text' => 'nullable|array',
-        'started_at' => 'nullable|date',
-        'finished_at' => 'nullable|date',
     ];
 
     public static function boot()
@@ -178,7 +200,7 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return $this->logger;
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         $rules['status'] = Rule::in([
             self::STATUS_CREATED,

@@ -61,11 +61,41 @@ class Configuration extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
 {
     use Auditable;
 
-    public $transformer = ConfigurationTransformer::class;
+    public string $transformer = ConfigurationTransformer::class;
     protected $guarded = [];
+
     protected $casts = [
+        ###### REPLACE-CASTS-START ######
+		'configurable_id' => 'int',
+		'id' => 'int',
+		###### REPLACE-CASTS-END ######
         'configs' => 'array'
     ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'configs',
+		'configurable_id',
+		'configurable_type',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'configs' => 'nullable',
+		'configurable_id' => 'required|numeric',
+		'configurable_type' => 'required',
+		###### REPLACE-RULES-END ######
+    ];
+
 
     public static function boot()
     {
@@ -78,7 +108,7 @@ class Configuration extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         });
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         /** @var ConfigurationService $service */
         $service = config('rk-laravel.configuration.service', ConfigurationService::class);

@@ -56,7 +56,27 @@ use Rockapps\RkLaravel\Constants\Constants;
 class UserDevice extends ModelBase
 {
     use SoftDeletes;
-    // Disable Laravel's mass assignment protection
+
+    protected $casts = [
+        ###### REPLACE-CASTS-START ######
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		###### REPLACE-RULES-END ######
+    ];
+
     protected $guarded = [];
 
 

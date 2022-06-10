@@ -511,7 +511,7 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
         );
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         $rules['type'] = ['required', Rule::in(self::TYPES)];
         $rules['gateway'] = ['required'];

@@ -225,43 +225,43 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
 
     public string $human_name = 'ModelBase';
 
-    public static function getHumanName()
+    public static function getHumanName(): string
     {
         return (new self)->human_name;
     }
 
-    const GENDER_MALE = 'MALE';
-    const GENDER_FEMALE = 'FEMALE';
+    public const GENDER_MALE = 'MALE';
+    public const GENDER_FEMALE = 'FEMALE';
 
-    const DEFICIENCIA_VISUAL = 'VISUAL';
-    const DEFICIENCIA_AUDITIVA = 'AUDITIVA';
-    const DEFICIENCIA_FISICA = 'FISICA';
-    const DEFICIENCIA_INTELECTUAL = 'INTELECTUAL';
+    public const DEFICIENCIA_VISUAL = 'VISUAL';
+    public const DEFICIENCIA_AUDITIVA = 'AUDITIVA';
+    public const DEFICIENCIA_FISICA = 'FISICA';
+    public const DEFICIENCIA_INTELECTUAL = 'INTELECTUAL';
 
-    const ESCOLARIDADE_NAO_INFORMADO_PELO_CLIENTE = 'NAO_INFORMADO_PELO_CLIENTE';
-    const ESCOLARIDADE_ANALFABETO = 'ANALFABETO';
-    const ESCOLARIDADE_ATE_O_5_ANO_INCOMPLETO_DO_ENSINO_FUNDAMENTAL = 'ATE_O_5_ANO_INCOMPLETO_DO_ENSINO_FUNDAMENTAL';
-    const ESCOLARIDADE_ATE_5_ANO_COMPLETO_DO_ENSINO_FUNDAMENTAL = 'ATE_5_ANO_COMPLETO_DO_ENSINO_FUNDAMENTAL';
-    const ESCOLARIDADE_DO_6_AO_9_ANO_DO_ENSINO_FUNDAMENTAL = 'DO_6_AO_9_ANO_DO_ENSINO_FUNDAMENTAL';
-    const ESCOLARIDADE_ENSINO_FUNDAMENTAL_COMPLETO = 'ENSINO_FUNDAMENTAL_COMPLETO';
-    const ESCOLARIDADE_ENSINO_MEDIO_INCOMPLETO = 'ENSINO_MEDIO_INCOMPLETO';
-    const ESCOLARIDADE_ENSINO_MEDIO_COMPLETO = 'ENSINO_MEDIO_COMPLETO';
-    const ESCOLARIDADE_EDUCACAO_SUPERIOR_INCOMPLETO = 'EDUCACAO_SUPERIOR_INCOMPLETO';
-    const ESCOLARIDADE_EDUCACAO_SUPERIOR_COMPLETO = 'EDUCACAO_SUPERIOR_COMPLETO';
-    const ESCOLARIDADE_POS_GRADUACAO_INCOMPLETO = 'POS_GRADUACAO_INCOMPLETO';
-    const ESCOLARIDADE_POS_GRADUACAO_COMPLETO = 'POS_GRADUACAO_COMPLETO';
-    const ESCOLARIDADE_MESTRADO_INCOMPLETO = 'MESTRADO_INCOMPLETO';
-    const ESCOLARIDADE_MESTRADO_COMPLETO = 'MESTRADO_COMPLETO';
-    const ESCOLARIDADE_DOUTORADO_INCOMPLETO = 'DOUTORADO_INCOMPLETO';
-    const ESCOLARIDADE_DOUTORADO_COMPLETO = 'DOUTORADO_COMPLETO';
-    const ESCOLARIDADE_POS_DOUTORADO_INCOMPLETO = 'POS_DOUTORADO_INCOMPLETO';
-    const ESCOLARIDADE_POS_DOUTORADO_COMPLETO = 'POS_DOUTORADO_COMPLETO';
+    public const ESCOLARIDADE_NAO_INFORMADO_PELO_CLIENTE = 'NAO_INFORMADO_PELO_CLIENTE';
+    public const ESCOLARIDADE_ANALFABETO = 'ANALFABETO';
+    public const ESCOLARIDADE_ATE_O_5_ANO_INCOMPLETO_DO_ENSINO_FUNDAMENTAL = 'ATE_O_5_ANO_INCOMPLETO_DO_ENSINO_FUNDAMENTAL';
+    public const ESCOLARIDADE_ATE_5_ANO_COMPLETO_DO_ENSINO_FUNDAMENTAL = 'ATE_5_ANO_COMPLETO_DO_ENSINO_FUNDAMENTAL';
+    public const ESCOLARIDADE_DO_6_AO_9_ANO_DO_ENSINO_FUNDAMENTAL = 'DO_6_AO_9_ANO_DO_ENSINO_FUNDAMENTAL';
+    public const ESCOLARIDADE_ENSINO_FUNDAMENTAL_COMPLETO = 'ENSINO_FUNDAMENTAL_COMPLETO';
+    public const ESCOLARIDADE_ENSINO_MEDIO_INCOMPLETO = 'ENSINO_MEDIO_INCOMPLETO';
+    public const ESCOLARIDADE_ENSINO_MEDIO_COMPLETO = 'ENSINO_MEDIO_COMPLETO';
+    public const ESCOLARIDADE_EDUCACAO_SUPERIOR_INCOMPLETO = 'EDUCACAO_SUPERIOR_INCOMPLETO';
+    public const ESCOLARIDADE_EDUCACAO_SUPERIOR_COMPLETO = 'EDUCACAO_SUPERIOR_COMPLETO';
+    public const ESCOLARIDADE_POS_GRADUACAO_INCOMPLETO = 'POS_GRADUACAO_INCOMPLETO';
+    public const ESCOLARIDADE_POS_GRADUACAO_COMPLETO = 'POS_GRADUACAO_COMPLETO';
+    public const ESCOLARIDADE_MESTRADO_INCOMPLETO = 'MESTRADO_INCOMPLETO';
+    public const ESCOLARIDADE_MESTRADO_COMPLETO = 'MESTRADO_COMPLETO';
+    public const ESCOLARIDADE_DOUTORADO_INCOMPLETO = 'DOUTORADO_INCOMPLETO';
+    public const ESCOLARIDADE_DOUTORADO_COMPLETO = 'DOUTORADO_COMPLETO';
+    public const ESCOLARIDADE_POS_DOUTORADO_INCOMPLETO = 'POS_DOUTORADO_INCOMPLETO';
+    public const ESCOLARIDADE_POS_DOUTORADO_COMPLETO = 'POS_DOUTORADO_COMPLETO';
 
-    const ONLINE_STATUS_ONLINE = 'ONLINE';
-    const ONLINE_STATUS_OFFLINE = 'OFFLINE';
-    const ONLINE_STATUS_INVISIBLE = 'INVISIBLE';
-    const ONLINE_STATUS_AWAY = 'AWAY';
-    const ONLINE_STATUS_DISABLED = 'DISABLED';
+    public const ONLINE_STATUS_ONLINE = 'ONLINE';
+    public const ONLINE_STATUS_OFFLINE = 'OFFLINE';
+    public const ONLINE_STATUS_INVISIBLE = 'INVISIBLE';
+    public const ONLINE_STATUS_AWAY = 'AWAY';
+    public const ONLINE_STATUS_DISABLED = 'DISABLED';
 
     public $fillable_admin = [
         'admin_comments',
@@ -272,7 +272,7 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
         'can_pay_with_cc',
         'suspended',
     ];
-    public $transformer = UserTransformer::class;
+    public string $transformer = UserTransformer::class;
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
@@ -305,7 +305,18 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
     ];
 
     protected $attributes = [
-        'show_online_status' => true
+        'show_online_status' => true,
+		'can_pay_with_balance'=>true,
+		'can_pay_with_bank'=>true,
+		'can_pay_with_boleto'=>true,
+		'can_pay_with_cash'=>true,
+		'can_pay_with_cc'=>true,
+		'can_pay_with_pix'=>true,
+        'suspended'=>false,
+        'virtual_unit_balance'=>0,
+        'verified'=>false,
+        'is_support'=>false,
+        'reputation'=>0,
     ];
 
     protected $fillable = [
@@ -639,7 +650,7 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
      * @param array $rules Validation rules
      * @return bool
      */
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         if (!$this->id) {
             $this->verification_token = self::generateVerificationToken();

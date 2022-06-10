@@ -53,35 +53,43 @@ class OrderItem extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-        'id' => 'int',
-        'quantity' => 'int',
-        'unit_value' => 'float',
-        'total_value' => 'float',
-        'product_id' => 'int',
-        'order_id' => 'int',
-        ###### REPLACE-CASTS-END ######
+		'id' => 'int',
+		'order_id' => 'int',
+		'product_id' => 'int',
+		'quantity' => 'int',
+		'total_value' => 'float',
+		'unit_value' => 'float',
+		###### REPLACE-CASTS-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-        'comments',
-        'quantity',
-        'unit_value',
-        'total_value',
-        'product_id',
-        'order_id',
-        ###### REPLACE-FILLABLE-END ######
+		'comments',
+		'order_id',
+		'product_id',
+		'quantity',
+		'total_value',
+		'unit_value',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-        'comments' => 'nullable',
-        'quantity' => 'nullable|numeric',
-        'unit_value' => 'nullable|numeric',
-        'total_value' => 'nullable|numeric',
-        'product_id' => 'nullable|numeric',
-        'order_id' => 'nullable|numeric',
-        ###### REPLACE-RULES-END ######
+		'comments' => 'nullable',
+		'order_id' => 'nullable|numeric',
+		'product_id' => 'nullable|numeric',
+		'quantity' => 'nullable|numeric',
+		'total_value' => 'nullable|numeric',
+		'unit_value' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
         'quantity' => 'required|numeric',
         'product_id' => 'required|numeric|exists:products,id',
         'order_id' => 'required|numeric|exists:orders,id',

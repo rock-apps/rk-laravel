@@ -10,8 +10,7 @@ class ConfigurationUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    /** @test */
-    function settings_create()
+    public function testConfigurationCreate():void
     {
         /** @var User $user */
         $user = \factory(User::class)->create();

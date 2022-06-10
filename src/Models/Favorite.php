@@ -35,7 +35,40 @@ namespace Rockapps\RkLaravel\Models;
  */
 class Favorite extends ModelBase
 {
-    // Disable Laravel's mass assignment protection
+
+    protected $casts = [
+        ###### REPLACE-CASTS-START ######
+		'favoritable_id' => 'int',
+		'favoriter_id' => 'int',
+		'id' => 'int',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'favoritable_id',
+		'favoritable_type',
+		'favoriter_id',
+		'favoriter_type',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'favoritable_id' => 'required|numeric',
+		'favoritable_type' => 'required',
+		'favoriter_id' => 'required|numeric',
+		'favoriter_type' => 'required',
+		###### REPLACE-RULES-END ######
+    ];
+
     protected $guarded = [];
 
     public function favoriter()

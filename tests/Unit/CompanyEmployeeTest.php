@@ -12,14 +12,12 @@ class CompanyEmployeeTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    public function test_company()
+    public function test_company():void
     {
         /** @var Company $company */
         factory(Category::class)->create();
         $company = factory(\Rockapps\RkLaravel\Models\Company::class)->states(['with-employees'])->create();
-        $this->assertNotNull($company->logo);
-        $this->assertCount(2,$company->media);
-        $this->assertInstanceOf(\Rockapps\RkLaravel\Models\Company::class, $company);
+        $this->assertCount(2,$company->employees);
     }
 
     protected function setUp(): void

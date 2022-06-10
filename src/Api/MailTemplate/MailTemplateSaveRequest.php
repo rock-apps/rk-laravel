@@ -12,13 +12,13 @@ use Rockapps\RkLaravel\Models\MailTemplate;
 
 /**
 ###### REPLACE-SAVE-REQUEST-ANOTATION-START ######
+ * @bodyParam html_template string
  * @bodyParam mailable string
  * @bodyParam name string
- * @bodyParam type string
- * @bodyParam substitutions string
  * @bodyParam subject string
- * @bodyParam html_template string
+ * @bodyParam substitutions string
  * @bodyParam text_template string
+ * @bodyParam type string
  * @bodyParam medias_upload nullable
  * ###### REPLACE-SAVE-REQUEST-ANOTATION-END ######
  */

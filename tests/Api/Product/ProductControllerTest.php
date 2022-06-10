@@ -238,12 +238,13 @@ class ProductControllerTest extends RequestTestCase
     {
         factory(Product::class, 2)->create(['active' => true, 'company_id' => $this->company->id, 'name' => 'Teste', 'active_ios' => true]);
         $p = factory(Product::class, 2)->create(['active' => false, 'company_id' => $this->company->id, 'active_android' => true,]);
+        factory(Product::class, 2)->create(['active_ios' => true,'active_android' => true, 'company_id' => $this->company->id,]);
 
-        $this->callIndexByUri($this->user_admin, 200, '/v1/products', null, 4);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['active' => true], 2);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/products', null, 6);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['active' => true], 4);
         $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['name' => 'Teste'], 2);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['active_android' => true, 'active_ios' => true], 4);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['company_id' => $p[0]->company_id], 4);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['active_android' => true, 'active_ios' => true], 2);
+        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['company_id' => $p[0]->company_id], 6);
 
         $this->callIndexByUri($this->user_admin, 200, 'v1/products', ['page' => 1, 'per_page' => 2], 2)
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);

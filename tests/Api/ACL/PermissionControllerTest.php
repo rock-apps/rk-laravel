@@ -39,7 +39,7 @@ class PermissionControllerTest extends RequestTestCase
 
     }
 
-    public function testGetPermissions()
+    public function testGetPermissions(): void
     {
         $response = $this->callIndexByUri($this->user, 200, 'v1/permissions', [
             'page' => 1,
@@ -53,14 +53,14 @@ class PermissionControllerTest extends RequestTestCase
         $this->assertCount(3, Permission::all());
     }
 
-    public function testGetSpecificPermission()
+    public function testGetSpecificPermission(): void
     {
         $permission = Permission::first();
         $this->callIndexByUri($this->user, 200, "v1/permissions/$permission->id")
             ->assertJsonFragment(['name' => $permission->name]);
     }
 
-    public function testCreatePermission()
+    public function testCreatePermission(): void
     {
         $this->callStoreByUri($this->user_admin, 201, 'v1/permissions', [
             'name' => 'Desenvolvedor',
@@ -77,11 +77,11 @@ class PermissionControllerTest extends RequestTestCase
         ]);
     }
 
-    public function testUpdatePermission()
+    public function testUpdatePermission(): void
     {
-        $permission = Permission::first();
-        $permission->name = 'Teste';
-        $this->callUpdateByUri($this->user_admin, 422, "v1/permissions/{$permission->id}", $permission->toArray())
+        $permission = Permission::create(['name'=>'asd','system'=>true]);
+
+        $this->callUpdateByUri($this->user_admin, 422, "v1/permissions/{$permission->id}", array_merge($permission->toArray(),['name'=>'novo']))
             ->assertJsonFragment(['message' => 'Esta permissão é protegida']);
 
         $permission = Permission::create([
@@ -98,7 +98,7 @@ class PermissionControllerTest extends RequestTestCase
 
     }
 
-    public function testDestroyPermission()
+    public function testDestroyPermission(): void
     {
         $permission = Permission::firstOrCreate([
             'name' => 'TESTE',

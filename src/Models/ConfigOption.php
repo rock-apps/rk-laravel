@@ -19,7 +19,7 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 
 
 /**
- * App\Models\ConfigOption
+ * Rockapps\RkLaravel\Models\ConfigOption
  *
  * @property int $id
  * @property string $slug
@@ -90,7 +90,7 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  */
 class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Auditable, Filterable, HasMediaTrait;
+    use SoftDeletes, Auditable, HasMediaTrait;
 
     public string $transformer = ConfigOptionTransformer::class;
 
@@ -98,70 +98,78 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-        'id' => 'int',
-        'active' => 'bool',
-        'system' => 'bool',
-        'readonly' => 'bool',
-        'parent_id' => 'int',
-        'image' => 'int',
-        'sequence' => 'int',
-        'company_id' => 'int',
-        'tenant_id' => 'int',
-        'user_id' => 'int',
-        ###### REPLACE-CASTS-END ######
+		'active' => 'bool',
+		'company_id' => 'int',
+		'id' => 'int',
+		'image' => 'int',
+		'parent_id' => 'int',
+		'readonly' => 'bool',
+		'sequence' => 'int',
+		'system' => 'bool',
+		'tenant_id' => 'int',
+		'user_id' => 'int',
+		###### REPLACE-CASTS-END ######
         'meta' => 'array',
     ];
 
-    protected $dates = [];
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $guarded = [];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-        'slug',
-        'type',
-        'name',
-        'short_name',
-        'object_type',
-        'description',
-        'active',
-        'system',
-        'readonly',
-        'color',
-        'back_color',
-        'icon',
-        'icon_family',
-        'parent_id',
-        'image',
-        'sequence',
-        'meta',
-        'company_id',
-        'tenant_id',
-        'user_id',
-        ###### REPLACE-FILLABLE-END ######
+		'active',
+		'back_color',
+		'color',
+		'company_id',
+		'description',
+		'icon',
+		'icon_family',
+		'image',
+		'meta',
+		'name',
+		'object_type',
+		'parent_id',
+		'readonly',
+		'sequence',
+		'short_name',
+		'slug',
+		'system',
+		'tenant_id',
+		'type',
+		'user_id',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-        'slug' => 'required',
-        'type' => 'required',
-        'name' => 'required',
-        'short_name' => 'nullable',
-        'object_type' => 'nullable',
-        'description' => 'nullable',
-        'active' => 'required|bool',
-        'system' => 'required|bool',
-        'readonly' => 'required|bool',
-        'color' => 'nullable',
-        'back_color' => 'nullable',
-        'icon' => 'nullable',
-        'icon_family' => 'nullable',
-        'parent_id' => 'nullable|numeric',
-        'image' => 'nullable|numeric',
-        'sequence' => 'nullable|numeric',
-        'meta' => 'nullable',
-        'company_id' => 'nullable|numeric',
-        'tenant_id' => 'nullable|numeric',
-        'user_id' => 'nullable|numeric',
-        ###### REPLACE-RULES-END ######
+		'active' => 'required|bool',
+		'back_color' => 'nullable',
+		'color' => 'nullable',
+		'company_id' => 'nullable|numeric',
+		'description' => 'nullable',
+		'icon' => 'nullable',
+		'icon_family' => 'nullable',
+		'image' => 'nullable|numeric',
+		'meta' => 'nullable',
+		'name' => 'required',
+		'object_type' => 'nullable',
+		'parent_id' => 'nullable|numeric',
+		'readonly' => 'required|bool',
+		'sequence' => 'nullable|numeric',
+		'short_name' => 'nullable',
+		'slug' => 'required',
+		'system' => 'required|bool',
+		'tenant_id' => 'nullable|numeric',
+		'type' => 'required',
+		'user_id' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
     ];
 
     protected $attributes = [

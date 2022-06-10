@@ -8,11 +8,11 @@ use Rockapps\RkLaravel\Models\Category;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
 
-class CompanyTest extends UnitTestCase
+class CompanyUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    public function test_company()
+    public function test_company():void
     {
         /** @var Category $category */
         /** @var Company $company */

@@ -44,32 +44,54 @@ class Permission extends EntrustPermission
     use Filterable;
     use ModelBaseSave;
 
-    public $transformer = PermissionTransformer::class;
+    public string $transformer = PermissionTransformer::class;
 
     protected $casts = [
-        'system' => 'boolean'
+        ###### REPLACE-CASTS-START ######
+		'company_id' => 'int',
+		'id' => 'int',
+		'system' => 'bool',
+		###### REPLACE-CASTS-END ######
     ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'company_id',
+		'description',
+		'display_name',
+		'name',
+		'system',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
     protected $rules = [
-        'name' => 'required',
+        ###### REPLACE-RULES-START ######
+		'company_id' => 'nullable|numeric',
+		'description' => 'nullable',
+		'display_name' => 'nullable',
+		'name' => 'required',
+		'system' => 'required|bool',
+		###### REPLACE-RULES-END ######
     ];
+
+    protected $guarded = [];
+
+    protected $attributes = [
+        'system' => false,
+    ];
+
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar a permissão.',
         'error.not_found' => 'Permissão não encontrada.'
     ];
-    protected $fillable = [
-        'name',
-        'system',
-        'display_name',
-        'description',
-    ];
 
-    /**
-     * Boot the permission model
-     * Attach event listener to remove the many-to-many records when trying to delete
-     * Will NOT delete any records if the permission model uses soft deletes.
-     *
-     * @return void|bool
-     */
     public static function boot()
     {
         parent::boot();

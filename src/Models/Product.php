@@ -107,71 +107,114 @@ use Spatie\MediaLibrary\Models\Media;
  */
 class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use Filterable;
     use SoftDeletes, Auditable;
     use HasMediaTrait;
     use HasCategories;
     use Rateable;
 
-    const TYPE_SERVICE_PRESENTIAL = 'SERVICE_PRESENTIAL';
-    const TYPE_SERVICE_REMOTE = 'SERVICE_REMOTE';
-    const TYPE_PRODUCT_VIRTUAL = 'PRODUCT_VIRTUAL';
-    const TYPE_PRODUCT_PHYSICAL = 'PRODUCT_PHYSICAL';
-    const TYPES = [
+    public const TYPE_SERVICE_PRESENTIAL = 'SERVICE_PRESENTIAL';
+    public const TYPE_SERVICE_REMOTE = 'SERVICE_REMOTE';
+    public const TYPE_PRODUCT_VIRTUAL = 'PRODUCT_VIRTUAL';
+    public const TYPE_PRODUCT_PHYSICAL = 'PRODUCT_PHYSICAL';
+    public const TYPES = [
         self::TYPE_SERVICE_PRESENTIAL,
         self::TYPE_SERVICE_REMOTE,
         self::TYPE_PRODUCT_VIRTUAL,
         self::TYPE_PRODUCT_PHYSICAL,
     ];
-    const TYPE_NAME = [
+    public const TYPE_NAME = [
         self::TYPE_SERVICE_PRESENTIAL => 'Serviço Presencial',
         self::TYPE_SERVICE_REMOTE => 'Serviço Remoto',
         self::TYPE_PRODUCT_VIRTUAL => 'Produto Virtual',
         self::TYPE_PRODUCT_PHYSICAL => 'Produto Físico',
     ];
 
-    const INSTANCE_MAIN = 'MAIN';
-    const INSTANCE_VARIATION = 'VARIATION';
+    public const INSTANCE_MAIN = 'MAIN';
+    public const INSTANCE_VARIATION = 'VARIATION';
 
     protected $casts = [
-        'unit_value' => 'float',
-        'active' => 'bool',
-        'active_ios' => 'bool',
-        'active_android' => 'bool',
-        'virtual_units_release' => 'float',
-        'weight' => 'float',
-        'dimension_height' => 'float',
-        'dimension_width' => 'float',
-        'dimension_depth' => 'float',
-        'company_id' => 'int',
-        'main_product_id' => 'int',
+        ###### REPLACE-CASTS-START ######
+		'active' => 'bool',
+		'active_android' => 'bool',
+		'active_ios' => 'bool',
+		'company_id' => 'int',
+		'dimension_depth' => 'float',
+		'dimension_height' => 'float',
+		'dimension_width' => 'float',
+		'id' => 'int',
+		'main_product_id' => 'int',
+		'unit_value' => 'float',
+		'virtual_units_release' => 'float',
+		'weight' => 'float',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'name',
-        'type',
-        'sku',
-        'instance',
-        'variation_property',
-        'variation_value',
-        'image',
-        'description',
-        'active',
-        'active_ios',
-        'active_android',
-        'weight',
-        'dimension_height',
-        'dimension_width',
-        'dimension_depth',
-        'unit_value',
-        'virtual_units_release',
-        'apple_product_id',
-        'google_product_id',
-        'active_ios',
-        'active_android',
-        'company_id',
-        'main_product_id',
+        ###### REPLACE-FILLABLE-START ######
+		'active',
+		'active_android',
+		'active_ios',
+		'apple_product_id',
+		'company_id',
+		'description',
+		'dimension_depth',
+		'dimension_height',
+		'dimension_width',
+		'google_product_id',
+		'image',
+		'instance',
+		'main_product_id',
+		'name',
+		'sku',
+		'type',
+		'unit_value',
+		'variation_property',
+		'variation_value',
+		'virtual_units_release',
+		'weight',
+		###### REPLACE-FILLABLE-END ######
     ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'active' => 'required|bool',
+		'active_android' => 'required|bool',
+		'active_ios' => 'required|bool',
+		'apple_product_id' => 'nullable',
+		'company_id' => 'nullable|numeric',
+		'description' => 'nullable',
+		'dimension_depth' => 'nullable|numeric',
+		'dimension_height' => 'nullable|numeric',
+		'dimension_width' => 'nullable|numeric',
+		'google_product_id' => 'nullable',
+		'image' => 'nullable',
+		'instance' => 'required',
+		'main_product_id' => 'nullable|numeric',
+		'name' => 'nullable',
+		'sku' => 'nullable',
+		'type' => 'required',
+		'unit_value' => 'required|numeric',
+		'variation_property' => 'nullable',
+		'variation_value' => 'nullable',
+		'virtual_units_release' => 'required|numeric',
+		'weight' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
+        'name' => 'required|string',//|min:5',
+        'description' => 'nullable',
+        'unit_value' => 'required|numeric',
+        'active' => 'required|boolean',
+        'company_id' => 'required|exists:companies,id',
+    ];
+
+    protected $guarded = [];
 
     protected $attributes = [
         'type' => Product::TYPE_PRODUCT_PHYSICAL,
@@ -179,14 +222,6 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         'active_ios' => false,
         'active_android' => false,
         'virtual_units_release' => 0,
-    ];
-
-    protected $rules = [
-        'name' => 'required|string',//|min:5',
-        'description' => 'nullable',
-        'unit_value' => 'required|numeric',
-        'active' => 'required|boolean',
-        'company_id' => 'required|exists:companies,id',
     ];
 
     protected $validationMessages = [

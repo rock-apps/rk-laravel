@@ -119,20 +119,20 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes, Auditable, Notifiable, Filterable, Statable;
+    use SoftDeletes, Auditable, Notifiable, Statable;
     use PaymentStateTrait;
     use PaymentAttributesTrait;
 
-    const STATUS_NOT_STARTED = 'NOT_STARTED';
-    const STATUS_PROCESSING = 'PROCESSING';
-    const STATUS_AUTHORIZED = 'AUTHORIZED';
-    const STATUS_PAID = 'PAID';
-    const STATUS_REFUNDED = 'REFUNDED';
-    const STATUS_WAITING_PAYMENT = 'WAITING_PAYMENT';
-    const STATUS_PENDING_REFUND = 'PENDING_REFUND';
-    const STATUS_REFUSED = 'REFUSED';
-    const STATUS_CANCELED = 'CANCELED';
-    const STATUSES = [
+    public const STATUS_NOT_STARTED = 'NOT_STARTED';
+    public const STATUS_PROCESSING = 'PROCESSING';
+    public const STATUS_AUTHORIZED = 'AUTHORIZED';
+    public const STATUS_PAID = 'PAID';
+    public const STATUS_REFUNDED = 'REFUNDED';
+    public const STATUS_WAITING_PAYMENT = 'WAITING_PAYMENT';
+    public const STATUS_PENDING_REFUND = 'PENDING_REFUND';
+    public const STATUS_REFUSED = 'REFUSED';
+    public const STATUS_CANCELED = 'CANCELED';
+    public const STATUSES = [
         self::STATUS_WAITING_PAYMENT,
         self::STATUS_PROCESSING,
         self::STATUS_AUTHORIZED,
@@ -142,18 +142,18 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::STATUS_REFUSED,
         self::STATUS_CANCELED
     ];
-    const GATEWAY_CASH = 'CASH';
-    const GATEWAY_PAGARME_CC = 'PAGARME_CC';
-    const GATEWAY_PAGARME_BOLETO = 'PAGARME_BOLETO';
-    const GATEWAY_PAGARME_PIX = 'PAGARME_PIX';
-    const GATEWAY_FATURA = 'FATURA';
-    const GATEWAY_BANK_TRANSFER = 'BANK_TRANSFER'; // Não será cadastrado!
-    const GATEWAY_BALANCE = 'BALANCE'; // Não será cadastrado!
-    const GATEWAY_MANUAL = 'MANUAL'; // Não será cadastrado!
-    const GATEWAY_METHOD_IAP_APPLE = 'IAP_APPLE';
-    const GATEWAY_METHOD_IAP_GOOGLE = 'IAP_GOOGLE';
-    const GATEWAY_VOUCHER = 'VOUCHER';
-    const GATEWAYS = [
+    public const GATEWAY_CASH = 'CASH';
+    public const GATEWAY_PAGARME_CC = 'PAGARME_CC';
+    public const GATEWAY_PAGARME_BOLETO = 'PAGARME_BOLETO';
+    public const GATEWAY_PAGARME_PIX = 'PAGARME_PIX';
+    public const GATEWAY_FATURA = 'FATURA';
+    public const GATEWAY_BANK_TRANSFER = 'BANK_TRANSFER'; // Não será cadastrado!
+    public const GATEWAY_BALANCE = 'BALANCE'; // Não será cadastrado!
+    public const GATEWAY_MANUAL = 'MANUAL'; // Não será cadastrado!
+    public const GATEWAY_METHOD_IAP_APPLE = 'IAP_APPLE';
+    public const GATEWAY_METHOD_IAP_GOOGLE = 'IAP_GOOGLE';
+    public const GATEWAY_VOUCHER = 'VOUCHER';
+    public const GATEWAYS = [
         self::GATEWAY_PAGARME_CC,
         self::GATEWAY_PAGARME_BOLETO,
         self::GATEWAY_PAGARME_PIX,
@@ -167,7 +167,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::GATEWAY_VOUCHER,
     ];
 
-    const GATEWAY_NAME = [
+    public const GATEWAY_NAME = [
         self::GATEWAY_PAGARME_CC => 'Cartão de Crédito (Pagar.Me)',
         self::GATEWAY_PAGARME_BOLETO => 'Boleto (Pagar.Me)',
         self::GATEWAY_PAGARME_PIX => 'PIX (Pagar.Me)',
@@ -181,71 +181,117 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::GATEWAY_VOUCHER => 'Voucher',
     ];
 
-    const DIRECTION_INCOME = 'INCOME';
-    const DIRECTION_OUTCOME = 'OUTCOME';
-    const DIRECTIONS = [
+    public const DIRECTION_INCOME = 'INCOME';
+    public const DIRECTION_OUTCOME = 'OUTCOME';
+    public const DIRECTIONS = [
         self::DIRECTION_INCOME,
         self::DIRECTION_OUTCOME,
     ];
 
     protected $casts = [
-        'value' => 'float',
-        'purchaseable_id' => 'int',
-        'payer_id' => 'int',
-        'credit_card_id' => 'int',
-        'company_id' => 'int',
-        'async' => 'bool',
-        'change_purchaseable_state' => 'bool',
+        ###### REPLACE-CASTS-START ######
+		'address_id' => 'int',
+		'async' => 'bool',
+		'change_purchaseable_state' => 'bool',
+		'company_id' => 'int',
+		'credit_card_id' => 'int',
+		'id' => 'int',
+		'payer_id' => 'int',
+		'product_id' => 'int',
+		'purchaseable_id' => 'int',
+		'subscription_id' => 'int',
+		'value' => 'float',
+		###### REPLACE-CASTS-END ######
     ];
+
     protected $dates = [
-        'paid_at',
-        'boleto_expiration_date',
-        'pix_expiration_date',
+        ###### REPLACE-DATES-START ######
+		'boleto_expiration_date',
+		'created_at',
+		'deleted_at',
+		'paid_at',
+		'pix_expiration_date',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'address_id',
+		'apple_transaction_id',
+		'async',
+		'boleto_barcode',
+		'boleto_expiration_date',
+		'boleto_instructions',
+		'boleto_url',
+		'change_purchaseable_state',
+		'comments_operator',
+		'company_id',
+		'credit_card_id',
+		'direction',
+		'gateway',
+		'google_order_id',
+		'iap_product_id',
+		'iap_receipt_id',
+		'paid_at',
+		'payer_id',
+		'payer_type',
+		'pgm_transaction_id',
+		'pix_expiration_date',
+		'pix_qr_code',
+		'product_id',
+		'purchaseable_id',
+		'purchaseable_type',
+		'status',
+		'subscription_id',
+		'value',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'address_id' => 'nullable|numeric',
+		'apple_transaction_id' => 'nullable',
+		'async' => 'required|bool',
+		'boleto_barcode' => 'nullable',
+		'boleto_expiration_date' => 'nullable|date',
+		'boleto_instructions' => 'nullable',
+		'boleto_url' => 'nullable',
+		'change_purchaseable_state' => 'required|bool',
+		'comments_operator' => 'nullable',
+		'company_id' => 'nullable|numeric',
+		'credit_card_id' => 'nullable|numeric',
+		'direction' => 'required',
+		'gateway' => 'required',
+		'google_order_id' => 'nullable',
+		'iap_product_id' => 'nullable',
+		'iap_receipt_id' => 'nullable',
+		'paid_at' => 'nullable|date',
+		'payer_id' => 'required|numeric',
+		'payer_type' => 'required',
+		'pgm_transaction_id' => 'nullable',
+		'pix_expiration_date' => 'nullable|date',
+		'pix_qr_code' => 'nullable',
+		'product_id' => 'nullable|numeric',
+		'purchaseable_id' => 'nullable|numeric',
+		'purchaseable_type' => 'nullable',
+		'status' => 'required',
+		'subscription_id' => 'nullable|numeric',
+		'value' => 'required|numeric',
+		###### REPLACE-RULES-END ######
+//        'address_id' => 'required|numeric|exists:addresses,id,address_id,{$address_id}', # Vai verificar se já existe na tabela. Now testes, ainda não salvou na base.
+        'value' => 'required|numeric|gt:0',
+        'product_id' => 'nullable|numeric|exists:products,id',
+        'company_id' => 'nullable|numeric|exists:companies,id',
+    ];
+
+    protected $guarded = [];
+
     protected $attributes = [
         'status' => self::STATUS_NOT_STARTED,
         'async' => false,
         'change_purchaseable_state' => true,
         'direction' => self::DIRECTION_INCOME,
-    ];
-    protected $fillable = [
-        'credit_card_id',
-        'gateway',
-        'comments_operator',
-        'boleto_instructions',
-        'boleto_expiration_date',
-        'boleto_barcode',
-        'pix_expiration_date',
-        'pix_qr_code',
-        'value',
-        'direction',
-        'status',
-        'async',
-        'pgm_transaction_id',
-        'payer_id',
-        'address_id',
-        'product_id',
-        'company_id',
-        'payer_type',
-        'purchaseable_id',
-        'purchaseable_type',
-    ];
-    protected $rules = [
-//        'address_id' => 'required|numeric|exists:addresses,id,address_id,{$address_id}', # Vai verificar se já existe na tabela. Now testes, ainda não salvou na base.
-        'payer_id' => 'required|numeric',
-        'payer_type' => 'required|string',
-        'purchaseable_id' => 'nullable|numeric',
-        'purchaseable_type' => 'nullable|string',
-        'value' => 'required|numeric|gt:0',
-        'gateway' => 'required|string',
-        'comments_operator' => 'nullable|string',
-        'credit_card_id' => 'nullable|numeric',
-        'address_id' => 'nullable|numeric',
-        'iap_receipt_id' => 'nullable|string',
-        'apple_transaction_id' => 'nullable|string',
-        'google_order_id' => 'nullable|string',
-        'product_id' => 'nullable|numeric|exists:products,id',
-        'company_id' => 'nullable|numeric|exists:companies,id',
     ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar o pagamento.',
@@ -255,12 +301,12 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'payer_id.required' => 'O pagador é obrigatório.',
     ];
 
-    public function modelFilter()
+    public function modelFilter(): ?string
     {
         return $this->provideFilter(config('rk-laravel.payment.filter', PaymentFilter::class));
     }
 
-    public function validate($rules = [])
+    public function validate($rules = []):bool
     {
         # TODO Verificar se o Parameters permite que o sistema aceite pagamento nos meios.
 
@@ -275,31 +321,31 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         if (!$payer) {
             throw new ResourceException('Payer não definido.');
         }
-        if ($this->gateway === Payment::GATEWAY_BALANCE && !$payer->can_pay_with_balance) {
+        if ($this->gateway === self::GATEWAY_BALANCE && !$payer->can_pay_with_balance) {
             throw new ResourceException('O cliente não pode realizar pagamentos com saldo.');
         }
-        if ($this->gateway === Payment::GATEWAY_FATURA && !$payer->can_pay_with_boleto) {
+        if ($this->gateway === self::GATEWAY_FATURA && !$payer->can_pay_with_boleto) {
             throw new ResourceException('O cliente não pode realizar pagamentos faturados.');
         }
-        if ($this->gateway === Payment::GATEWAY_BANK_TRANSFER && !$payer->can_pay_with_bank) {
+        if ($this->gateway === self::GATEWAY_BANK_TRANSFER && !$payer->can_pay_with_bank) {
             throw new ResourceException('O cliente não pode realizar pagamentos com transferência.');
         }
-        if ($this->gateway === Payment::GATEWAY_CASH && !$payer->can_pay_with_cash) {
+        if ($this->gateway === self::GATEWAY_CASH && !$payer->can_pay_with_cash) {
             throw new ResourceException('O cliente não pode realizar pagamentos com dinheiro.');
         }
-        if ($this->gateway === Payment::GATEWAY_PAGARME_CC && !$payer->can_pay_with_cc) {
+        if ($this->gateway === self::GATEWAY_PAGARME_CC && !$payer->can_pay_with_cc) {
             throw new ResourceException('O cliente não pode realizar pagamentos com cartão de crédito.');
         }
-        if ($this->gateway === Payment::GATEWAY_PAGARME_BOLETO && !$payer->can_pay_with_boleto) {
+        if ($this->gateway === self::GATEWAY_PAGARME_BOLETO && !$payer->can_pay_with_boleto) {
             throw new ResourceException('O cliente não pode realizar pagamentos com boleto.');
         }
-        if ($this->gateway === Payment::GATEWAY_PAGARME_PIX) {
+        if ($this->gateway === self::GATEWAY_PAGARME_PIX) {
             if (!$payer->can_pay_with_pix) throw new ResourceException('O cliente não pode realizar pagamentos com PIX.');
             $add_minutes = config('rk-laravel.payment.pagarme.pix_expiration_add_minutes', 5 * 60);
             if (!$this->pix_expiration_date) $this->pix_expiration_date = now()->addMinutes($add_minutes);
             $this->async = true;
         }
-        if ($this->gateway === Payment::GATEWAY_METHOD_IAP_APPLE) {
+        if ($this->gateway === self::GATEWAY_METHOD_IAP_APPLE) {
 
             if (!$this->iap_receipt_id) {
                 throw new ResourceException('O código IAP Receipt ID é obrigatório.');
@@ -308,7 +354,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 throw new ResourceException('O código IAP Apple Transaction ID é obrigatório.');
             }
         }
-        if ($this->gateway === Payment::GATEWAY_METHOD_IAP_GOOGLE) {
+        if ($this->gateway === self::GATEWAY_METHOD_IAP_GOOGLE) {
             if (!$this->iap_receipt_id) {
                 throw new ResourceException('O código IAP Receipt ID (Google purchase_token) é obrigatório.');
             }
@@ -322,12 +368,12 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
          * Se for múltiplo, o CC não é criado no gateway e não há como validar
          */
         if (Constants::isMarketplaceDisabled() || Constants::isMarketplaceCentralized()) {
-            if ($this->gateway === Payment::GATEWAY_PAGARME_CC && !$this->creditCard) {
+            if ($this->gateway === self::GATEWAY_PAGARME_CC && !$this->creditCard) {
                 throw new ResourceException('É necessário selecionar um cartão de crédito.');
             }
         }
 
-        if ($this->isExternalGateway() && !$this->address) {
+        if (!$this->address && $this->isExternalGateway()) {
             $address = Address::whereRelatedType($this->payer_type)
                 ->whereRelatedId($this->payer_id)
                 ->first();
@@ -341,7 +387,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return parent::validate($rules);
     }
 
-    public function isExternalGateway()
+    public function isExternalGateway(): bool
     {
         return in_array($this->gateway, [
             self::GATEWAY_PAGARME_CC,
@@ -350,18 +396,12 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         ]);
     }
 
-    public function purchaseable()
+    public function purchaseable(): \Illuminate\Database\Eloquent\Relations\MorphTo
     {
         return $this->morphTo('purchaseable');
     }
 
-    /*
-     *
-     * RELATION
-     *
-     */
-
-    public function payer()
+    public function payer(): \Illuminate\Database\Eloquent\Relations\MorphTo
     {
         return $this->morphTo('payer');
     }
@@ -378,17 +418,17 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     public function product()
     {
-        return $this->hasOne(Product::class, 'id', 'product_id')->withTrashed();
+        return $this->hasOne(config('rk-laravel.product.model',Product::class), 'id', 'product_id')->withTrashed();
     }
 
     public function subscription()
     {
-        return $this->hasOne(Subscription::class, 'id', 'subscription_id')->withTrashed();
+        return $this->hasOne(config('rk-laravel.subscription.model',Subscription::class), 'id', 'subscription_id')->withTrashed();
     }
 
     public function company()
     {
-        return $this->hasOne(Company::class, 'id', 'company_id')->withTrashed();
+        return $this->hasOne(config('rk-laravel.company.model',Company::class), 'id', 'company_id')->withTrashed();
     }
 
     public function bankTransfers()
@@ -406,51 +446,51 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
      * @throws \Illuminate\Container\EntryNotFoundException
      * @throws \SM\SMException
      */
-    public function charge($item_title, $split_rules = null, $data = [])
+    public function charge($item_title, $split_rules = null, $data = []): self
     {
         if ($this->isPaid()) {
             throw new ResourceException('Este pagamento já encontra-se pago');
         }
 
         switch ($this->gateway) {
-            case Payment::GATEWAY_BANK_TRANSFER:
-            case Payment::GATEWAY_CASH:
+            case self::GATEWAY_BANK_TRANSFER:
+            case self::GATEWAY_CASH:
                 $this->save();
                 return $this;
 
-            case Payment::GATEWAY_FATURA:
+            case self::GATEWAY_FATURA:
                 // No modo fatura, não é criado um pagamento
                 $this->changePurchaseableStatus(true);
                 return $this;
 
-            case Payment::GATEWAY_METHOD_IAP_APPLE:
+            case self::GATEWAY_METHOD_IAP_APPLE:
                 # TODO: Criar evento
                 return IosPayment::create($this);
 
-            case Payment::GATEWAY_METHOD_IAP_GOOGLE:
+            case self::GATEWAY_METHOD_IAP_GOOGLE:
                 # TODO: Criar evento
                 return GooglePayment::create($this);
 
-            case Payment::GATEWAY_PAGARME_CC:
+            case self::GATEWAY_PAGARME_CC:
                 $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeCC($data);
 
-            case Payment::GATEWAY_PAGARME_BOLETO:
+            case self::GATEWAY_PAGARME_BOLETO:
                 $this->async = true;
                 $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeBoleto($this->boleto_expiration_date, $this->boleto_instructions);
 
-            case Payment::GATEWAY_PAGARME_PIX:
+            case self::GATEWAY_PAGARME_PIX:
                 $this->async = true;
                 $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargePix($this->pix_expiration_date);
 
-            case Payment::GATEWAY_BALANCE:
+            case self::GATEWAY_BALANCE:
                 if ($this->payer->getBalance() >= $this->value) {
-                    $this->apply(Payment::STATUS_PAID);
+                    $this->apply(self::STATUS_PAID);
                     $this->save();
                     return $this;
                 } else {
@@ -462,12 +502,12 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return $this;
     }
 
-    public function isPaid()
+    public function isPaid(): bool
     {
         return $this->status === self::STATUS_PAID && $this->paid_at;
     }
 
-    public function changePurchaseableStatus($approved = true)
+    public function changePurchaseableStatus($approved = true): bool
     {
         /*
          * Não verificar com $this->purchaseable pois ele vai chamar o relacionamento e disparar um erro caso o relacionamento não exista
@@ -479,12 +519,12 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return true;
     }
 
-    public function syncWithGateway()
+    public function syncWithGateway(): Payment
     {
         return PagarMeTransaction::sync($this);
     }
 
-    protected function getGraph()
+    protected function getGraph(): string
     {
         return 'payment'; // the SM config to use
     }

@@ -66,18 +66,18 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  */
 class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Auditable, Filterable;
+    use SoftDeletes, Auditable;
     use HasMediaTrait;
 
-    const CARRIER_SYSTEM_CALCULATION = 'SYSTEM_CALCULATION'; // Cálculo específico do sistema através de Service
-    const CARRIER_FIXED = 'FIXED';
-    const CARRIER_MANUAL = 'MANUAL';
-    const CARRIER_CORREIOS_PAC = 'CORREIOS_PAC';
-    const CARRIER_CORREIOS_SEDEX = 'CORREIOS_SEDEX';
-    const CARRIER_LALAMOVE = 'LALAMOVE';
-    const CARRIER_ADDRESS_PICKUP = 'ADDRESS_PICKUP';
+    public const CARRIER_SYSTEM_CALCULATION = 'SYSTEM_CALCULATION'; // Cálculo específico do sistema através de Service
+    public const CARRIER_FIXED = 'FIXED';
+    public const CARRIER_MANUAL = 'MANUAL';
+    public const CARRIER_CORREIOS_PAC = 'CORREIOS_PAC';
+    public const CARRIER_CORREIOS_SEDEX = 'CORREIOS_SEDEX';
+    public const CARRIER_LALAMOVE = 'LALAMOVE';
+    public const CARRIER_ADDRESS_PICKUP = 'ADDRESS_PICKUP';
 
-    const CARRIERS = [
+    public const CARRIERS = [
         self::CARRIER_FIXED,
         self::CARRIER_MANUAL,
         self::CARRIER_SYSTEM_CALCULATION,
@@ -87,7 +87,7 @@ class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
         self::CARRIER_ADDRESS_PICKUP,
     ];
 
-    const CARRIER_NAME = [
+    public const CARRIER_NAME = [
         self::CARRIER_FIXED => 'Frete Fixo',
         self::CARRIER_MANUAL => 'Valor Manual',
         self::CARRIER_SYSTEM_CALCULATION => 'Cálculo pelo Sistema',
@@ -97,7 +97,7 @@ class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
         self::CARRIER_ADDRESS_PICKUP => 'Retirada no Endereço',
     ];
 
-    public $transformer = ShippingMethodTransformer::class;
+    public string $transformer = ShippingMethodTransformer::class;
 
     protected $attributes = [
         'active' => false,
@@ -105,46 +105,58 @@ class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
     ];
 
     protected $casts = [
-        'carrier' => 'string',
-        'carrier_key' => 'string',
-        'carrier_secret' => 'string',
-        'carrier_sandbox' => 'bool',
-        'company_id' => 'int',
-        'address_id' => 'string',
-        'active' => 'bool',
-        'image' => 'string',
-        'title' => 'string',
-        'description' => 'string',
-        'fixed_value' => 'float',
+        ###### REPLACE-CASTS-START ######
+		'active' => 'bool',
+		'carrier_sandbox' => 'bool',
+		'company_id' => 'int',
+		'fixed_value' => 'float',
+		'id' => 'int',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'carrier',
-        'carrier_key',
-        'carrier_secret',
-        'carrier_sandbox',
-        'company_id',
-        'address_id',
-        'active',
-        'image',
-        'title',
-        'description',
-        'fixed_value',
+        ###### REPLACE-FILLABLE-START ######
+		'active',
+		'address_id',
+		'carrier',
+		'carrier_key',
+		'carrier_sandbox',
+		'carrier_secret',
+		'company_id',
+		'description',
+		'fixed_value',
+		'image',
+		'title',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'carrier' => 'required',
-        'carrier_key' => 'nullable',
-        'carrier_secret' => 'nullable',
-        'carrier_sandbox' => 'nullable|bool',
+        ###### REPLACE-RULES-START ######
+		'active' => 'required|bool',
+		'address_id' => 'nullable',
+		'carrier' => 'required',
+		'carrier_key' => 'nullable',
+		'carrier_sandbox' => 'required|bool',
+		'carrier_secret' => 'nullable',
+		'company_id' => 'required|numeric',
+		'description' => 'nullable',
+		'fixed_value' => 'nullable|numeric',
+		'image' => 'nullable',
+		'title' => 'nullable',
+		###### REPLACE-RULES-END ######
         'company_id' => 'required|exists:companies,id',
         'address_id' => 'nullable|exists:addresses,id',
-        'active' => 'required|bool',
-        'image' => 'nullable',
-        'title' => 'required',
-        'description' => 'nullable',
-        'fixed_value' => 'nullable|numeric',
     ];
+
+    protected $guarded = [];
 
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar método de entrega.',
@@ -153,7 +165,7 @@ class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
         'company_id.required' => 'A empresa é obrigatória',
     ];
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         $rules['carrier'] = ['required', Rule::in(self::CARRIERS)];
 

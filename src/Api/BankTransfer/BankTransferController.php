@@ -53,7 +53,7 @@ class BankTransferController extends ControllerBase
         $class = config('rk-laravel.bank_transfer.model', BankTransfer::class);
         $bankTransfer = $class::whereId($id)->filter()->firstOrFail();
 
-        return $this->showAll($bankTransfer, 200, config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class));
+        return $this->showOne($bankTransfer, 200, config('rk-laravel.bank_transfer.transformer', BankTransferTransformer::class));
     }
 
     /**

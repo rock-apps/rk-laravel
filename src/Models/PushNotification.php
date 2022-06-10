@@ -112,27 +112,76 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
 
     public string $transformer = PushNotificationTransformer::class;
 
-    protected $attributes = [
-        'channel' => self::CHANNEL_PUSH,
-        'status' => self::STATUS_SCHEDULED,
-    ];
-
     protected $casts = [
-        'destination_model_id' => 'int',
-        'total_count' => 'int',
-        'total_error' => 'int',
-        'total_success' => 'int',
-        'total_waiting' => 'int',
-        'total_perc' => 'float',
-
+        ###### REPLACE-CASTS-START ######
+		'destination_model_id' => 'int',
+		'id' => 'int',
+		'object_id' => 'int',
+		'total_count' => 'int',
+		'total_error' => 'int',
+		'total_perc' => 'float',
+		'total_success' => 'int',
+		'total_waiting' => 'int',
+		###### REPLACE-CASTS-END ######
     ];
+
     protected $dates = [
-        'scheduled_at',
-        'started_at',
-        'finished_at',
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'finished_at',
+		'scheduled_at',
+		'started_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'body',
+		'channel',
+		'destination',
+		'destination_model_id',
+		'destination_model_type',
+		'finished_at',
+		'name',
+		'object_id',
+		'object_type',
+		'scheduled_at',
+		'started_at',
+		'status',
+		'title',
+		'total_count',
+		'total_error',
+		'total_perc',
+		'total_success',
+		'total_waiting',
+		'type',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'body' => 'nullable',
+		'channel' => 'required',
+		'destination' => 'required',
+		'destination_model_id' => 'nullable|numeric',
+		'destination_model_type' => 'nullable',
+		'finished_at' => 'nullable|date',
+		'name' => 'required',
+		'object_id' => 'nullable|numeric',
+		'object_type' => 'nullable',
+		'scheduled_at' => 'required|date',
+		'started_at' => 'nullable|date',
+		'status' => 'required',
+		'title' => 'required',
+		'total_count' => 'nullable|numeric',
+		'total_error' => 'nullable|numeric',
+		'total_perc' => 'nullable|numeric',
+		'total_success' => 'nullable|numeric',
+		'total_waiting' => 'nullable|numeric',
+		'type' => 'required',
+		###### REPLACE-RULES-END ######
         'name' => 'required|string',
         'channel' => 'required|string',
         'type' => 'required|string',
@@ -144,18 +193,13 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
         'destination_model_type' => 'nullable',
     ];
 
-    protected $fillable = [
-        'name',
-        'type',
-        'destination',
-        'destination_model_id',
-        'destination_model_type',
-        'scheduled_at',
-        'title',
-        'body',
-        'object_id',
-        'object_type',
+    protected $guarded = [];
+
+    protected $attributes = [
+        'channel' => self::CHANNEL_PUSH,
+        'status' => self::STATUS_SCHEDULED,
     ];
+
 
     public function validate(array $rules = array()): bool
     {
@@ -180,25 +224,25 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
 
     public function pushMessagesTotalCount(): int
     {
-        if ($this->status === self::STATUS_FINISHED && !$this->total_count) return $this->total_count;
+        if ($this->status === self::STATUS_FINISHED && !$this->total_count) return (int)$this->total_count;
         return $this->hasMany(PushMessage::class, 'push_notification_id', 'id')->count();
     }
 
     public function pushMessagesTotalSuccess(): int
     {
-        if ($this->status === self::STATUS_FINISHED && !$this->total_success) return $this->total_success;
+        if ($this->status === self::STATUS_FINISHED && !$this->total_success) return (int)$this->total_success;
         return $this->pushMessages()->where('status', PushMessage::STATUS_SUCCESS)->count();
     }
 
     public function pushMessagesTotalError(): int
     {
-        if ($this->status === self::STATUS_FINISHED && !$this->total_error) return $this->total_error;
+        if ($this->status === self::STATUS_FINISHED && !$this->total_error) return (int)$this->total_error;
         return $this->pushMessages()->where('status', PushMessage::STATUS_ERROR)->count();
     }
 
     public function pushMessagesTotalWaiting(): int
     {
-        if ($this->status === self::STATUS_FINISHED) return $this->total_waiting;
+        if ($this->status === self::STATUS_FINISHED) return (int)$this->total_waiting;
         return $this->pushMessages()->where('status', PushMessage::STATUS_WAITING)->count();
     }
 

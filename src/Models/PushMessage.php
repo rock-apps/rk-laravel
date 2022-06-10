@@ -65,29 +65,54 @@ class PushMessage extends ModelBase
     public const STATUS_ERROR = 'ERROR';
     public const STATUS_SUCCESS = 'SUCCESS';
 
+    protected $casts = [
+        ###### REPLACE-CASTS-START ######
+		'id' => 'int',
+		'push_notification_id' => 'int',
+		'user_device_id' => 'int',
+		'user_id' => 'int',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'sent_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'data',
+		'push_notification_id',
+		'response',
+		'sent_at',
+		'status',
+		'user_device_id',
+		'user_id',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'data' => 'nullable',
+		'push_notification_id' => 'required|numeric',
+		'response' => 'nullable',
+		'sent_at' => 'nullable|date',
+		'status' => 'required',
+		'user_device_id' => 'required|numeric',
+		'user_id' => 'required|numeric',
+		###### REPLACE-RULES-END ######
+    ];
+
+    protected $guarded = [];
+
     protected $attributes = [
         'status' => self::STATUS_WAITING
     ];
 
-    protected $dates = [
-        'sent_at',
-    ];
-
-    protected $rules = [
-        'push_notification_id' => 'required|int',
-        'user_device_id' => 'required|int',
-        'user_id' => 'required|int',
-        'data' => 'nullable|string',
-    ];
-
-    protected $fillable = [
-        'push_notification_id',
-        'user_device_id',
-        'user_id',
-        'data',
-        'status',
-        'sent_at',
-    ];
 
     public function send(): bool
     {

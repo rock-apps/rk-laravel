@@ -192,91 +192,146 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     use HasCategories;
     use Favoritable;
 
-    const SITUCACAO_ATIVO = 'ativa';
-    const SITUCACAO_ENCERRADA = 'encerrada';
-    const SITUCACAO_OUTROS = 'outros';
-    const TIPO_PJ_EMPRESA = 'empresa';
-    const TIPO_PJ_ARTESAO = 'artesao';
-    const TIPO_PJ_PRODUTOR_RURAL = 'produtor_rural';
-    const PRIORITY_HIGH = 'HIGH';
-    const PRIORITY_NORMAL = 'NORMAL';
-    const PRIORITY_LOW = 'LOW';
-    const PORTE_ME = 1;
-    const PORTE_EPP = 2;
-    const PORTE_MEDIA = 3;
-    const PORTE_GRANDE = 4;
-    const PORTE_MEI = 5;
-    const SETORES_INDUSTRIA = 1;
-    const SETORES_COMERCIO = 2;
-    const SETORES_SERVICOS = 3;
-    const SETORES_AGROPECUARIA = 4;
+    public const SITUCACAO_ATIVO = 'ativa';
+    public const SITUCACAO_ENCERRADA = 'encerrada';
+    public const SITUCACAO_OUTROS = 'outros';
+    public const TIPO_PJ_EMPRESA = 'empresa';
+    public const TIPO_PJ_ARTESAO = 'artesao';
+    public const TIPO_PJ_PRODUTOR_RURAL = 'produtor_rural';
+    public const PRIORITY_HIGH = 'HIGH';
+    public const PRIORITY_NORMAL = 'NORMAL';
+    public const PRIORITY_LOW = 'LOW';
+    public const PORTE_ME = 1;
+    public const PORTE_EPP = 2;
+    public const PORTE_MEDIA = 3;
+    public const PORTE_GRANDE = 4;
+    public const PORTE_MEI = 5;
+    public const SETORES_INDUSTRIA = 1;
+    public const SETORES_COMERCIO = 2;
+    public const SETORES_SERVICOS = 3;
+    public const SETORES_AGROPECUARIA = 4;
+    public string $transformer = CompanyTransformer::class;
     protected $casts = [
-        'active' => 'bool',
-        'suspended' => 'bool',
-        'responsible_id' => 'int',
+        ###### REPLACE-CASTS-START ######
+		'active' => 'bool',
+		'address_id' => 'int',
+		'deliver_estimate_time' => 'int',
+		'deliver_max_range' => 'int',
+		'deliver_value' => 'float',
+		'id' => 'int',
+		'lat' => 'float',
+		'long' => 'float',
+		'ready_to_search' => 'bool',
+		'responsible_id' => 'int',
+		'suspended' => 'bool',
+		###### REPLACE-CASTS-END ######
         'deliver_value' => 'decimal:2',
-        'deliver_estimate_time' => 'int',
-        'deliver_max_range' => 'int',
-        'min_value_to_free_deliver' => 'float',
-        'address_id' => 'int',
+    ];
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'date_opening',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
     protected $fillable = [
-        'name',
-        'short_name',
-        'fantasy_name',
-        'document',
-        'description',
-        'priority',
-        'headline',
-        'ready_to_search',
-        'active',
-        'suspended',
-        'contact_telephone',
-        'contact_telephone_description',
-        'contact_mobile',
-        'contact_mobile_description',
-        'contact_email',
-        'contact_email_description',
-        'contact_whatsapp',
-        'contact_instagram',
-        'contact_facebook',
-        'primary_color',
-        'secondary_color',
-        'third_color',
-        'subdomain',
-        'deliver_value',
-        'deliver_estimate_time',
-        'deliver_max_range',
-        'mobile',
-        'telephone',
-        'long',
-        'lat',
-        'recipient_id',
-        'bank_account_id',
-        'address_id',
-        'responsible_id',
-        'email',
-        'cnpj',
-        'cnaes',
-        'cnae_main',
-        'date_opening',
-        'situation',
-        'segment',
-        'size',
-        'business',
-        'website',
+        ###### REPLACE-FILLABLE-START ######
+		'active',
+		'address_id',
+		'bank_account_id',
+		'business',
+		'cnae_main',
+		'cnaes',
+		'cnpj',
+		'contact_email',
+		'contact_email_description',
+		'contact_facebook',
+		'contact_instagram',
+		'contact_mobile',
+		'contact_mobile_description',
+		'contact_telephone',
+		'contact_telephone_description',
+		'contact_whatsapp',
+		'date_opening',
+		'deliver_estimate_time',
+		'deliver_max_range',
+		'deliver_value',
+		'description',
+		'document',
+		'email',
+		'fantasy_name',
+		'headline',
+		'lat',
+		'logo',
+		'long',
+		'mobile',
+		'name',
+		'primary_color',
+		'priority',
+		'ready_to_search',
+		'recipient_id',
+		'responsible_id',
+		'secondary_color',
+		'segment',
+		'short_name',
+		'situation',
+		'size',
+		'subdomain',
+		'suspended',
+		'telephone',
+		'third_color',
+		'website',
+		###### REPLACE-FILLABLE-END ######
     ];
-
-    protected $attributes = [
-        'active' => true,
-        'suspended' => false,
-        'deliver_value' => 0,
-        'deliver_max_range' => 3,
-//        'min_value_to_free_deliver' => 0 // Exite um mutator que transforma esse valor em null caso seja zero
-//        'deliver_estimate_time' => '2'
-    ];
-
     protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'active' => 'required|bool',
+		'address_id' => 'nullable|numeric',
+		'bank_account_id' => 'nullable',
+		'business' => 'nullable',
+		'cnae_main' => 'nullable',
+		'cnaes' => 'nullable',
+		'cnpj' => 'nullable',
+		'contact_email' => 'nullable',
+		'contact_email_description' => 'nullable',
+		'contact_facebook' => 'nullable',
+		'contact_instagram' => 'nullable',
+		'contact_mobile' => 'nullable',
+		'contact_mobile_description' => 'nullable',
+		'contact_telephone' => 'nullable',
+		'contact_telephone_description' => 'nullable',
+		'contact_whatsapp' => 'nullable',
+		'date_opening' => 'nullable|date',
+		'deliver_estimate_time' => 'nullable|numeric',
+		'deliver_max_range' => 'nullable|numeric',
+		'deliver_value' => 'required|numeric',
+		'description' => 'nullable',
+		'document' => 'nullable',
+		'email' => 'nullable',
+		'fantasy_name' => 'nullable',
+		'headline' => 'nullable',
+		'lat' => 'nullable|numeric',
+		'logo' => 'nullable',
+		'long' => 'nullable|numeric',
+		'mobile' => 'nullable',
+		'name' => 'nullable',
+		'primary_color' => 'nullable',
+		'priority' => 'required',
+		'ready_to_search' => 'required|bool',
+		'recipient_id' => 'nullable',
+		'responsible_id' => 'nullable|numeric',
+		'secondary_color' => 'nullable',
+		'segment' => 'nullable',
+		'short_name' => 'nullable',
+		'situation' => 'nullable',
+		'size' => 'nullable',
+		'subdomain' => 'nullable',
+		'suspended' => 'required|bool',
+		'telephone' => 'nullable',
+		'third_color' => 'nullable',
+		'website' => 'nullable',
+		###### REPLACE-RULES-END ######
         'suspended' => 'required|boolean',
         'name' => 'nullable|string',
         'headline' => 'nullable',
@@ -289,16 +344,21 @@ class Company extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         'deliver_estimate_time' => 'nullable|numeric',
         'address_id' => 'nullable|numeric|exists:addresses,id',
     ];
-
+    protected $guarded = [];
+    protected $attributes = [
+        'active' => true,
+        'suspended' => false,
+        'deliver_value' => 0,
+        'deliver_max_range' => 3,
+        'priority' => self::PRIORITY_NORMAL,
+        'ready_to_search' => false
+    ];
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar a empresa.',
         'error.not_found' => 'Empresa não encontrada.',
     ];
 
-    public string $transformer = CompanyTransformer::class;
-
-
-    public static function boot():void
+    public static function boot(): void
     {
         parent::boot();
         self::saving(static function (Company $company) {

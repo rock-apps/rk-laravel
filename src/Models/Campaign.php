@@ -109,6 +109,8 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
 		'active',
+		'actual_clicks',
+		'actual_views',
 		'comments_operator',
 		'company_id',
 		'end_at',
@@ -160,7 +162,7 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     /**
      * @return \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|object|null|Campaign|bool
      */
-    public static function getRandomActive($element_type = null, $element_filters = [])
+    public static function getRandomActive($element_type = null)
     {
         $campaigns = Campaign::query()
             ->where('active', true)

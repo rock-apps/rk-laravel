@@ -60,60 +60,81 @@ use Rockapps\RkLaravel\Transformers\LogRequestTransformer;
  */
 class LogRequest extends ModelBase
 {
-    use Filterable;
 
-    public $transformer = LogRequestTransformer::class;
+    public string $transformer = LogRequestTransformer::class;
 
 //    protected $table = 'log_requests';
 
     protected $casts = [
-        'user_id' => 'int',
-        'port' => 'int',
+        ###### REPLACE-CASTS-START ######
+		'duration' => 'float',
+		'id' => 'int',
+		'port' => 'int',
+		'request_size' => 'float',
+		'response_code' => 'int',
+		'response_size' => 'float',
+		'user_id' => 'int',
+		###### REPLACE-CASTS-END ######
         'headers' => 'array',
         'body' => 'array',
-        'response_code' => 'int',
         'response_body' => 'array',
-        'duration' => 'float',
         'extra' => 'array',
-        'request_size' => 'float',
-        'response_size' => 'float',
     ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'body',
+		'curl',
+		'duration',
+		'extra',
+		'headers',
+		'level',
+		'method',
+		'port',
+		'querystring',
+		'request_size',
+		'response_body',
+		'response_code',
+		'response_size',
+		'url',
+		'user_id',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'body' => 'nullable',
+		'curl' => 'nullable',
+		'duration' => 'nullable|numeric',
+		'extra' => 'nullable',
+		'headers' => 'nullable',
+		'level' => 'nullable',
+		'method' => 'nullable',
+		'port' => 'nullable|numeric',
+		'querystring' => 'nullable',
+		'request_size' => 'nullable|numeric',
+		'response_body' => 'nullable',
+		'response_code' => 'nullable|numeric',
+		'response_size' => 'nullable|numeric',
+		'url' => 'nullable',
+		'user_id' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
+        'url' => 'string|url|required',
+    ];
+
+    protected $guarded = [];
 
     protected $attributes = [
         'level' => 'DEBUG'
     ];
 
-    protected $fillable = [
-        'user_id',
-        'level',
-        'port',
-        'url',
-        'method',
-        'headers',
-        'querystring',
-        'body',
-        'response_code',
-        'response_body',
-        'request_size',
-        'response_size',
-        'duration',
-        'extra',
-        'curl',
-    ];
-
-    protected $rules = [
-        'level' => 'required',
-        'port' => 'required|numeric',
-        'method' => 'required|string',
-        'headers' => 'nullable',
-        'querystring' => 'nullable|string',
-        'body' => 'nullable',
-        'response_code' => 'nullable|numeric',
-        'response_body' => 'nullable',
-        'duration' => 'nullable|numeric',
-        'url' => 'string|url|required',
-        'user_id' => 'nullable|exists:users,id',
-    ];
 
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar log request.',

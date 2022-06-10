@@ -87,58 +87,84 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         Auditable,
         Notifiable,
         Statable,
-        Filterable,
         OrderVirtualUnitStateTrait,
         Rateable,
         HasPayment,
         PurchaseableAttributesTrait;
 
-    const MODE_MANUAL = 'MANUAL';
-    const MODE_INVITE = 'INVITE';
-    const MODE_SIGNUP = 'SIGNUP';
-    const MODE_PURCHASE = 'PURCHASE';
-    const MODE_SUBSCRIPTION_RENEW = 'SUBSCRIPTION_RENEW';
-    const MODE_VOUCHER = 'VOUCHER';
+    public const MODE_MANUAL = 'MANUAL';
+    public const MODE_INVITE = 'INVITE';
+    public const MODE_SIGNUP = 'SIGNUP';
+    public const MODE_PURCHASE = 'PURCHASE';
+    public const MODE_SUBSCRIPTION_RENEW = 'SUBSCRIPTION_RENEW';
+    public const MODE_VOUCHER = 'VOUCHER';
 
-    public $transformer = OrderVirtualUnitTransformer::class;
+    public string $transformer = OrderVirtualUnitTransformer::class;
     public $table = 'orders_virtual_unit';
 
     protected $casts = [
-        'user_id' => 'int',
-        'total_value' => 'float',
-        'quantity' => 'int',
-        'product_id' => 'int',
-        'company_id' => 'int',
-        'subscription_id' => 'int',
-        'voucher_id' => 'int',
-        'virtual_units' => 'int'
+        ###### REPLACE-CASTS-START ######
+		'company_id' => 'int',
+		'id' => 'int',
+		'product_id' => 'int',
+		'quantity' => 'int',
+		'subscription_id' => 'int',
+		'total_value' => 'float',
+		'user_id' => 'int',
+		'virtual_units' => 'int',
+		'voucher_id' => 'int',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'status',
-        'user_id',
-        'description',
-        'quantity',
-        'product_id',
-        'company_id',
-        'subscription_id',
-        'voucher_id',
-        'total_value',
-        'payment_gateway',
-        'mode',
+        ###### REPLACE-FILLABLE-START ######
+		'company_id',
+		'description',
+		'mode',
+		'payment_gateway',
+		'product_id',
+		'quantity',
+		'status',
+		'subscription_id',
+		'total_value',
+		'user_id',
+		'virtual_units',
+		'voucher_id',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'payment_gateway' => 'required',
+        ###### REPLACE-RULES-START ######
+		'company_id' => 'required|numeric',
+		'description' => 'nullable',
+		'mode' => 'required',
+		'payment_gateway' => 'required',
+		'product_id' => 'required|numeric',
+		'quantity' => 'required|numeric',
+		'status' => 'required',
+		'subscription_id' => 'nullable|numeric',
+		'total_value' => 'nullable|numeric',
+		'user_id' => 'required|numeric',
+		'virtual_units' => 'required|numeric',
+		'voucher_id' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
         'product_id' => 'required|exists:products,id',
         'company_id' => 'required|exists:companies,id',
         'user_id' => 'required|exists:users,id',
-        'quantity' => 'required',
         'status' => 'required|in:DRAFT,PENDING_PURCHASE,CONFIRMED_PURCHASE,CANCELED,BLOCKED_PURCHASE',
-        'virtual_units' => 'required|numeric',
         'subscription_id' => 'nullable|exists:subscriptions,id',
         'voucher_id' => 'nullable|exists:vouchers,id',
     ];
+
+    protected $guarded = [];
 
     protected $attributes = [
         'status' => self::STATUS_PENDING_PURCHASE,
@@ -166,7 +192,7 @@ class OrderVirtualUnit extends ModelBase implements \OwenIt\Auditing\Contracts\A
         });
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         if (!$this->id) {
             if ($this->mode === OrderVirtualUnit::MODE_PURCHASE) {

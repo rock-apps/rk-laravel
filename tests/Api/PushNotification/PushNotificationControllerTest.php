@@ -79,26 +79,26 @@ class PushNotificationControllerTest extends RequestTestCase
     {
         $pn = factory(PushNotification::class)->create(['status' => PushNotification::STATUS_SCHEDULED, 'scheduled_at' => now()->addDays(10)]);
 
-        $date = now()->addDay()->format('Y-m-d');
+        $date = now()->addDay();
         $this->callUpdateByUri($this->user_admin, 200, '/v1/push-notifications/' . $pn->id, [
             'name' => 'Teste',
             'status' => PushNotification::STATUS_SCHEDULED,
             'type' => $pn->type,
             'destination' => $pn->destination,
-            'scheduled_at' => $date,
+            'scheduled_at' => (string)$date,
             'title' => 'title',
             'body' => 'body',
         ], false)
             ->assertJsonFragment([
                 'name' => 'Teste',
-                'scheduled_at' => $date . ' 00:00:00',
+                'scheduled_at' =>  (string)$date,
                 'title' => 'title',
                 'body' => 'body',
             ]);
 
         $this->assertDatabaseHas('push_notifications', [
             'name' => 'Teste',
-            'scheduled_at' => $date . ' 00:00:00',
+            'scheduled_at' => (string)$date,
             'title' => 'title',
             'body' => 'body',
         ]);

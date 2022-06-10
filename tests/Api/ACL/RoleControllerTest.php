@@ -83,9 +83,9 @@ class RoleControllerTest extends RequestTestCase
 
     public function testUpdateRole()
     {
-        $role = Role::first();
-        $role->name = 'Teste';
-        $this->callUpdateByUri($this->user_admin, 422, "v1/roles/{$role->id}", $role->toArray())
+        $role = Role::create(['name'=>'teste','system'=>true]);
+
+        $this->callUpdateByUri($this->user_admin, 422, "v1/roles/{$role->id}", array_merge($role->toArray(),['name'=>'abc']))
             ->assertJsonFragment(['message' => 'Esta função é protegida']);
 
         $role = Role::firstOrCreate([

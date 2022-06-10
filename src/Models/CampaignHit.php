@@ -139,7 +139,7 @@ class CampaignHit extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
     protected $attributes = [
     ];
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         $this->rules['method'] = ['required', Rule::in([self::METHOD_CLICK, self::METHOD_VIEW])];
 

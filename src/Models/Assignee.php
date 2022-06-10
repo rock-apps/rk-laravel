@@ -16,7 +16,7 @@ use Rockapps\RkLaravel\Transformers\AssigneeTransformer;
 
 
 /**
- * App\Models\Assignee
+ * Rockapps\RkLaravel\Models\Assignee
  *
  * @property int $id
  * @property string $assignee_type

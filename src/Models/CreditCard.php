@@ -62,33 +62,53 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
     use SoftDeletes, Auditable, Filterable;
 
     protected $casts = [
-        'owner_id' => 'int',
-        'valid' => 'bool',
-        'default' => 'bool',
+        ###### REPLACE-CASTS-START ######
+		'default' => 'bool',
+		'id' => 'int',
+		'owner_id' => 'int',
+		'valid' => 'bool',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'pgm_card_id',
-        'holder_name',
-        'expiration_date',
-        'brand',
-        'last_digits',
-        'valid',
-        'default',
-        'owner_type',
-        'owner_id',
+        ###### REPLACE-FILLABLE-START ######
+		'brand',
+		'default',
+		'expiration_date',
+		'holder_name',
+		'last_digits',
+		'owner_id',
+		'owner_type',
+		'pgm_card_id',
+		'valid',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'pgm_card_id' => 'required',
-        'holder_name' => 'required',
+        ###### REPLACE-RULES-START ######
+		'brand' => 'required',
+		'default' => 'required|bool',
+		'expiration_date' => 'required',
+		'holder_name' => 'required',
+		'last_digits' => 'required',
+		'owner_id' => 'required|numeric',
+		'owner_type' => 'required',
+		'pgm_card_id' => 'required',
+		'valid' => 'required|bool',
+		###### REPLACE-RULES-END ######
+        'pgm_card_id' => 'nullable',
         'expiration_date' => 'required|max:4',
-        'brand' => 'required',
-        'last_digits' => 'required',
-        'default' => 'required',
-        'owner_type' => 'required',
-        'owner_id' => 'required',
     ];
+
+    protected $guarded = [];
 
 
     protected $validationMessages = [

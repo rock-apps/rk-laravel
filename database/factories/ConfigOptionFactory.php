@@ -7,29 +7,29 @@ use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
 
 $factory->define(ConfigOption::class, function (Faker $faker) {
-    //$status = \App\Models\ConfigOption::whereType(\App\Constants\Constants::STATUS_PROJETOS)->inRandomOrder()->firstOrFail();
+    //$status = \Rockapps\RkLaravel\Models\ConfigOption::whereType(\App\Constants\Constants::STATUS_PROJETOS)->inRandomOrder()->firstOrFail();
     return [
         ###### REPLACE-FACTORY-START ######
-		'slug' => $faker->words(3,true),
-		'type' => $faker->words(3,true),
-		'name' => $faker->words(3,true),
-		'short_name' => $faker->words(3,true),
-		'object_type' => $faker->words(3,true),
-		'description' => $faker->words(3,true),
 		'active' => $faker->boolean(),
-		'system' => $faker->boolean(),
-		'readonly' => $faker->boolean(),
-		'color' => $faker->words(3,true),
 		'back_color' => $faker->words(3,true),
+		'color' => $faker->words(3,true),
+		'company_id' => null,
+		'description' => $faker->words(3,true),
 		'icon' => $faker->words(3,true),
 		'icon_family' => $faker->words(3,true),
-		'parent_id' => $faker->numberBetween(0,10000),
 		'image' => $faker->numberBetween(0,10000),
-		'sequence' => $faker->numberBetween(0,10000),
 		'meta' => $faker->words(3,true),
-		'company_id' => $faker->numberBetween(0,10000),
-		'tenant_id' => $faker->numberBetween(0,10000),
-		'user_id' => $faker->numberBetween(0,10000),
+		'name' => $faker->words(3,true),
+		'object_type' => $faker->words(3,true),
+		'parent_id' => null,
+		'readonly' => $faker->boolean(),
+		'sequence' => $faker->numberBetween(0,10000),
+		'short_name' => $faker->words(3,true),
+		'slug' => $faker->words(3,true),
+		'system' => $faker->boolean(),
+		'tenant_id' => null,
+		'type' => $faker->words(3,true),
+		'user_id' => null,
 		###### REPLACE-FACTORY-END ######
         'slug' => null,
 //        'type' => null,

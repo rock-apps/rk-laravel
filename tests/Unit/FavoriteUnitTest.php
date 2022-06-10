@@ -12,8 +12,7 @@ class FavoriteUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    /** @test */
-    function chat_create()
+    function test_favorite():void
     {
         /** @var User $user1 */
         /** @var User $user2 */

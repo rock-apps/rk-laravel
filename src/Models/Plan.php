@@ -136,59 +136,83 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     use SoftDeletes, Auditable;
 
     public const GATEWAY_MANUAL = 'MANUAL';
-
-    // Disable Laravel's mass assignment protection
     public const GATEWAY_PAGARME = 'PAGARME';
     public const GATEWAY_IAP = 'IAP';
     public string $transformer = PlanTransformer::class;
     protected $guarded = [];
+
     protected $casts = [
-        'value' => 'float',
-        'active' => 'boolean',
-        'active_android' => 'boolean',
-        'active_ios' => 'boolean',
+        ###### REPLACE-CASTS-START ######
+		'active' => 'bool',
+		'active_android' => 'bool',
+		'active_ios' => 'bool',
+		'days' => 'int',
+		'id' => 'int',
+		'invoice_reminder' => 'int',
+		'product_id' => 'int',
+		'trial_days' => 'int',
+		'value' => 'float',
+		###### REPLACE-CASTS-END ######
     ];
+
     protected $dates = [
-        'paid_at',
-        'boleto_expiration_date',
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
-    protected $attributes = [
-        'gateway' => self::GATEWAY_MANUAL,
-        'days' => 30,
-        'trial_days' => 0,
-        'payment_method' => 'boleto,credit_card,iap',
-        'color' => '#000000',
-        'charges' => null,
-        'installments' => 1,
-        'active' => true,
-        'active_android' => false,
-        'active_ios' => false,
-        'invoice_reminder' => 4,
-    ];
+
     protected $fillable = [
-        'value',
-        'apple_product_id',
-        'google_product_id',
-        'active_ios',
-        'active_android',
-        'code',
-        'name',
-        'gateway',
-        'description',
-        'days',
-        'trial_days',
-        'payment_method',
-        'color',
-        'charges',
-        'installments',
-        'pgm_plan_id',
-        'product_id',
-        'active',
-        'invoice_reminder',
-        'comments_operator',
+        ###### REPLACE-FILLABLE-START ######
+		'active',
+		'active_android',
+		'active_ios',
+		'apple_product_id',
+		'charges',
+		'code',
+		'color',
+		'comments_operator',
+		'days',
+		'description',
+		'gateway',
+		'google_product_id',
+		'headline',
+		'installments',
+		'invoice_reminder',
+		'name',
+		'payment_method',
+		'pgm_plan_id',
+		'product_id',
+		'trial_days',
+		'value',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'active' => 'required|bool',
+		'active_android' => 'required|bool',
+		'active_ios' => 'required|bool',
+		'apple_product_id' => 'nullable',
+		'charges' => 'nullable',
+		'code' => 'required',
+		'color' => 'required',
+		'comments_operator' => 'nullable',
+		'days' => 'required|numeric',
+		'description' => 'nullable',
+		'gateway' => 'required',
+		'google_product_id' => 'nullable',
+		'headline' => 'nullable',
+		'installments' => 'required',
+		'invoice_reminder' => 'required|numeric',
+		'name' => 'required',
+		'payment_method' => 'nullable',
+		'pgm_plan_id' => 'nullable',
+		'product_id' => 'nullable|numeric',
+		'trial_days' => 'required|numeric',
+		'value' => 'required|numeric',
+		###### REPLACE-RULES-END ######
         'value' => 'required|numeric',
         'name' => 'required|string',
         'gateway' => 'required|string|in:MANUAL,PAGARME,IAP',
@@ -205,6 +229,20 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         'apple_product_id' => 'nullable|string',
         'google_product_id' => 'nullable|string',
         'product_id' => 'nullable|numeric|exists:products,id',
+    ];
+
+    protected $attributes = [
+        'gateway' => self::GATEWAY_MANUAL,
+        'days' => 30,
+        'trial_days' => 0,
+        'payment_method' => 'boleto,credit_card,iap',
+        'color' => '#000000',
+        'charges' => null,
+        'installments' => 1,
+        'active' => true,
+        'active_android' => false,
+        'active_ios' => false,
+        'invoice_reminder' => 4,
     ];
 
     protected $validationMessages = [

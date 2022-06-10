@@ -31,8 +31,7 @@ class AuditControllerTest extends RequestTestCase
 
         $this->user = factory(User::class)->create();
         $this->role = Role::whereName(Constants::ROLE_ADMIN)->first();
-        $this->user_admin = factory(User::class)->create();
-        $this->user_admin->attachRole($this->role);
+        $this->user_admin = User::factory([],1,[Constants::ROLE_ADMIN]);
     }
 
     public function testGetAudits()
@@ -48,7 +47,7 @@ class AuditControllerTest extends RequestTestCase
 
         $this->user->refresh();
 
-
+        $this->actingAs($this->user_admin); // Precisei utilizar esse método
         $response = $this->callIndexByUri($this->user_admin, 200, 'v1/audits', [
             'page' => 1,
             'per_page' => 2,
@@ -57,7 +56,7 @@ class AuditControllerTest extends RequestTestCase
 
         ])
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]])
-            ->assertJsonStructure(['data' => [['id','event','url','ip_address','tags','modified']]])
+            ->assertJsonStructure(['data' => [['id','event','url','ip_address','tags']]])
         ;
 
         $json = $response->decodeResponseJson();
@@ -67,7 +66,7 @@ class AuditControllerTest extends RequestTestCase
 
 
         $this->callIndexByUri($this->user_admin, 200, 'v1/audits/'.$json['data'][0]['id'])
-            ->assertJsonStructure(['data' => ['id','event','url','ip_address','tags','modified']])
+            ->assertJsonStructure(['data' => ['id','event','url','ip_address','tags']])
         ;
     }
 

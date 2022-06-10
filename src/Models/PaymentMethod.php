@@ -2,7 +2,6 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Validation\Rule;
 use Rockapps\RkLaravel\ModelFilters\PaymentMethodFilter;
@@ -75,58 +74,75 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  */
 class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Auditable, Filterable;
+    use SoftDeletes, Auditable;
     use HasMediaTrait;
 
-    const GATEWAY_PGM = 'PGM';
-    const GATEWAY_MANUAL = 'MANUAL';
+    public const GATEWAY_PGM = 'PGM';
+    public const GATEWAY_MANUAL = 'MANUAL';
 
-    const GATEWAYS = [
+    public const GATEWAYS = [
         self::GATEWAY_PGM,
         self::GATEWAY_MANUAL,
     ];
-    const GATEWAY_NAME = [
+    public const GATEWAY_NAME = [
         self::GATEWAY_PGM => 'Pagar.Me',
         self::GATEWAY_MANUAL => 'Manual',
     ];
 
-    public $transformer = PaymentMethodTransformer::class;
-
-    protected $attributes = [
-        'active' => false,
-        'gateway_sandbox' => false,
-    ];
+    public string $transformer = PaymentMethodTransformer::class;
 
     protected $casts = [
-        'gateway' => 'string',
-        'method' => 'string',
-        'gateway_key' => 'string',
-        'gateway_secret' => 'string',
-        'gateway_sandbox' => 'bool',
-        'bank_account_id' => 'int',
-        'company_id' => 'int',
-        'active' => 'bool',
-        'image' => 'string',
-        'title' => 'string',
-        'description' => 'string',
-        'gateway_soft_descriptor' => 'string',
+        ###### REPLACE-CASTS-START ######
+		'active' => 'bool',
+		'bank_account_id' => 'int',
+		'company_id' => 'int',
+		'gateway_sandbox' => 'bool',
+		'id' => 'int',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'gateway',
-        'method',
-        'gateway_key',
-        'gateway_secret',
-        'gateway_webhook',
-        'bank_account_id',
-        'active',
-        'image',
-        'title',
-        'description',
-        'gateway_soft_descriptor',
+        ###### REPLACE-FILLABLE-START ######
+		'active',
+		'bank_account_id',
+		'company_id',
+		'description',
+		'gateway',
+		'gateway_key',
+		'gateway_sandbox',
+		'gateway_secret',
+		'gateway_soft_descriptor',
+		'gateway_webhook',
+		'image',
+		'method',
+		'title',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'active' => 'required|bool',
+		'bank_account_id' => 'nullable|numeric',
+		'company_id' => 'required|numeric',
+		'description' => 'nullable',
+		'gateway' => 'required',
+		'gateway_key' => 'nullable',
+		'gateway_sandbox' => 'required|bool',
+		'gateway_secret' => 'nullable',
+		'gateway_soft_descriptor' => 'nullable',
+		'gateway_webhook' => 'nullable',
+		'image' => 'nullable',
+		'method' => 'required',
+		'title' => 'nullable',
+		###### REPLACE-RULES-END ######
         'gateway' => 'required',
         'method' => 'required',
         'gateway_key' => 'nullable',
@@ -142,6 +158,13 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         'company_id' => 'required|exists:companies,id',
     ];
 
+    protected $guarded = [];
+
+    protected $attributes = [
+        'active' => false,
+        'gateway_sandbox' => false,
+    ];
+
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar método de pagamento.',
         'error.not_found' => 'Método de Pagamento não encontrado.',
@@ -150,12 +173,8 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         'company_id.required' => 'A empresa é obrigatória',
     ];
 
-    public static function translate()
-    {
 
-    }
-
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         $rules['gateway'] = ['required', Rule::in(self::GATEWAYS)];
 
@@ -171,7 +190,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
                 Payment::GATEWAY_PAGARME_CC,
             ])];
 
-            if(!$this->gateway_webhook) $this->gateway_webhook = url('/v1/webhooks-pagarme');
+            if (!$this->gateway_webhook) $this->gateway_webhook = url('/v1/webhooks-pagarme');
 
 
         } else if ($this->gateway === self::GATEWAY_MANUAL) {
@@ -198,7 +217,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         return parent::validate($rules);
     }
 
-    public function modelFilter()
+    public function modelFilter(): ?string
     {
         return $this->provideFilter(PaymentMethodFilter::class);
     }
@@ -209,8 +228,8 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         return $this->belongsTo(BankAccount::class, 'bank_account_id', 'id')->withTrashed();
     }
 
-    public function company()
+    public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
-        return $this->belongsTo(Company::class, 'company_id', 'id');
+        return $this->belongsTo(config('rk-laravel.company.model', Company::class), 'company_id', 'id');
     }
 }

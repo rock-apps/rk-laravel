@@ -54,6 +54,7 @@ $factory->define(User::class, function (Faker $faker) {
 		'verified' => $faker->boolean(),
 		'virtual_unit_balance' => $faker->numberBetween(0,10000),
 		###### REPLACE-FACTORY-END ######
+        'suspended' => false,
         'invited_by' => null,
         'name' => trim(str_replace(['Sr.','Sra.','Dr.','Dra','Srta.'],'',$faker->name)),
         'email' => $faker->unique()->safeEmail,

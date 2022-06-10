@@ -35,11 +35,49 @@ use Rockapps\RkLaravel\Transformers\RatingTransformer;
  */
 class Rating extends Model
 {
-    protected $guarded = [];
-
-    public $transformer = RatingTransformer::class;
+    public string $transformer = RatingTransformer::class;
 
     protected $table = 'ratings';
+
+    protected $casts = [
+        ###### REPLACE-CASTS-START ######
+		'id' => 'int',
+		'model_id' => 'int',
+		'rateable_id' => 'int',
+		'value' => 'float',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'description',
+		'model_id',
+		'model_type',
+		'rateable_id',
+		'rateable_type',
+		'value',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'description' => 'nullable',
+		'model_id' => 'required|numeric',
+		'model_type' => 'required',
+		'rateable_id' => 'required|numeric',
+		'rateable_type' => 'required',
+		'value' => 'required|numeric',
+		###### REPLACE-RULES-END ######
+    ];
+
+    protected $guarded = [];
 
     public function model()
     {

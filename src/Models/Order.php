@@ -10,12 +10,7 @@ use Illuminate\Notifications\Notifiable;
 use Musonza\Chat\Models\Conversation;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Constants\Constants;
-use Rockapps\RkLaravel\Events\OrderApproved;
-use Rockapps\RkLaravel\Events\OrderCanceled;
 use Rockapps\RkLaravel\Events\OrderCreated;
-use Rockapps\RkLaravel\Events\OrderDelivered;
-use Rockapps\RkLaravel\Events\OrderPending;
-use Rockapps\RkLaravel\Events\OrderRejected;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Chat;
 use Rockapps\RkLaravel\Helpers\GoogleMapsDistanceMatrix;
@@ -142,14 +137,15 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
     use Notifiable;
     use Statable;
     use HasPayments;
+
 //     use   PurchaseableStateTrait;
     use PurchaseableAttributesTrait;
     use OrderStateTrait;
 
-    const STATUS_PENDENTE = 'PENDENTE';
-    const STATUS_APROVADO = 'APROVADO';
-    const STATUS_ENTREGUE = 'ENTREGUE';
-    const STATUS_CANCELADO = 'CANCELADO';
+    public const STATUS_PENDENTE = 'PENDENTE';
+    public const STATUS_APROVADO = 'APROVADO';
+    public const STATUS_ENTREGUE = 'ENTREGUE';
+    public const STATUS_CANCELADO = 'CANCELADO';
 
 
     public $fillable_cliente = [
@@ -175,59 +171,109 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
         'deliver_scheduled_at',
         'deliver_value'
     ];
+
     protected $casts = [
+        ###### REPLACE-CASTS-START ######
+		'address_id' => 'int',
+		'company_id' => 'int',
+		'conversation_id' => 'int',
+		'credit_card_id' => 'int',
+		'deliver_value' => 'float',
+		'id' => 'int',
+		'is_paid' => 'bool',
+		'min_value_to_free_deliver' => 'float',
+		'rating' => 'int',
+		'total_value' => 'float',
+		'user_id' => 'int',
+		'voucher_discount_value' => 'float',
+		'voucher_id' => 'int',
+		###### REPLACE-CASTS-END ######
         'total_value' => 'decimal:2',
-        'user_id' => 'int',
-        'company_id' => 'int',
-        'rating' => 'int',
-        'is_paid' => 'bool',
         'deliver_value' => 'decimal:2',
         'value_discount_voucher' => 'decimal:2',
     ];
+
     protected $dates = [
-        'asked',
-        'asked_at',
-        'deliver_scheduled_at',
-        'delivered_at',
-        'approved_at',
+        ###### REPLACE-DATES-START ######
+		'approved_at',
+		'asked_at',
+		'created_at',
+		'deleted_at',
+		'deliver_scheduled_at',
+		'delivered_at',
+		'rejected_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
-    protected $attributes = [
-        'status' => self::STATUS_DRAFT,
-        'is_paid' => false,
-        'payment_gateway' => Payment::GATEWAY_PAGARME_CC,
-    ];
+
     protected $fillable = [
-        'description',
-        'payment_gateway',
-        'status',
-        'delivered_at',
-        'deliver_scheduled_at',
-        'approved_at',
-        'credit_card_id',
-        'user_id',
-        'company_id',
-        'address_id',
-        'address_street',
-        'address_number',
-        'address_complement',
-        'address_district',
-        'address_zipcode',
-        'address_city',
-        'address_state',
-        'voucher_code',
-        'rating',
-        'rating_description',
-        'deliver_value',
-        'reject_reason',
-    ];
-    protected $validationMessages = [
-        'error.save' => 'Erro ao salvar o pedido.',
-        'error.not_found' => 'Pedido não encontrado.',
-        'reject_reason.required' => 'O motivo da recusa é obrigatório.',
-        'reject_reason.string' => 'O motivo da recusa é obrigatório.',
+        ###### REPLACE-FILLABLE-START ######
+		'address_city',
+		'address_complement',
+		'address_district',
+		'address_id',
+		'address_number',
+		'address_state',
+		'address_street',
+		'address_zipcode',
+		'approved_at',
+		'asked_at',
+		'company_id',
+		'conversation_id',
+		'credit_card_id',
+		'deliver_scheduled_at',
+		'deliver_value',
+		'delivered_at',
+		'description',
+		'is_paid',
+		'min_value_to_free_deliver',
+		'payment_gateway',
+		'rating',
+		'rating_description',
+		'reject_reason',
+		'rejected_at',
+		'status',
+		'total_value',
+		'user_id',
+		'voucher_code',
+		'voucher_discount_value',
+		'voucher_id',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'address_city' => 'nullable',
+		'address_complement' => 'nullable',
+		'address_district' => 'nullable',
+		'address_id' => 'nullable|numeric',
+		'address_number' => 'nullable',
+		'address_state' => 'nullable',
+		'address_street' => 'nullable',
+		'address_zipcode' => 'nullable',
+		'approved_at' => 'nullable|date',
+		'asked_at' => 'nullable|date',
+		'company_id' => 'nullable|numeric',
+		'conversation_id' => 'nullable|numeric',
+		'credit_card_id' => 'nullable|numeric',
+		'deliver_scheduled_at' => 'nullable|date',
+		'deliver_value' => 'required|numeric',
+		'delivered_at' => 'nullable|date',
+		'description' => 'nullable',
+		'is_paid' => 'required|bool',
+		'min_value_to_free_deliver' => 'nullable|numeric',
+		'payment_gateway' => 'nullable',
+		'rating' => 'nullable|numeric',
+		'rating_description' => 'nullable',
+		'reject_reason' => 'nullable',
+		'rejected_at' => 'nullable|date',
+		'status' => 'required',
+		'total_value' => 'required|numeric',
+		'user_id' => 'nullable|numeric',
+		'voucher_code' => 'nullable',
+		'voucher_discount_value' => 'required|numeric',
+		'voucher_id' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
         'voucher_id' => 'nullable|exists:vouchers,id',
         'conversation_id' => 'nullable|exists:mc_conversations,id',
         'rating' => 'nullable|integer|min:1|max:5',
@@ -240,7 +286,25 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
         'is_paid' => 'required|boolean',
     ];
 
-    public static function boot()
+    protected $guarded = [];
+
+    protected $attributes = [
+        'status' => self::STATUS_DRAFT,
+        'is_paid' => false,
+        'payment_gateway' => Payment::GATEWAY_PAGARME_CC,
+        'deliver_value' => 0,
+        'total_value' => 0,
+        'voucher_discount_value' => 0,
+    ];
+
+    protected $validationMessages = [
+        'error.save' => 'Erro ao salvar o pedido.',
+        'error.not_found' => 'Pedido não encontrado.',
+        'reject_reason.required' => 'O motivo da recusa é obrigatório.',
+        'reject_reason.string' => 'O motivo da recusa é obrigatório.',
+    ];
+
+    public static function boot(): void
     {
         parent::boot();
         self::updating(function (Order $order) {
@@ -344,9 +408,11 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
         return $total;
     }
 
-    /**
-     * @throws \Exception
-     */
+    public function items()
+    {
+        return $this->hasMany(config('rk-laravel.order_item.model', \Rockapps\RkLaravel\Models\OrderItem::class), 'order_id', 'id');
+    }
+
     public function getSplitRules()
     {
         $tax = Parameter::getByKey(Constants::PGM_RECEIVABLE_DEFAULT_TAX)->value_float;
@@ -381,7 +447,7 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
 
     }
 
-    public function validate(array $rules = array())
+    public function validate(array $rules = array()): bool
     {
         $company = Company::findOrFail($this->company_id);
 
@@ -417,11 +483,6 @@ class Order extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, P
     public function company()
     {
         return $this->belongsTo(config('rk-laravel.company.model', \Rockapps\RkLaravel\Models\Company::class), 'company_id');
-    }
-
-    public function items()
-    {
-        return $this->hasMany(config('rk-laravel.order_item.model', \Rockapps\RkLaravel\Models\OrderItem::class), 'order_id', 'id');
     }
 
     public function conditions()

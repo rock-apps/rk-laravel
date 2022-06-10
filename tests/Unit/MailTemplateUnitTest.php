@@ -10,7 +10,7 @@ class MailTemplateUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    public function testMailTemplate()
+    public function testMailTemplate():void
     {
         $mail_template = MailTemplate::factory([
 //            'registration_id' => $registration->id,

@@ -53,49 +53,75 @@ use Spatie\MediaLibrary\Models\Media;
 class PostBlock extends ModelBase implements HasMedia
 {
     use HasMediaTrait;
-    use Filterable;
 
-    const TYPE_TEXT = 'TEXT';
-    const TYPE_IMAGE = 'IMAGE';
-    const TYPE_LINK = 'LINK';
-    const TYPE_YOUTUBE = 'YOUTUBE';
-    const TYPE_UL = 'UL';
-    const TYPE_OL = 'OL';
-    public $transformer = PostBlockTransformer::class;
+    public const TYPE_TEXT = 'TEXT';
+    public const TYPE_IMAGE = 'IMAGE';
+    public const TYPE_LINK = 'LINK';
+    public const TYPE_YOUTUBE = 'YOUTUBE';
+    public const TYPE_UL = 'UL';
+    public const TYPE_OL = 'OL';
+    public string $transformer = PostBlockTransformer::class;
     protected $table = 'post_blocks';
-    protected $guarded = [];
-    protected $dates = [];
+
     protected $casts = [
-        'post_id' => 'int',
-        'sequence' => 'int',
-        'text_size' => 'int',
-        'bold' => 'boolean',
-        'italic' => 'boolean',
+        ###### REPLACE-CASTS-START ######
+		'bold' => 'bool',
+		'id' => 'int',
+		'italic' => 'bool',
+		'post_id' => 'int',
+		'sequence' => 'int',
+		'text_size' => 'int',
+		###### REPLACE-CASTS-END ######
         'style' => 'array',
     ];
 
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
     protected $fillable = [
-        'content',
-        'type',
-        'sequence',
-        'post_id',
-        'text_size',
-        'bold',
-        'italic',
-        'color',
-        'style',
+        ###### REPLACE-FILLABLE-START ######
+		'bold',
+		'color',
+		'content',
+		'italic',
+		'post_id',
+		'sequence',
+		'style',
+		'text_size',
+		'type',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'content' => 'nullable|string',
+        ###### REPLACE-RULES-START ######
+		'bold' => 'required|bool',
+		'color' => 'nullable',
+		'content' => 'nullable',
+		'italic' => 'required|bool',
+		'post_id' => 'required|numeric',
+		'sequence' => 'required|numeric',
+		'style' => 'nullable',
+		'text_size' => 'nullable|numeric',
+		'type' => 'nullable',
+		###### REPLACE-RULES-END ######
         'type' => 'required|string|in:TEXT,IMAGE,LINK,YOUTUBE,UL,OL',
-        'sequence' => 'required|numeric',
         'post_id' => 'required|numeric|exists:posts,id',
     ];
 
-    public function post()
+    protected $guarded = [];
+
+    protected $attributes = [
+        'bold'=>false,
+        'italic'=>false,
+    ];
+
+    public function post(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
-        return $this->hasOne(Post::class, 'id', 'post_id');
+        return $this->hasOne(config('rk-laravel.post.model',Post::class), 'id', 'post_id');
     }
 
     public function registerMediaConversions(Media $media = null)
@@ -106,7 +132,7 @@ class PostBlock extends ModelBase implements HasMedia
             ->sharpen(10);
     }
 
-    public function modelFilter()
+    public function modelFilter(): ?string
     {
         return $this->provideFilter(PostBlockFilter::class);
     }

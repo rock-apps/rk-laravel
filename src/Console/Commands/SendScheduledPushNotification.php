@@ -29,8 +29,12 @@ class SendScheduledPushNotification extends Command
                 ->count();
 
             if ($count === 0 && $pn->canApply(PushNotification::STATUS_FINISHED)) {
-                $pn->apply(PushNotification::STATUS_FINISHED);
-                $pn->save();
+                try {
+                    $pn->apply(PushNotification::STATUS_FINISHED);
+                    $pn->save();
+                } catch (\Exception $e) {
+                    \Sentry::captureException($e);
+                }
             }
         }
 
@@ -44,10 +48,14 @@ class SendScheduledPushNotification extends Command
             ->get();
 
         foreach ($pns as $push_notification) {
-            $this->info("Notificação enviada: ".$push_notification->name);
-            $push_notification->apply(PushNotification::STATUS_SENDING);
-            $push_notification->save();
-            $this->info("Mensagens: ".$push_notification->pushMessages()->count());
+            try {
+                $this->info("Notificação enviada: " . $push_notification->name);
+                $push_notification->apply(PushNotification::STATUS_SENDING);
+                $push_notification->save();
+                $this->info("Mensagens: " . $push_notification->pushMessages()->count());
+            } catch (\Exception $e) {
+                \Sentry::captureException($e);
+            }
         }
         DB::commit();
 
