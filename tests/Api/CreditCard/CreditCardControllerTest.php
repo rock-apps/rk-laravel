@@ -16,7 +16,6 @@ class CreditCardControllerTest extends RequestTestCase
     use ApiCrudTestTrait;
     use MigrationTestTrait;
 
-    /* @var \Illuminate\Database\Eloquent\Model|User */
     public $user;
 
     public function setUp(): void
@@ -29,7 +28,7 @@ class CreditCardControllerTest extends RequestTestCase
         $this->user = factory(User::class)->state('pgm')->create(['email' => 'test@email.com', 'password' => '123456']);
     }
 
-    public function testGetAndCreateCreditCards()
+    public function testGetAndCreateCreditCards(): void
     {
         /** @var CreditCard $card */
         $card = factory(CreditCard::class)->create([
@@ -56,7 +55,7 @@ class CreditCardControllerTest extends RequestTestCase
         $this->assertCount(2, $json['data']);
     }
 
-    public function testGetCreditCardsByAdmin()
+    public function testGetCreditCardsByAdmin(): void
     {
         $admin = factory(User::class)->state(Constants::ROLE_ADMIN)->create();
         $this->user_2 = factory(User::class)->create();
@@ -84,7 +83,7 @@ class CreditCardControllerTest extends RequestTestCase
         $this->assertCount(3, CreditCard::all());
     }
 
-    public function testDestroyCreditCard()
+    public function testDestroyCreditCard(): void
     {
         /** @var CreditCard $card */
         $card = factory(CreditCard::class)->create([
@@ -101,7 +100,7 @@ class CreditCardControllerTest extends RequestTestCase
 
     }
 
-    public function testSetDefaultCreditCard()
+    public function testSetDefaultCreditCard(): void
     {
         /** @var CreditCard $card */
         $card = factory(CreditCard::class)->create([
