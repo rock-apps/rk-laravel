@@ -61,17 +61,55 @@ class Audit extends \OwenIt\Auditing\Models\Audit
     protected $table = 'audits';
 
     protected $casts = [
-        'id' => 'int',
-        'user_id' => 'int',
+        ###### REPLACE-CASTS-START ######
+		'auditable_id' => 'int',
+		'id' => 'int',
+		'user_id' => 'int',
+		###### REPLACE-CASTS-END ######
         'old_values'   => 'json',
         'new_values'   => 'json',
     ];
 
-    protected $dates = [];
-
-    protected $rules = [
-        'title' => 'nullable|string',
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'auditable_id',
+		'auditable_type',
+		'event',
+		'ip_address',
+		'new_values',
+		'old_values',
+		'tags',
+		'url',
+		'user_agent',
+		'user_id',
+		'user_type',
+		###### REPLACE-FILLABLE-END ######
+    ];
+
+    protected array $rules = [
+        ###### REPLACE-RULES-START ######
+		'auditable_id' => 'required|numeric',
+		'auditable_type' => 'required',
+		'event' => 'required',
+		'ip_address' => 'nullable',
+		'new_values' => 'nullable',
+		'old_values' => 'nullable',
+		'tags' => 'nullable',
+		'url' => 'nullable',
+		'user_agent' => 'nullable',
+		'user_id' => 'nullable|numeric',
+		'user_type' => 'nullable',
+		###### REPLACE-RULES-END ######
+    ];
+
+    protected $guarded = [];
 
     protected $attributes = [
 //        'active' => true,

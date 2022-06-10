@@ -115,48 +115,92 @@ class BankAccount extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
     ];
 
     protected $attributes = [
-        'gateway' => self::GATEWAY_PGM
+        'gateway' => self::GATEWAY_PGM,
+        'charge_transfer_fees' => 0,
     ];
 
     protected $casts = [
-        'owner_id' => 'int',
-        'valid' => 'bool',
-        'default' => 'bool',
-        'charge_transfer_fees' => 'bool',
-        'bank_code' => 'int',
-        'agencia' => 'int',
-//        'agencia_dv' => 'int',
-        'conta' => 'int',
-//        'conta_dv' => 'int',
+        ###### REPLACE-CASTS-START ######
+		'charge_transfer_fees' => 'bool',
+		'id' => 'int',
+		'owner_id' => 'int',
+		'transfer_enabled' => 'bool',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'gateway',
-        'pgm_bank_id',
-        'bank_code',
-        'agencia',
-        'agencia_dv',
-        'conta',
-        'conta_dv',
-        'document_number',
-        'legal_name',
-        'type',
-        'owner_type',
-        'owner_id',
-        'pix_key',
+        ###### REPLACE-FILLABLE-START ######
+		'agencia',
+		'agencia_dv',
+		'anticipatable_volume_percentage',
+		'automatic_anticipation_1025_delay',
+		'automatic_anticipation_days',
+		'automatic_anticipation_enabled',
+		'automatic_anticipation_type',
+		'bank_code',
+		'charge_transfer_fees',
+		'conta',
+		'conta_dv',
+		'document_number',
+		'gateway',
+		'legal_name',
+		'owner_id',
+		'owner_type',
+		'pgm_bank_id',
+		'pix_key',
+		'transfer_day',
+		'transfer_enabled',
+		'transfer_interval',
+		'type',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-//        'pgm_bank_id' => 'required',
-//        'bank_code' => 'required',
-//        'agencia' => 'required',
-//        'conta' => 'required',
-//        'document_number' => 'required',
-//        'legal_name' => 'required',
-        'type' => 'required',
-        'owner_type' => 'required',
-        'owner_id' => 'required',
-        'gateway' => 'required',
+        ###### REPLACE-RULES-START ######
+		'agencia' => 'nullable',
+		'agencia_dv' => 'nullable',
+		'anticipatable_volume_percentage' => 'nullable',
+		'automatic_anticipation_1025_delay' => 'nullable',
+		'automatic_anticipation_days' => 'nullable',
+		'automatic_anticipation_enabled' => 'nullable',
+		'automatic_anticipation_type' => 'nullable',
+		'bank_code' => 'nullable',
+		'charge_transfer_fees' => 'required|bool',
+		'conta' => 'nullable',
+		'conta_dv' => 'nullable',
+		'document_number' => 'nullable',
+		'gateway' => 'nullable',
+		'legal_name' => 'nullable',
+		'owner_id' => 'required|numeric',
+		'owner_type' => 'required',
+		'pgm_bank_id' => 'nullable',
+		'pix_key' => 'nullable',
+		'transfer_day' => 'nullable',
+		'transfer_enabled' => 'nullable|bool',
+		'transfer_interval' => 'nullable',
+		'type' => 'required',
+		###### REPLACE-RULES-END ######
+    ];
+
+    protected $guarded = [
+        'anticipatable_volume_percentage',
+        'automatic_anticipation_1025_delay',
+        'automatic_anticipation_days',
+        'automatic_anticipation_enabled',
+        'automatic_anticipation_type',
+        'charge_transfer_fees',
+        'pgm_bank_id',
+        'transfer_day',
+        'transfer_enabled',
+        'transfer_interval',
     ];
 
     protected $validationMessages = [

@@ -50,35 +50,52 @@ use Rockapps\RkLaravel\Transformers\CampaignElementTransformer;
  */
 class CampaignElement extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes, Auditable, Filterable;
+    use SoftDeletes, Auditable;
 
-    public $transformer = CampaignElementTransformer::class;
+    public string $transformer = CampaignElementTransformer::class;
 
     protected $table = 'campaign_elements';
 
     protected $casts = [
-        'element_id' => 'int',
-        'active' => 'bool',
-        'priority' => 'int',
+        ###### REPLACE-CASTS-START ######
+		'active' => 'bool',
+		'campaign_id' => 'int',
+		'element_id' => 'int',
+		'id' => 'int',
+		'priority' => 'int',
+		###### REPLACE-CASTS-END ######
     ];
 
-    protected $dates = [];
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
 
     protected $fillable = [
-        'campaign_id',
-        'element_id',
-        'element_type',
-        'priority',
-        'active',
+        ###### REPLACE-FILLABLE-START ######
+		'active',
+		'campaign_id',
+		'element_id',
+		'element_type',
+		'priority',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'active' => 'bool|required',
+        ###### REPLACE-RULES-START ######
+		'active' => 'required|bool',
+		'campaign_id' => 'required|numeric',
+		'element_id' => 'required|numeric',
+		'element_type' => 'required',
+		'priority' => 'required|numeric',
+		###### REPLACE-RULES-END ######
         'campaign_id' => 'required|exists:campaigns,id',
-        'element_id' => 'required|numeric',
-        'element_type' => 'required|string',
-        'priority' => 'nullable|numeric',
     ];
+
+    protected $guarded = [];
 
     protected $attributes = [
         'active' => true,

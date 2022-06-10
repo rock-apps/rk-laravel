@@ -14,7 +14,7 @@ class CampaignUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    public function testCampaign()
+    public function testCampaign(): void
     {
         $company = factory(Company::class)->create();
         /** @var Campaign $campaign */
@@ -40,7 +40,7 @@ class CampaignUnitTest extends UnitTestCase
         $this->assertInstanceOf(CampaignElement::class, $hit->element);
     }
 
-    public function testCampaignHit()
+    public function testCampaignHit(): void
     {
         /** @var Campaign $campaign */
         $campaign = Campaign::factory([
@@ -63,7 +63,7 @@ class CampaignUnitTest extends UnitTestCase
     }
 
 
-    public function testCampaignRandomActive()
+    public function testCampaignRandomActive(): void
     {
         $user = User::factory();
 

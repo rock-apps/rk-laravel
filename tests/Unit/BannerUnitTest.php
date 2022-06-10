@@ -8,11 +8,11 @@ use Rockapps\RkLaravel\Models\Category;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
 
-class BannerTest extends UnitTestCase
+class BannerUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    public function test_banner()
+    public function test_banner(): void
     {
         /** @var Category $category */
         /** @var Banner $banner */

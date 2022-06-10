@@ -12,7 +12,7 @@ class AddressUnitTest extends UnitTestCase
     use RefreshDatabase;
 
     /** @test */
-    function address_create_one()
+    public function address_create_one()
     {
         /** @var Company $company */
         /** @var Address $address */
@@ -28,7 +28,7 @@ class AddressUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function addresses_create_many()
+    public function addresses_create_many()
     {
         /** @var Company $company */
         $company = factory(Company::class)->create();
@@ -50,7 +50,7 @@ class AddressUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function credit_address_set_default()
+    public function credit_address_set_default()
     {
         /** @var Company $company */
         $company = factory(Company::class)->create();

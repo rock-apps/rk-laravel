@@ -81,46 +81,61 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     public $transformer = CategoryTransformer::class;
 
-    protected $guarded = [];
     protected $casts = [
+        ###### REPLACE-CASTS-START ######
         'active' => 'bool',
-        'index' => 'integer',
-        'parent_category_id' => 'integer',
-    ];
-    protected $fillable = [
-        'name',
-        'slug',
-        'description',
-        'headline',
-        'color_front',
-        'color_back',
-        'icon',
-        'icon_family',
-        'active',
-        'index',
-        'model_type',
-        'parent_category_id',
+        'id' => 'int',
+        'parent_category_id' => 'int',
+        'sequence' => 'int',
+        ###### REPLACE-CASTS-END ######
     ];
 
-    protected $attributes = [
-        'active' => true,
-        'color_front' => '#000000',
-        'color_back' => '#ffffff',
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+        'created_at',
+        'deleted_at',
+        'updated_at',
+        ###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+        'active',
+        'color_back',
+        'color_front',
+        'description',
+        'headline',
+        'icon',
+        'model_type',
+        'name',
+        'parent_category_id',
+        'sequence',
+        'slug',
+        ###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'name' => 'required|string',
-//        'slug' => 'required|string|unique:categories',
-        'description' => 'nullable|string',
-        'headline' => 'nullable|string',
-        'color_front' => 'nullable|string',
-        'color_back' => 'nullable|string',
-        'icon' => 'nullable|string',
-        'icon_family' => 'nullable|string',
-        'active' => 'required|boolean',
-        'index' => 'nullable|numeric',
-        'model_type' => 'required|string',
+        ###### REPLACE-RULES-START ######
+        'active' => 'required|bool',
+        'color_back' => 'required',
+        'color_front' => 'required',
+        'description' => 'nullable',
+        'headline' => 'nullable',
+        'icon' => 'nullable',
+        'model_type' => 'required',
+        'name' => 'required',
+        'parent_category_id' => 'nullable|numeric',
+        'sequence' => 'nullable|numeric',
+        'slug' => 'nullable',
+        ###### REPLACE-RULES-END ######
     ];
+
+    protected $attributes = [
+        'color_back' => '#ffffff',
+        'color_front' => '#000000',
+    ];
+
+    protected $guarded = [];
 
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar a categoria.',

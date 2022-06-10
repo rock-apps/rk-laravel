@@ -10,8 +10,7 @@ class UserUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    /** @test */
-    function user_create()
+    public function test_user_create():void
     {
         $user = factory(User::class)->create(['name' => 'John Doe', 'email' => 'jj@jj.com']);
         $this->assertEquals('John Doe', $user->name);

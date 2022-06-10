@@ -65,32 +65,46 @@ class Assignee extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     protected $table = 'assignees';
 
     protected $casts = [
-        'id' => 'int',
-        'assignee_id' => 'int',
-        'object_id' => 'int',
-        'can_read' => 'bool',
-        'can_write' => 'bool',
+        ###### REPLACE-CASTS-START ######
+		'assignee_id' => 'int',
+		'can_read' => 'bool',
+		'can_write' => 'bool',
+		'id' => 'int',
+		'object_id' => 'int',
+		###### REPLACE-CASTS-END ######
     ];
 
-    protected $dates = [];
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
 
     protected $fillable = [
-        'assignee_type',
-        'assignee_id',
-        'object_type',
-        'object_id',
-        'can_read',
-        'can_write',
+        ###### REPLACE-FILLABLE-START ######
+		'assignee_id',
+		'assignee_type',
+		'can_read',
+		'can_write',
+		'object_id',
+		'object_type',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'assignee_type' => 'required|string',
-        'assignee_id' => 'required|numeric',
-        'object_type' => 'required|string',
-        'object_id' => 'required|numeric',
-        'can_read' => 'required|bool',
-        'can_write' => 'required|bool',
+        ###### REPLACE-RULES-START ######
+		'assignee_id' => 'required|numeric',
+		'assignee_type' => 'required',
+		'can_read' => 'required|bool',
+		'can_write' => 'required|bool',
+		'object_id' => 'required|numeric',
+		'object_type' => 'required',
+		###### REPLACE-RULES-END ######
     ];
+
+    protected $guarded = [];
 
     protected $attributes = [
         'can_read' => true,

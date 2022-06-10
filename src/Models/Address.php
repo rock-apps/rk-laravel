@@ -71,38 +71,69 @@ class Address extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
     use SoftDeletes, Auditable;
 
-    // Disable Laravel's mass assignment protection
-    protected $guarded = [];
+
     protected $casts = [
-        'default' => 'bool',
+        ###### REPLACE-CASTS-START ######
+		'default' => 'bool',
+		'id' => 'int',
+		'related_id' => 'int',
+		###### REPLACE-CASTS-END ######
     ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
     protected $fillable = [
-        'name',
-        'street',
-        'number',
-        'complement',
-        'district',
-        'zipcode',
-        'city',
-        'state',
-        'country',
-        'lat',
-        'lng',
+        ###### REPLACE-FILLABLE-START ######
+		'city',
+		'complement',
+		'country',
+		'default',
+		'district',
+		'lat',
+		'lng',
+		'name',
+		'number',
+		'related_id',
+		'related_type',
+		'state',
+		'street',
+		'zipcode',
+		###### REPLACE-FILLABLE-END ######
     ];
+
     protected $rules = [
-        'name' => 'sometimes',
-        'street' => 'required',
-        'number' => 'required',
-        'complement' => 'sometimes',
-        'district' => 'required',
+        ###### REPLACE-RULES-START ######
+		'city' => 'required',
+		'complement' => 'nullable',
+		'country' => 'required',
+		'default' => 'required|bool',
+		'district' => 'required',
+		'lat' => 'nullable',
+		'lng' => 'nullable',
+		'name' => 'nullable',
+		'number' => 'required',
+		'related_id' => 'required|numeric',
+		'related_type' => 'required',
+		'state' => 'required',
+		'street' => 'required',
+		'zipcode' => 'required',
+		###### REPLACE-RULES-END ######
         'zipcode' => 'required|string|max:8',
-        'city' => 'required',
-        'state' => 'required',
-        'country' => 'required',
-        'related_id' => 'required',
-        'related_type' => 'required',
-//        'lat' => 'required',
-//        'lng' => 'required',
+    ];
+
+    protected $attributes = [
+        'default' => false
+    ];
+
+    protected $guarded = [
+        'related_id',
+        'related_type',
     ];
 
     public static function boot()

@@ -57,16 +57,16 @@ use Rockapps\RkLaravel\Transformers\CampaignHitTransformer;
  */
 class CampaignHit extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use Auditable, Filterable;
+    use Auditable;
 
-    const METHOD_VIEW = 'VIEW';
-    const METHOD_CLICK = 'CLICK';
+    public const METHOD_VIEW = 'VIEW';
+    public const METHOD_CLICK = 'CLICK';
 
-    public $transformer = CampaignHitTransformer::class;
+    public string $transformer = CampaignHitTransformer::class;
 
     protected $table = 'campaign_hits';
 
-    public static function boot()
+    public static function boot():void
     {
         parent::boot();
 
@@ -84,32 +84,56 @@ class CampaignHit extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
     }
 
     protected $casts = [
-        'user_id' => 'int',
-        'campaign_id' => 'int',
-        'element_id' => 'int',
-        'campaign_element_id' => 'int'
+        ###### REPLACE-CASTS-START ######
+		'campaign_element_id' => 'int',
+		'campaign_id' => 'int',
+		'element_id' => 'int',
+		'id' => 'int',
+		'user_id' => 'int',
+		###### REPLACE-CASTS-END ######
     ];
 
-    protected $dates = [];
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
 
     protected $fillable = [
-        'user_id',
-        'method',
-        'campaign_id',
-        'element_type',
-        'element_id',
-        'campaign_element_id'
+        ###### REPLACE-FILLABLE-START ######
+		'agent',
+		'campaign_element_id',
+		'campaign_id',
+		'element_id',
+		'element_type',
+		'ip',
+		'method',
+		'user_id',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'agent' => 'required',
+		'campaign_element_id' => 'required|numeric',
+		'campaign_id' => 'required|numeric',
+		'element_id' => 'required|numeric',
+		'element_type' => 'required',
+		'ip' => 'required',
+		'method' => 'required',
+		'user_id' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
         'user_id' => 'nullable|exists:users,id',
-        'method' => 'required',
         'ip' => 'required|ip',
-        'agent' => 'required',
         'campaign_id' => 'nullable|exists:campaigns,id',
-        'element_id' => 'required|numeric',
-        'element_type' => 'required|string',
         'campaign_element_id' => 'required|exists:campaign_elements,id',
+    ];
+
+    protected $guarded = [
+        'agent',
+        'ip',
+        'method'
     ];
 
     protected $attributes = [

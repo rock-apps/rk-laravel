@@ -58,29 +58,54 @@ use Spatie\MediaLibrary\Models\Media;
  */
 class Banner extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Auditable, Filterable;
+    use SoftDeletes, Auditable;
     use HasMediaTrait;
 
-    public $transformer = BannerTransformer::class;
+    public string $transformer = BannerTransformer::class;
 
     protected $table = 'banners';
+
     protected $casts = [
-        'object_id' => 'int',
-        'active' => 'boolean',
+        ###### REPLACE-CASTS-START ######
+		'active' => 'bool',
+		'id' => 'int',
+		'object_id' => 'int',
+		###### REPLACE-CASTS-END ######
+    ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'object_type',
-        'object_id',
-        'title',
-        'active',
-        'link_url',
-        'position',
+        ###### REPLACE-FILLABLE-START ######
+		'active',
+		'image',
+		'link_url',
+		'object_id',
+		'object_type',
+		'position',
+		'title',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'title' => 'nullable|string',
+        ###### REPLACE-RULES-START ######
+		'active' => 'required|bool',
+		'image' => 'nullable',
+		'link_url' => 'nullable',
+		'object_id' => 'nullable|numeric',
+		'object_type' => 'nullable',
+		'position' => 'nullable',
+		'title' => 'nullable',
+		###### REPLACE-RULES-END ######
     ];
+
+    protected $guarded = [];
 
     protected $attributes = [
         'active' => true,

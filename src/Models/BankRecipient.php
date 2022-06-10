@@ -63,20 +63,80 @@ class BankRecipient extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
 {
     use Auditable;
 
-    protected $guarded = [];
     protected $casts = [
-        'transfer_day' => 'int',
-        'transfer_interval' => 'string',
-        'transfer_enabled' => 'bool',
+        ###### REPLACE-CASTS-START ######
+		'bank_account_id' => 'int',
+		'id' => 'int',
+		'related_id' => 'int',
+		'transfer_enabled' => 'bool',
+		###### REPLACE-CASTS-END ######
     ];
+
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
     protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'anticipatable_volume_percentage',
+		'automatic_anticipation_1025_delay',
+		'automatic_anticipation_days',
+		'automatic_anticipation_enabled',
+		'automatic_anticipation_type',
+		'bank_account_id',
+		'pgm_recipient_id',
+		'related_id',
+		'related_type',
+		'status',
+		'status_reason',
+		'transfer_day',
+		'transfer_enabled',
+		'transfer_interval',
+		###### REPLACE-FILLABLE-END ######
     ];
+
     protected $rules = [
+        ###### REPLACE-RULES-START ######
+		'anticipatable_volume_percentage' => 'nullable',
+		'automatic_anticipation_1025_delay' => 'nullable',
+		'automatic_anticipation_days' => 'nullable',
+		'automatic_anticipation_enabled' => 'nullable',
+		'automatic_anticipation_type' => 'nullable',
+		'bank_account_id' => 'required|numeric',
+		'pgm_recipient_id' => 'nullable',
+		'related_id' => 'required|numeric',
+		'related_type' => 'required',
+		'status' => 'nullable',
+		'status_reason' => 'nullable',
+		'transfer_day' => 'nullable',
+		'transfer_enabled' => 'nullable|bool',
+		'transfer_interval' => 'nullable',
+		###### REPLACE-RULES-END ######
         'bank_account_id' => 'required|exists:bank_accounts,id',
         'transfer_day' => 'nullable|numeric|max:31',
         'transfer_enabled' => 'required|boolean',
         'transfer_interval' => 'nullable|string|in:monthly,weekly,daily',
     ];
+
+    protected $guarded = [
+        'anticipatable_volume_percentage',
+        'automatic_anticipation_1025_delay',
+        'automatic_anticipation_days',
+        'automatic_anticipation_enabled',
+        'automatic_anticipation_type',
+        'bank_account_id',
+        'pgm_recipient_id',
+        'related_id',
+        'related_type',
+        'status',
+        'status_reason',
+        'transfer_day',
+        'transfer_enabled',
+        'transfer_interval',];
 
 //    public static function boot()
 //    {

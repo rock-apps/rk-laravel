@@ -84,51 +84,72 @@ class Campaign extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     protected $table = 'campaigns';
 
     protected $casts = [
-        'active' => 'bool',
-        'company_id' => 'int',
-        'max_views' => 'int',
-        'max_clicks' => 'int',
-        'priority' => 'int',
-        'actual_views' => 'int',
-        'actual_clicks' => 'int',
+        ###### REPLACE-CASTS-START ######
+		'active' => 'bool',
+		'actual_clicks' => 'int',
+		'actual_views' => 'int',
+		'company_id' => 'int',
+		'id' => 'int',
+		'max_clicks' => 'int',
+		'max_views' => 'int',
+		'priority' => 'int',
+		###### REPLACE-CASTS-END ######
     ];
 
     protected $dates = [
-        'start_at',
-        'end_at',
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'end_at',
+		'start_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
-        'active',
-        'comments_operator',
-        'company_id',
-        'priority',
-        'start_at',
-        'end_at',
-        'max_views',
-        'max_clicks',
-        'name',
-        'url',
+        ###### REPLACE-FILLABLE-START ######
+		'active',
+		'comments_operator',
+		'company_id',
+		'end_at',
+		'max_clicks',
+		'max_views',
+		'name',
+		'priority',
+		'start_at',
+		'url',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
-        'name' => 'string|required',
-        'url' => 'string|url|required',
-        'active' => 'bool|required',
+        ###### REPLACE-RULES-START ######
+		'active' => 'required|bool',
+		'actual_clicks' => 'nullable|numeric',
+		'actual_views' => 'nullable|numeric',
+		'comments_operator' => 'nullable',
+		'company_id' => 'nullable|numeric',
+		'end_at' => 'nullable|date',
+		'max_clicks' => 'nullable|numeric',
+		'max_views' => 'nullable|numeric',
+		'name' => 'required',
+		'priority' => 'required|numeric',
+		'start_at' => 'nullable|date',
+		'url' => 'nullable',
+		###### REPLACE-RULES-END ######
         'company_id' => 'required|exists:companies,id',
-        'actual_views' => 'nullable|numeric',
-        'actual_clicks' => 'nullable|numeric',
-        'max_views' => 'nullable|numeric',
-        'max_clicks' => 'nullable|numeric',
-        'priority' => 'nullable|numeric',
-        'start_at' => 'nullable|date',
-        'end_at' => 'nullable|date',
+        'url' => 'string|url|required',
+    ];
+
+    protected $guarded = [
+        'actual_clicks',
+        'actual_views',
     ];
 
     protected $attributes = [
         'active' => true,
         'max_clicks' => 0,
         'max_views' => 0,
+        'priority' => 1
     ];
 
     protected $validationMessages = [

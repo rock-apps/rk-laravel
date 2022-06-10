@@ -18,8 +18,8 @@ class CreateUsersTable extends Migration
             $table->string('email')->unique();
             $table->string('password');
             $table->rememberToken();
-            $table->string('suspended')->default(0);
-            $table->string('verified')->default(0);
+            $table->boolean('suspended')->default(false);
+            $table->boolean('verified')->default(0);
             $table->string('verification_token')->nullable();
             $table->string('two_factor_token')->nullable();
             $table->text('photo')->nullable();

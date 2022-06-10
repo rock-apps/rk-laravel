@@ -14,7 +14,7 @@ class ModelColumnsFull extends Command
      *
      * @var string
      */
-    protected $signature = 'dev:model-columns-full {file?}';
+    protected $signature = 'dev:model-columns-full {file?} {pacote?}';
 
     /**
      * The console command description.
@@ -35,6 +35,8 @@ class ModelColumnsFull extends Command
                 return 1;
             }
         }
+
+        $pacote = $this->argument('pacote')? 'pacote':'projeto';
 
         $this->log_echo = true;
         $this->log_file = storage_path('/logs/model_columns/full_' . now()->format('Y-m-d-His') . '.log');
@@ -61,7 +63,7 @@ class ModelColumnsFull extends Command
             $this->call("dev:model-columns", [
                 'table' => $datum['table'],
                 'model_name_case' => $datum['model_name_case'],
-                'pacote_projeto' => 'projeto',
+                'pacote_projeto' => $pacote,
                 'update_ide' => 'n'
             ]);
         }

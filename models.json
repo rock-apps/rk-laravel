@@ -1,0 +1,50 @@
+[
+  {
+    "table": "addresses",
+    "model_name_case": "Address"
+  },
+  {
+    "table": "audits",
+    "model_name_case": "Audit"
+  },
+  {
+    "table": "assignees",
+    "model_name_case": "Assignee"
+  },
+  {
+    "table": "bank_accounts",
+    "model_name_case": "BankAccount"
+  },
+  {
+    "table": "bank_recipients",
+    "model_name_case": "BankRecipient"
+  },
+  {
+    "table": "bank_transfers",
+    "model_name_case": "BankTransfer"
+  },
+  {
+    "table": "banners",
+    "model_name_case": "Banner"
+  },
+  {
+    "table": "campaigns",
+    "model_name_case": "Campaign"
+  },
+  {
+    "table": "campaign_elements",
+    "model_name_case": "CampaignElement"
+  },
+  {
+    "table": "campaign_hits",
+    "model_name_case": "CampaignHit"
+  },
+  {
+    "table": "categories",
+    "model_name_case": "Category"
+  },
+  {
+    "table": "users",
+    "model_name_case": "User"
+  }
+]

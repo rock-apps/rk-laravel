@@ -14,7 +14,7 @@ class CategoryUnitTest extends UnitTestCase
     use RefreshDatabase;
 
     /** @test */
-    function category_create_one()
+    public function category_create_one()
     {
         $category = factory(Category::class)->create(['model_type' => Post::class]);
         /** @var Post $post */
@@ -45,7 +45,7 @@ class CategoryUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function category_fail_to_add_from_another_model()
+    public function category_fail_to_add_from_another_model()
     {
         $category = factory(Category::class)->create(['model_type' => User::class]);
         /** @var Post $post */
@@ -81,7 +81,7 @@ class CategoryUnitTest extends UnitTestCase
 
 
     /** @test */
-    function category_has_subcategories()
+    public function category_has_subcategories()
     {
         /** @var Category $parent_category */
         /** @var Category $child_category */
@@ -103,7 +103,7 @@ class CategoryUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function category_subcategory_cant_add_nested()
+    public function category_subcategory_cant_add_nested()
     {
         /** @var Category $category_lvl_0 */
         /** @var Category $category_lvl_1 */
@@ -134,7 +134,7 @@ class CategoryUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function category_subcategory_nested()
+    public function category_subcategory_nested()
     {
         $category = factory(Category::class)->create(['model_type' => Post::class]);
         /** @var Post $post */
@@ -165,7 +165,7 @@ class CategoryUnitTest extends UnitTestCase
     }
 
     /** @test */
-    function category_fail_to_add_same_name()
+    public function category_fail_to_add_same_name()
     {
         Category::factory(['name' => 'Teste', 'model_type' => User::class,]);
 

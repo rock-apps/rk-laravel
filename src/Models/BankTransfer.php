@@ -88,10 +88,11 @@ use Rockapps\RkLaravel\Constants\Constants;
  * @method static Builder|BankTransfer whereVirtualUnits($value)
  * @property string|null $virtual_units_tax
  * @method static Builder|BankTransfer whereVirtualUnitsTax($value)
+ * @property-read \Rockapps\RkLaravel\Models\ConfigOption|null $statusOption
  */
 class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes, Auditable, Filterable;
+    use SoftDeletes, Auditable;
     use BankTransferStateTrait;
     use BankTransferAttributesTrait;
 
@@ -121,44 +122,86 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'currency' => 'BRL'
 //        'status' => self::STATUS_PROCESSING
     ];
-    protected $dates = [
-        'funding_at',
-        'funding_estimated_at'
-    ];
     protected $casts = [
-        'value' => 'float',
-        'fee' => 'float',
-        'transfered_id' => 'int',
-        'payment_id' => 'int',
-        'virtual_units' => 'int'
-    ];
-    protected $fillable = [
-        'gateway',
-        'comments_operator',
-        'bank_account_id',
-        'transfered_id',
-        'transfered_type',
-        'type',
-        'status',
-        'fee',
-        'value',
-        'payment_id',
+        ###### REPLACE-CASTS-START ######
+		'bank_account_id' => 'int',
+		'fee' => 'float',
+		'id' => 'int',
+		'payment_id' => 'int',
+		'transfered_id' => 'int',
+		'value' => 'float',
+		'virtual_units' => 'int',
+		'virtual_units_tax' => 'float',
+		###### REPLACE-CASTS-END ######
     ];
 
+    protected $dates = [
+        ###### REPLACE-DATES-START ######
+		'created_at',
+		'deleted_at',
+		'funding_at',
+		'funding_estimated_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
+    ];
+
+    protected $fillable = [
+        ###### REPLACE-FILLABLE-START ######
+		'bank_account_id',
+		'comments_operator',
+		'currency',
+		'fee',
+		'funding_at',
+		'funding_estimated_at',
+		'gateway',
+		'payment_id',
+		'pgm_transaction_id',
+		'pgm_transfer_id',
+		'status',
+		'transfered_id',
+		'transfered_type',
+		'type',
+		'value',
+		'virtual_units',
+		'virtual_units_tax',
+		###### REPLACE-FILLABLE-END ######
+    ];
 
     protected $rules = [
-        'gateway' => 'required',
-        'bank_account_id' => 'nullable|exists:bank_accounts,id',
-        'transfered_id' => 'required',
-        'transfered_type' => 'required',
-        'type' => 'required',
-        'status' => 'required',
-        'fee' => 'required|numeric|min:0',
+        ###### REPLACE-RULES-START ######
+		'bank_account_id' => 'nullable|numeric',
+		'comments_operator' => 'nullable',
+		'currency' => 'nullable',
+		'fee' => 'required|numeric',
+		'funding_at' => 'nullable|date',
+		'funding_estimated_at' => 'nullable|date',
+		'gateway' => 'required',
+		'payment_id' => 'nullable|numeric',
+		'pgm_transaction_id' => 'nullable',
+		'pgm_transfer_id' => 'nullable',
+		'status' => 'required',
+		'transfered_id' => 'required|numeric',
+		'transfered_type' => 'required',
+		'type' => 'required',
+		'value' => 'required|numeric',
+		'virtual_units' => 'nullable|numeric',
+		'virtual_units_tax' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
         'value' => 'required|numeric|min:0',
         'payment_id' => 'nullable|numeric|exists:payments,id',
-        'virtual_units' => 'nullable|numeric',
-        'virtual_units_tax' => 'nullable|numeric',
+        'bank_account_id' => 'nullable|exists:bank_accounts,id',
     ];
+
+    protected $guarded = [
+        'currency',
+        'funding_at',
+        'funding_estimated_at',
+        'gateway',
+        'pgm_transaction_id',
+        'pgm_transfer_id',
+        'virtual_units',
+        'virtual_units_tax',
+        ];
 
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar a transferência.',
