@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\AccessModelDeniedException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Exceptions\StoreResourceException;
@@ -42,6 +43,39 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         'error.access_denied' => 'Você não possui permissão para acessar esse registro.',
     ];
 
+    /**
+     * Este método é uma extensão do original, apenas invertendo a ordem do guarded e fo getFillable
+     * Como as funções de CLI já preenchem todos os campos como fillable, priorizamos o guardaded
+     *
+     * Determine if the given attribute may be mass assigned.
+     *
+     * @param  string  $key
+     * @return bool
+     */
+    public function isFillable($key)
+    {
+        if (static::$unguarded) {
+            return true;
+        }
+
+        // If the attribute is explicitly listed in the "guarded" array then we can
+        // return false immediately. This means this attribute is definitely not
+        // fillable and there is no point in going any further in this method.
+        if ($this->isGuarded($key)) {
+            return false;
+        }
+
+        // If the key is in the "fillable" array, we can of course assume that it's
+        // a fillable attribute. Otherwise, we will check the guarded array when
+        // we need to determine if the attribute is black-listed on the model.
+        if (in_array($key, $this->getFillable())) {
+            return true;
+        }
+
+
+        return empty($this->getFillable()) &&
+            ! Str::startsWith($key, '_');
+    }
     public static function getHumanName(): string
     {
         $human = (new self)->human_name;
