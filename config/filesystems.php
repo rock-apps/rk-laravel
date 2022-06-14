@@ -75,7 +75,7 @@ return [
             'region' => env('S3_CDN_REGION','region'),
             'bucket' => env('S3_CDN_BUCKET','bucket'),
             'use_path_style_endpoint' => true,
-//            'root' => Str::slug(env('APP_NAME','rk-laravel')),
+            'root' => Str::slug(env('S3_CDN_ROOT_FOLDER',null)),
             'visibility' => 'public',
         ],
 

@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 
+use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\BankTransfer;
 
 class BankTransferTransformer extends TransformerBase
@@ -24,6 +25,7 @@ class BankTransferTransformer extends TransformerBase
             'comments_operator' => null,
             'bank_account_id' => $bankTransfer->bank_account_id,
             'status' => (string)$bankTransfer->status,
+            'status_name' => (string)BankTransfer::STATUS_NAME[$bankTransfer->status],
             'status_option' => $bankTransfer->statusOption ? $bankTransfer->statusOption->transform() : null,
             'payment_id' => $bankTransfer->payment_id,
             'value' => (float)$bankTransfer->value,
