@@ -2,10 +2,21 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use EloquentFilter\Filterable;
+use Eloquent;
+use Google\Exception;
+use GuzzleHttp\Exception\GuzzleException;
+use Iben\Statable\Models\StateHistory;
 use Iben\Statable\Statable;
+use Illuminate\Container\EntryNotFoundException;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Constants\Constants;
@@ -18,6 +29,9 @@ use Rockapps\RkLaravel\Interfaces\PurchaseableInterface;
 use Rockapps\RkLaravel\ModelFilters\PaymentFilter;
 use Rockapps\RkLaravel\Traits\Attributes\PaymentAttributesTrait;
 use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
+use SM\SMException;
+
+use function in_array;
 
 /**
  * Rockapps\RkLaravel\Models\Payment
@@ -26,12 +40,12 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  * @property float $value
  * @property bool $async
  * @property string $status
- * @property \Illuminate\Support\Carbon|null $paid_at
+ * @property Carbon|null $paid_at
  * @property string $gateway
  * @property string|null $pgm_transaction_id
  * @property string|null $comments_operator
  * @property string|null $boleto_url
- * @property \Illuminate\Support\Carbon|null $boleto_expiration_date
+ * @property Carbon|null $boleto_expiration_date
  * @property string|null $boleto_barcode
  * @property string|null $boleto_instructions
  * @property int|null $credit_card_id
@@ -40,82 +54,82 @@ use Rockapps\RkLaravel\Traits\States\PaymentStateTrait;
  * @property int $payer_id
  * @property string|null $purchaseable_type
  * @property int|null $purchaseable_id
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read Address $address
- * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
  * @property-read CreditCard|null $creditCard
- * @property-read \Illuminate\Notifications\DatabaseNotificationCollection|\Illuminate\Notifications\DatabaseNotification[] $notifications
+ * @property-read DatabaseNotificationCollection|DatabaseNotification[] $notifications
  * @property-read int|null $notifications_count
- * @method static \Illuminate\Database\Eloquent\Builder|Payment filter($input = [], $filter = null)
+ * @method static Builder|Payment filter($input = [], $filter = null)
  * @method static bool|null forceDelete()
- * @method static \Illuminate\Database\Eloquent\Builder|Payment newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Payment newQuery()
+ * @method static Builder|Payment newModelQuery()
+ * @method static Builder|Payment newQuery()
  * @method static \Illuminate\Database\Query\Builder|Payment onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|Payment paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment query()
+ * @method static Builder|Payment paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|Payment query()
  * @method static bool|null restore()
- * @method static \Illuminate\Database\Eloquent\Builder|Payment simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereAddressId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereAsync($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereBeginsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereBoletoBarcode($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereBoletoExpirationDate($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereBoletoInstructions($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereBoletoUrl($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereCommentsOperator($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereCreditCardId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereEndsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereGateway($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereLike($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePaidAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePayerId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePayerType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePgmTransactionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePurchaseableId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePurchaseableType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereValue($value)
+ * @method static Builder|Payment simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|Payment whereAddressId($value)
+ * @method static Builder|Payment whereAsync($value)
+ * @method static Builder|Payment whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static Builder|Payment whereBoletoBarcode($value)
+ * @method static Builder|Payment whereBoletoExpirationDate($value)
+ * @method static Builder|Payment whereBoletoInstructions($value)
+ * @method static Builder|Payment whereBoletoUrl($value)
+ * @method static Builder|Payment whereCommentsOperator($value)
+ * @method static Builder|Payment whereCreatedAt($value)
+ * @method static Builder|Payment whereCreditCardId($value)
+ * @method static Builder|Payment whereDeletedAt($value)
+ * @method static Builder|Payment whereEndsWith($column, $value, $boolean = 'and')
+ * @method static Builder|Payment whereGateway($value)
+ * @method static Builder|Payment whereId($value)
+ * @method static Builder|Payment whereLike($column, $value, $boolean = 'and')
+ * @method static Builder|Payment wherePaidAt($value)
+ * @method static Builder|Payment wherePayerId($value)
+ * @method static Builder|Payment wherePayerType($value)
+ * @method static Builder|Payment wherePgmTransactionId($value)
+ * @method static Builder|Payment wherePurchaseableId($value)
+ * @method static Builder|Payment wherePurchaseableType($value)
+ * @method static Builder|Payment whereStatus($value)
+ * @method static Builder|Payment whereUpdatedAt($value)
+ * @method static Builder|Payment whereValue($value)
  * @method static \Illuminate\Database\Query\Builder|Payment withTrashed()
  * @method static \Illuminate\Database\Query\Builder|Payment withoutTrashed()
- * @mixin \Eloquent
- * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $payer
- * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $purchaseable
- * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
+ * @mixin Eloquent
+ * @property-read Model|Eloquent $payer
+ * @property-read Model|Eloquent $purchaseable
+ * @property-read Collection|StateHistory[] $stateHistory
  * @property-read int|null $state_history_count
  * @property int|null $subscription_id
  * @property-read \Rockapps\RkLaravel\Models\Subscription $subscription
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Payment whereSubscriptionId($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Payment whereSubscriptionId($value)
  * @property string $direction
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Payment whereDirection($value)
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\BankTransfer[] $bankTransfers
+ * @method static Builder|\Rockapps\RkLaravel\Models\Payment whereDirection($value)
+ * @property-read Collection|\Rockapps\RkLaravel\Models\BankTransfer[] $bankTransfers
  * @property-read int|null $bank_transfers_count
  * @property int $change_purchaseable_state
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\Payment whereChangePurchaseableState($value)
+ * @method static Builder|\Rockapps\RkLaravel\Models\Payment whereChangePurchaseableState($value)
  * @property string|null $iap_receipt_id
  * @property string|null $apple_transaction_id
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereAppleTransactionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereIapReceiptId($value)
+ * @method static Builder|Payment whereAppleTransactionId($value)
+ * @method static Builder|Payment whereIapReceiptId($value)
  * @property string|null $iap_product_id
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereIapProductId($value)
- * @property \Illuminate\Support\Carbon|null $pix_expiration_date
+ * @method static Builder|Payment whereIapProductId($value)
+ * @property Carbon|null $pix_expiration_date
  * @property string|null $pix_qr_code
- * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePixExpirationDate($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Payment wherePixQrCode($value)
+ * @method static Builder|Payment wherePixExpirationDate($value)
+ * @method static Builder|Payment wherePixQrCode($value)
  * @property string|null $google_order_id
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereGoogleOrderId($value)
+ * @method static Builder|Payment whereGoogleOrderId($value)
  * @property int|null $product_id
  * @property-read \Rockapps\RkLaravel\Models\Product|null $product
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereProductId($value)
+ * @method static Builder|Payment whereProductId($value)
  * @property int|null $company_id
  * @property-read \Rockapps\RkLaravel\Models\Company|null $company
- * @method static \Illuminate\Database\Eloquent\Builder|Payment whereCompanyId($value)
+ * @method static Builder|Payment whereCompanyId($value)
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -190,99 +204,103 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-		'address_id' => 'int',
-		'async' => 'bool',
-		'change_purchaseable_state' => 'bool',
-		'company_id' => 'int',
-		'credit_card_id' => 'int',
-		'id' => 'int',
-		'payer_id' => 'int',
-		'product_id' => 'int',
-		'purchaseable_id' => 'int',
-		'subscription_id' => 'int',
-		'value' => 'float',
-		###### REPLACE-CASTS-END ######
+        'address_id' => 'int',
+        'async' => 'bool',
+        'change_purchaseable_state' => 'bool',
+        'company_id' => 'int',
+        'credit_card_id' => 'int',
+        'id' => 'int',
+        'payer_id' => 'int',
+        'payment_method_id' => 'int',
+        'product_id' => 'int',
+        'purchaseable_id' => 'int',
+        'subscription_id' => 'int',
+        'value' => 'float',
+        ###### REPLACE-CASTS-END ######
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-		'boleto_expiration_date',
-		'created_at',
-		'deleted_at',
-		'paid_at',
-		'pix_expiration_date',
-		'updated_at',
-		###### REPLACE-DATES-END ######
+        'boleto_expiration_date',
+        'created_at',
+        'deleted_at',
+        'paid_at',
+        'pix_expiration_date',
+        'updated_at',
+        ###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-		'address_id',
-		'apple_transaction_id',
-		'async',
-		'boleto_barcode',
-		'boleto_expiration_date',
-		'boleto_instructions',
-		'boleto_url',
-		'change_purchaseable_state',
-		'comments_operator',
-		'company_id',
-		'credit_card_id',
-		'direction',
-		'gateway',
-		'google_order_id',
-		'iap_product_id',
-		'iap_receipt_id',
-		'paid_at',
-		'payer_id',
-		'payer_type',
-		'pgm_transaction_id',
-		'pix_expiration_date',
-		'pix_qr_code',
-		'product_id',
-		'purchaseable_id',
-		'purchaseable_type',
-		'status',
-		'subscription_id',
-		'value',
-		###### REPLACE-FILLABLE-END ######
+        'address_id',
+        'apple_transaction_id',
+        'async',
+        'boleto_barcode',
+        'boleto_expiration_date',
+        'boleto_instructions',
+        'boleto_url',
+        'change_purchaseable_state',
+        'comments_operator',
+        'company_id',
+        'credit_card_id',
+        'direction',
+        'gateway',
+        'google_order_id',
+        'iap_product_id',
+        'iap_receipt_id',
+        'paid_at',
+        'payer_id',
+        'payer_type',
+        'payment_method_id',
+        'pgm_transaction_id',
+        'pix_expiration_date',
+        'pix_qr_code',
+        'product_id',
+        'purchaseable_id',
+        'purchaseable_type',
+        'status',
+        'subscription_id',
+        'value',
+        ###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'address_id' => 'nullable|numeric',
-		'apple_transaction_id' => 'nullable',
-		'async' => 'required|bool',
-		'boleto_barcode' => 'nullable',
-		'boleto_expiration_date' => 'nullable|date',
-		'boleto_instructions' => 'nullable',
-		'boleto_url' => 'nullable',
-		'change_purchaseable_state' => 'required|bool',
-		'comments_operator' => 'nullable',
-		'company_id' => 'nullable|numeric',
-		'credit_card_id' => 'nullable|numeric',
-		'direction' => 'required',
-		'gateway' => 'required',
-		'google_order_id' => 'nullable',
-		'iap_product_id' => 'nullable',
-		'iap_receipt_id' => 'nullable',
-		'paid_at' => 'nullable|date',
-		'payer_id' => 'required|numeric',
-		'payer_type' => 'required',
-		'pgm_transaction_id' => 'nullable',
-		'pix_expiration_date' => 'nullable|date',
-		'pix_qr_code' => 'nullable',
-		'product_id' => 'nullable|numeric',
-		'purchaseable_id' => 'nullable|numeric',
-		'purchaseable_type' => 'nullable',
-		'status' => 'required',
-		'subscription_id' => 'nullable|numeric',
-		'value' => 'required|numeric',
-		###### REPLACE-RULES-END ######
+        'address_id' => 'nullable|numeric',
+        'apple_transaction_id' => 'nullable',
+        'async' => 'required|bool',
+        'boleto_barcode' => 'nullable',
+        'boleto_expiration_date' => 'nullable|date',
+        'boleto_instructions' => 'nullable',
+        'boleto_url' => 'nullable',
+        'change_purchaseable_state' => 'required|bool',
+        'comments_operator' => 'nullable',
+        'company_id' => 'nullable|numeric',
+        'credit_card_id' => 'nullable|numeric',
+        'direction' => 'required',
+        'gateway' => 'required',
+        'google_order_id' => 'nullable',
+        'iap_product_id' => 'nullable',
+        'iap_receipt_id' => 'nullable',
+        'paid_at' => 'nullable|date',
+        'payer_id' => 'required|numeric',
+        'payer_type' => 'required',
+        'payment_method_id' => 'nullable|numeric',
+        'pgm_transaction_id' => 'nullable',
+        'pix_expiration_date' => 'nullable|date',
+        'pix_qr_code' => 'nullable',
+        'product_id' => 'nullable|numeric',
+        'purchaseable_id' => 'nullable|numeric',
+        'purchaseable_type' => 'nullable',
+        'status' => 'required',
+        'subscription_id' => 'nullable|numeric',
+        'value' => 'required|numeric',
+        ###### REPLACE-RULES-END ######
 //        'address_id' => 'required|numeric|exists:addresses,id,address_id,{$address_id}', # Vai verificar se já existe na tabela. Now testes, ainda não salvou na base.
         'value' => 'required|numeric|gt:0',
         'product_id' => 'nullable|numeric|exists:products,id',
         'company_id' => 'nullable|numeric|exists:companies,id',
+        'payment_method_id' => 'nullable|numeric|exists:payment_methods,id',
     ];
 
     protected $guarded = [];
@@ -306,7 +324,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return $this->provideFilter(config('rk-laravel.payment.filter', PaymentFilter::class));
     }
 
-    public function validate($rules = []):bool
+    public function validate($rules = []): bool
     {
         # TODO Verificar se o Parameters permite que o sistema aceite pagamento nos meios.
 
@@ -340,13 +358,16 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             throw new ResourceException('O cliente não pode realizar pagamentos com boleto.');
         }
         if ($this->gateway === self::GATEWAY_PAGARME_PIX) {
-            if (!$payer->can_pay_with_pix) throw new ResourceException('O cliente não pode realizar pagamentos com PIX.');
+            if (!$payer->can_pay_with_pix) {
+                throw new ResourceException('O cliente não pode realizar pagamentos com PIX.');
+            }
             $add_minutes = config('rk-laravel.payment.pagarme.pix_expiration_add_minutes', 5 * 60);
-            if (!$this->pix_expiration_date) $this->pix_expiration_date = now()->addMinutes($add_minutes);
+            if (!$this->pix_expiration_date) {
+                $this->pix_expiration_date = now()->addMinutes($add_minutes);
+            }
             $this->async = true;
         }
         if ($this->gateway === self::GATEWAY_METHOD_IAP_APPLE) {
-
             if (!$this->iap_receipt_id) {
                 throw new ResourceException('O código IAP Receipt ID é obrigatório.');
             }
@@ -359,7 +380,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 throw new ResourceException('O código IAP Receipt ID (Google purchase_token) é obrigatório.');
             }
         }
-        if (!\in_array($this->gateway, self::GATEWAYS)) {
+        if (!in_array($this->gateway, self::GATEWAYS)) {
             throw new ResourceException('Tipo de pagamento inválido.');
         }
 
@@ -396,12 +417,12 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         ]);
     }
 
-    public function purchaseable(): \Illuminate\Database\Eloquent\Relations\MorphTo
+    public function purchaseable(): MorphTo
     {
         return $this->morphTo('purchaseable');
     }
 
-    public function payer(): \Illuminate\Database\Eloquent\Relations\MorphTo
+    public function payer(): MorphTo
     {
         return $this->morphTo('payer');
     }
@@ -418,17 +439,26 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     public function product()
     {
-        return $this->hasOne(config('rk-laravel.product.model',Product::class), 'id', 'product_id')->withTrashed();
+        return $this->hasOne(config('rk-laravel.product.model', Product::class), 'id', 'product_id')->withTrashed();
     }
 
     public function subscription()
     {
-        return $this->hasOne(config('rk-laravel.subscription.model',Subscription::class), 'id', 'subscription_id')->withTrashed();
+        return $this->hasOne(
+            config('rk-laravel.subscription.model', Subscription::class),
+            'id',
+            'subscription_id'
+        )->withTrashed();
     }
 
     public function company()
     {
-        return $this->hasOne(config('rk-laravel.company.model',Company::class), 'id', 'company_id')->withTrashed();
+        return $this->hasOne(config('rk-laravel.company.model', Company::class), 'id', 'company_id')->withTrashed();
+    }
+
+    public function paymentMethod()
+    {
+        return $this->hasOne(PaymentMethod::class, 'id', 'payment_method_id')->withTrashed();
     }
 
     public function bankTransfers()
@@ -441,10 +471,10 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
      * @param null $split_rules
      * @param array $data Dados adicionais necessário para alguns gateways
      * @return $this|Payment
-     * @throws \Google\Exception
-     * @throws \GuzzleHttp\Exception\GuzzleException
-     * @throws \Illuminate\Container\EntryNotFoundException
-     * @throws \SM\SMException
+     * @throws Exception
+     * @throws GuzzleException
+     * @throws EntryNotFoundException
+     * @throws SMException
      */
     public function charge($item_title, $split_rules = null, $data = []): self
     {
@@ -513,7 +543,9 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
          * Não verificar com $this->purchaseable pois ele vai chamar o relacionamento e disparar um erro caso o relacionamento não exista
          */
         if ($this->change_purchaseable_state && $this->purchaseable_type && $this->purchaseable_id) {
-            $this->purchaseable->apply($approved ? PurchaseableInterface::STATUS_CONFIRMED_PURCHASE : PurchaseableInterface::STATUS_BLOCKED_PURCHASE);
+            $this->purchaseable->apply(
+                $approved ? PurchaseableInterface::STATUS_CONFIRMED_PURCHASE : PurchaseableInterface::STATUS_BLOCKED_PURCHASE
+            );
             $this->purchaseable->save();
         }
         return true;

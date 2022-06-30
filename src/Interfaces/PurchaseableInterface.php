@@ -4,10 +4,10 @@ namespace Rockapps\RkLaravel\Interfaces;
 
 interface PurchaseableInterface
 {
-    const STATUS_DRAFT = 'DRAFT';
-    const STATUS_CONFIRMED_PURCHASE = 'CONFIRMED_PURCHASE';
-    const STATUS_PENDING_PURCHASE = 'PENDING_PURCHASE';
-    const STATUS_BLOCKED_PURCHASE = 'BLOCKED_PURCHASE';
+    public const STATUS_DRAFT = 'DRAFT';
+    public const STATUS_CONFIRMED_PURCHASE = 'CONFIRMED_PURCHASE';
+    public const STATUS_PENDING_PURCHASE = 'PENDING_PURCHASE';
+    public const STATUS_BLOCKED_PURCHASE = 'BLOCKED_PURCHASE';
 
 //    protected function getGraph();
 

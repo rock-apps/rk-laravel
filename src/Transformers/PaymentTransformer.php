@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 use Auth;
-
 use Rockapps\RkLaravel\Models\Payment;
 
 class PaymentTransformer extends TransformerBase
@@ -40,9 +39,14 @@ class PaymentTransformer extends TransformerBase
             'value' => (float)$payment->value,
             'payer' => null,
             '_next_states' => $payment->getNextStates(),
-            'credit_card' => $payment->creditCard ? $payment->creditCard->transform(CreditCardTransformer::class) : null,
+            'credit_card' => $payment->creditCard ? $payment->creditCard->transform(
+                CreditCardTransformer::class
+            ) : null,
             'product' => $payment->product ? $payment->product->transform(ProductSingleTransformer::class) : null,
-            'company' => $payment->company ? $payment->company->transform(config('rk-laravel.company.transformer_single',CompanySingleTransformer::class)) : null,
+            'company' => $payment->company ? $payment->company->transform(
+                config('rk-laravel.company.transformer_single', CompanySingleTransformer::class)
+            ) : null,
+            'payment_method' => $payment->paymentMethod ? $payment->paymentMethod->transform() : null,
             'company_id' => $payment->company_id,
             'product_id' => $payment->product_id,
             'paid_at' => (string)$payment->paid_at,

@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel;
 
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Database\Eloquent\Factory;
 use Illuminate\Support\ServiceProvider;
 use Rockapps\RkLaravel\Console\Commands\CloseFailedPushNotification;
@@ -22,7 +23,7 @@ class RkLaravelServiceProvider extends ServiceProvider
 {
     /**
      * Bootstrap the application services.
-     * @throws \Illuminate\Contracts\Container\BindingResolutionException
+     * @throws BindingResolutionException
      */
     public function boot()
     {
@@ -70,7 +71,7 @@ class RkLaravelServiceProvider extends ServiceProvider
      *
      * @param string $path
      * @return void
-     * @throws \Illuminate\Contracts\Container\BindingResolutionException
+     * @throws BindingResolutionException
      */
     protected function registerEloquentFactoriesFrom($path)
     {
@@ -158,12 +159,15 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_mail_templates_table',
             'create_teams_table',
             'add_destination_to_push_notification',
+            'add_payment_method_to_payment',
         ];
 
         $publish = [];
         $date = '2000_01_01_0000';
         foreach ($files as $k => $file) {
-            $publish[__DIR__ . "/../database/migrations/$file.php.stub"] = database_path('migrations/' . $date . ($k < 10 ? "0$k" : $k) . '_' . $file . '.php');
+            $publish[__DIR__ . "/../database/migrations/$file.php.stub"] = database_path(
+                'migrations/' . $date . ($k < 10 ? "0$k" : $k) . '_' . $file . '.php'
+            );
         }
 
         $this->publishes($publish, 'rk-migration');
