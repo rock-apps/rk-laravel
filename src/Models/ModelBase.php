@@ -7,9 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\AccessModelDeniedException;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Exceptions\StoreResourceException;
-use Rockapps\RkLaravel\Helpers\RkReactJs\FormData;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Traits\ModelBaseSave;
 use Sentry\Severity;
@@ -17,24 +15,24 @@ use Sentry\Severity;
 /**
  * Rockapps\RkLaravel\Models\ModelBase
  *
- * @method static \Illuminate\Database\Eloquent\Builder|ModelBase newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|ModelBase newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|ModelBase query()
+ * @method static Builder|ModelBase newModelQuery()
+ * @method static Builder|ModelBase newQuery()
+ * @method static Builder|ModelBase query()
  * @mixin \Eloquent
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase filter($input = [], $filter = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereBeginsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereEndsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
+ * @method static Builder|ModelBase filter($input = [], $filter = null)
+ * @method static Builder|ModelBase paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|ModelBase simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|ModelBase whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static Builder|ModelBase whereEndsWith($column, $value, $boolean = 'and')
+ * @method static Builder|ModelBase whereLike($column, $value, $boolean = 'and')
  */
 class ModelBase extends \Illuminate\Database\Eloquent\Model
 {
     use Filterable;
     use ModelBaseSave;
 
-    const PERMISSION_READ = 'READ';
-    const PERMISSION_WRITE = 'WRITE';
+    public const PERMISSION_READ = 'READ';
+    public const PERMISSION_WRITE = 'WRITE';
     public string $human_name = 'ModelBase';
     protected $rules = [];
     protected $validationMessages = [
@@ -43,43 +41,44 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         'error.access_denied' => 'Você não possui permissão para acessar esse registro.',
     ];
 
-    /**
-     * Este método é uma extensão do original, apenas invertendo a ordem do guarded e fo getFillable
-     * Como as funções de CLI já preenchem todos os campos como fillable, priorizamos o guardaded
-     *
-     * Determine if the given attribute may be mass assigned.
-     *
-     * @param  string  $key
-     * @return bool
-     */
-    public function isFillable($key)
+    protected $guarded = [];
+
+    public static function boot()
     {
-        if (static::$unguarded) {
-            return true;
-        }
-
-        // If the attribute is explicitly listed in the "guarded" array then we can
-        // return false immediately. This means this attribute is definitely not
-        // fillable and there is no point in going any further in this method.
-        if ($this->isGuarded($key)) {
-            return false;
-        }
-
-        // If the key is in the "fillable" array, we can of course assume that it's
-        // a fillable attribute. Otherwise, we will check the guarded array when
-        // we need to determine if the attribute is black-listed on the model.
-        if (in_array($key, $this->getFillable())) {
-            return true;
-        }
-
-
-        return empty($this->getFillable()) &&
-            ! Str::startsWith($key, '_');
+        parent::boot();
+        self::updating(function ($model) {
+            if (method_exists($model, 'bootUpdating')) {
+                $model::bootUpdating($model);
+            }
+        });
+        self::saved(function ($model) {
+            if (method_exists($model, 'bootSaved')) {
+                $model::bootSaved($model);
+            }
+        });
+        self::saving(function ($model) {
+            if (method_exists($model, 'bootSaving')) {
+                $model::bootSaving($model);
+            }
+        });
+        self::creating(function ($model) {
+            if (method_exists($model, 'bootCreating')) {
+                $model::bootCreating($model);
+            }
+        });
+        self::created(function ($model) {
+            if (method_exists($model, 'bootCreated')) {
+                $model::bootCreated($model);
+            }
+        });
     }
+
     public static function getHumanName(): string
     {
         $human = (new self)->human_name;
-        if ($human === 'ModelBase') $human = self::class;
+        if ($human === 'ModelBase') {
+            $human = self::class;
+        }
         return $human;
     }
 
@@ -98,7 +97,6 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
      */
     public static function factory(array $attributes = [], int $qty = 1, array $states = [], bool $create = true)
     {
-
         $class = get_called_class();
 
         if ($create) {
@@ -110,6 +108,146 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         return \count($results) === 1 ? $results[0] : $results;
     }
 
+    /**
+     * Este método é uma extensão do original, apenas invertendo a ordem do guarded e fo getFillable
+     * Como as funções de CLI já preenchem todos os campos como fillable, priorizamos o guardaded
+     *
+     * Determine if the given attribute may be mass assigned.
+     *
+     * @param string $key
+     * @return bool
+     */
+    public function isFillable($key)
+    {
+        if (static::$unguarded) {
+            return true;
+        }
+
+        // If the attribute is explicitly listed in the "guarded" array then we can
+        // return false immediately. This means this attribute is definitely not
+        // fillable and there is no point in going any further in this method.
+        if ($this->isGuarded($key)) {
+            return false;
+        }
+
+        // If the key is in the "fillable" array, we can of course assume that it's
+        // a fillable attribute. Otherwise, we will check the guarded array when
+        // we need to determine if the attribute is black-listed on the model.
+        if (in_array($key, $this->getFillable(), true)) {
+            return true;
+        }
+
+
+        return empty($this->getFillable()) &&
+            !Str::startsWith($key, '_');
+    }
+
+    public function canRead($user = null, $throw_exception = true): bool
+    {
+        if (!$user) {
+            $user = \Auth::getUser();
+        }
+        return $this->checkPermission($user, self::PERMISSION_READ, $throw_exception);
+    }
+
+    /**
+     * Utilizar essa função no método autorize das requests
+     * Estender essa função para o projeto atual
+     *
+     * @param User $user
+     * @param string $action
+     * @param bool $throw_exception
+     * @return bool
+     */
+    public function checkPermission($user, $action = self::PERMISSION_WRITE, $throw_exception = true): bool
+    {
+        $has_access = Assignee::where('assignee_type', get_class($user))
+            ->where('assignee_id', $user->id)
+            ->where('object_type', get_class($this))
+            ->where('object_id', $this->id)
+            ->when($action === self::PERMISSION_WRITE, static function (Builder $q) {
+                return $q->where('can_write', 1);
+            })
+            ->when($action === self::PERMISSION_READ, static function (Builder $q) {
+                return $q->where('can_read', 1);
+            })
+            ->exists();
+
+        if ($has_access) {
+            return true;
+        }
+
+        $valMessages = $this->getValidationMessages();
+
+        $message = "Você não possui permissão para acessar esse registro";
+        if (array_key_exists('error.access_denied', $valMessages)) {
+            $message = $valMessages['error.access_denied'];
+        }
+        if ($throw_exception) {
+            throw new AccessModelDeniedException($message);
+        }
+
+        return false;
+    }
+
+    public function canWrite($user = null, $throw_exception = true): bool
+    {
+        if (!$user) {
+            $user = \Auth::getUser();
+        }
+        return $this->checkPermission($user, self::PERMISSION_WRITE, $throw_exception);
+    }
+
+    /**
+     * Sincroniza o relacionamento HasMany
+     * Utilizar principalmente no controller.
+     *
+     * $campaign->syncRelationHasMany($request->get('elements'), 'elements', true);
+     *
+     * @param $attributes
+     * @param $relation
+     * @param bool $delete
+     * @param array $fillable
+     * @return Relation
+     */
+    public function syncRelationHasMany($attributes, $relation, $delete = true, $fillable = []): Relation
+    {
+        $c = collect($attributes);
+
+        if ($delete) {
+            $this->$relation()->whereNotIn('id', $c->pluck('id')->filter()->toArray())->delete();
+        }
+
+        $model = $this->$relation()->getModel();
+        $this->$relation()->saveMany(
+            $c->map(function ($data) use ($model, $fillable) {
+                $filtered_data = [];
+                if (!$fillable) {
+                    $fillable = $model->fillable;
+                }
+                foreach ($fillable as $key) {
+                    if (array_key_exists($key, $data)) {
+                        $filtered_data[$key] = $data[$key];
+                    }
+                }
+
+                if (!array_key_exists('id', $data) || !$data['id']) {
+                    // O novo objeto é instanciado, porém não persistido.
+                    // Ele será persistido no método saveMany
+                    return new $model($filtered_data);
+                }
+
+                // O objeto é obtido na base e atualizado
+                $obj = $model::findOrFail($data['id']);
+                $obj->fill($filtered_data);
+                $obj->save();
+                return $obj;
+            })
+        );
+        return $this->$relation();
+    }
+
+    /** @noinspection ForgottenDebugOutputInspection */
     public function save(array $options = [])
     {
         $validated = $this->validate();
@@ -124,7 +262,10 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
                 \DB::rollBack();
             }
 
-            $msg = array_key_exists('error.save', $this->validationMessages) ? $this->validationMessages['error.save'] : 'Erro ao salvar objeto ' . get_class($this);
+            $msg = array_key_exists(
+                'error.save',
+                $this->validationMessages
+            ) ? $this->validationMessages['error.save'] : 'Erro ao salvar objeto ' . get_class($this);
 
             if (config('rk-laravel.sentry.log_validation_messages')) {
                 Sentry::capture($msg, $this->getErrors(), Severity::DEBUG());
@@ -152,121 +293,23 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         $rules = (empty($rules)) ? $this->rules : $rules;
 
         foreach ($rules as $field => $rls) {
-            if ($rls == '') {
+            if ($rls === '') {
                 unset($rules[$field]);
             }
         }
 
         if (empty($rules)) {
             return true;
-        } else {
-
-            // perform validation
-            $validator = \Validator::make($this->getAttributes(), $rules, $this->validationMessages);
-
-            if ($validator->passes()) {
-                // if the model is valid, unset old errors
-//                if ($this->validationErrors === null || $this->validationErrors->count() > 0) {
-//                    $this->validationErrors = new MessageBag;
-//                }
-                return true;
-            } else {
-                // otherwise set the new ones
-                $this->validationErrors = $validator->messages();
-                return false;
-            }
         }
 
-    }
+        $validator = \Validator::make($this->getAttributes(), $rules, $this->validationMessages);
 
-    public function canRead($user = null, $throw_exception = true): bool
-    {
-        if (!$user) $user = \Auth::getUser();
-        return $this->checkPermission($user, self::PERMISSION_READ, $throw_exception);
-    }
-
-    /**
-     * Utilizar essa função no método autorize das requests
-     * Estender essa função para o projeto atual
-     *
-     * @param User $user
-     * @param string $action
-     * @param bool $throw_exception
-     * @return bool
-     */
-    public function checkPermission($user, $action = self::PERMISSION_WRITE, $throw_exception = true): bool
-    {
-        $has_access = Assignee::where('assignee_type', get_class($user))
-            ->where('assignee_id', $user->id)
-            ->where('object_type', get_class($this))
-            ->where('object_id', $this->id)
-            ->when($action === self::PERMISSION_WRITE, static function (Builder $q) {
-                return $q->where('can_write', 1);
-            })
-            ->when($action === self::PERMISSION_READ, static function (Builder $q) {
-                return $q->where('can_read', 1);
-            })
-            ->exists();
-
-        if($has_access) return true;
-
-        $valMessages = $this->getValidationMessages();
-
-        $message = "Você não possui permissão para acessar esse registro";
-        if (array_key_exists('error.access_denied', $valMessages)) {
-            $message = $valMessages['error.access_denied'];
+        if ($validator->passes()) {
+            return true;
         }
-        if ($throw_exception) throw new AccessModelDeniedException($message);
 
+        // otherwise set the new ones
+        $this->validationErrors = $validator->messages();
         return false;
-    }
-
-    public function canWrite($user = null, $throw_exception = true): bool
-    {
-        if (!$user) $user = \Auth::getUser();
-        return $this->checkPermission($user, self::PERMISSION_WRITE, $throw_exception);
-    }
-
-    /**
-     * Sincroniza o relacionamento HasMany
-     * Utilizar principalmente no controller.
-     *
-     * $campaign->syncRelationHasMany($request->get('elements'), 'elements', true);
-     *
-     * @param $attributes
-     * @param $relation
-     * @param bool $delete
-     * @param array $fillable
-     * @return Relation
-     */
-    public function syncRelationHasMany($attributes, $relation, $delete = true, $fillable = []): Relation
-    {
-        $c = collect($attributes);
-
-        if ($delete) $this->$relation()->whereNotIn('id', $c->pluck('id')->filter()->toArray())->delete();
-
-        $model = $this->$relation()->getModel();
-        $this->$relation()->saveMany($c->map(function ($data) use ($model, $fillable) {
-            $filtered_data = [];
-            if (!$fillable) $fillable = $model->fillable;
-            foreach ($fillable as $key) {
-                if (array_key_exists($key, $data)) $filtered_data[$key] = $data[$key];
-            }
-
-            if (!array_key_exists('id', $data) || !$data['id']) {
-                // O novo objeto é instanciado, porém não persistido.
-                // Ele será persistido no método saveMany
-                return new $model($filtered_data);
-            }
-
-            // O objeto é obtido na base e atualizado
-            $obj = $model::findOrFail($data['id']);
-            $obj->fill($filtered_data);
-            $obj->save();
-            return $obj;
-
-        }));
-        return $this->$relation();
-
     }
 }
