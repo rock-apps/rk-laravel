@@ -2,7 +2,9 @@
 
 namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
+use ArrayObject;
 use Carbon\Carbon;
+use DB;
 use Exception;
 use Illuminate\Support\Str;
 use PagarMe\Exceptions\PagarMeException;
@@ -67,10 +69,11 @@ class PagarMeTransaction
         /**
          * Caso o split seja enviado previamente, provavelmente pela função charge()
          */
-        if ($split_rules) return $split_rules;
+        if ($split_rules) {
+            return $split_rules;
+        }
 
         if ($this->payment->direction === Payment::DIRECTION_OUTCOME) {
-
             $value = (float)$payment->bankTransfers()->sum('value');
             if ($payment->value !== $value) {
                 throw new ResourceException('O valor do pagamento é diferente da soma do valor das transferências');
@@ -89,7 +92,9 @@ class PagarMeTransaction
 
             foreach ($payment->bankTransfers as $bankTransfer) {
                 if (!$bankTransfer->transfered->bankRecipient) {
-                    throw new ResourceException("O destinatário ({$bankTransfer->transfered->name}) não é um recebedor");
+                    throw new ResourceException(
+                        "O destinatário ({$bankTransfer->transfered->name}) não é um recebedor"
+                    );
                 }
                 $rules[] = [
                     'liable' => false,
@@ -100,9 +105,7 @@ class PagarMeTransaction
                 ];
             }
             return $rules;
-
         } elseif ($this->payment->direction === Payment::DIRECTION_INCOME) {
-
             // Utilizar o build rules enviado no argumento da função
             //throw new ResourceException('Implementar na função charge() do payment.');
 
@@ -150,9 +153,9 @@ class PagarMeTransaction
     {
         if (config('rk-laravel.marketplace.mode')) {
             return PagarMeCustomer::buildCreateData($this->payer);
-        } else {
-            return ['id' => PagarMeCustomer::save($this->payer)->pgm_customer_id];
         }
+
+        return ['id' => PagarMeCustomer::save($this->payer)->pgm_customer_id];
     }
 
     private function buildSoftDescriptor()
@@ -166,7 +169,10 @@ class PagarMeTransaction
 
     private function buildAsync()
     {
-        if ($this->payment->async && in_array($this->payment->gateway, [Payment::GATEWAY_PAGARME_PIX, Payment::GATEWAY_PAGARME_BOLETO])) {
+        if ($this->payment->async && in_array(
+                $this->payment->gateway,
+                [Payment::GATEWAY_PAGARME_PIX, Payment::GATEWAY_PAGARME_BOLETO]
+            )) {
             $this->setWebhook();
         }
 
@@ -176,14 +182,15 @@ class PagarMeTransaction
     private function setWebhook()
     {
         if (!env('PAGARME_WEBHOOK', false)) {
-            throw new IntegrationException('É necessário definir um webhook para transações assíncronas ou boleto.', []);
+            throw new IntegrationException('É necessário definir um webhook para transações assíncronas ou boleto.', []
+            );
         }
         $this->data['postback_url'] = env('PAGARME_WEBHOOK');
     }
 
     /**
      * @param Payment $payment
-     * @return \ArrayObject|bool
+     * @return ArrayObject|bool
      */
     public static function refundTransaction(Payment $payment)
     {
@@ -200,7 +207,6 @@ class PagarMeTransaction
 
         try {
             return PagarMe::initApi()->transactions()->refund($data);
-
         } catch (PagarMeException $e) {
             PagarMe::processException($e, $data);
         }
@@ -209,14 +215,15 @@ class PagarMeTransaction
 
     public static function sync(Payment $payment)
     {
-
         $pgm_transaction = PagarMe::initApi()->transactions()->get(['id' => $payment->pgm_transaction_id]);
         $status = Str::upper($pgm_transaction->status);
 
         if ($pgm_transaction->boleto_barcode) {
             $payment->boleto_barcode = $pgm_transaction->boleto_barcode;
             $payment->boleto_url = $pgm_transaction->boleto_url;
-            $payment->boleto_expiration_date = Carbon::parse($pgm_transaction->boleto_expiration_date)->format('Y-m-d H:i:s');
+            $payment->boleto_expiration_date = Carbon::parse($pgm_transaction->boleto_expiration_date)->format(
+                'Y-m-d H:i:s'
+            );
             $payment->save();
         }
 
@@ -230,7 +237,10 @@ class PagarMeTransaction
                 $payment->apply($status);
                 $payment->save();
             } else {
-                Sentry::capture("Tentativa Inválida de Trocar de State Atual($payment->status) Futuro($status)", $payment->getAttributes());
+                Sentry::capture(
+                    "Tentativa Inválida de Trocar de State Atual($payment->status) Futuro($status)",
+                    $payment->getAttributes()
+                );
             }
         }
 
@@ -260,8 +270,12 @@ class PagarMeTransaction
 
         $this->checkPermission(Payment::GATEWAY_PAGARME_BOLETO);
 
-        if ($boleto_expiration_date) $this->data['boleto_expiration_date'] = Carbon::parse($boleto_expiration_date)->format('Y-m-d');
-        if ($boleto_instructions) $this->data['boleto_instructions'] = $boleto_instructions;
+        if ($boleto_expiration_date) {
+            $this->data['boleto_expiration_date'] = Carbon::parse($boleto_expiration_date)->format('Y-m-d');
+        }
+        if ($boleto_instructions) {
+            $this->data['boleto_instructions'] = $boleto_instructions;
+        }
 
         $this->setWebhook();
 
@@ -277,9 +291,10 @@ class PagarMeTransaction
             $payment->status = $pme_transaction->status;
             $payment->boleto_barcode = $pme_transaction->boleto_barcode;
             $payment->boleto_url = $pme_transaction->boleto_url;
-            $payment->boleto_expiration_date = Carbon::parse($pme_transaction->boleto_expiration_date)->format('Y-m-d H:i:s');
+            $payment->boleto_expiration_date = Carbon::parse($pme_transaction->boleto_expiration_date)->format(
+                'Y-m-d H:i:s'
+            );
             $payment->save();
-
         } catch (PagarMeException $e) {
             PagarMe::processException($e, $this->data);
         }
@@ -292,8 +307,9 @@ class PagarMeTransaction
     private function checkPermission($instanced_gateway)
     {
         if ($this->payment->gateway !== $instanced_gateway) {
-
-            throw new ResourceException('Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.');
+            throw new ResourceException(
+                'Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.'
+            );
         }
 
         switch ($this->gateway) {
@@ -314,9 +330,9 @@ class PagarMeTransaction
                 $msg = '';
                 break;
         }
-        if ($prop && !$this->payer->$prop)
+        if ($prop && !$this->payer->$prop) {
             throw new ResourceException($msg);
-
+        }
     }
 
     public function chargeCC($data = [])
@@ -329,15 +345,17 @@ class PagarMeTransaction
          * Se o cartão for passado como extra, ele é enviado ao invés do cartão do payment
          */
         if ($data) {
-            $this->data = array_merge($this->data, PagarMeCreditCard::buildCreateData(
-                $data['card_holder_name'],
-                $data['card_number'],
-                $data['card_expiration_date'],
-                $data['card_cvv']
-            ));
+            $this->data = array_merge(
+                $this->data,
+                PagarMeCreditCard::buildCreateData(
+                    $data['card_holder_name'],
+                    $data['card_number'],
+                    $data['card_expiration_date'],
+                    $data['card_cvv']
+                )
+            );
             $payment->credit_card_id = null;
             $payment->save();
-
         } else {
             if ($payment->creditCard && $payment->creditCard->pgm_card_id) {
                 $this->data['card_id'] = $payment->creditCard->pgm_card_id;
@@ -356,7 +374,7 @@ class PagarMeTransaction
             $payment->save();
 
             if (config('rk-laravel.payment.commit_on_failed_payment', true)) {
-                \DB::commit();
+                DB::commit();
             }
 
             if (!$payment->async) {
@@ -370,13 +388,17 @@ class PagarMeTransaction
         return $payment;
     }
 
-    public function chargePix($pix_expiration_date = null)
+    public function chargePix()
     {
         $payment = $this->payment;
 
         $this->checkPermission(Payment::GATEWAY_PAGARME_PIX);
 
-        if ($pix_expiration_date) $this->data['pix_expiration_date'] = Carbon::parse($pix_expiration_date)->format('Y-m-d');
+        if (!$payment->pix_expiration_date) {
+            throw new ResourceException('É necessário definir a data de expiração do PIX');
+        }
+
+        $this->data['pix_expiration_date'] = $payment->pix_expiration_date->format('Y-m-d');
 
         try {
             $pgm_transaction = PagarMe::initApi()->transactions()->create($this->data);
@@ -388,7 +410,7 @@ class PagarMeTransaction
             $payment->save();
 
             if (config('rk-laravel.payment.commit_on_failed_payment', true)) {
-                \DB::commit();
+                DB::commit();
             }
 
             if (!$payment->async) {
@@ -396,7 +418,7 @@ class PagarMeTransaction
                     throw new ResourceException('O pagamento não foi aceito.');
                 }
             }
-        } catch (PagarMeException $e) {
+        } catch (\Exception $e) {
             PagarMe::processException($e, $this->data);
         }
         return $payment;
