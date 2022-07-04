@@ -54,20 +54,40 @@ class MetricsValue extends MetricsBase
         return (clone $this->query)
             ->whereDate($this->range_column, '>=', $range_start)
             ->whereDate($this->range_column, '<=', $range_end)
-            ->$function($column);
+            ->$function(
+                $column
+            );
     }
 
     private function transformResult($actual, $compare, $action)
     {
-        if (!$this->extra_data->offsetExists('tooltip')) $this->extra_data->offsetSet('tooltip', $this->tooltip);
-        if (!$this->extra_data->offsetExists('prefix')) $this->extra_data->offsetSet('prefix', $this->prefix);
-        if (!$this->extra_data->offsetExists('title')) $this->extra_data->offsetSet('title', $this->title);
-        if (!$this->extra_data->offsetExists('subtitle')) $this->extra_data->offsetSet('subtitle', $this->subtitle);
-        if (!$this->extra_data->offsetExists('decimals')) $this->extra_data->offsetSet('decimals', $this->decimals);
-        if (!$this->extra_data->offsetExists('decimals_ratio')) $this->extra_data->offsetSet('prefix', $this->decimals_ratio);
-        if (!$this->extra_data->offsetExists('span')) $this->extra_data->offsetSet('span', $this->span);
-        if (!$this->extra_data->offsetExists('position')) $this->extra_data->offsetSet('position', $this->position);
-        if (!$this->extra_data->offsetExists('offset')) $this->extra_data->offsetSet('offset', $this->offset);
+        if (!$this->extra_data->offsetExists('tooltip')) {
+            $this->extra_data->offsetSet('tooltip', $this->tooltip);
+        }
+        if (!$this->extra_data->offsetExists('prefix')) {
+            $this->extra_data->offsetSet('prefix', $this->prefix);
+        }
+        if (!$this->extra_data->offsetExists('title')) {
+            $this->extra_data->offsetSet('title', $this->title);
+        }
+        if (!$this->extra_data->offsetExists('subtitle')) {
+            $this->extra_data->offsetSet('subtitle', $this->subtitle);
+        }
+        if (!$this->extra_data->offsetExists('decimals')) {
+            $this->extra_data->offsetSet('decimals', $this->decimals);
+        }
+        if (!$this->extra_data->offsetExists('decimals_ratio')) {
+            $this->extra_data->offsetSet('decimals_ratio', $this->decimals_ratio);
+        }
+        if (!$this->extra_data->offsetExists('span')) {
+            $this->extra_data->offsetSet('span', $this->span);
+        }
+        if (!$this->extra_data->offsetExists('position')) {
+            $this->extra_data->offsetSet('position', $this->position);
+        }
+        if (!$this->extra_data->offsetExists('offset')) {
+            $this->extra_data->offsetSet('offset', $this->offset);
+        }
 
         return [
             'type' => 'value',
@@ -83,28 +103,53 @@ class MetricsValue extends MetricsBase
     public function sum($column)
     {
         $actual = $this->calculate('sum', $column, $this->range['actual_date_start'], $this->range['actual_date_end']);
-        $compare = $this->calculate('sum', $column, $this->range['compare_date_start'], $this->range['compare_date_end']);
+        $compare = $this->calculate(
+            'sum',
+            $column,
+            $this->range['compare_date_start'],
+            $this->range['compare_date_end']
+        );
         return $this->transformResult($actual, $compare, 'sum');
     }
 
     public function average($column)
     {
-        $actual = $this->calculate('average', $column, $this->range['actual_date_start'], $this->range['actual_date_end']);
-        $compare = $this->calculate('average', $column, $this->range['compare_date_start'], $this->range['compare_date_end']);
+        $actual = $this->calculate(
+            'average',
+            $column,
+            $this->range['actual_date_start'],
+            $this->range['actual_date_end']
+        );
+        $compare = $this->calculate(
+            'average',
+            $column,
+            $this->range['compare_date_start'],
+            $this->range['compare_date_end']
+        );
         return $this->transformResult($actual, $compare, 'average');
     }
 
     public function max($column)
     {
         $actual = $this->calculate('max', $column, $this->range['actual_date_start'], $this->range['actual_date_end']);
-        $compare = $this->calculate('max', $column, $this->range['compare_date_start'], $this->range['compare_date_end']);
+        $compare = $this->calculate(
+            'max',
+            $column,
+            $this->range['compare_date_start'],
+            $this->range['compare_date_end']
+        );
         return $this->transformResult($actual, $compare, 'max');
     }
 
     public function min($column)
     {
         $actual = $this->calculate('min', $column, $this->range['actual_date_start'], $this->range['actual_date_end']);
-        $compare = $this->calculate('min', $column, $this->range['compare_date_start'], $this->range['compare_date_end']);
+        $compare = $this->calculate(
+            'min',
+            $column,
+            $this->range['compare_date_start'],
+            $this->range['compare_date_end']
+        );
         return $this->transformResult($actual, $compare, 'min');
     }
 }
