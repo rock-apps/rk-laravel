@@ -19,6 +19,7 @@ class Icons
     public const GRADE = 'users-class';
     public const KNOWLEDGE_BASE = 'info';
     public const COMUNICADO = 'bullhorn';
+    public const PAYMENT = 'money-bill-alt';
     public const PARAMETER = 'cogs';
     public const CONFIG_OPTIONS = 'layer-group';
     public const PROFILE = 'user';

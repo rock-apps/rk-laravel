@@ -17,6 +17,7 @@ class RkReactRoutes
     public const ORDER = '/order';
     public const ORDER_ITEM = '/order-item';
     public const PARAMETER = '/parameter';
+    public const PAYMENT = '/payments';
     public const POST = '/post';
     public const POST_VIEW = '/post/view';
     public const PUSH_NOTIFICATION = '/push-notification';

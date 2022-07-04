@@ -12,23 +12,24 @@ class Statistic extends WebComponentBase
 
     public const VALUE_STYLE = [];
 
-    public static function create($field, $value, $title, $props = [], array $value_style = self::VALUE_STYLE): self
+    public static function create($field, $content, $title, $props = [], array $value_style = self::VALUE_STYLE): self
     {
         return (new self($field))
             ->setType('statistic')
-            ->setPropsToComponent(array_merge([
+            ->setPropsToComponent(
+                array_merge([
 //                'decimalSeparator' => '',
 //                'formatter' => '',
 //                'groupSeparator' => '',
 //                'loading' => '',
 //                'precision' => '',
-                'prefix' => '',
-                'suffix' => '',
-                'title' => $title,
-                'value' => $value,
-                'valueStyle' => $value_style ?: self::VALUE_STYLE,
-            ], $props));
-
+                    'prefix' => '',
+                    'suffix' => '',
+                    'title' => $title,
+                    'content' => $content,
+                    'valueStyle' => $value_style ?: self::VALUE_STYLE,
+                ], $props)
+            );
     }
 
     public function setSuccess()

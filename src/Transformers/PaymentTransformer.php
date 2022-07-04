@@ -18,6 +18,7 @@ class PaymentTransformer extends TransformerBase
         $return = [
             'id' => (int)$payment->id,
             'status' => (string)$payment->status,
+            'status_name' => Payment::STATUS_NAME[$payment->status],
             'credit_card_id' => (string)$payment->credit_card_id,
             'payer_id' => (int)$payment->payer_id,
             'payer_type' => (string)$payment->payer_type,

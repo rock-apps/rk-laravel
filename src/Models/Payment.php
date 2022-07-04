@@ -159,6 +159,16 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::STATUS_REFUSED,
         self::STATUS_CANCELED
     ];
+    public const STATUS_NAME = [
+        self::STATUS_WAITING_PAYMENT => 'Aguardando Pagamento',
+        self::STATUS_PROCESSING => 'Processando',
+        self::STATUS_AUTHORIZED => 'Autorizado',
+        self::STATUS_PAID => 'Pago',
+        self::STATUS_PENDING_REFUND => 'Pendente Reembolso',
+        self::STATUS_REFUNDED => 'Reembolsado',
+        self::STATUS_REFUSED => 'Recusado',
+        self::STATUS_CANCELED => 'Cancelado'
+    ];
     public const GATEWAY_CASH = 'CASH';
     public const GATEWAY_PAGARME_CC = 'PAGARME_CC';
     public const GATEWAY_PAGARME_BOLETO = 'PAGARME_BOLETO';

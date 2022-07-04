@@ -12,15 +12,15 @@ class TabPage extends PageBase implements PageInterface
 
     public array $tabPanes = [];
     public string $tabOrientation = 'vertical';
-
+    public int $tabDefaultActiveKey = 0;
     public bool $tabCardShow = true;
     public string $tabCardTitle = '';
     public string $tabCardSubtitle = '';
-    public string $reduxModel = '';
 
-    public function __construct(string $redux_model)
+    public function __construct(string $redux_model, int $tabDefaultActiveKey = 0)
     {
         $this->main_component = PageBase::MAIN_COMP_TAB;
+        $this->tabDefaultActiveKey = $tabDefaultActiveKey;
         $this->setReduxProps($redux_model);
     }
 
@@ -47,7 +47,7 @@ class TabPage extends PageBase implements PageInterface
         return $this;
     }
 
-    public function getTabsValues()
+    public function getTabsValues(): array
     {
         $tabs = [];
         foreach ($this->tabPanes as $tab) {
@@ -56,7 +56,7 @@ class TabPage extends PageBase implements PageInterface
 
         return [
             'orientation' => $this->tabOrientation,
-            'default' => $this->tabOrientation,
+            'defaultActiveKey' => (string)$this->tabDefaultActiveKey,
             'tabPanes' => $tabs,
             'card' => [
                 'show' => $this->tabCardShow,
@@ -68,8 +68,9 @@ class TabPage extends PageBase implements PageInterface
 
     public function validation(): void
     {
-        if (!$this->tabPanes)
+        if (!$this->tabPanes) {
             throw new ResourceException('tabPanes não definido');
+        }
     }
 
 }

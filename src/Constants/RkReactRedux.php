@@ -18,6 +18,7 @@ class RkReactRedux
     public const LOG_REQUEST = 'log_request';
     public const TEAM = 'team';
     public const PARAMETER = 'parameter';
+    public const PAYMENT = 'payment';
     public const PUSH_NOTIFICATION = 'push_notification';
     public const PURCHASE = 'purchase';
     public const PRODUCT = 'product';
