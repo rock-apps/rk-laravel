@@ -2,6 +2,9 @@
 
 namespace Rockapps\RkLaravel\Console\Commands\Dev;
 
+use Artisan;
+use Exception;
+use File;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Models\User;
@@ -36,7 +39,7 @@ class CreateStructure extends Command
      * Execute the console command.
      *
      * @return int
-     * @throws \Exception
+     * @throws Exception
      */
     public function handle()
     {
@@ -50,7 +53,10 @@ class CreateStructure extends Command
         $this->url = Str::replaceFirst('_', '-', $this->plural);
         $this->upper = Str::upper($this->singular);
         $this->icon = $this->ask('Digite ícone do objeto com FontAwesome. Ex: home, users', 'cube');
-        $this->react_route = $this->ask('Digite o nome da rota utilizada no React. Geralmente no plural. Se ficar em branco será usada a padrão. Ex.: users, user-posts', $this->url);
+        $this->react_route = $this->ask(
+            'Digite o nome da rota utilizada no React. Geralmente no plural. Se ficar em branco será usada a padrão. Ex.: users, user-posts',
+            $this->url
+        );
 
         $this->createMigration();
         $this->createModel();
@@ -73,14 +79,14 @@ class CreateStructure extends Command
         $this->line('= Caso o comando falhe, execute o composer dumto-autoload =');
         $this->line('=                                                         =');
         $this->line('===========================================================');
-        \Artisan::call("make:migration create_{$this->plural}_table");
+        Artisan::call("make:migration create_{$this->plural}_table");
     }
 
     public function createModel()
     {
         $this->line("Criando model {$this->singular_case}");
 
-        \File::makeDirectory(app_path("Models"), 493, 1, 1);
+        File::makeDirectory(app_path("Models"), 493, 1, 1);
         $file_path = app_path("Models/{$this->singular_case}.php");
         $content =
             '<?php
@@ -150,14 +156,13 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
 ';
 
         return file_put_contents($file_path, $content);
-
     }
 
     public function createModelFilter()
     {
         $this->line("Criando model filter {$this->singular_case}");
 
-        \File::makeDirectory(app_path("ModelFilters"), 493, 1, 1);
+        File::makeDirectory(app_path("ModelFilters"), 493, 1, 1);
         $file_path = app_path("ModelFilters/{$this->singular_case}Filter.php");
         $content =
             '<?php
@@ -170,7 +175,7 @@ class ' . $this->singular_case . 'Filter extends BaseModelFilter
 {
     protected $blacklist = [];
 
-    public function setup()
+    public function setup(): self
     {
         return $this;
     }
@@ -182,14 +187,13 @@ class ' . $this->singular_case . 'Filter extends BaseModelFilter
 ';
 
         return file_put_contents($file_path, $content);
-
     }
 
     public function createModelTransformer()
     {
         $this->line("Criando model transformer {$this->singular_case}");
 
-        \File::makeDirectory(app_path("Transformers"), 493, 1, 1);
+        File::makeDirectory(app_path("Transformers"), 493, 1, 1);
         $file_path = app_path("Transformers/{$this->singular_case}Transformer.php");
         $content =
             '<?php
@@ -207,7 +211,7 @@ class ' . $this->singular_case . 'Transformer extends TransformerBase
      * @param ' . $this->singular_case . ' $' . $this->singular . '
      * @return array
      */
-    public function transform(' . $this->singular_case . ' $' . $this->singular . ')
+    public function transform(' . $this->singular_case . ' $' . $this->singular . '): array
     {
         $return = [
 
@@ -229,7 +233,6 @@ class ' . $this->singular_case . 'Transformer extends TransformerBase
 ';
 
         return file_put_contents($file_path, $content);
-
     }
 
     public function createModelFactory()
@@ -261,14 +264,13 @@ $factory->define(' . $this->singular_case . '::class, function (Faker $faker) {
 ';
 
         return file_put_contents($file_path, $content);
-
     }
 
     public function createController()
     {
         $this->line("Criando controller {$this->singular_case}");
 
-        \File::makeDirectory(app_path("Api/{$this->singular_case}"), 493, 1, 1);
+        File::makeDirectory(app_path("Api/{$this->singular_case}"), 493, 1, 1);
         $file_path = app_path("Api/{$this->singular_case}/{$this->singular_case}Controller.php");
 
         $content = '<?php
@@ -297,7 +299,7 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
      * @throws ValidationException
      * @transformerCollection \App\Transformers\\' . $this->singular_case . 'Transformer
      */
-    public function index(' . $this->singular_case . 'IndexRequest $request)
+    public function index(' . $this->singular_case . 'IndexRequest $request): JsonResponse
     {
         $' . $this->plural . ' = ' . $this->singular_case . '::filter($request->all())->get();
         return $this->showAll($' . $this->plural . ');
@@ -313,7 +315,7 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
      * @throws Exception
      * @transformer \App\Transformers\\' . $this->singular_case . 'Transformer
      */
-    public function store(' . $this->singular_case . 'SaveRequest $request)
+    public function store(' . $this->singular_case . 'SaveRequest $request): JsonResponse
     {
         DB::beginTransaction();
         $user = \Auth::getUser();
@@ -334,7 +336,7 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
      * @param int $id
      * @return JsonResponse
      */
-    public function show($id)
+    public function show($id): JsonResponse
     {
         /** @var' . $this->singular_case . '$' . $this->singular . ' */
         $' . $this->singular . ' = ' . $this->singular_case . '::filter()->findOrFail($id);
@@ -351,7 +353,7 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
      * @return JsonResponse
      * @throws Exception
      */
-    public function update(' . $this->singular_case . 'SaveRequest $request, $id)
+    public function update(' . $this->singular_case . 'SaveRequest $request, $id): JsonResponse
     {
         DB::beginTransaction();
         /** @var ' . $this->singular_case . ' $' . $this->singular . ' */
@@ -373,7 +375,7 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
      * @urlParam ' . $this->singular_case . ' required ' . $this->singular_case . ' ID
      * @throws Exception
      */
-    public function destroy($id)
+    public function destroy($id): JsonResponse
     {
         /** @var' . $this->singular_case . '$' . $this->singular . ' */
         $' . $this->singular . ' = ' . $this->singular_case . '::filter()->findOrFail($id);
@@ -389,14 +391,13 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
         $this->createControllerSaveRequest();
 
         return file_put_contents($file_path, $content);
-
     }
 
     public function createControllerIndexRequest()
     {
         $this->line("Criando controller index request {$this->singular_case}");
 
-        \File::makeDirectory(app_path("Api/{$this->singular_case}"), 493, 1, 1);
+        File::makeDirectory(app_path("Api/{$this->singular_case}"), 493, 1, 1);
         $file_path = app_path("Api/{$this->singular_case}/{$this->singular_case}IndexRequest.php");
 
 
@@ -421,12 +422,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
  */
 class ' . $this->singular_case . 'IndexRequest extends RequestBase
 {
-    public function authorize()
-    {
-        return true;
-    }
-
-    public function rules()
+    public function rules(): array
     {
         return [
             ###### REPLACE-INDEX-REQUEST-RULES-START ######
@@ -455,14 +451,13 @@ class ' . $this->singular_case . 'IndexRequest extends RequestBase
 ';
 
         return file_put_contents($file_path, $content);
-
     }
 
     public function createControllerSaveRequest()
     {
         $this->line("Criando controller save request {$this->singular_case}");
 
-        \File::makeDirectory(app_path("Api/{$this->singular_case}"), 493, 1, 1);
+        File::makeDirectory(app_path("Api/{$this->singular_case}"), 493, 1, 1);
         $file_path = app_path("Api/{$this->singular_case}/{$this->singular_case}SaveRequest.php");
 
         $content = '<?php
@@ -487,12 +482,7 @@ use App\Models\\' . $this->singular_case . ';
  */
 class ' . $this->singular_case . 'SaveRequest extends RequestBase
 {
-    public function authorize()
-    {
-        return true;
-    }
-
-    public function rules()
+    public function rules(): array
     {
         return [
             ###### REPLACE-SAVE-REQUEST-RULES-START ######
@@ -500,7 +490,6 @@ class ' . $this->singular_case . 'SaveRequest extends RequestBase
             ###### REPLACE-SAVE-REQUEST-RULES-END ######
         ];
     }
-
 
     public function getPage(): PageInterface
     {
@@ -516,14 +505,13 @@ class ' . $this->singular_case . 'SaveRequest extends RequestBase
 ';
 
         return file_put_contents($file_path, $content);
-
     }
 
     public function createTestsUnit()
     {
         $this->line("Criando tests Unit {$this->singular_case}");
 
-        \File::makeDirectory(base_path("tests/Unit"), 493, 1, 1);
+        File::makeDirectory(base_path("tests/Unit"), 493, 1, 1);
         $file_path = base_path("tests/Unit/{$this->singular_case}UnitTest.php");
 
         $content = '<?php
@@ -559,14 +547,13 @@ class ' . $this->singular_case . 'UnitTest extends TestCase
 ';
 
         return file_put_contents($file_path, $content);
-
     }
 
     public function createTestsApi()
     {
         $this->line("Criando tests API {$this->singular_case}");
 
-        \File::makeDirectory(base_path("tests/Api"), 493, 1, 1);
+        File::makeDirectory(base_path("tests/Api"), 493, 1, 1);
         $file_path = base_path("tests/Api/{$this->singular_case}ApiTest.php");
 
         $url = Str::replaceFirst('_', '-', $this->plural);
@@ -703,7 +690,6 @@ class ' . $this->singular_case . 'ApiTest extends ApiTestCase
 
 ';
         return file_put_contents($file_path, $content);
-
     }
 
 

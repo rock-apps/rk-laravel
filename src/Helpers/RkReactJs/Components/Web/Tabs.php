@@ -3,10 +3,9 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasChildrenComponentsTrait;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 use Rockapps\RkLaravel\Services\FakerService;
 
-class Tabs extends WebComponentBase implements ComponentInterface
+class Tabs extends WebComponentBase
 {
 
     use ComponentHasChildrenComponentsTrait;
@@ -18,20 +17,33 @@ class Tabs extends WebComponentBase implements ComponentInterface
             ->setPropsToComponent($props);
     }
 
-    public static function createTabPane(string $title, string $request, $subtitle = '', $icon = '', $field = ''): self
-    {
+    public static function createTabPane(
+        string $title,
+        string $request,
+        $subtitle = '',
+        $icon = '',
+        $field = null
+    ): self {
         return (new self($field))->setType('tabpane')
             ->setPropsToComponent([
-                'id' => FakerService::randomString(),
+                'id' => $field,
                 'title' => $title,
                 'subtitle' => $subtitle,
                 'icon' => $icon,
-                'request' => $request
+                'request' => $request,
+                'card' => [
+                    'show' => true
+                ]
             ]);
     }
 
-    public static function createTabPaneChildren($children, string $title, $subtitle = '', $icon = '', $field = ''): self
-    {
+    public static function createTabPaneChildren(
+        $children,
+        string $title,
+        $subtitle = '',
+        $icon = '',
+        $field = ''
+    ): self {
         return (new self($field))->setType('tabpane')
             ->setChildComponents($children)
             ->setPropsToComponent([
@@ -40,6 +52,15 @@ class Tabs extends WebComponentBase implements ComponentInterface
                 'subtitle' => $subtitle,
                 'icon' => $icon,
             ]);
+    }
+
+    public function setCard($cardShow = true, string $cardTitle = '', array $props = []): self
+    {
+        $props['show'] = $cardShow;
+        $props['title'] = $cardTitle;
+        return $this->setPropsToComponent([
+            'card' => $props
+        ]);
     }
 
     public function setFixParams($value): self
