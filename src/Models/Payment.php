@@ -498,6 +498,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         switch ($this->gateway) {
             case self::GATEWAY_BANK_TRANSFER:
             case self::GATEWAY_CASH:
+            case self::GATEWAY_MANUAL:
                 $this->save();
                 return $this;
 
