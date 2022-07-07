@@ -100,7 +100,14 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     public const TYPE_MANUAL = 'MANUAL';
     public const TYPE_NEW = 'NEW';
     public const TYPE_PIX = 'PIX';
-    public const TYPES = [self::TYPE_NEW, self::TYPE_DOC, self::TYPE_TED, self::TYPE_CREDITO_CONTA, self::TYPE_MANUAL, self::TYPE_PIX];
+    public const TYPES = [
+        self::TYPE_NEW,
+        self::TYPE_DOC,
+        self::TYPE_TED,
+        self::TYPE_CREDITO_CONTA,
+        self::TYPE_MANUAL,
+        self::TYPE_PIX
+    ];
 
     public const GATEWAY_PAGARME_TRANSFER = 'PAGARME_TRANSFER';
     public const GATEWAY_PAGARME_PAYMENT_SPLIT = 'PAGARME_PAYMENT_SPLIT';
@@ -113,7 +120,14 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     public const STATUS_FAILED = 'FAILED';
     public const STATUS_PROCESSING = 'PROCESSING';
     public const STATUS_CANCELED = 'CANCELED';
-    public const STATUSES = [self::STATUS_REQUESTED, self::STATUS_PENDING_TRANSFER, self::STATUS_TRANSFERRED, self::STATUS_PROCESSING, self::STATUS_FAILED, self::STATUS_CANCELED];
+    public const STATUSES = [
+        self::STATUS_REQUESTED,
+        self::STATUS_PENDING_TRANSFER,
+        self::STATUS_TRANSFERRED,
+        self::STATUS_PROCESSING,
+        self::STATUS_FAILED,
+        self::STATUS_CANCELED
+    ];
 
     const STATUS_NAME = [
         self::STATUS_REQUESTED => 'Solicitado',
@@ -131,69 +145,69 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     ];
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-		'bank_account_id' => 'int',
-		'fee' => 'float',
-		'id' => 'int',
-		'payment_id' => 'int',
-		'transfered_id' => 'int',
-		'value' => 'float',
-		'virtual_units' => 'int',
-		'virtual_units_tax' => 'float',
-		###### REPLACE-CASTS-END ######
+        'bank_account_id' => 'int',
+        'fee' => 'float',
+        'id' => 'int',
+        'payment_id' => 'int',
+        'transfered_id' => 'int',
+        'value' => 'float',
+        'virtual_units' => 'int',
+        'virtual_units_tax' => 'float',
+        ###### REPLACE-CASTS-END ######
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-		'created_at',
-		'deleted_at',
-		'funding_at',
-		'funding_estimated_at',
-		'updated_at',
-		###### REPLACE-DATES-END ######
+        'created_at',
+        'deleted_at',
+        'funding_at',
+        'funding_estimated_at',
+        'updated_at',
+        ###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-		'bank_account_id',
-		'comments_operator',
-		'currency',
-		'fee',
-		'funding_at',
-		'funding_estimated_at',
-		'gateway',
-		'payment_id',
-		'pgm_transaction_id',
-		'pgm_transfer_id',
-		'status',
-		'transfered_id',
-		'transfered_type',
-		'type',
-		'value',
-		'virtual_units',
-		'virtual_units_tax',
-		###### REPLACE-FILLABLE-END ######
+        'bank_account_id',
+        'comments_operator',
+        'currency',
+        'fee',
+        'funding_at',
+        'funding_estimated_at',
+        'gateway',
+        'payment_id',
+        'pgm_transaction_id',
+        'pgm_transfer_id',
+        'status',
+        'transfered_id',
+        'transfered_type',
+        'type',
+        'value',
+        'virtual_units',
+        'virtual_units_tax',
+        ###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'bank_account_id' => 'nullable|numeric',
-		'comments_operator' => 'nullable',
-		'currency' => 'nullable',
-		'fee' => 'required|numeric',
-		'funding_at' => 'nullable|date',
-		'funding_estimated_at' => 'nullable|date',
-		'gateway' => 'required',
-		'payment_id' => 'nullable|numeric',
-		'pgm_transaction_id' => 'nullable',
-		'pgm_transfer_id' => 'nullable',
-		'status' => 'required',
-		'transfered_id' => 'required|numeric',
-		'transfered_type' => 'required',
-		'type' => 'required',
-		'value' => 'required|numeric',
-		'virtual_units' => 'nullable|numeric',
-		'virtual_units_tax' => 'nullable|numeric',
-		###### REPLACE-RULES-END ######
+        'bank_account_id' => 'nullable|numeric',
+        'comments_operator' => 'nullable',
+        'currency' => 'nullable',
+        'fee' => 'required|numeric',
+        'funding_at' => 'nullable|date',
+        'funding_estimated_at' => 'nullable|date',
+        'gateway' => 'required',
+        'payment_id' => 'nullable|numeric',
+        'pgm_transaction_id' => 'nullable',
+        'pgm_transfer_id' => 'nullable',
+        'status' => 'required',
+        'transfered_id' => 'required|numeric',
+        'transfered_type' => 'required',
+        'type' => 'required',
+        'value' => 'required|numeric',
+        'virtual_units' => 'nullable|numeric',
+        'virtual_units_tax' => 'nullable|numeric',
+        ###### REPLACE-RULES-END ######
         'value' => 'required|numeric|min:0',
         'payment_id' => 'nullable|numeric|exists:payments,id',
         'bank_account_id' => 'nullable|exists:bank_accounts,id',
@@ -203,7 +217,7 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'currency',
         'funding_at',
         'funding_estimated_at',
-        'gateway',
+//        'gateway',
         'pgm_transaction_id',
         'pgm_transfer_id',
         'virtual_units',
@@ -219,7 +233,6 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     {
         parent::boot();
         self::creating(static function (BankTransfer $bankTransfer) {
-
             /** @var BankTransferService $service */
             $service = config('rk-laravel.bank_transfer.service', BankTransferService::class);
             if ($service) {
@@ -227,7 +240,6 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
             }
         });
         self::saved(static function (BankTransfer $bankTransfer) {
-
             /** @var BankTransferService $service */
             $service = config('rk-laravel.bank_transfer.service', BankTransferService::class);
             if ($service && method_exists($service, 'updateBalance')) {
@@ -238,7 +250,8 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 
     public function validate(array $rules = array()): bool
     {
-        $rules['status'] = ['required'
+        $rules['status'] = [
+            'required'
 //            , Rule::in(self::TYPES) // Não está funcionando. Os testes estão falhando
         ];
 //        if ($this->gateway === self::GATEWAY_PAGARME) {

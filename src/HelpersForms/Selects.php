@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\HelpersForms;
 
 
 use Illuminate\Database\Eloquent\Builder;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Select;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\ConfigOption;
@@ -75,14 +76,26 @@ class Selects
 
     public static function bankTransferStatus($field = 'status', $label = 'Status')
     {
-        return Select::createSelectSimpleArray($field, BankTransfer::STATUSES, $label)->setColsSmall();
+        $opts = ConfigOption::where('type', Constants::BANK_TRANSFER_STATUS)->get();
 
-//
-//        return Select::createSelect($field, ConfigOption::where('type', Constants::BANK_TRANSFER_STATUS)->get()
-//            ->map(function (ConfigOption $c) {
-//                return Select::buildOption($c->short_name ?: $c->name, $c->name);
-//            }), $label)
-//            ->setColsSmall();
+        if ($opts) {
+            return Select::createSelect(
+                $field,
+                collect(BankTransfer::STATUSES)->map(function ($status) {
+                    return Select::buildOption($status, BankTransfer::STATUS_NAME[$status]);
+                }),
+                $label
+            )->setColsSmall();
+        }
+
+        return Select::createSelect(
+            $field,
+            $opts->map(function (ConfigOption $c) {
+                return Select::buildOption($c->short_name ?: $c->name, $c->name);
+            }),
+            $label
+        )
+            ->setColsSmall();
     }
 
     public static function bankTransferTypes($field = 'type', $label = 'Tipo')
