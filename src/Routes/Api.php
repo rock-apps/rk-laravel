@@ -46,6 +46,7 @@ use Rockapps\RkLaravel\Api\System\RoleController;
 use Rockapps\RkLaravel\Api\System\TermsController;
 use Rockapps\RkLaravel\Api\System\ValidationController;
 use Rockapps\RkLaravel\Api\System\MenuController;
+use Rockapps\RkLaravel\Api\System\SystemController;
 use Rockapps\RkLaravel\Api\Team\TeamController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
@@ -82,6 +83,11 @@ class Api
         $api->put('user/validate-signup-token', $class . '@validateSignUpToken');
         $api->post('user/send-signup-token-email', $class . '@sendSignUpTokenEmail');
         $api->post('user/send-activation-email', $class . '@sendActivationEmail');
+    }
+
+    public static function system(Router $api, $class = SystemController::class): void
+    {
+        $api->get('system/state-machine', $class . '@getObjectStateMachine');
     }
 
     public static function menu(Router $api, $class = MenuController::class): void
@@ -199,6 +205,7 @@ class Api
     {
         $api->post('artisan/run', $class . '@run');
     }
+
     public static function configOptionsAdmin(Router $api, $class = ConfigOptionController::class): void
     {
         $api->post('config-options', $class . '@store');
@@ -246,6 +253,7 @@ class Api
         $api->put('campaigns/{id}', $class . '@update');
         $api->delete('campaigns/{id}', $class . '@destroy');
     }
+
     public static function campaignElementsAdmin(Router $api, $class = CampaignElementController::class): void
     {
         $api->get('campaign-elements/{id}', $class . '@show');
@@ -378,7 +386,8 @@ class Api
     {
         $api->post('webhooks-pagarme', $class . '@webhooksPagarMe');
 
-        $api->post('webhooks-iap/subscriptions/google',
+        $api->post(
+            'webhooks-iap/subscriptions/google',
             [ServerNotificationController::class, 'google']
         )->name('purchase.serverNotifications.google');
 
@@ -386,7 +395,6 @@ class Api
             'webhooks-iap/subscriptions/apple',
             [ServerNotificationController::class, 'apple']
         )->name('purchase.serverNotifications.apple');
-
     }
 
     public static function payments(Router $api, $class = PaymentController::class): void
@@ -456,6 +464,7 @@ class Api
         $api->post('vouchers', $class . '@store');
         $api->put('vouchers/{id}', $class . '@update');
     }
+
     public static function logRequestSupport(Router $api, $class = LogRequestController::class): void
     {
         $api->get('log-requests', $class . '@index');
@@ -482,7 +491,7 @@ class Api
 
     public static function pushNotificationsAdmin(Router $api, $class = PushNotificationController::class): void
     {
-        $api->get('push-notifications/destinations', $class.'@destinations');
+        $api->get('push-notifications/destinations', $class . '@destinations');
         $api->resource('push-notifications', $class);
         $api->put('push-notifications/{id}/status/{status}', $class . '@changeStatus');
     }

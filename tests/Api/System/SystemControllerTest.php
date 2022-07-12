@@ -26,22 +26,22 @@ class SystemControllerTest extends RequestTestCase
     {
         parent::setUp();
         $this->setupMigration('/../..');
+    }
 
+    public function testObjectStateMachine()
+    {
+        $this->callIndexByUri(null, 200, '/v1/system/state-machine');
     }
 
     public function testTermTOS()
     {
-        $this->get( '/v1/terms/tos')
-             ->assertRedirect('https://api.services.rockapps.com.br/termos-de-uso.pdf')
-        ;
-
+        $this->callIndexByUri(null, 200, '/v1/states', null, null, 1);
     }
 
     public function testTermPrivacy()
     {
-        $this->get( '/v1/terms/privacy')
-             ->assertRedirect('https://api.services.rockapps.com.br/politica-de-privacidade.pdf');
-
+        $this->get('/v1/terms/privacy')
+            ->assertRedirect('https://api.services.rockapps.com.br/politica-de-privacidade.pdf');
     }
 
 }
