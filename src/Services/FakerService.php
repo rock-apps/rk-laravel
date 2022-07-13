@@ -2,20 +2,21 @@
 
 namespace Rockapps\RkLaravel\Services;
 
+use Faker\Factory;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 class FakerService
 {
-    const IMAGE_TYPE_ANIMALS = 'animals';
-    const IMAGE_TYPE_CATS = 'cats';
-    const IMAGE_TYPE_FASHION_CLOTHES = 'fashion-clothes';
-    const IMAGE_TYPE_FOODS = 'foods';
-    const IMAGE_TYPE_LANDSCAPE = 'landscape';
-    const IMAGE_TYPE_PEOPLE = 'people';
-    const IMAGE_TYPE_SPORTS = 'sports';
-    const IMAGE_TYPE_TECHS = 'techs';
-    const IMAGE_TYPE_TRANSPORTS = 'transports';
-    const IMAGE_TYPES = [
+    public const IMAGE_TYPE_ANIMALS = 'animals';
+    public const IMAGE_TYPE_CATS = 'cats';
+    public const IMAGE_TYPE_FASHION_CLOTHES = 'fashion-clothes';
+    public const IMAGE_TYPE_FOODS = 'foods';
+    public const IMAGE_TYPE_LANDSCAPE = 'landscape';
+    public const IMAGE_TYPE_PEOPLE = 'people';
+    public const IMAGE_TYPE_SPORTS = 'sports';
+    public const IMAGE_TYPE_TECHS = 'techs';
+    public const IMAGE_TYPE_TRANSPORTS = 'transports';
+    public const IMAGE_TYPES = [
         self::IMAGE_TYPE_ANIMALS,
         self::IMAGE_TYPE_CATS,
         self::IMAGE_TYPE_FASHION_CLOTHES,
@@ -33,7 +34,7 @@ class FakerService
             $type = self::IMAGE_TYPES[array_rand(self::IMAGE_TYPES)];
         }
 
-        if (!in_array($type, self::IMAGE_TYPES)) {
+        if (!in_array($type, self::IMAGE_TYPES, true)) {
             throw new ResourceException('Tipo de imagem inválido no Faker. Opções: ' . implode(',', self::IMAGE_TYPES));
         }
 
@@ -53,7 +54,38 @@ class FakerService
         return file_get_contents($image_url);
     }
 
-    public static function convertJpgToTxt()
+    public static function imageUrlByPicsum(
+        int $width,
+        int $height,
+        ?int $image_id = null,
+        ?bool $grey = null,
+        ?int $blur = null
+    ): string {
+        $url = 'https://picsum.photos/';
+
+        if ($image_id) {
+            $url .= 'id/' . $image_id . '/';
+        }
+
+        $url .= $width . '/';
+        $url .= $height . '/';
+
+        if ($grey || $blur) {
+            $url .= '?';
+            $grey_param = null;
+            if ($grey) {
+                $grey_param = 'grayscale';
+            }
+            $blur_param = null;
+            if ($blur) {
+                $blur_param = "blur=$blur";
+            }
+            $url .= implode('&', array_filter([$grey_param, $blur_param]));
+        }
+        return $url;
+    }
+
+    public static function convertJpgToTxt(): void
     {
         // Função utilizada inicialmente. Precisa ser adapatada para reutilização
 //        foreach (Storage::disk('local')->directories('temp') as $folder) {
@@ -78,14 +110,16 @@ class FakerService
     }
 
 
-    public static function getUserName()
+    public static function getUserName(): string
     {
-        $faker = \Faker\Factory::create();
+        $faker = Factory::create();
         return trim(str_replace(['Sr.', 'Sra.', 'Dr.', 'Dra', 'Srta.'], '', $faker->name));
     }
 
-    public static function randomString($length = 10, $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
-    {
+    public static function randomString(
+        $length = 10,
+        $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    ): string {
         $charactersLength = strlen($characters);
         $randomString = '';
         for ($i = 0; $i < $length; $i++) {
