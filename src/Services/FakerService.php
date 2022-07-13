@@ -80,7 +80,11 @@ class FakerService
             if ($blur) {
                 $blur_param = "blur=$blur";
             }
-            $url .= implode('&', array_filter([$grey_param, $blur_param]));
+            $random_param = null;
+            if (!$image_id) {
+                $random_param = 'random=' . random_int(1, 99999);
+            }
+            $url .= implode('&', array_filter([$grey_param, $blur_param, $random_param]));
         }
         return $url;
     }

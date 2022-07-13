@@ -3,60 +3,63 @@
 /** @var Factory $factory */
 
 use Faker\Generator as Faker;
+use Faker\Provider\pt_BR\Person;
 use Illuminate\Database\Eloquent\Factory;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeCustomer;
+use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Services\FakerService;
 
 $factory->define(User::class, function (Faker $faker) {
-    $faker->addProvider(new \Faker\Provider\pt_BR\Person($faker));
+    $faker->addProvider(new Person($faker));
 
     return [
         ###### REPLACE-FACTORY-START ######
-		'admin_comments' => $faker->words(3,true),
-		'birth_date' => $faker->dateTimeBetween('2000-01-01','2022-01-01')->format('Y-m-d'),
-		'can_pay_with_balance' => $faker->boolean(),
-		'can_pay_with_bank' => $faker->boolean(),
-		'can_pay_with_boleto' => $faker->boolean(),
-		'can_pay_with_cash' => $faker->boolean(),
-		'can_pay_with_cc' => $faker->boolean(),
-		'can_pay_with_pix' => $faker->boolean(),
-		'description' => $faker->words(3,true),
-		'description_internal' => $faker->words(3,true),
-		'document' => $faker->words(3,true),
-		'education' => $faker->words(3,true),
-		'email' => $faker->words(3,true),
-		'gender' => $faker->words(3,true),
-		'handcap' => $faker->words(3,true),
-		'invitation_code' => $faker->words(3,true),
-		'invited_by' => $faker->numberBetween(0,10000),
-		'is_support' => $faker->boolean(),
-		'last_access_at' => $faker->dateTimeBetween('2000-01-01','2022-01-01')->format('Y-m-d'),
-		'latitude' => $faker->randomFloat(null,0,10000),
-		'longitude' => $faker->randomFloat(null,0,10000),
-		'mobile' => $faker->words(3,true),
-		'name' => $faker->words(3,true),
-		'online_status' => $faker->words(3,true),
-		'password' => $faker->words(3,true),
-		'pgm_customer_id' => $faker->words(3,true),
-		'photo' => $faker->words(3,true),
-		'remember_token' => $faker->words(3,true),
-		'reputation' => $faker->numberBetween(0,10000),
-		'show_online_status' => $faker->boolean(),
-		'signup_token' => $faker->words(3,true),
-		'suspended' => $faker->boolean(),
-		'telephone' => $faker->words(3,true),
-		'two_factor_token' => $faker->words(3,true),
-		'username' => $faker->words(3,true),
-		'verification_token' => $faker->words(3,true),
-		'verified' => $faker->boolean(),
-		'virtual_unit_balance' => $faker->numberBetween(0,10000),
-		###### REPLACE-FACTORY-END ######
+        'admin_comments' => $faker->words(3, true),
+        'birth_date' => $faker->dateTimeBetween('2000-01-01', '2022-01-01')->format('Y-m-d'),
+        'can_pay_with_balance' => $faker->boolean(),
+        'can_pay_with_bank' => $faker->boolean(),
+        'can_pay_with_boleto' => $faker->boolean(),
+        'can_pay_with_cash' => $faker->boolean(),
+        'can_pay_with_cc' => $faker->boolean(),
+        'can_pay_with_pix' => $faker->boolean(),
+        'description' => $faker->words(3, true),
+        'description_internal' => $faker->words(3, true),
+        'document' => $faker->words(3, true),
+        'education' => $faker->words(3, true),
+        'email' => $faker->words(3, true),
+        'gender' => $faker->words(3, true),
+        'handcap' => $faker->words(3, true),
+        'invitation_code' => $faker->words(3, true),
+        'invited_by' => $faker->numberBetween(0, 10000),
+        'is_support' => $faker->boolean(),
+        'last_access_at' => $faker->dateTimeBetween('2000-01-01', '2022-01-01')->format('Y-m-d'),
+        'latitude' => $faker->randomFloat(null, 0, 10000),
+        'longitude' => $faker->randomFloat(null, 0, 10000),
+        'mobile' => $faker->words(3, true),
+        'name' => $faker->words(3, true),
+        'online_status' => $faker->words(3, true),
+        'password' => $faker->words(3, true),
+        'pgm_customer_id' => $faker->words(3, true),
+        'photo' => $faker->words(3, true),
+        'remember_token' => $faker->words(3, true),
+        'reputation' => $faker->numberBetween(0, 10000),
+        'show_online_status' => $faker->boolean(),
+        'signup_token' => $faker->words(3, true),
+        'suspended' => $faker->boolean(),
+        'telephone' => $faker->words(3, true),
+        'two_factor_token' => $faker->words(3, true),
+        'username' => $faker->words(3, true),
+        'verification_token' => $faker->words(3, true),
+        'verified' => $faker->boolean(),
+        'virtual_unit_balance' => $faker->numberBetween(0, 10000),
+        ###### REPLACE-FACTORY-END ######
         'suspended' => false,
         'invited_by' => null,
-        'name' => trim(str_replace(['Sr.','Sra.','Dr.','Dra','Srta.'],'',$faker->name)),
+        'name' => trim(str_replace(['Sr.', 'Sra.', 'Dr.', 'Dra', 'Srta.'], '', $faker->name)),
         'email' => $faker->unique()->safeEmail,
         'password' => Hash::make('rockapps'),
         'document' => $faker->cpf(false),
@@ -64,6 +67,7 @@ $factory->define(User::class, function (Faker $faker) {
         'mobile' => $faker->numerify('###########'),
         'telephone' => $faker->numerify('###########'),
         'gender' => $faker->randomElement([User::GENDER_MALE, User::GENDER_FEMALE]),
+        'photo' => FakerService::imageUrlByPicsum(300, 300),
     ];
 });
 
@@ -73,10 +77,9 @@ $factory->state(User::class, 'pgm', [
     'mobile' => '21999988888'
 ]);
 $factory->afterCreatingState(User::class, 'pgm', function (User $user) {
-
     \Cache::tags(config('entrust.role_user_table'))->flush();
     $role = \Rockapps\RkLaravel\Models\Role::findOrFailByName(Constants::ROLE_USER);
-    if(!$user->hasRole(Constants::ROLE_USER)) {
+    if (!$user->hasRole(Constants::ROLE_USER)) {
         $user->attachRole($role);
     }
     if (!$user->pgm_customer_id && $user->document && $user->birth_date) {
@@ -120,18 +123,16 @@ $factory->state(User::class, Constants::ROLE_COMPANY, [
 
 
 $factory->afterCreatingState(User::class, Constants::ROLE_USER, function (User $user) {
-
     \Cache::tags(config('entrust.role_user_table'))->flush();
     $role = Role::findOrFailByName(Constants::ROLE_USER);
-    if(!$user->hasRole($role)) {
+    if (!$user->hasRole($role)) {
         $user->attachRole($role);
     }
 });
 $factory->afterCreatingState(User::class, Constants::ROLE_ADMIN, function (User $user) {
-
     \Cache::tags(config('entrust.role_user_table'))->flush();
     $role = Role::findOrFailByName(Constants::ROLE_ADMIN);
-    if(!$user->hasRole($role)) {
+    if (!$user->hasRole($role)) {
         $user->attachRole($role);
     }
 });
@@ -151,8 +152,7 @@ $factory->afterCreatingState(User::class, 'with-bank', function (User $user) {
 });
 
 $factory->afterCreatingState(User::class, 'with-address', function (User $user) {
-
-    factory(\Rockapps\RkLaravel\Models\Address::class)->create([
+    factory(Address::class)->create([
         'related_id' => $user->id,
         'related_type' => get_class($user),
     ]);
