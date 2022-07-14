@@ -8,6 +8,7 @@ class RkReactRedux
     public const ASSIGNEE = 'assignee';
     public const ARTISAN = 'artisan';
     public const AUDIT = 'audit';
+    public const BANNER = 'banner';
     public const BANK_ACCOUNT = 'bank_account';
     public const BANK_TRANSFER = 'bank_transfer';
     public const COMMENT = 'comment';

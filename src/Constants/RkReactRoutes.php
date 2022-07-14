@@ -9,6 +9,7 @@ class RkReactRoutes
     public const ADDRESS = '/address';
     public const ASSIGNEE = '/assignee';
     public const BANK_TRANSFER = '/bank-transfer';
+    public const BANNER = '/banner';
     public const CONFIG_OPTIONS = '/config-options';
     public const DASHBOARD = '/dashboard';
     public const EMPLOYEE = '/employee';

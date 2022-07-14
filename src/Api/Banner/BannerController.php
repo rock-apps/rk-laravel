@@ -4,10 +4,19 @@ namespace Rockapps\RkLaravel\Api\Banner;
 
 
 use DB;
+use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Models\Banner;
 use Rockapps\RkLaravel\Transformers\BannerTransformer;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data;
 
 /**
  * @group Banner
@@ -19,10 +28,10 @@ class BannerController extends ControllerBase
      * Display a listing of the resource.
      *
      * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
-     * @throws \Illuminate\Validation\ValidationException
+     * @return JsonResponse
+     * @throws ValidationException
      */
-    public function index(Request $request)
+    public function index(BannerIndexRequest $request)
     {
         $class = config('rk-laravel.banner.model', Banner::class);
         $banners = $class::filter($request->all())->get();
@@ -34,12 +43,12 @@ class BannerController extends ControllerBase
      * Store a newly created resource in storage.
      *
      * @param BannerSaveRequest $request
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     * @return JsonResponse|Response
+     * @throws FileCannotBeAdded
+     * @throws DiskDoesNotExist
+     * @throws FileDoesNotExist
+     * @throws FileIsTooBig
+     * @throws InvalidBase64Data
      */
     public function store(BannerSaveRequest $request)
     {
@@ -50,8 +59,9 @@ class BannerController extends ControllerBase
         $banner->fill($request->except(['medias_upload', 'image_upload']));
         $banner->save();
 
-        if ($request->has('image_upload'))
+        if ($request->has('image_upload')) {
             $banner->image = $this->addMedia($banner, $request->get('image_upload'));
+        }
 
         $banner->save();
 
@@ -63,7 +73,7 @@ class BannerController extends ControllerBase
      * Display the specified resource.
      *
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
+     * @return JsonResponse|Response
      */
     public function show($id)
     {
@@ -78,12 +88,12 @@ class BannerController extends ControllerBase
      *
      * @param Request $request
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     * @return JsonResponse|Response
+     * @throws FileCannotBeAdded
+     * @throws DiskDoesNotExist
+     * @throws FileDoesNotExist
+     * @throws FileIsTooBig
+     * @throws InvalidBase64Data
      */
     public function update(Request $request, $id)
     {
@@ -93,8 +103,9 @@ class BannerController extends ControllerBase
 
         $banner->fill($request->except(['medias_upload', 'image_upload']));
 
-        if ($request->has('image_upload'))
+        if ($request->has('image_upload')) {
             $banner->image = $this->addMedia($banner, $request->get('image_upload'));
+        }
 
         $banner->save();
         $this->addMedias($banner, $request->get('medias_upload'));
@@ -107,8 +118,8 @@ class BannerController extends ControllerBase
      * Remove the specified resource from storage.
      *
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
-     * @throws \Exception
+     * @return JsonResponse|Response
+     * @throws Exception
      */
     public function destroy($id)
     {

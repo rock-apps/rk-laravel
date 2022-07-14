@@ -410,6 +410,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\IndexPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 use App\Constants\Icons;
 use App\Constants\RkReactRoutes;
+use App\Constants\RkReactRedux;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Button;
@@ -438,7 +439,7 @@ class ' . $this->singular_case . 'IndexRequest extends RequestBase
                 Button::createButtonLink("Novo ' . $this->singular_pt . '", RkReactRoutes::' . $this->upper . ' . "/store", "primary", Icons::' . $this->upper . ')
             ]))
             ->setFormCard(true)
-            ->setForm("/' . $this->url . '",[],"' . $this->plural . '")
+            ->setForm("/' . $this->url . '", [], RkReactRedux::' . $this->upper . ')
             ->addComponents([
                 Number::createInputId("id"),
             ])->addTable((new Table())
