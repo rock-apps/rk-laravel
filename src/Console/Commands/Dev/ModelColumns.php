@@ -1,4 +1,5 @@
-<?php /** @noinspection ALL */
+<?php
+/** @noinspection ALL */
 
 namespace Rockapps\RkLaravel\Console\Commands\Dev;
 
@@ -17,7 +18,7 @@ class ModelColumns extends Command
      *
      * @var string
      */
-    protected $signature = 'dev:model-columns {table?} {model_name_case?} {pacote_projeto?} {update_ide?}';
+    protected $signature = 'dev:model-columns {table?} {model_name_case?} {pacote_projeto?} {update_ide?} {show_log?} {migrate?}';
 
     /**
      * The console command description.
@@ -31,6 +32,8 @@ class ModelColumns extends Command
     private ?string $model_name_low_case = '';
     private bool $is_package = false;
     private bool $update_ide = false;
+    private bool $show_log = true;
+    private bool $migrate = true;
     private Collection $request_save_rules;
     private Collection $request_save_docs;
     private Collection $request_save_page_component;
@@ -62,42 +65,72 @@ class ModelColumns extends Command
      */
     public function handle()
     {
-        \Artisan::call('migrate:fresh');
+        if (!config('database.connections.sqlitefile')) {
+            $this->error('Conexão ao DB sqlitefile não configurada');
+            return 1;
+        }
+
+        $migrate = $this->argument('migrate');
+        if (!$migrate) {
+            $migrate = $this->choice('Executar migrate ao iniciar?', ['s', 'n'], 's');
+        }
+        $this->migrate = $migrate === 's';
+        if ($this->migrate) {
+            \Artisan::call('migrate:fresh --database=sqlitefile');
+        }
 
         $this->table = $this->argument('table');
 
         if (!$this->table) {
             $tables = [];
-            foreach (\Schema::getConnection()->getDoctrineSchemaManager()->listTables() as $table_item)
+            foreach (
+                \Schema::connection('sqlitefile')->getConnection()->getDoctrineSchemaManager()->listTables(
+                ) as $table_item
+            ) {
                 $tables[] = $table_item->getName();
+            }
 
             $this->table = $this->choice('Escolha uma tabela', $tables);
         }
 
         $this->model_name_case = $this->argument('model_name_case');
-        if (!$this->model_name_case) $this->model_name_case = $this->ask('Nome do modelo no singular com case. Ex.: Project, UserRole');
+        if (!$this->model_name_case) {
+            $this->model_name_case = $this->ask('Nome do modelo no singular com case. Ex.: Project, UserRole');
+        }
 
         $this->model_name_low_case = Str::snake($this->model_name_case);
 
         $pacote_projeto = $this->argument('pacote_projeto');
-        if (!$pacote_projeto) $pacote_projeto = $this->choice('A criação é para o pacote ou projeto?', ['projeto', 'pacote'], 'projeto');
+        if (!$pacote_projeto) {
+            $pacote_projeto = $this->choice('A criação é para o pacote ou projeto?', ['projeto', 'pacote'], 'projeto');
+        }
         $this->is_package = $pacote_projeto === 'pacote';
 
         $update_ide = $this->argument('update_ide');
-        if (!$update_ide) $update_ide = $this->choice('A criação é para o pacote ou projeto?', ['s', 'n'], 's');
+        if (!$update_ide) {
+            $update_ide = $this->choice('Atualizar models ide?', ['s', 'n'], 's');
+        }
         $this->update_ide = $update_ide === 's';
+
+        $show_log = $this->argument('show_log');
+        if (!$show_log) {
+            $show_log = $this->choice('Exibir log?', ['s', 'n'], 's');
+        }
+        $this->show_log = $show_log === 's';
 
 
         // Inicia o logger
-        $this->log_echo = true;
+        $this->log_echo = $this->show_log;
         $this->log_file = storage_path('/logs/model_columns/' . "$this->table.log");
         file_put_contents($this->log_file, 'Início'); // Limpa o arquivo
         $this->initLog();
 
         $this->log->info("LOG File: $this->log_file");
 
-        $columns = \Schema::getConnection()->getDoctrineSchemaManager()->listTableColumns($this->table);
-        $columns = collect($columns)->sortBy(function($column){
+        $columns = \Schema::connection('sqlitefile')->getConnection()->getDoctrineSchemaManager()->listTableColumns(
+            $this->table
+        );
+        $columns = collect($columns)->sortBy(function ($column) {
             return $column->getName();
         });
 
@@ -123,8 +156,10 @@ class ModelColumns extends Command
                     $type = 'date';
                     $rule = 'date';
                     $faker = '$faker->dateTimeBetween(\'2000-01-01\',\'2022-01-01\')->format(\'Y-m-d\')';
-                    $this->request_index_page_table_column[$column->getName()] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/YY HH:mm')";
-                    $this->request_save_page_component[$column->getName()] = "Date::createDate('{$column->getName()}','{$column->getName()}'),";
+                    $this->request_index_page_table_column[$column->getName(
+                    )] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/YY HH:mm')";
+                    $this->request_save_page_component[$column->getName(
+                    )] = "Date::createDate('{$column->getName()}','{$column->getName()}'),";
                     $this->model_dates[] = $column->getName();
                     break;
                 case \Doctrine\DBAL\Types\FloatType::class:
@@ -132,8 +167,10 @@ class ModelColumns extends Command
                     $type = 'numeric';
                     $rule = 'numeric';
                     $faker = '$faker->randomFloat(null,0,10000)';
-                    $this->request_index_page_table_column[$column->getName()] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
-                    $this->request_save_page_component[$column->getName()] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
+                    $this->request_index_page_table_column[$column->getName(
+                    )] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
+                    $this->request_save_page_component[$column->getName(
+                    )] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\IntegerType::class:
                 case \Doctrine\DBAL\Types\SmallIntType::class:
@@ -141,21 +178,25 @@ class ModelColumns extends Command
                     $type = 'numeric';
                     $cast = 'int';
                     $rule = 'numeric';
-                    if(Str::contains($column->getName(),'_id')) {
+                    if (Str::contains($column->getName(), '_id')) {
                         $faker = 'null';
-                    }else {
+                    } else {
                         $faker = '$faker->numberBetween(0,10000)';
                     }
-                    $this->request_index_page_table_column[$column->getName()] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 0)";
-                    $this->request_save_page_component[$column->getName()] = "Number::createNumber('{$column->getName()}',0,'{$column->getName()}'),";
+                    $this->request_index_page_table_column[$column->getName(
+                    )] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 0)";
+                    $this->request_save_page_component[$column->getName(
+                    )] = "Number::createNumber('{$column->getName()}',0,'{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\DecimalType::class:
                     $type = 'numeric';
                     $cast = 'float';
                     $rule = 'numeric';
                     $faker = '$faker->randomFloat(2,0,10000)';
-                    $this->request_index_page_table_column[$column->getName()] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
-                    $this->request_save_page_component[$column->getName()] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
+                    $this->request_index_page_table_column[$column->getName(
+                    )] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
+                    $this->request_save_page_component[$column->getName(
+                    )] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\ArrayType::class:
                     $type = 'array';
@@ -167,22 +208,27 @@ class ModelColumns extends Command
                     $cast = 'bool';
                     $rule = 'bool';
                     $faker = '$faker->boolean()';
-                    $this->request_index_page_table_column[$column->getName()] = "->addColumnBool('{$column->getName()}', '{$column->getName()}')";
-                    $this->request_save_page_component[$column->getName()] = "Switche::create('{$column->getName()}','{$column->getName()}'),";
+                    $this->request_index_page_table_column[$column->getName(
+                    )] = "->addColumnBool('{$column->getName()}', '{$column->getName()}')";
+                    $this->request_save_page_component[$column->getName(
+                    )] = "Switche::create('{$column->getName()}','{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\StringType::class:
                 default:
                     $type = 'string';
                     // Não há $rule pois trava o save para string. E envios de números são rejeitados
                     $faker = '$faker->words(3,true)';
-                    $this->request_index_page_table_column[$column->getName()] = "->addColumnString('{$column->getName()}', '{$column->getName()}')";
-                    $this->request_save_page_component[$column->getName()] = "Input::createString('{$column->getName()}','{$column->getName()}'),";
+                    $this->request_index_page_table_column[$column->getName(
+                    )] = "->addColumnString('{$column->getName()}', '{$column->getName()}')";
+                    $this->request_save_page_component[$column->getName(
+                    )] = "Input::createString('{$column->getName()}','{$column->getName()}'),";
                     break;
             }
 
             $cast ? ($this->model_cast[$column->getName()] = $cast) : null;
             $this->model_fillable[] = $column->getName();
-            $this->model_rules[$column->getName()] = ($column->getNotnull() ? 'required' : 'nullable') . ($rule ? "|$rule" : null);
+            $this->model_rules[$column->getName()] = ($column->getNotnull(
+                ) ? 'required' : 'nullable') . ($rule ? "|$rule" : null);
             $this->request_save_rules[$column->getName()] = "nullable" . ($rule ? "|$rule" : null);
             $this->request_save_docs[$column->getName()] = " * @bodyParam {$column->getName()} $type";
             $this->request_index_docs[$column->getName()] = " * @queryParam {$column->getName()} $type";
@@ -235,14 +281,20 @@ class ModelColumns extends Command
         }
         $data .= "\t\t";
 
-        $this->updateFile($data, "Models/$this->model_name_case.php", '###### REPLACE-CASTS-START ######', '###### REPLACE-CASTS-END ######');
-
+        $this->updateFile(
+            $data,
+            "Models/$this->model_name_case.php",
+            '###### REPLACE-CASTS-START ######',
+            '###### REPLACE-CASTS-END ######'
+        );
     }
 
     private function updateFile($data, $path, $needle_start, $needle_end): void
     {
         $file = $this->getFilePath($path);
-        if (!$file) return;
+        if (!$file) {
+            return;
+        }
         $file_data = file_get_contents($file);
         $file_data = Convertions::replaceBetween($file_data, $needle_start, $needle_end, $data);
         file_put_contents($file, $file_data);
@@ -266,15 +318,21 @@ class ModelColumns extends Command
         $this->log->info('Model Fillable');
         $data = PHP_EOL;
         foreach ($this->model_fillable as $column) {
-            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) {
+                continue;
+            }
             $line = "\t\t'$column'," . PHP_EOL;
             $data .= $line;
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
 
-        $this->updateFile($data, "Models/$this->model_name_case.php", '###### REPLACE-FILLABLE-START ######', '###### REPLACE-FILLABLE-END ######');
-
+        $this->updateFile(
+            $data,
+            "Models/$this->model_name_case.php",
+            '###### REPLACE-FILLABLE-START ######',
+            '###### REPLACE-FILLABLE-END ######'
+        );
     }
 
     private function buildModelRules(): void
@@ -282,14 +340,21 @@ class ModelColumns extends Command
         $this->log->info('Model Rules');
         $data = PHP_EOL;
         foreach ($this->model_rules as $column => $rules) {
-            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) {
+                continue;
+            }
             $line = "\t\t'$column' => '$rules'," . PHP_EOL;
             $data .= $line;
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
 
-        $this->updateFile($data, "Models/$this->model_name_case.php", '###### REPLACE-RULES-START ######', '###### REPLACE-RULES-END ######');
+        $this->updateFile(
+            $data,
+            "Models/$this->model_name_case.php",
+            '###### REPLACE-RULES-START ######',
+            '###### REPLACE-RULES-END ######'
+        );
     }
 
     private function buildModelDates(): void
@@ -303,8 +368,12 @@ class ModelColumns extends Command
         }
         $data .= "\t\t";
 
-        $this->updateFile($data, "Models/$this->model_name_case.php", '###### REPLACE-DATES-START ######', '###### REPLACE-DATES-END ######');
-
+        $this->updateFile(
+            $data,
+            "Models/$this->model_name_case.php",
+            '###### REPLACE-DATES-START ######',
+            '###### REPLACE-DATES-END ######'
+        );
     }
 
     private function buildModelTransformer(): void
@@ -316,18 +385,24 @@ class ModelColumns extends Command
             $line = "\t\t";
             if ($type === 'date') {
                 $line .= "'$column' => " . '(string) $' . $this->model_name_low_case . "->$column," . PHP_EOL;
-            } else if ($column === 'medias') {
-                $line .= "'$column' => $type" . PHP_EOL;
             } else {
-                $line .= "'$column' => " . '$' . $this->model_name_low_case . "->$column," . PHP_EOL;
+                if ($column === 'medias') {
+                    $line .= "'$column' => $type" . PHP_EOL;
+                } else {
+                    $line .= "'$column' => " . '$' . $this->model_name_low_case . "->$column," . PHP_EOL;
+                }
             }
             $data .= $line;
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
 
-        $this->updateFile($data, "Transformers/{$this->model_name_case}Transformer.php", '###### REPLACE-TRANSFORMER-START ######', '###### REPLACE-TRANSFORMER-END ######');
-
+        $this->updateFile(
+            $data,
+            "Transformers/{$this->model_name_case}Transformer.php",
+            '###### REPLACE-TRANSFORMER-START ######',
+            '###### REPLACE-TRANSFORMER-END ######'
+        );
     }
 
     private function buildModelFilter(): void
@@ -337,10 +412,14 @@ class ModelColumns extends Command
 
         $has_status_string = false;
         foreach ($this->model_transfomer as $column => $type) {
-            if ($column === 'status') $has_status_string = true;
+            if ($column === 'status') {
+                $has_status_string = true;
+            }
         }
         foreach ($this->model_transfomer as $column => $type) {
-            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) {
+                continue;
+            }
 
             // Condição somente para casos onde já exista o status id com string e int (config Option)
             if ($has_status_string && $column === 'status_id') {
@@ -376,11 +455,15 @@ class ModelColumns extends Command
                 $data .= $function . PHP_EOL;
                 file_put_contents($this->log_file, $function . PHP_EOL, FILE_APPEND | LOCK_EX);
             }
-
         }
         $data .= "\t";
 
-        $this->updateFile($data, "ModelFilters/{$this->model_name_case}Filter.php", '###### REPLACE-FILTERS-START ######', '###### REPLACE-FILTERS-END ######');
+        $this->updateFile(
+            $data,
+            "ModelFilters/{$this->model_name_case}Filter.php",
+            '###### REPLACE-FILTERS-START ######',
+            '###### REPLACE-FILTERS-END ######'
+        );
     }
 
     private function buildModelFactory(): void
@@ -388,7 +471,9 @@ class ModelColumns extends Command
         $this->log->info('Factory');
         $data = PHP_EOL;
         foreach ($this->factory as $column => $faker) {
-            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) {
+                continue;
+            }
             $line = "\t\t'$column' => $faker," . PHP_EOL;
             $data .= $line;
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
@@ -401,10 +486,14 @@ class ModelColumns extends Command
             $this->log->error("O arquivo $file não existe");
         } else {
             $file_data = file_get_contents($file);
-            $file_data = Convertions::replaceBetween($file_data, '###### REPLACE-FACTORY-START ######', '###### REPLACE-FACTORY-END ######', $data);
+            $file_data = Convertions::replaceBetween(
+                $file_data,
+                '###### REPLACE-FACTORY-START ######',
+                '###### REPLACE-FACTORY-END ######',
+                $data
+            );
             file_put_contents($file, $file_data);
         }
-
     }
 
     private function buildRequestSaveBlock(): void
@@ -413,13 +502,20 @@ class ModelColumns extends Command
         $data = PHP_EOL;
         $this->request_save_docs['medias_upload'] = ' * @bodyParam medias_upload nullable';
         foreach ($this->request_save_docs as $column => $line) {
-            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) {
+                continue;
+            }
             $data .= $line . PHP_EOL;
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
         $data .= " * ";
 
-        $this->updateFile($data, "Api/{$this->model_name_case}/{$this->model_name_case}SaveRequest.php", '###### REPLACE-SAVE-REQUEST-ANOTATION-START ######', '###### REPLACE-SAVE-REQUEST-ANOTATION-END ######');
+        $this->updateFile(
+            $data,
+            "Api/{$this->model_name_case}/{$this->model_name_case}SaveRequest.php",
+            '###### REPLACE-SAVE-REQUEST-ANOTATION-START ######',
+            '###### REPLACE-SAVE-REQUEST-ANOTATION-END ######'
+        );
     }
 
     private function buildRequestSaveRules(): void
@@ -428,21 +524,30 @@ class ModelColumns extends Command
         $data = PHP_EOL;
         $this->request_save_rules['medias_upload'] = "nullable|array";
         foreach ($this->request_save_rules as $column => $rules) {
-            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) {
+                continue;
+            }
             $line = "\t\t'$column' => '$rules'," . PHP_EOL;
             $data .= $line;
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
 
-        $this->updateFile($data, "Api/{$this->model_name_case}/{$this->model_name_case}SaveRequest.php", '###### REPLACE-SAVE-REQUEST-RULES-START ######', '###### REPLACE-SAVE-REQUEST-RULES-END ######');
+        $this->updateFile(
+            $data,
+            "Api/{$this->model_name_case}/{$this->model_name_case}SaveRequest.php",
+            '###### REPLACE-SAVE-REQUEST-RULES-START ######',
+            '###### REPLACE-SAVE-REQUEST-RULES-END ######'
+        );
     }
 
     private function buildRequestSavePageComponents(): void
     {
         $this->log->info('Request Save Page Components');
         foreach ($this->request_save_page_component as $column => $column_data) {
-            if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
+            if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) {
+                continue;
+            }
             file_put_contents($this->log_file, "\t\t$column_data" . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
     }
@@ -452,14 +557,21 @@ class ModelColumns extends Command
         $this->log->info('Request Index Doc Block');
         $data = PHP_EOL;
         foreach ($this->request_index_docs as $column => $line) {
-            if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
+            if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) {
+                continue;
+            }
             $data .= $line . PHP_EOL;
             file_put_contents($this->log_file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
         $data .= " * ";
 
 
-        $this->updateFile($data, "Api/{$this->model_name_case}/{$this->model_name_case}IndexRequest.php", '###### REPLACE-INDEX-REQUEST-ANOTATION-START ######', '###### REPLACE-INDEX-REQUEST-ANOTATION-END ######');
+        $this->updateFile(
+            $data,
+            "Api/{$this->model_name_case}/{$this->model_name_case}IndexRequest.php",
+            '###### REPLACE-INDEX-REQUEST-ANOTATION-START ######',
+            '###### REPLACE-INDEX-REQUEST-ANOTATION-END ######'
+        );
     }
 
     private function buildRequestIndexRules(): void
@@ -468,23 +580,31 @@ class ModelColumns extends Command
         $data = PHP_EOL;
         $this->request_save_rules['medias_upload'] = "nullable|array";
         foreach ($this->request_save_rules as $column => $rules) {
-            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) continue;
+            if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) {
+                continue;
+            }
             $line = "\t\t'$column' => '$rules'," . PHP_EOL;
             $data .= $line;
             file_put_contents($this->log_file, $line, FILE_APPEND | LOCK_EX);
         }
         $data .= "\t\t";
 
-        $this->updateFile($data, "Api/{$this->model_name_case}/{$this->model_name_case}IndexRequest.php", '###### REPLACE-INDEX-REQUEST-RULES-START ######', '###### REPLACE-INDEX-REQUEST-RULES-END ######');
+        $this->updateFile(
+            $data,
+            "Api/{$this->model_name_case}/{$this->model_name_case}IndexRequest.php",
+            '###### REPLACE-INDEX-REQUEST-RULES-START ######',
+            '###### REPLACE-INDEX-REQUEST-RULES-END ######'
+        );
     }
 
     private function buildRequestIndexPageComponents(): void
     {
         $this->log->info('Request Index Page Table Columns');
         foreach ($this->request_index_page_table_column as $column => $column_data) {
-            if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) continue;
+            if (in_array($column, ['deleted_at', 'created_at', 'updated_at'])) {
+                continue;
+            }
             file_put_contents($this->log_file, "\t\t$column_data" . PHP_EOL, FILE_APPEND | LOCK_EX);
         }
-
     }
 }

@@ -25,10 +25,20 @@ class ModelColumnsFull extends Command
 
     public function handle(): int
     {
+        if (!config('database.connections.sqlitefile')) {
+            $this->error('Conexão ao DB sqlitefile não configurada');
+            return 1;
+        }
+
         $file = './models.json';
         if (!file_exists($file)) {
             $file = $this->argument('file');
-            if (!$file) $file = $this->ask('Nome do arquivo json contendo os dados dos modelos. Ex.: ./models.json', './models.json');
+            if (!$file) {
+                $file = $this->ask(
+                    'Nome do arquivo json contendo os dados dos modelos. Ex.: ./models.json',
+                    './models.json'
+                );
+            }
 
             if (!file_exists($file)) {
                 $this->error("O arquivo $file não foi encontrado.");
@@ -36,7 +46,7 @@ class ModelColumnsFull extends Command
             }
         }
 
-        $pacote = $this->argument('pacote')? 'pacote':'projeto';
+        $pacote = $this->argument('pacote') ? 'pacote' : 'projeto';
 
         $this->log_echo = true;
         $this->log_file = storage_path('/logs/model_columns/full_' . now()->format('Y-m-d-His') . '.log');
@@ -52,27 +62,27 @@ class ModelColumnsFull extends Command
             return 1;
         }
 
-
-        $this->log->info("Executando Migrate:fresh");
-        $output = [];
-        exec('php artisan migrate:fresh 2>&1', $output);
-        dump($output);
+        $this->log->info("Executando CLI migrate:fresh");
+        exec('php artisan migrate:fresh --database=sqlitefile 2>&1', $output);
 
         foreach ($data as $datum) {
-            $this->log->warn("======================================= Executando {$datum['table']}");
+            $this->log->warn(
+                "===> Executando CLI dev:model-columns {$datum['table']} {$datum['model_name_case']} n n n"
+            );
             $this->call("dev:model-columns", [
                 'table' => $datum['table'],
                 'model_name_case' => $datum['model_name_case'],
                 'pacote_projeto' => $pacote,
-                'update_ide' => 'n'
+                'update_ide' => 'n',
+                'show_log' => 'n',
+                'migrate' => 'n',
             ]);
         }
 
-        $this->log->info("Executando ide-helper:models -W");
-        $output = [];
-        exec('php artisan ide-helper:models -W 2>&1', $output);
-        dump($output);
+        $this->log->info("Executando CLI dev:update-ide-models");
+        $this->call('dev:update-ide-models');
 
+        $this->log->info("Finalizado");
         return 0;
     }
 

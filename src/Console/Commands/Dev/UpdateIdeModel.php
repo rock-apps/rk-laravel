@@ -2,14 +2,15 @@
 
 namespace Rockapps\RkLaravel\Console\Commands\Dev;
 
+use Config;
+use Exception;
 use Illuminate\Console\Command;
-use Illuminate\Support\Str;
-use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Traits\ConsoleLogTrait;
 
 class UpdateIdeModel extends Command
 {
     use ConsoleLogTrait;
+
     /**
      * The name and signature of the console command.
      *
@@ -37,29 +38,30 @@ class UpdateIdeModel extends Command
      * Execute the console command.
      *
      * @return mixed
-     * @throws \Exception
+     * @throws Exception
      */
     public function handle()
     {
+        if (!config('database.connections.sqlitefile')) {
+            $this->error('Conexão ao DB sqlitefile não configurada');
+            return 1;
+        }
+
         $filename = '.env.local';
-        if(!file_exists($filename)) {
+        if (!file_exists($filename)) {
             $this->error('Arquivo .env.local não encontrado');
             return 1;
         }
 
         # Define temporariamente a base para conexão
-        \Config::set('database.default','sqlite');
-        \Config::set('database.connections.sqlite.database','./db_dump.sqlite');
+        Config::set('database.default', 'sqlitefile');
+//        \Config::set('database.connections.sqlite.database', './db_dump.sqlite');
 
         $this->info("Executando Migrate:fresh");
-        $output = [];
-        exec('php artisan migrate:fresh 2>&1', $output);
-        dump($output);
+        exec('php artisan migrate:fresh --database=sqlitefile 2>&1', $output);
 
         $this->info("Executando ide-helper:models -W");
-        $output = [];
-        exec('php artisan ide-helper:models -W 2>&1', $output);
-        dump($output);
+        $this->call('ide-helper:models', ['--write' => true]);
 
         return 0;
     }
