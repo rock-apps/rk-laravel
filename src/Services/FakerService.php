@@ -68,7 +68,7 @@ class FakerService
         }
 
         $url .= $width . '/';
-        $url .= $height . '/';
+        $url .= $height . '.jpg';
 
         if ($grey || $blur) {
             $url .= '?';

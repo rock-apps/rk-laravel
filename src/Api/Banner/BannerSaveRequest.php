@@ -8,6 +8,7 @@ use Rockapps\RkLaravel\Constants\RkReactRoutes;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\File;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Switche;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 use Rockapps\RkLaravel\Models\Banner;
@@ -24,6 +25,21 @@ use Rockapps\RkLaravel\Models\Banner;
  */
 class BannerSaveRequest extends RequestBase
 {
+    public function getPage(): PageInterface
+    {
+        return (new FormPage($this->rules()))
+            ->setPageHeader(PageHeader::create("Formulário de Banner"))
+            ->setFormCard(true)
+            ->setForm("/banners", Banner::factory([], 1, [], false)->toArray(), RkReactRedux::BANNER)
+            ->setOnSubmitRefreshWithKey(RkReactRoutes::BANNER . '/::')
+            ->addComponents([
+                Input::createString('title', 'Título')->setColsMedium(),
+                Input::createString('link_url', 'Link URL')->setColsFullWidth(),
+                Switche::create('active', 'Ativo')->setColsFullWidth(),
+                File::createFileSingleUrl('image_upload', 'Imagem')->setColsFullWidth(),
+            ]);
+    }
+
     public function rules()
     {
         return [
@@ -35,19 +51,5 @@ class BannerSaveRequest extends RequestBase
             'image_upload' => 'nullable',
             'medias_upload' => 'nullable'
         ];
-    }
-
-    public function getPage(): PageInterface
-    {
-        return (new FormPage($this->rules()))
-            ->setFormCard(true)
-            ->setForm("/projects", Banner::factory([], 1, [], false)->toArray(), RkReactRedux::BANNER)
-            ->setOnSubmitRefreshWithKey(RkReactRoutes::BANNER . '/::')
-            ->addComponents([
-                Input::createString('title', 'Título')->setColsMedium(),
-                Input::createString('link_url', 'Link URL')->setColsFullWidth(),
-                Switche::create('active', 'Ativo')->setColsFullWidth(),
-                File::createFileSingleUrl('image_upload', 'Imagem')->setColsFullWidth(),
-            ]);
     }
 }

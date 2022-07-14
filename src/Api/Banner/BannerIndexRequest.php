@@ -32,14 +32,15 @@ class BannerIndexRequest extends RequestBase
                 ])
             )
             ->setFormCard(true)
-            ->setForm("/bank-transfers", [], RkReactRedux::BANNER)
+            ->setForm("/banners", [], RkReactRedux::BANNER)
             ->addComponents([
                 Number::createInputId("id"),
                 Input::createString("title", 'Título'),
             ])->addTable(
                 (new Table())
                     ->addColumnLink("Cód.", "id", RkReactRoutes::BANNER, "id")
-                    ->addColumnNumber("Título", "title")
+                    ->addColumnAvatar("Imagem", "image")
+                    ->addColumnString("Título", "title")
                     ->addColumnBool("Ativo", "active")
                     ->addColumnDate("Última Atualização", "updated_at", "DD/MM/YY HH:mm")
             );
