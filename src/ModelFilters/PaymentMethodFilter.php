@@ -2,7 +2,9 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
+use Auth;
 use Illuminate\Database\Eloquent\Builder;
+use Rockapps\RkLaravel\Models\User;
 
 class PaymentMethodFilter extends BaseModelFilter
 {
@@ -10,6 +12,13 @@ class PaymentMethodFilter extends BaseModelFilter
 
     public function setup()
     {
+        /** @var User $user */
+        $user = Auth::getUser();
+        if ($user && $user->hasRole('admin')) {
+            $this->whitelistMethod('active');
+        } else {
+            $this->where('active', true);
+        }
     }
 
     public function company($id)
