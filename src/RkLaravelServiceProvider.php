@@ -13,6 +13,7 @@ use Rockapps\RkLaravel\Console\Commands\Dev\UpdateIdeModel;
 use Rockapps\RkLaravel\Console\Commands\GetUserToken;
 use Rockapps\RkLaravel\Console\Commands\ResetPassword;
 use Rockapps\RkLaravel\Console\Commands\SendScheduledPushNotification;
+use Rockapps\RkLaravel\Console\Commands\UpdateBalance;
 use Rockapps\RkLaravel\Console\Commands\UpdateOngoingSubscription;
 use Rockapps\RkLaravel\Console\Commands\UpdateProcessingPayments;
 use Rockapps\RkLaravel\Console\Commands\UserAnonimize;
@@ -209,6 +210,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             UserAnonimize::class,
             ResetPassword::class,
             GetUserToken::class,
+            UpdateBalance::class,
             # Subscriptions
             UpdateOngoingSubscription::class,
             # Payments
