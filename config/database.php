@@ -52,6 +52,12 @@ return [
             'prefix' => '',
         ],
 
+        'sqlitefile' => [
+            'driver' => 'sqlite',
+            'database' => storage_path('database.sqlite'),
+            'prefix' => '',
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'host' => env('DB_HOST', '127.0.0.1'),
@@ -116,7 +122,7 @@ return [
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', 6379),
             'database' => env('REDIS_DB_NUM', 0),
-            'prefix'=> env('REDIS_PREFIX', 'rk-laravel'),
+            'prefix' => env('REDIS_PREFIX', 'rk-laravel'),
             'read_write_timeout' => 0,
         ],
 
