@@ -2,12 +2,12 @@
 
 /** @var Factory $factory */
 
-use Rockapps\RkLaravel\Models\ConfigOption;
 use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
+use Rockapps\RkLaravel\Models\ConfigOption;
 
 $factory->define(ConfigOption::class, function (Faker $faker) {
-    //$status = \Rockapps\RkLaravel\Models\ConfigOption::whereType(\App\Constants\Constants::STATUS_PROJETOS)->inRandomOrder()->firstOrFail();
+    //$status = \Rockapps\RkLaravel\Models\ConfigOption::whereType(\Rockapps\RkLaravel\Constants\Constants::STATUS_PROJETOS)->inRandomOrder()->firstOrFail();
     return [
         ###### REPLACE-FACTORY-START ######
 		'active' => $faker->boolean(),
@@ -51,13 +51,13 @@ $factory->define(ConfigOption::class, function (Faker $faker) {
         'company_id' => null,
         'tenant_id' => null,
         'user_id' => null,
-        'type' =>$faker->word(),
-        'name' =>$faker->word(),
-        'description' =>$faker->sentences(3,1),
+        'type' => $faker->word(),
+        'name' => $faker->word(),
+        'description' => $faker->sentences(3, 1),
 //        'object_type' =>$faker->word(),
-        'active' =>true,
-        'color' =>$faker->hexColor,
-        'back_color' =>$faker->hexColor,
+        'active' => true,
+        'color' => $faker->hexColor,
+        'back_color' => $faker->hexColor,
     ];
 });
 

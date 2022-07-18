@@ -2,13 +2,13 @@
 
 /** @var Factory $factory */
 
-use Rockapps\RkLaravel\Models\MailTemplate;
 use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
+use Rockapps\RkLaravel\Models\MailTemplate;
 use Rockapps\RkLaravel\TemplateMailable\CustomerBirthdayMail;
 
 $factory->define(MailTemplate::class, function (Faker $faker) {
-    //$status = \Rockapps\RkLaravel\Models\ConfigOption::whereType(\App\Constants\Constants::STATUS_PROJETOS)->inRandomOrder()->firstOrFail();
+    //$status = \Rockapps\RkLaravel\Models\ConfigOption::whereType(\Rockapps\RkLaravel\Constants\Constants::STATUS_PROJETOS)->inRandomOrder()->firstOrFail();
     return [
         ###### REPLACE-FACTORY-START ######
 		'html_template' => $faker->words(3,true),

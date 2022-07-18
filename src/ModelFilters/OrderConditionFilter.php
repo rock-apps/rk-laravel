@@ -2,7 +2,7 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use App\Constants\Constant;
+use Auth;
 use Illuminate\Database\Eloquent\Builder;
 use Rockapps\RkLaravel\Constants\Constants;
 
@@ -12,9 +12,11 @@ class OrderConditionFilter extends BaseModelFilter
 
     public function setup()
     {
-        $user = \Auth::getUser();
+        $user = Auth::getUser();
 
-        if (!$user) return null;
+        if (!$user) {
+            return null;
+        }
 
         if ($user->hasRole(Constants::ROLE_USER)) {
             $this->whereHas('order', function (Builder $query) use ($user) {

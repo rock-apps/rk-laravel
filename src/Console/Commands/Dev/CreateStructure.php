@@ -250,7 +250,7 @@ use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
 
 $factory->define(' . $this->singular_case . '::class, function (Faker $faker) {
-    //$status = \App\Models\ConfigOption::whereType(\App\Constants\Constants::STATUS_PROJETOS)->inRandomOrder()->firstOrFail();
+    //$status = \App\Models\ConfigOption::whereType(\Rockapps\RkLaravel\Constants\Constants::STATUS_PROJETOS)->inRandomOrder()->firstOrFail();
     return [
         ###### REPLACE-FACTORY-START ######
 //        \'consta\' => ' . $this->singular_case . '::CONSTA,
@@ -408,9 +408,9 @@ namespace App\Api\\' . $this->singular_case . ';
 use Rockapps\RkLaravel\Api\RequestBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\IndexPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
-use App\Constants\Icons;
-use App\Constants\RkReactRoutes;
-use App\Constants\RkReactRedux;
+use Rockapps\RkLaravel\Constants\Icons;
+use Rockapps\RkLaravel\Constants\RkReactRoutes;
+use Rockapps\RkLaravel\Constants\RkReactRedux;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Button;
@@ -565,7 +565,7 @@ namespace Tests\Api;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use App\Constants\Constants;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use App\Models\\' . $this->singular_case . ';

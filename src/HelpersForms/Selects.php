@@ -74,6 +74,14 @@ class Selects
         );
     }
 
+    public static function objects($field = 'object_type', $label = 'Tipo de Objeto'): Select
+    {
+        return Select::createSelect($field, [
+//            Select::buildOption(Task::class, 'Atividades'),
+//            Select::buildOption(Purchase::class, 'Compras'),
+        ], $label)->setColsSmall();
+    }
+
     public static function bankTransferStatus($field = 'status', $label = 'Status')
     {
         $opts = ConfigOption::where('type', Constants::BANK_TRANSFER_STATUS)->get();
