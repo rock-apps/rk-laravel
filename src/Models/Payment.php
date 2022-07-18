@@ -170,7 +170,8 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::STATUS_CANCELED => 'Cancelado'
     ];
     public const GATEWAY_CASH = 'CASH';
-    public const GATEWAY_PAGARME_CC = 'PAGARME_CC';
+    public const GATEWAY_PAGARME_CC = 'PAGARME_CC'; // O cartão é salvo na base de creditcards
+    public const GATEWAY_PAGARME_CC_DIRECT = 'PAGARME_CC_DIRECT'; // Os dados do cartão são passados manualmente
     public const GATEWAY_PAGARME_BOLETO = 'PAGARME_BOLETO';
     public const GATEWAY_PAGARME_PIX = 'PAGARME_PIX';
     public const GATEWAY_FATURA = 'FATURA';
@@ -182,6 +183,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public const GATEWAY_VOUCHER = 'VOUCHER';
     public const GATEWAYS = [
         self::GATEWAY_PAGARME_CC,
+        self::GATEWAY_PAGARME_CC_DIRECT,
         self::GATEWAY_PAGARME_BOLETO,
         self::GATEWAY_PAGARME_PIX,
         self::GATEWAY_FATURA,
@@ -195,7 +197,8 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     ];
 
     public const GATEWAY_NAME = [
-        self::GATEWAY_PAGARME_CC => 'Cartão de Crédito (Pagar.Me)',
+        self::GATEWAY_PAGARME_CC => 'Cartão de Crédito Cadastrado (Pagar.Me)',
+        self::GATEWAY_PAGARME_CC_DIRECT => 'Cartão de Crédito Direto (Pagar.Me)',
         self::GATEWAY_PAGARME_BOLETO => 'Boleto (Pagar.Me)',
         self::GATEWAY_PAGARME_PIX => 'PIX (Pagar.Me)',
         self::GATEWAY_FATURA => 'Fatura',
@@ -217,98 +220,98 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-        'address_id' => 'int',
-        'async' => 'bool',
-        'change_purchaseable_state' => 'bool',
-        'company_id' => 'int',
-        'credit_card_id' => 'int',
-        'id' => 'int',
-        'payer_id' => 'int',
-        'payment_method_id' => 'int',
-        'product_id' => 'int',
-        'purchaseable_id' => 'int',
-        'subscription_id' => 'int',
-        'value' => 'float',
-        ###### REPLACE-CASTS-END ######
+		'address_id' => 'int',
+		'async' => 'bool',
+		'change_purchaseable_state' => 'bool',
+		'company_id' => 'int',
+		'credit_card_id' => 'int',
+		'id' => 'int',
+		'payer_id' => 'int',
+		'payment_method_id' => 'int',
+		'product_id' => 'int',
+		'purchaseable_id' => 'int',
+		'subscription_id' => 'int',
+		'value' => 'float',
+		###### REPLACE-CASTS-END ######
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-        'boleto_expiration_date',
-        'created_at',
-        'deleted_at',
-        'paid_at',
-        'pix_expiration_date',
-        'updated_at',
-        ###### REPLACE-DATES-END ######
+		'boleto_expiration_date',
+		'created_at',
+		'deleted_at',
+		'paid_at',
+		'pix_expiration_date',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-        'address_id',
-        'apple_transaction_id',
-        'async',
-        'boleto_barcode',
-        'boleto_expiration_date',
-        'boleto_instructions',
-        'boleto_url',
-        'change_purchaseable_state',
-        'comments_operator',
-        'company_id',
-        'credit_card_id',
-        'direction',
-        'gateway',
-        'google_order_id',
-        'iap_product_id',
-        'iap_receipt_id',
-        'paid_at',
-        'payer_id',
-        'payer_type',
-        'payment_method_id',
-        'pgm_transaction_id',
-        'pix_expiration_date',
-        'pix_qr_code',
-        'product_id',
-        'purchaseable_id',
-        'purchaseable_type',
-        'status',
-        'subscription_id',
-        'value',
-        ###### REPLACE-FILLABLE-END ######
+		'address_id',
+		'apple_transaction_id',
+		'async',
+		'boleto_barcode',
+		'boleto_expiration_date',
+		'boleto_instructions',
+		'boleto_url',
+		'change_purchaseable_state',
+		'comments_operator',
+		'company_id',
+		'credit_card_id',
+		'direction',
+		'gateway',
+		'google_order_id',
+		'iap_product_id',
+		'iap_receipt_id',
+		'paid_at',
+		'payer_id',
+		'payer_type',
+		'payment_method_id',
+		'pgm_transaction_id',
+		'pix_expiration_date',
+		'pix_qr_code',
+		'product_id',
+		'purchaseable_id',
+		'purchaseable_type',
+		'status',
+		'subscription_id',
+		'value',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-        'address_id' => 'nullable|numeric',
-        'apple_transaction_id' => 'nullable',
-        'async' => 'required|bool',
-        'boleto_barcode' => 'nullable',
-        'boleto_expiration_date' => 'nullable|date',
-        'boleto_instructions' => 'nullable',
-        'boleto_url' => 'nullable',
-        'change_purchaseable_state' => 'required|bool',
-        'comments_operator' => 'nullable',
-        'company_id' => 'nullable|numeric',
-        'credit_card_id' => 'nullable|numeric',
-        'direction' => 'required',
-        'gateway' => 'required',
-        'google_order_id' => 'nullable',
-        'iap_product_id' => 'nullable',
-        'iap_receipt_id' => 'nullable',
-        'paid_at' => 'nullable|date',
-        'payer_id' => 'required|numeric',
-        'payer_type' => 'required',
-        'payment_method_id' => 'nullable|numeric',
-        'pgm_transaction_id' => 'nullable',
-        'pix_expiration_date' => 'nullable|date',
-        'pix_qr_code' => 'nullable',
-        'product_id' => 'nullable|numeric',
-        'purchaseable_id' => 'nullable|numeric',
-        'purchaseable_type' => 'nullable',
-        'status' => 'required',
-        'subscription_id' => 'nullable|numeric',
-        'value' => 'required|numeric',
-        ###### REPLACE-RULES-END ######
+		'address_id' => 'nullable|numeric',
+		'apple_transaction_id' => 'nullable',
+		'async' => 'required|bool',
+		'boleto_barcode' => 'nullable',
+		'boleto_expiration_date' => 'nullable|date',
+		'boleto_instructions' => 'nullable',
+		'boleto_url' => 'nullable',
+		'change_purchaseable_state' => 'required|bool',
+		'comments_operator' => 'nullable',
+		'company_id' => 'nullable|numeric',
+		'credit_card_id' => 'nullable|numeric',
+		'direction' => 'required',
+		'gateway' => 'required',
+		'google_order_id' => 'nullable',
+		'iap_product_id' => 'nullable',
+		'iap_receipt_id' => 'nullable',
+		'paid_at' => 'nullable|date',
+		'payer_id' => 'required|numeric',
+		'payer_type' => 'required',
+		'payment_method_id' => 'nullable|numeric',
+		'pgm_transaction_id' => 'nullable',
+		'pix_expiration_date' => 'nullable|date',
+		'pix_qr_code' => 'nullable',
+		'product_id' => 'nullable|numeric',
+		'purchaseable_id' => 'nullable|numeric',
+		'purchaseable_type' => 'nullable',
+		'status' => 'required',
+		'subscription_id' => 'nullable|numeric',
+		'value' => 'required|numeric',
+		###### REPLACE-RULES-END ######
 //        'address_id' => 'required|numeric|exists:addresses,id,address_id,{$address_id}', # Vai verificar se já existe na tabela. Now testes, ainda não salvou na base.
         'value' => 'required|numeric|gt:0',
         'product_id' => 'nullable|numeric|exists:products,id',
@@ -365,6 +368,9 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             throw new ResourceException('O cliente não pode realizar pagamentos com dinheiro.');
         }
         if ($this->gateway === self::GATEWAY_PAGARME_CC && !$payer->can_pay_with_cc) {
+            throw new ResourceException('O cliente não pode realizar pagamentos com cartão de crédito.');
+        }
+        if ($this->gateway === self::GATEWAY_PAGARME_CC_DIRECT && !$payer->can_pay_with_cc) {
             throw new ResourceException('O cliente não pode realizar pagamentos com cartão de crédito.');
         }
         if ($this->gateway === self::GATEWAY_PAGARME_BOLETO && !$payer->can_pay_with_boleto) {
@@ -425,6 +431,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     {
         return in_array($this->gateway, [
             self::GATEWAY_PAGARME_CC,
+            self::GATEWAY_PAGARME_CC_DIRECT,
             self::GATEWAY_PAGARME_BOLETO,
             self::GATEWAY_PAGARME_PIX,
         ]);
@@ -516,6 +523,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 return GooglePayment::create($this);
 
             case self::GATEWAY_PAGARME_CC:
+            case self::GATEWAY_PAGARME_CC_DIRECT:
                 $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargeCC($data);

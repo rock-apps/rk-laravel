@@ -140,6 +140,7 @@ class PagarMeTransaction
     {
         switch ($this->payment->gateway) {
             case  Payment::GATEWAY_PAGARME_CC:
+            case  Payment::GATEWAY_PAGARME_CC_DIRECT:
                 return 'credit_card';
             case Payment::GATEWAY_PAGARME_BOLETO:
                 return 'boleto';
@@ -268,7 +269,7 @@ class PagarMeTransaction
     {
         $payment = $this->payment;
 
-        $this->checkPermission(Payment::GATEWAY_PAGARME_BOLETO);
+        $this->checkPermission();
 
         if ($boleto_expiration_date) {
             $this->data['boleto_expiration_date'] = Carbon::parse($boleto_expiration_date)->format('Y-m-d');
@@ -304,16 +305,11 @@ class PagarMeTransaction
     /**
      * @param $instanced_gateway
      */
-    private function checkPermission($instanced_gateway)
+    private function checkPermission()
     {
-        if ($this->payment->gateway !== $instanced_gateway) {
-            throw new ResourceException(
-                'Não é possível realizar a cobrança neste gateway. Foi instanciado um gateway diferente.'
-            );
-        }
-
         switch ($this->gateway) {
             case Payment::GATEWAY_PAGARME_CC:
+            case Payment::GATEWAY_PAGARME_CC_DIRECT:
                 $prop = 'can_pay_with_cc';
                 $msg = 'O cliente não pode realizar pagamentos por cartão de crédito.';
                 break;
@@ -339,12 +335,12 @@ class PagarMeTransaction
     {
         $payment = $this->payment;
 
-        $this->checkPermission(Payment::GATEWAY_PAGARME_CC);
+        $this->checkPermission();
 
         /**
          * Se o cartão for passado como extra, ele é enviado ao invés do cartão do payment
          */
-        if ($data) {
+        if ($payment->gateway === Payment::GATEWAY_PAGARME_CC_DIRECT) {
             $this->data = array_merge(
                 $this->data,
                 PagarMeCreditCard::buildCreateData(
@@ -356,12 +352,10 @@ class PagarMeTransaction
             );
             $payment->credit_card_id = null;
             $payment->save();
+        } elseif ($payment->gateway === Payment::GATEWAY_PAGARME_CC && $payment->creditCard && $payment->creditCard->pgm_card_id) {
+            $this->data['card_id'] = $payment->creditCard->pgm_card_id;
         } else {
-            if ($payment->creditCard && $payment->creditCard->pgm_card_id) {
-                $this->data['card_id'] = $payment->creditCard->pgm_card_id;
-            } else {
-                throw new ResourceException('Cartão não encontrado.');
-            }
+            throw new ResourceException('Gateway de Cartão e/ou Cartão inválido.');
         }
 
         $this->data['async'] = $this->buildAsync();
@@ -392,7 +386,7 @@ class PagarMeTransaction
     {
         $payment = $this->payment;
 
-        $this->checkPermission(Payment::GATEWAY_PAGARME_PIX);
+        $this->checkPermission();
 
         if (!$payment->pix_expiration_date) {
             throw new ResourceException('É necessário definir a data de expiração do PIX');

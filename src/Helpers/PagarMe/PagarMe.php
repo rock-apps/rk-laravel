@@ -2,10 +2,12 @@
 
 namespace Rockapps\RkLaravel\Helpers\PagarMe;
 
+use Exception;
 use PagarMe\Client;
 use PagarMe\Exceptions\PagarMeException;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\IntegrationException;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\Payment;
@@ -44,42 +46,39 @@ class PagarMe
 
 
         if ($object === 'transaction') {
-
             /** @var Payment $payment */
             $payment = Payment::wherePgmTransactionId($id)->get()->first();
             if ($payment) {
-
                 if ($payment->purchaseable && $payment->purchaseable->company) {
                     $service::setCredentials($payment->purchaseable->company, $payment->gateway);
                 }
 
                 $payment->syncWithGateway();
             }
-
-        } else if ($object === 'subscription') {
-
-            /** @var Subscription $subscription */
-            $subscription = Subscription::wherePgmSubscriptionId($id)->get()->first();
-            if ($subscription) {
-                // Não existe vínculo com a company
+        } else {
+            if ($object === 'subscription') {
+                /** @var Subscription $subscription */
+                $subscription = Subscription::wherePgmSubscriptionId($id)->get()->first();
+                if ($subscription) {
+                    // Não existe vínculo com a company
 //                if ($subscription->purchaseable && $payment->purchaseable->company) {
 //                    $service::setCredentials($payment->purchaseable->company, $payment->gateway);
 //                }
-                $subscription->syncWithGateway();
-            }
-
-        } else if ($object === 'transfer') {
-
-            /** @var BankTransfer $bankTransfer */
-            $bankTransfer = BankTransfer::wherePgmTransferId($id)->get()->first();
-            if ($bankTransfer) {
-                // Não existe vínculo com a company
+                    $subscription->syncWithGateway();
+                }
+            } else {
+                if ($object === 'transfer') {
+                    /** @var BankTransfer $bankTransfer */
+                    $bankTransfer = BankTransfer::wherePgmTransferId($id)->get()->first();
+                    if ($bankTransfer) {
+                        // Não existe vínculo com a company
 //                if ($subscription->purchaseable && $payment->purchaseable->company) {
 //                    $service::setCredentials($payment->purchaseable->company, $payment->gateway);
 //                }
-                $bankTransfer->syncWithGateway();
+                        $bankTransfer->syncWithGateway();
+                    }
+                }
             }
-
         }
     }
 
@@ -93,17 +92,21 @@ class PagarMe
 
         if ($sandbox) {
             $api_key = config('rk-laravel.payment.pagarme.api_key_dev', env('PAGARME_API_KEY_DEV'));
-            if (!$api_key) throw new IntegrationException('PAGARME_API_KEY_DEV não configurada');
+            if (!$api_key) {
+                throw new IntegrationException('PAGARME_API_KEY_DEV não configurada');
+            }
         } else {
             $api_key = config('rk-laravel.payment.pagarme.api_key_prod', env('PAGARME_API_KEY_PROD'));
-            if (!$api_key) throw new IntegrationException('PAGARME_API_KEY_PROD não configurada');
+            if (!$api_key) {
+                throw new IntegrationException('PAGARME_API_KEY_PROD não configurada');
+            }
         }
 
         return new Client($api_key);
     }
 
     /**
-     * @param PagarMeException|\Exception $e
+     * @param PagarMeException|Exception $e
      * @param $data
      */
     public static function processException($e, $data)
@@ -171,8 +174,10 @@ class PagarMe
 
     public static function checkMarketplaceMode()
     {
-        if(Constants::isMarketplaceMultiple()) {
-            throw new \Rockapps\RkLaravel\Exceptions\ResourceException('Não é permitido criar contas no modo Marketplace Mútiplo');
+        if (Constants::isMarketplaceMultiple()) {
+            throw new ResourceException(
+                'Não é permitido criar contas no modo Marketplace Mútiplo'
+            );
         }
     }
 

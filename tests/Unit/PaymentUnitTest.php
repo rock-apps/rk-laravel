@@ -2,7 +2,9 @@
 
 namespace Rockapps\RkLaravel\Tests\Unit;
 
+use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use RkRoleTableSeeder;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
@@ -13,6 +15,7 @@ use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
+
 use function mt_rand;
 
 class PaymentUnitTest extends UnitTestCase
@@ -29,7 +32,7 @@ class PaymentUnitTest extends UnitTestCase
             'type' => Parameter::TYPE_STRING,
         ]))->save();
 
-        (new \RkRoleTableSeeder())->run();
+        (new RkRoleTableSeeder())->run();
     }
 
     /** @test */
@@ -40,8 +43,6 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertDatabaseHas('payments', $payment->getAttributes());
         $this->assertGreaterThan(0, $payment->value);
         $this->assertFalse($payment->isPaid());
-
-
     }
 
     /** @test */
@@ -107,7 +108,40 @@ class PaymentUnitTest extends UnitTestCase
         $this->assertNotNull($payment->id);
         $this->assertNotNull($payment->pgm_transaction_id);
         $this->assertTrue($payment->isPaid());
+    }
 
+    /** @test */
+    public function payment_create_credit_card_direct_in_pagar_me_success_sync(): void
+    {
+        $user = factory(User::class)->state('pgm')->create([
+            'can_pay_with_cc' => 1
+        ]);
+        $address = factory(Address::class)->create([
+            'related_type' => User::class,
+            'related_id' => $user->id
+        ]);
+        PagarMeCustomer::save($user);
+
+        $payment = new Payment([
+            'value' => 150.50,
+            'gateway' => Payment::GATEWAY_PAGARME_CC_DIRECT,
+            'payer_id' => $user->id,
+            'payer_type' => User::class,
+//            'credit_card_id' => $card->id,
+            'address_id' => $address->id,
+            'async' => false,
+        ]);
+        $payment->charge("PEDIDO-TESTE", null, [
+            "card_holder_name" => "Paulo Victor Telles",
+            "card_number" => "4242424242424242",
+            "card_expiration_date" => "1027",
+            "card_cvv" => "123"
+        ]);
+
+        $this->assertEquals($user->payments()->first()->id, $payment->id);
+        $this->assertNotNull($payment->id);
+        $this->assertNotNull($payment->pgm_transaction_id);
+        $this->assertTrue($payment->isPaid());
     }
 
     /** @test */
@@ -148,7 +182,6 @@ class PaymentUnitTest extends UnitTestCase
         $new_p = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
         $this->assertEquals(Payment::STATUS_PAID, $new_p->status);
         $this->assertTrue($new_p->isPaid());
-
     }
 
     /** @test */
@@ -193,7 +226,6 @@ class PaymentUnitTest extends UnitTestCase
         $new_p = Payment::where('pgm_transaction_id', $payment->pgm_transaction_id)->first();
         $this->assertEquals(Payment::STATUS_PAID, $new_p->status);
         $this->assertTrue($new_p->isPaid());
-
     }
 
     /** @test */
@@ -219,7 +251,7 @@ class PaymentUnitTest extends UnitTestCase
         ]);
         try {
             $payment->charge("PEDIDO-CARTAO");
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->assertEquals('O pagamento não foi aceito.', $e->getMessage());
         }
 
@@ -287,7 +319,7 @@ class PaymentUnitTest extends UnitTestCase
 //        dd(PagarMe::initApi()->transactions()->get(['id' => $payment->pgm_transaction_id,]));
         $transaction = PagarMe::initApi()->transactions()->refund([
             'id' => $payment->pgm_transaction_id,
-            'refund_amount'=>5000
+            'refund_amount' => 5000
         ]);
         PagarMe::webhook([
             'id' => $payment->pgm_transaction_id,

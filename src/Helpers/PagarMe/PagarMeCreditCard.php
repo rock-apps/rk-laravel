@@ -19,13 +19,15 @@ class PagarMeCreditCard
      * @param PayerInterface|User $payer
      * @return CreditCard
      */
-    public static function create($holder_name, $number, $expiration_date, $cvv, $payer)
+    public static function create($holder_name, $number, $expiration_date, $cvv, $payer): ?CreditCard
     {
         PagarMe::checkMarketplaceMode();
 
         $card = null;
         if (!$payer->pgm_customer_id) {
-            throw new ResourceException('Seu perfil não está concluído. Verifique o preenchimento do documento, data de nascimento e telefone.');
+            throw new ResourceException(
+                'Seu perfil não está concluído. Verifique o preenchimento do documento, data de nascimento e telefone.'
+            );
         }
         $data = self::buildCreateData($holder_name, $number, $expiration_date, $cvv);
         $data['customer_id'] = $payer->pgm_customer_id;
@@ -44,7 +46,6 @@ class PagarMeCreditCard
                 'owner_type' => get_class($payer),
             ]);
             $card->save();
-
         } catch (PagarMeException $e) {
             PagarMe::processException($e, $data);
         }
@@ -59,19 +60,26 @@ class PagarMeCreditCard
      * @param $cvv
      * @return array
      */
-    public static function buildCreateData($holder_name, $number, $expiration_date, $cvv)
+    public static function buildCreateData($holder_name, $number, $expiration_date, $cvv): array
     {
-        if (!$holder_name) throw new ResourceException('Nome inválido do portador do cartão');
-        if (!$number) throw new ResourceException('Número do cartão inválido');
-        if (!$expiration_date) throw new ResourceException('Data de vencimento inválida');
-        if (!$cvv) throw new ResourceException('CVV inválido');
+        if (!$holder_name) {
+            throw new ResourceException('Nome inválido do portador do cartão');
+        }
+        if (!$number) {
+            throw new ResourceException('Número do cartão inválido');
+        }
+        if (!$expiration_date) {
+            throw new ResourceException('Data de vencimento inválida');
+        }
+        if (!$cvv) {
+            throw new ResourceException('CVV inválido');
+        }
         return [
             'card_holder_name' => trim($holder_name),
             'card_number' => filter_var($number, FILTER_SANITIZE_NUMBER_INT),
             'card_expiration_date' => filter_var($expiration_date, FILTER_SANITIZE_NUMBER_INT),
             'card_cvv' => $cvv
         ];
-
     }
 
 }

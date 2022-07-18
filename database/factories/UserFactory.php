@@ -59,6 +59,7 @@ $factory->define(User::class, function (Faker $faker) {
         ###### REPLACE-FACTORY-END ######
         'suspended' => false,
         'invited_by' => null,
+        'pgm_customer_id' => null,
         'name' => trim(str_replace(['Sr.', 'Sra.', 'Dr.', 'Dra', 'Srta.'], '', $faker->name)),
         'email' => $faker->unique()->safeEmail,
         'password' => Hash::make('rockapps'),

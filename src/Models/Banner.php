@@ -72,42 +72,42 @@ class Banner extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, 
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-        'active' => 'bool',
-        'id' => 'int',
-        'object_id' => 'int',
-        ###### REPLACE-CASTS-END ######
+		'active' => 'bool',
+		'id' => 'int',
+		'object_id' => 'int',
+		###### REPLACE-CASTS-END ######
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-        'created_at',
-        'deleted_at',
-        'updated_at',
-        ###### REPLACE-DATES-END ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-        'active',
-        'image',
-        'link_url',
-        'object_id',
-        'object_type',
-        'position',
-        'title',
-        ###### REPLACE-FILLABLE-END ######
+		'active',
+		'image',
+		'link_url',
+		'object_id',
+		'object_type',
+		'position',
+		'title',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-        'active' => 'required|bool',
-        'image' => 'nullable',
-        'link_url' => 'nullable|url',
-        'object_id' => 'nullable|numeric',
-        'object_type' => 'nullable',
-        'position' => 'nullable',
-        'title' => 'nullable',
-        ###### REPLACE-RULES-END ######
+		'active' => 'required|bool',
+		'image' => 'nullable',
+		'link_url' => 'nullable',
+		'object_id' => 'nullable|numeric',
+		'object_type' => 'nullable',
+		'position' => 'nullable',
+		'title' => 'nullable',
+		###### REPLACE-RULES-END ######
     ];
 
     protected $guarded = [];
