@@ -2,96 +2,120 @@
 
 namespace Rockapps\RkLaravel\Api\Variant;
 
-use Illuminate\Database\Eloquent\Builder;
+use Auth;
+use DB;
+use Exception;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Models\Variant;
-use Rockapps\RkLaravel\Transformers\VariantTransformer;
 
 /**
  * @group Variant
  *
+ * Variant API Requests
  */
 class VariantController extends ControllerBase
 {
     /**
-     * Display a listing of the variant.
+     * Get All Variant
      *
      * @param VariantIndexRequest $request
-     * @return \Illuminate\Http\JsonResponse
-     * @throws \Illuminate\Validation\ValidationException
+     * @return JsonResponse
+     * @throws ValidationException
+     * @transformerCollection \App\Transformers\VariantTransformer
      */
-    public function index(VariantIndexRequest $request)
+    public function index(VariantIndexRequest $request): JsonResponse
     {
-        /** @var Builder $variant_query */
-        $variant = Variant::filter($request->all())->get();
-        return $this->showAll($variant, 200,null);
+        $variants = Variant::filter($request->all())->get();
+        return $this->showAll($variants);
     }
 
     /**
-     * Store a newly created variant in storage.
+     * Create new Variant
+     *
+     * Create a new Variant description
      *
      * @param VariantSaveRequest $request
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
-     * @throws \Exception
-     * @throws \Exception
+     * @return JsonResponse
+     * @throws Exception
+     * @transformer \App\Transformers\VariantTransformer
      */
-    public function store(VariantSaveRequest $request)
+    public function store(VariantSaveRequest $request): JsonResponse
     {
-        \DB::beginTransaction();
-        $variant = Variant::create($request->except(['image_upload']));
-        if ($request->has('image_upload'))
-            $variant->image = $this->addMedia($variant, $request->get('image_upload'));
+        DB::beginTransaction();
+        $user = Auth::getUser();
+
+        $variant = new Variant($request->except('medias_upload'));
         $variant->save();
-        \DB::commit();
-        return $this->showOne($variant, 201, VariantTransformer::class);
+        $this->addMedias($variant, $request->get('medias_upload'));
+        if ($request->has('image_upload')) {
+            $variant->image = $this->addMedia($variant, $request->get('image_upload'));
+            $variant->save();
+        }
+        DB::commit();
+
+        return $this->showOne($variant, 201);
     }
 
     /**
-     * Display the specified variant.
+     * Get specific Variant
      *
+     * @transformer \App\Transformers\VariantTransformer
+     * @queryParam Variant required The id of the Variant.
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
+     * @return JsonResponse
      */
-    public function show($id)
+    public function show($id): JsonResponse
     {
-        /** @var Variant $variant */
-        $variant = Variant::filter()->whereId($id)->firstOrFail();
-        return $this->showOne($variant, 200, VariantTransformer::class);
-    }
-
-    /**
-     * Update the specified variant.
-     *
-     * @param VariantSaveRequest $request
-     * @param int $id
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
-     * @throws \Exception
-     * @throws \Exception
-     */
-    public function update(VariantSaveRequest $request, $id)
-    {
-        \DB::beginTransaction();
+        /** @varVariant$variant */
         $variant = Variant::filter()->findOrFail($id);
-        $variant->fill($request->except(['image_upload']));
-        $variant->save();
-        if ($request->has('image_upload'))
-            $variant->image = $this->addMedia($variant, $request->get('image_upload'));
-        $variant->save();
-        \DB::commit();
-        return $this->showOne($variant, 200, VariantTransformer::class);
+        return $this->showOne($variant, 200);
     }
 
     /**
-     * Remove the specified variant.
+     * Update Variant
+     *
+     * @transformer \App\Transformers\VariantTransformer
+     * @queryParam Variant required The id of the Variant.
+     * @param VariantSaveRequest $request
+     * @param int $id
+     * @return JsonResponse
+     * @throws Exception
+     */
+    public function update(VariantSaveRequest $request, $id): JsonResponse
+    {
+        DB::beginTransaction();
+        /** @var Variant $variant */
+        $variant = Variant::filter()->findOrFail($id);
+        $variant->fill($request->except('medias_upload'));
+        $variant->save();
+        $this->addMedias($variant, $request->get('medias_upload'));
+        if ($request->has('image_upload')) {
+            $variant->image = $this->addMedia($variant, $request->get('image_upload'));
+            $variant->save();
+        }
+        DB::commit();
+
+        return $this->showOne($variant, 200);
+    }
+
+    /**
+     * Delete Variant
      *
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
-     * @throws \Exception
-     * @throws \Exception
+     * @queryParam Variant required The id of the Variant.
+     * @return JsonResponse
+     * @urlParam Variant required Variant ID
+     * @throws Exception
      */
-    public function destroy($id)
+    public function destroy($id): JsonResponse
     {
-        Variant::filter()->findOrFail($id)->delete();
+        /** @varVariant$variant */
+        $variant = Variant::filter()->findOrFail($id);
+        $variant->delete();
+
         return $this->successDelete();
     }
+
 }

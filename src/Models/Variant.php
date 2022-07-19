@@ -2,17 +2,16 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use EloquentFilter\Filterable;
-use Iben\Statable\Statable;
+use Eloquent;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\ModelFilters\VariantFilter;
-use Rockapps\RkLaravel\Traits\Favoritable;
-use Rockapps\RkLaravel\Traits\HasAddresses;
-use Rockapps\RkLaravel\Traits\HasCategories;
-use Rockapps\RkLaravel\Traits\Rate\Rateable;
 use Rockapps\RkLaravel\Transformers\VariantTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
@@ -25,127 +24,109 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @property string $name
  * @property string $type
  * @property string $value
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Address[] $addresses
- * @property-read int|null $addresses_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property string $value_cast
+ * @property string|null $description
+ * @property string|null $icon
+ * @property string|null $icon_family
+ * @property string|null $color
+ * @property int|null $sequence
+ * @property string|null $image
+ * @property string|null $url
+ * @property string|null $style
+ * @property Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Category[] $categorias
- * @property-read int|null $categorias_count
- * @property \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Category[] $categories
- * @property-read int|null $categories_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Favorite[] $favorites
- * @property-read int|null $favorites_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
- * @property-read int|null $media_count
- * @property-read \Illuminate\Notifications\DatabaseNotificationCollection|\Illuminate\Notifications\DatabaseNotification[] $notifications
- * @property-read int|null $notifications_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $ratings
- * @property-read int|null $ratings_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
- * @property-read int|null $state_history_count
+ * @property-read Model|Eloquent $object
  * @method static \Illuminate\Database\Eloquent\Builder|Variant filter($input = [], $filter = null)
  * @method static \Illuminate\Database\Eloquent\Builder|Variant newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Variant newQuery()
- * @method static \Illuminate\Database\Query\Builder|Variant onlyTrashed()
+ * @method static Builder|Variant onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder|Variant paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
  * @method static \Illuminate\Database\Eloquent\Builder|Variant query()
  * @method static \Illuminate\Database\Eloquent\Builder|Variant simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereColor($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereDescription($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereEndsWith($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereIcon($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereIconFamily($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereImage($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereLike($column, $value, $boolean = 'and')
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereSequence($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereStyle($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Variant whereValue($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Variant withAllCategories($categories)
- * @method static \Illuminate\Database\Eloquent\Builder|Variant withAnyCategories($categories)
- * @method static \Illuminate\Database\Eloquent\Builder|Variant withCategories($categories)
- * @method static \Illuminate\Database\Query\Builder|Variant withTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|Variant withoutAnyCategories()
- * @method static \Illuminate\Database\Eloquent\Builder|Variant withoutCategories($categories)
- * @method static \Illuminate\Database\Query\Builder|Variant withoutTrashed()
- * @mixin \Eloquent
- * @property string|null $description
- * @property string|null $icon
- * @property string|null $color
- * @property int|null $sequence
- * @method static \Illuminate\Database\Eloquent\Builder|Variant whereColor($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Variant whereDescription($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Variant whereIcon($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Variant whereSequence($value)
- * @property string $value_cast
- * @method static \Illuminate\Database\Eloquent\Builder|Variant whereValueCast($value)
- * @property string|null $image
- * @method static \Illuminate\Database\Eloquent\Builder|Variant whereImage($value)
- * @property string|null $url
  * @method static \Illuminate\Database\Eloquent\Builder|Variant whereUrl($value)
- * @property string|null $style
- * @method static \Illuminate\Database\Eloquent\Builder|Variant whereStyle($value)
- * @property string|null $icon_family
- * @method static \Illuminate\Database\Eloquent\Builder|Variant whereIconFamily($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant whereValueCast($value)
+ * @method static Builder|Variant withTrashed()
+ * @method static Builder|Variant withoutTrashed()
+ * @mixin Eloquent
  */
 class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
-    use SoftDeletes, Auditable, Notifiable, Statable, HasAddresses, HasMediaTrait, Rateable, HasCategories, Favoritable;
+    use SoftDeletes, Auditable;
+    use HasMediaTrait;
 
     public string $transformer = VariantTransformer::class;
 
+    protected $table = 'variants';
+
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-		'id' => 'int',
-		'sequence' => 'int',
-		###### REPLACE-CASTS-END ######
+        'id' => 'int',
+        'sequence' => 'int',
+        ###### REPLACE-CASTS-END ######
+        'object_id' => 'decimal:2',
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-		'created_at',
-		'deleted_at',
-		'updated_at',
-		###### REPLACE-DATES-END ######
+        'created_at',
+        'deleted_at',
+        'updated_at',
+        ###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-		'color',
-		'description',
-		'icon',
-		'icon_family',
-		'image',
-		'name',
-		'sequence',
-		'style',
-		'type',
-		'url',
-		'value',
-		'value_cast',
-		###### REPLACE-FILLABLE-END ######
+        'color',
+        'description',
+        'icon',
+        'icon_family',
+        'image',
+        'name',
+        'sequence',
+        'style',
+        'type',
+        'url',
+        'value',
+        'value_cast',
+        ###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'color' => 'nullable',
-		'description' => 'nullable',
-		'icon' => 'nullable',
-		'icon_family' => 'nullable',
-		'image' => 'nullable',
-		'name' => 'required',
-		'sequence' => 'nullable|numeric',
-		'style' => 'nullable',
-		'type' => 'required',
-		'url' => 'nullable',
-		'value' => 'required',
-		'value_cast' => 'required',
-		###### REPLACE-RULES-END ######
+        'color' => 'nullable',
+        'description' => 'nullable',
+        'icon' => 'nullable',
+        'icon_family' => 'nullable',
+        'image' => 'nullable',
+        'name' => 'required',
+        'sequence' => 'nullable|numeric',
+        'style' => 'nullable',
+        'type' => 'required',
+        'url' => 'nullable',
+        'value' => 'required',
+        'value_cast' => 'required',
+        ###### REPLACE-RULES-END ######
     ];
-
-    protected $guarded = [];
 
     protected $attributes = [
         'value_cast' => Parameter::TYPE_STRING
@@ -180,12 +161,12 @@ class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
     }
 
     /* Categorias em português pra não sobrescrever o metodo da Trait */
-    public function categorias()
+    public function categorias(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'category_variants', 'variant_id', 'category_id');
     }
 
-    public function modelFilter()
+    public function modelFilter(): ?string
     {
         return $this->provideFilter(VariantFilter::class);
     }
