@@ -136,6 +136,10 @@
         "model_name_case": "PostBlock"
     },
     {
+        "table": "product_variants",
+        "model_name_case": "ProductVariant"
+    },
+    {
         "table": "products",
         "model_name_case": "Product"
     },

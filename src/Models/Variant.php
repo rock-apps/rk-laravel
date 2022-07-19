@@ -5,16 +5,18 @@ namespace Rockapps\RkLaravel\Models;
 use Eloquent;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use OwenIt\Auditing\Auditable;
+use Reliese\Coders\Model\Relations\BelongsToMany;
 use Rockapps\RkLaravel\ModelFilters\VariantFilter;
+use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Transformers\VariantTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\Models\Media;
 
 
 /**
@@ -68,10 +70,22 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @method static Builder|Variant withTrashed()
  * @method static Builder|Variant withoutTrashed()
  * @mixin Eloquent
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Category[] $categorias
+ * @property-read int|null $categorias_count
+ * @property-read Collection|Media[] $media
+ * @property-read int|null $media_count
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Category[] $categories
+ * @property-read int|null $categories_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant withAllCategories($categories)
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant withAnyCategories($categories)
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant withCategories($categories)
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant withoutAnyCategories()
+ * @method static \Illuminate\Database\Eloquent\Builder|Variant withoutCategories($categories)
  */
 class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
     use SoftDeletes, Auditable;
+    use HasCategories;
     use HasMediaTrait;
 
     public string $transformer = VariantTransformer::class;
@@ -80,52 +94,51 @@ class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-        'id' => 'int',
-        'sequence' => 'int',
-        ###### REPLACE-CASTS-END ######
-        'object_id' => 'decimal:2',
+		'id' => 'int',
+		'sequence' => 'int',
+		###### REPLACE-CASTS-END ######
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-        'created_at',
-        'deleted_at',
-        'updated_at',
-        ###### REPLACE-DATES-END ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-        'color',
-        'description',
-        'icon',
-        'icon_family',
-        'image',
-        'name',
-        'sequence',
-        'style',
-        'type',
-        'url',
-        'value',
-        'value_cast',
-        ###### REPLACE-FILLABLE-END ######
+		'color',
+		'description',
+		'icon',
+		'icon_family',
+		'image',
+		'name',
+		'sequence',
+		'style',
+		'type',
+		'url',
+		'value',
+		'value_cast',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-        'color' => 'nullable',
-        'description' => 'nullable',
-        'icon' => 'nullable',
-        'icon_family' => 'nullable',
-        'image' => 'nullable',
-        'name' => 'required',
-        'sequence' => 'nullable|numeric',
-        'style' => 'nullable',
-        'type' => 'required',
-        'url' => 'nullable',
-        'value' => 'required',
-        'value_cast' => 'required',
-        ###### REPLACE-RULES-END ######
+		'color' => 'nullable',
+		'description' => 'nullable',
+		'icon' => 'nullable',
+		'icon_family' => 'nullable',
+		'image' => 'nullable',
+		'name' => 'required',
+		'sequence' => 'nullable|numeric',
+		'style' => 'nullable',
+		'type' => 'required',
+		'url' => 'nullable',
+		'value' => 'required',
+		'value_cast' => 'required',
+		###### REPLACE-RULES-END ######
     ];
 
     protected $attributes = [
@@ -158,12 +171,6 @@ class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
             default:
                 return (string)$this->value;
         }
-    }
-
-    /* Categorias em português pra não sobrescrever o metodo da Trait */
-    public function categorias(): BelongsToMany
-    {
-        return $this->belongsToMany(Category::class, 'category_variants', 'variant_id', 'category_id');
     }
 
     public function modelFilter(): ?string

@@ -161,6 +161,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_teams_table',
             'add_destination_to_push_notification',
             'add_payment_method_to_payment',
+            'create_product_variants_table',
         ];
 
         $publish = [];

@@ -224,6 +224,8 @@ class Api
         $api->post('products', $class . '@store');
         $api->put('products/{id}', $class . '@update');
         $api->delete('products/{id}', $class . '@destroy');
+        $api->delete('products/{id}', $class . '@destroy');
+        $api->post('products/{product}/children', $class.'@saveChildren');
     }
 
     public static function banners(Router $api, $class = BannerController::class): void

@@ -2,10 +2,20 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use Eloquent;
 use EloquentFilter\Filterable;
+use Iben\Statable\Models\StateHistory;
 use Iben\Statable\Statable;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Traits\Favoritable;
 use Rockapps\RkLaravel\Traits\HasAddresses;
@@ -14,6 +24,7 @@ use Rockapps\RkLaravel\Traits\Rate\Rateable;
 use Rockapps\RkLaravel\Transformers\ObjectVariantTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\Models\Media;
 
 
 /**
@@ -23,31 +34,31 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @property int $variant_id
  * @property string $object_type
  * @property int $object_id
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Address[] $addresses
+ * @property Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Address[] $addresses
  * @property-read int|null $addresses_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
- * @property \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Category[] $categories
+ * @property Collection|\Rockapps\RkLaravel\Models\Category[] $categories
  * @property-read int|null $categories_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Favorite[] $favorites
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Favorite[] $favorites
  * @property-read int|null $favorites_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Spatie\MediaLibrary\Models\Media[] $media
+ * @property-read Collection|Media[] $media
  * @property-read int|null $media_count
- * @property-read \Illuminate\Notifications\DatabaseNotificationCollection|\Illuminate\Notifications\DatabaseNotification[] $notifications
+ * @property-read DatabaseNotificationCollection|DatabaseNotification[] $notifications
  * @property-read int|null $notifications_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Rating[] $ratings
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Rating[] $ratings
  * @property-read int|null $ratings_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
+ * @property-read Collection|StateHistory[] $stateHistory
  * @property-read int|null $state_history_count
- * @property-read \Illuminate\Database\Eloquent\Collection|\Rockapps\RkLaravel\Models\Variant[] $variants
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Variant[] $variants
  * @property-read int|null $variants_count
  * @method static \Illuminate\Database\Eloquent\Builder|ObjectVariant filter($input = [], $filter = null)
  * @method static \Illuminate\Database\Eloquent\Builder|ObjectVariant newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|ObjectVariant newQuery()
- * @method static \Illuminate\Database\Query\Builder|ObjectVariant onlyTrashed()
+ * @method static Builder|ObjectVariant onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder|ObjectVariant paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
  * @method static \Illuminate\Database\Eloquent\Builder|ObjectVariant query()
  * @method static \Illuminate\Database\Eloquent\Builder|ObjectVariant simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
@@ -64,12 +75,12 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @method static \Illuminate\Database\Eloquent\Builder|ObjectVariant withAllCategories($categories)
  * @method static \Illuminate\Database\Eloquent\Builder|ObjectVariant withAnyCategories($categories)
  * @method static \Illuminate\Database\Eloquent\Builder|ObjectVariant withCategories($categories)
- * @method static \Illuminate\Database\Query\Builder|ObjectVariant withTrashed()
+ * @method static Builder|ObjectVariant withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder|ObjectVariant withoutAnyCategories()
  * @method static \Illuminate\Database\Eloquent\Builder|ObjectVariant withoutCategories($categories)
- * @method static \Illuminate\Database\Query\Builder|ObjectVariant withoutTrashed()
- * @mixin \Eloquent
- * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $object
+ * @method static Builder|ObjectVariant withoutTrashed()
+ * @mixin Eloquent
+ * @property-read Model|Eloquent $object
  */
 class ObjectVariant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
@@ -118,22 +129,12 @@ class ObjectVariant extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         'error.not_found' => 'Característica não encontrada.',
     ];
 
-    public static function boot()
-    {
-        parent::boot();
-    }
-
-    public function validate(array $rules = array()): bool
-    {
-        return parent::validate($rules);
-    }
-
-    public function variants()
+    public function variants(): HasOne
     {
         return $this->hasOne(Variant::class, 'id', 'variant_id');
     }
 
-    public function object()
+    public function object(): MorphTo
     {
         return $this->morphTo('object');
     }

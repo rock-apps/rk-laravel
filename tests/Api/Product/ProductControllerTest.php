@@ -20,16 +20,10 @@ class ProductControllerTest extends RequestTestCase
     use ApiCrudTestTrait;
     use MigrationTestTrait;
 
-    /* @var \Illuminate\Database\Eloquent\Model|\Rockapps\RkLaravel\Models\User */
-    public $user_admin;
-    /* @var \Illuminate\Database\Eloquent\Model|User */
-    public $user_user;
-    /* @var \Illuminate\Database\Eloquent\Model|Category */
-    public $category;
-    /** @var \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|object|Role|null */
-    public $role;
-    /** @var \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|object|Company|null */
-    public $company;
+    public \Rockapps\RkLaravel\Models\User $admin;
+    public \Rockapps\RkLaravel\Models\User $user;
+    public Category $category;
+    public Company $company;
 
     public function setUp(): void
     {
@@ -37,13 +31,18 @@ class ProductControllerTest extends RequestTestCase
         $this->setupMigration('/../..');
 
         (new \RkRoleTableSeeder())->run();
-        $this->user_admin = factory(User::class)->state(Constants::ROLE_ADMIN)->create();
-        $this->user_user = factory(User::class)->state(Constants::ROLE_USER)->create();
+
+        $this->admin = User::factory();
+        $this->admin->attachRole(Role::findOrFailByName(Constants::ROLE_ADMIN));
+
+        $this->user = User::factory();
+        $this->user->attachRole(Role::findOrFailByName(Constants::ROLE_USER));
+
         $this->category = factory(\Rockapps\RkLaravel\Models\Category::class)->create();
         $this->company = factory(\Rockapps\RkLaravel\Models\Company::class)->create();
     }
 
-    public function testCreateProduct()
+    public function testCreateProduct(): void
     {
         $variant = factory(Variant::class)->create();
 
@@ -57,7 +56,7 @@ class ProductControllerTest extends RequestTestCase
             'variants' => [$variant->id]
         ];
 
-        $product = $this->callStoreByUri($this->user_admin, 201, '/v1/products', $data, false)->decodeResponseJson()['data'];
+        $product = $this->callStoreByUri($this->admin, 201, '/v1/products', $data, false)->decodeResponseJson()['data'];
 
         $this->assertDatabaseHas('products', [
             'id' => $product['id'],
@@ -70,7 +69,7 @@ class ProductControllerTest extends RequestTestCase
 
     }
 
-    public function testUpdateProduct()
+    public function testUpdateProduct(): void
     {
         $product = factory(Product::class)->create([
             'name' => 'Product teste',
@@ -81,7 +80,7 @@ class ProductControllerTest extends RequestTestCase
             'company_id' => $this->company->id
         ]);
 
-        $this->callUpdateByUri($this->user_admin, 200, '/v1/products/' . $product->id, [
+        $this->callUpdateByUri($this->admin, 200, '/v1/products/' . $product->id, [
             'name' => 'Novo nome',
             'unit_value' => 20.33,
             'active' => false,
@@ -100,12 +99,12 @@ class ProductControllerTest extends RequestTestCase
     }
 
 
-    public function testPostProductWithVariants()
+    public function testPostProductWithVariants(): void
     {
         $variant2 = factory(Variant::class)->create();
         $variant3 = factory(Variant::class)->create();
 
-        $json = $this->callStoreByUri($this->user_admin, 201, '/v1/products', [
+        $json = $this->callStoreByUri($this->admin, 201, '/v1/products', [
             'name' => 'Product teste',
             'unit_value' => 5.5,
             'active' => true,
@@ -140,7 +139,7 @@ class ProductControllerTest extends RequestTestCase
         ]);
     }
 
-    public function testUpdateProductVariants()
+    public function testUpdateProductVariants(): void
     {
         $variant = factory(Variant::class)->create();
         $variant2 = factory(Variant::class)->create();
@@ -155,7 +154,7 @@ class ProductControllerTest extends RequestTestCase
         ]);
         $product->variants()->attach($variant->id, ['object_type' => Product::class]);
 
-        $this->callUpdateByUri($this->user_admin, 200, '/v1/products/' . $product->id, [
+        $this->callUpdateByUri($this->admin, 200, '/v1/products/' . $product->id, [
             'name' => 'Novo nome',
             'unit_value' => 20.33,
             'active' => false,
@@ -191,7 +190,7 @@ class ProductControllerTest extends RequestTestCase
         // Quando executa o update sequencialmente o sync está removendo as variantes
         // Este teste é para validar isso
 
-        $this->callUpdateByUri($this->user_admin, 200, '/v1/products/' . $product->id, [
+        $this->callUpdateByUri($this->admin, 200, '/v1/products/' . $product->id, [
             'name' => 'Novo nome 2',
             'unit_value' => 20.33,
             'active' => false,
@@ -223,54 +222,56 @@ class ProductControllerTest extends RequestTestCase
         ]);
     }
 
-    public function testDestroyProduct()
+    public function testDestroyProduct(): void
     {
         $product = factory(Product::class)->create(['company_id' => $this->company->id]);
 
-        $this->callDestroyByUri($this->user_admin, 200, "v1/products/" . $product->id)
+        $this->callDestroyByUri($this->admin, 200, "v1/products/" . $product->id)
             ->assertJsonFragment(['message' => 'ok']);
 
         $product->refresh();
         $this->assertNotNull($product->deleted_at);
     }
 
-    public function testIndexProducts()
+    public function testIndexProducts(): void
     {
+        $cat = Category::factory(['model_type' => Product::class]);
+        $variant = Variant::factory(['type' => 'color', 'value' => 'red'])->attachCategories([$cat->id]);
+
         factory(Product::class, 2)->create(['active' => true, 'company_id' => $this->company->id, 'name' => 'Teste', 'active_ios' => true]);
-        $p = factory(Product::class, 2)->create(['active' => false, 'company_id' => $this->company->id, 'active_android' => true,]);
         factory(Product::class, 2)->create(['active_ios' => true,'active_android' => true, 'company_id' => $this->company->id,]);
 
-        $this->callIndexByUri($this->user_admin, 200, '/v1/products', null, 6);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['active' => true], 4);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['name' => 'Teste'], 2);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['active_android' => true, 'active_ios' => true], 2);
-        $this->callIndexByUri($this->user_admin, 200, '/v1/products', ['company_id' => $p[0]->company_id], 6);
+        $p = Product::factory(['active' => false, 'company_id' => $this->company->id, 'active_android' => true,])
+            ->attachCategories([$cat->id]);
 
-        $this->callIndexByUri($this->user_admin, 200, 'v1/products', ['page' => 1, 'per_page' => 2], 2)
+        $p->updateProductVariants([$variant->id]);
+
+
+        $this->callIndexByUri($this->admin, 200, '/v1/products', null, 5);
+        $this->callIndexByUri($this->admin, 200, '/v1/products', ['active' => true], 4);
+        $this->callIndexByUri($this->admin, 200, '/v1/products', ['name' => 'Teste'], 2);
+        $this->callIndexByUri($this->admin, 200, '/v1/products', ['active_android' => true, 'active_ios' => true], 2);
+        $this->callIndexByUri($this->admin, 200, '/v1/products', ['company_id' => $p->company_id], 5);
+        $this->callIndexByUri($this->admin, 200, '/v1/products', ['variant' => 'color|red'], 1, false);
+        $this->callIndexByUri($this->admin, 200, '/v1/products', ['variant' => 'color|blue'], 0, false);
+
+        $this->callIndexByUri($this->admin, 200, 'v1/products', ['page' => 1, 'per_page' => 2], 2)
             ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
     }
 
-    public function testIndexProductsByUser()
+    public function testIndexProductsByUser(): void
     {
         $p1 = factory(Product::class)->create(['active' => true, 'company_id' => $this->company->id,]);
         $p2 = factory(Product::class)->create(['active' => false, 'company_id' => $this->company->id,]);
 
-        $this->callIndexByUri($this->user_user, 200, '/v1/products', null, 1);
+        $this->callIndexByUri($this->user, 200, '/v1/products', null, 1);
     }
 
-    public function testIndexProductsByUserCompany()
-    {
-        factory(Product::class)->create(['active' => true, 'company_id' => $this->company->id,]);
-        factory(Product::class)->create(['active' => false, 'company_id' => $this->company->id,]);
-
-        $this->callIndexByUri($this->company->responsible, 200, '/v1/products', null, 2);
-    }
-
-    public function testShowProducts()
+    public function testShowProducts(): void
     {
         $product = factory(Product::class)->create(['company_id' => $this->company->id]);
 
-        $this->callIndexByUri($this->user_admin, 200, '/v1/products/' . $product->id)
+        $this->callIndexByUri($this->admin, 200, '/v1/products/' . $product->id)
             ->assertJsonStructure(['data' => [
                 'id',// => (int)$product->id,
                 'name',// => (string)($product->name ? $product->name : $product->category->name),
@@ -303,6 +304,61 @@ class ProductControllerTest extends RequestTestCase
                 'main_product_id',// => $product->main_product_id,
                 'variants',// => $product->variants,
             ]]);
+    }
+
+
+    public function test_post_put_products_children(): void
+    {
+        $company = $this->company;
+
+        $cat = Category::factory(['model_type' => Product::class]);
+        $variant = Variant::factory()->attachCategories([$cat->id]);
+
+        $productBase = $this->callStoreByUri($this->admin, 201, '/v1/products', [
+            'name' => 'Product 1',
+            'description' => 'Only for test',
+            'categories' => [0 => $cat->id],
+            'promo_value' => 50,
+            'unit_value' => 99.99,
+            'peso' => 300,
+            'type' => Product::TYPE_PRODUCT_PHYSICAL,
+            'active' => true,
+            'comprimento' => 50,
+            'largura' => 50,
+            'altura' => 5,
+            'company_id' => $company->id,
+            'news_of_week' => true,
+//            'children' => [
+//                0 => [
+//                    'name' => 'Product 1',
+//                    'description' => 'Only for test',
+//                    'variants' => [0 => $variant->id],
+//                    'stock' => 10,
+//                ],
+//            ],
+        ])->decodeResponseJson()['data'];
+
+        $productChild = $this->callStoreByUri($this->admin, 201, '/v1/products/' . $productBase['id'] . '/children', [
+            'products' => [
+                0 => [
+                    'name' => 'Product 1',
+                    'active' => true,
+                    'description' => 'Only for test',
+                    'variants' => [0 => $variant->id],
+                ],
+            ],
+//            'medias_upload' => [self::LOGO_RK_B64]
+        ], false)->decodeResponseJson()['data'];
+
+        $this->callDestroyByUri($this->admin, 200, '/v1/products/' . $productBase['id'])
+            ->assertJsonFragment(["message" => "ok"])
+            ->decodeResponseJson();
+
+        $productDeleted = Product::where('id', $productBase['id'])->withTrashed()->first();
+        $productChildDeleted = Product::where('id', $productChild['id'])->withTrashed()->first();
+
+        $this->assertNotNull($productDeleted->deleted_at);
+        $this->assertNotNull($productChildDeleted->deleted_at);
     }
 
 }

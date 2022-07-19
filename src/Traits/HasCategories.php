@@ -2,6 +2,8 @@
 
 namespace Rockapps\RkLaravel\Traits;
 
+use ArrayAccess;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +12,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection as BaseCollection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Models\Category;
+use Rockapps\RkLaravel\Models\Variant;
 
 /**
  * Trait HasCategory
@@ -24,7 +27,7 @@ trait HasCategories
      *
      * @return void
      */
-    public static function bootCategorizable()
+    public static function bootCategorizable(): void
     {
         static::deleted(function (self $model) {
             $model->categories()->detach();
@@ -34,7 +37,7 @@ trait HasCategories
     /**
      * Register a deleted model event with the dispatcher.
      *
-     * @param \Closure|string $callback
+     * @param Closure|string $callback
      *
      * @return void
      */
@@ -79,7 +82,7 @@ trait HasCategories
     /**
      * Attach the given category(ies) to the model.
      *
-     * @param int|string|array|\ArrayAccess|\Rockapps\RkLaravel\Models\Category $categories
+     * @param int|string|array|ArrayAccess|\Rockapps\RkLaravel\Models\Category $categories
      *
      * @return void
      */
@@ -93,7 +96,7 @@ trait HasCategories
     /**
      * Register a saved model event with the dispatcher.
      *
-     * @param \Closure|string $callback
+     * @param Closure|string $callback
      *
      * @return void
      */
@@ -107,9 +110,8 @@ trait HasCategories
      *
      * @return $this
      */
-    public function syncCategories($categories, bool $detaching = true)
+    public function syncCategories($categories, bool $detaching = true): self
     {
-
         $categories = $this->prepareCategoryIds($categories);
 
         if ($categories instanceof BaseCollection) {
@@ -118,19 +120,21 @@ trait HasCategories
         // Check if category can be attached
         if (array_key_exists('id', $categories)) {
             $category = Category::findOrFail($categories['id']);
-            if ($category->model_type !== get_class($this)) {
+
+            // A variante é uma exceção e pode ser vinculada
+            if (get_class($this) !== Variant::class && $category->model_type !== get_class($this)) {
                 throw new ResourceException('Esta categoria não pode ser utilizada com este objeto');
             }
         } else {
             foreach ($categories as $category_id) {
-
                 if (is_array($category_id) && array_key_exists('id', $category_id)) {
                     $category = Category::findOrFail($category_id['id']);
                 } else {
                     $category = Category::findOrFail($category_id);
                 }
 
-                if ($category->model_type !== get_class($this)) {
+                // A variante é uma exceção e pode ser vinculada
+                if (get_class($this) !== Variant::class && $category->model_type !== get_class($this)) {
                     throw new ResourceException('Esta categoria não pode ser utilizada com este objeto');
                 }
             }
@@ -156,13 +160,12 @@ trait HasCategories
         }
 
         // Se for array, extrair as keys
-        if (is_array($categories) && array_key_exists('id', $categories[0])) {
+        if (is_array($categories) && isset($categories[0]['id'])) {
             $cats = [];
             foreach ($categories as $category) {
                 $cats[] = $category['id'];
             }
             return (array)$cats;
-
         }
         // Convert collection to plain array
         if ($categories instanceof BaseCollection && is_string($categories->first())) {
@@ -197,14 +200,12 @@ trait HasCategories
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public
-    function scopeWithAllCategories(Builder $builder, $categories): Builder
-    {
+    public function scopeWithAllCategories(Builder $builder, $categories): Builder {
         $categories = $this->prepareCategoryIds($categories);
 
         collect($categories)->each(function ($category) use ($builder) {
             $builder->whereHas('categories', function (Builder $builder) use ($category) {
-                return $builder->where('id', $category);
+                return $builder->where('categorizable.category_id', $category);
             });
         });
 
@@ -219,10 +220,9 @@ trait HasCategories
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public
-    function scopeWithCategories(Builder $builder, $categories): Builder
-    {
-        return static::scopeWithAnyCategories($builder, $categories);
+    public function scopeWithCategories(Builder $builder, $categories): Builder {
+
+        return $this->scopeWithAnyCategories($builder, $categories);
     }
 
     /**
@@ -233,13 +233,12 @@ trait HasCategories
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public
-    function scopeWithAnyCategories(Builder $builder, $categories): Builder
+    public function scopeWithAnyCategories(Builder $builder, $categories): Builder
     {
         $categories = $this->prepareCategoryIds($categories);
 
         return $builder->whereHas('categories', function (Builder $builder) use ($categories) {
-            $builder->whereIn('id', $categories);
+            return $builder->whereIn('categorizable.category_id', $categories);
         });
     }
 
@@ -251,13 +250,11 @@ trait HasCategories
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public
-    function scopeWithoutCategories(Builder $builder, $categories): Builder
-    {
+    public function scopeWithoutCategories(Builder $builder, $categories): Builder {
         $categories = $this->prepareCategoryIds($categories);
 
         return $builder->whereDoesntHave('categories', function (Builder $builder) use ($categories) {
-            $builder->whereIn('id', $categories);
+            $builder->whereIn('categorizable.category_id', $categories);
         });
     }
 
@@ -268,9 +265,7 @@ trait HasCategories
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public
-    function scopeWithoutAnyCategories(Builder $builder): Builder
-    {
+    public function scopeWithoutAnyCategories(Builder $builder): Builder {
         return $builder->doesntHave('categories');
     }
 
@@ -281,10 +276,8 @@ trait HasCategories
      *
      * @return bool
      */
-    public
-    function hasAnyCategories($categories): bool
-    {
-        return static::hasCategories($categories);
+    public function hasAnyCategories($categories): bool {
+        return $this->hasCategories($categories);
     }
 
     /**
@@ -294,9 +287,7 @@ trait HasCategories
      *
      * @return bool
      */
-    public
-    function hasCategories($categories): bool
-    {
+    public function hasCategories($categories): bool {
         $categories = $this->prepareCategoryIds($categories);
 
         return !$this->categories->pluck('id')->intersect($categories)->isEmpty();
@@ -309,9 +300,7 @@ trait HasCategories
      *
      * @return bool
      */
-    public
-    function hasAllCategories($categories): bool
-    {
+    public function hasAllCategories($categories): bool {
         $categories = $this->prepareCategoryIds($categories);
 
         return collect($categories)->diff($this->categories->pluck('id'))->isEmpty();
@@ -324,8 +313,7 @@ trait HasCategories
      *
      * @return $this
      */
-    public
-    function attachCategories($categories)
+    public function attachCategories($categories): self
     {
         return $this->syncCategories($categories, false);
     }
@@ -337,8 +325,7 @@ trait HasCategories
      *
      * @return $this
      */
-    public
-    function detachCategories($categories = null)
+    public function detachCategories($categories = null): self
     {
         $categories = !is_null($categories) ? $this->prepareCategoryIds($categories) : null;
 
