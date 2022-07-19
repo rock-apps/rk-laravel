@@ -2,13 +2,13 @@
 
 namespace Rockapps\RkLaravel\Api\User;
 
+use App;
 use Auth;
 use Dingo\Api\Http\Request;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Constants\Constants;
-use Rockapps\RkLaravel\Constants\RkReactRedux;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Helpers\Meta\MetaMessage;
@@ -19,6 +19,11 @@ use Rockapps\RkLaravel\Notifications\UserInvite;
 use Rockapps\RkLaravel\Notifications\UserSignUpToken;
 use Rockapps\RkLaravel\Services\UserSelfDestroyService;
 use Rockapps\RkLaravel\Transformers\UserTransformer;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data;
 use Throwable;
 
 /**
@@ -50,7 +55,6 @@ class UserLoggedController extends ControllerBase
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
         return $this->showOne($user, 200, $transformer);
-
     }
 
     /**
@@ -117,7 +121,9 @@ class UserLoggedController extends ControllerBase
             ->whereRegistrationId($registration_id)
             ->first();
 
-        if ($device) $device->delete();
+        if ($device) {
+            $device->delete();
+        }
 
         return $this->successDelete();
     }
@@ -128,11 +134,11 @@ class UserLoggedController extends ControllerBase
      * @transformer \Rockapps\RkLaravel\Transformers\UserTransformer
      * @param UserSaveRequest $request
      * @return JsonResponse
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     * @throws FileCannotBeAdded
+     * @throws DiskDoesNotExist
+     * @throws FileDoesNotExist
+     * @throws FileIsTooBig
+     * @throws InvalidBase64Data
      * @authenticated
      */
     public function updateMe(UserSaveRequest $request): JsonResponse
@@ -147,12 +153,24 @@ class UserLoggedController extends ControllerBase
         }
 
         $user->fill($request->except(['suspended', 'name', 'birth_date', 'document']));
-        if (!$user->birth_date && $request->get('birth_date')) $user->birth_date = $request->get('birth_date');
-        if (!$user->document && $request->get('document')) $user->document = $request->get('document');
+        if (!$user->birth_date && $request->get('birth_date')) {
+            $user->birth_date = $request->get('birth_date');
+        }
+        if (!$user->document && $request->get('document')) {
+            $user->document = $request->get('document');
+        }
 
         if ($request->get('photo_upload')) {
             $path = Image::storeMediable($request->get('photo_upload'), $user);
-            if ($path) $user->photo = $path->getUrl();
+            if ($path) {
+                $user->photo = $path->getUrl();
+            }
+        }
+
+        if ($request->has('password') && $request->has('password_confirmation')) {
+            if ($request->get('password') !== $request->get('password_confirmation')) {
+                throw new ResourceException('As senhas são diferentes');
+            }
         }
 
         $user->save();
@@ -253,8 +271,15 @@ class UserLoggedController extends ControllerBase
         $user = Auth::getUser();
         $transformer = config('rk-laravel.user.transformer', UserTransformer::class);
 
-        if (!\App::environment('production')) {
-            MetaMessage::addFlash('Atenção!', 'ENV_NOT_PROD','Você está no ambiente ' . config('app.env'),'info',1,10);
+        if (!App::environment('production')) {
+            MetaMessage::addFlash(
+                'Atenção!',
+                'ENV_NOT_PROD',
+                'Você está no ambiente ' . config('app.env'),
+                'info',
+                1,
+                10
+            );
         }
 
 
