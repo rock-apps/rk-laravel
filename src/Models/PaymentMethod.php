@@ -188,6 +188,7 @@ class PaymentMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
                 Payment::GATEWAY_PAGARME_PIX,
                 Payment::GATEWAY_PAGARME_BOLETO,
                 Payment::GATEWAY_PAGARME_CC,
+                Payment::GATEWAY_PAGARME_CC_DIRECT,
             ])];
 
             if (!$this->gateway_webhook) $this->gateway_webhook = url('/v1/webhooks-pagarme');
