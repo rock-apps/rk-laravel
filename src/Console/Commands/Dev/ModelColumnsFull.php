@@ -63,7 +63,8 @@ class ModelColumnsFull extends Command
         }
 
         $this->log->info("Executando CLI migrate:fresh");
-        exec('php artisan migrate:fresh --database=sqlitefile 2>&1', $output);
+        $this->call('migrate:fresh');
+//        exec('php artisan migrate:fresh --database=sqlitefile 2>&1', $output);
 
         foreach ($data as $datum) {
             $this->log->warn(
