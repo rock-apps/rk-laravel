@@ -38,10 +38,16 @@ class MetricsTrend extends MetricsBase
         $this->extra_data = collect($extra_data);
     }
 
-    public function restrictDates($date_start, $date_end)
+    public function restrictDates($date_start, $date_end, $compare_date_start = null, $compare_date_end = null)
     {
         $this->range['actual_date_start'] = $date_start;
         $this->range['actual_date_end'] = $date_end;
+        if ($compare_date_start) {
+            $this->range['compare_date_start'] = $compare_date_start;
+        }
+        if ($compare_date_end) {
+            $this->range['compare_date_end'] = $compare_date_end;
+        }
 
         return $this;
     }

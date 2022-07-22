@@ -12,12 +12,13 @@ class TabPage extends PageBase implements PageInterface
 
     public array $tabPanes = [];
     public string $tabOrientation = 'vertical';
-    public int $tabDefaultActiveKey = 0;
+    public string $tabDefaultActiveKey = '';
     public bool $tabCardShow = true;
     public string $tabCardTitle = '';
     public string $tabCardSubtitle = '';
+    public string $prefixTabField = '';
 
-    public function __construct(string $redux_model, int $tabDefaultActiveKey = 0)
+    public function __construct(string $redux_model, string $tabDefaultActiveKey = '')
     {
         $this->main_component = PageBase::MAIN_COMP_TAB;
         $this->tabDefaultActiveKey = $tabDefaultActiveKey;
@@ -35,7 +36,7 @@ class TabPage extends PageBase implements PageInterface
     public function setTab(array $tabs = [], $orientation = 'vertical'): self
     {
         $this->tabOrientation = $orientation;
-        foreach ($tabs as $tab) {
+        foreach ($tabs as $key => $tab) {
             $this->addTab($tab);
         }
         return $this;
@@ -56,7 +57,7 @@ class TabPage extends PageBase implements PageInterface
 
         return [
             'orientation' => $this->tabOrientation,
-            'defaultActiveKey' => (string)$this->tabDefaultActiveKey,
+            'defaultActiveKey' => $this->tabDefaultActiveKey ?: $this->tabPanes[0]->field,
             'tabPanes' => $tabs,
             'card' => [
                 'show' => $this->tabCardShow,

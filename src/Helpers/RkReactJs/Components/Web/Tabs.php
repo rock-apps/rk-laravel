@@ -24,6 +24,10 @@ class Tabs extends WebComponentBase
         $icon = '',
         $field = null
     ): self {
+        // Como o field é é criado no constructor, a prop id estava indo em branco. Foi necessário instanciar antes.
+        if (!$field) {
+            $field = FakerService::randomString(10);
+        }
         return (new self($field))->setType('tabpane')
             ->setPropsToComponent([
                 'id' => $field,
