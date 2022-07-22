@@ -38,6 +38,14 @@ class MetricsTrend extends MetricsBase
         $this->extra_data = collect($extra_data);
     }
 
+    public function restrictDates($date_start, $date_end)
+    {
+        $this->range['actual_date_start'] = $date_start;
+        $this->range['actual_date_end'] = $date_end;
+
+        return $this;
+    }
+
     public function count()
     {
         $actual = $this->calculate('count', '*', $this->range['actual_date_start'], $this->range['actual_date_end']);

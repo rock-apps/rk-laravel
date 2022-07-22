@@ -158,7 +158,7 @@ trait ComponentHasFormatTypeTrait
     public function setFormatTypePercent($decimals = 2, $prefix = null, $suffix = null, $tooltip = null): self
     {
         return $this->setKeyValue(self::rkReactJsFormatType, [
-            'type' => 'percent',
+            'type' => 'perc',
             'decimals' => $decimals,
             'prefix' => $prefix,
             'suffix' => $suffix,

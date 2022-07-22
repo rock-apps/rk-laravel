@@ -408,9 +408,9 @@ namespace App\Api\\' . $this->singular_case . ';
 use Rockapps\RkLaravel\Api\RequestBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\IndexPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
-use Rockapps\RkLaravel\Constants\Icons;
-use Rockapps\RkLaravel\Constants\RkReactRoutes;
-use Rockapps\RkLaravel\Constants\RkReactRedux;
+use App\Constants\Icons;
+use App\Constants\RkReactRoutes;
+use App\Constants\RkReactRedux;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Button;
@@ -475,7 +475,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Switche;
 
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
 use App\Models\\' . $this->singular_case . ';
-
+use App\Constants\RkReactRedux;
 /**
 ###### REPLACE-SAVE-REQUEST-ANOTATION-START ######
  * @bodyParam name string required
@@ -496,7 +496,7 @@ class ' . $this->singular_case . 'SaveRequest extends RequestBase
     {
         return (new FormPage($this->rules()))
             ->setPageHeader(PageHeader::create("Formulário de ' . $this->plural_pt . '"))
-            ->setForm("/' . $this->url . '", ' . $this->singular_case . '::factory([], 1, [], false)->toArray(), "' . $this->plural . '")
+            ->setForm("/' . $this->url . '", ' . $this->singular_case . '::factory([], 1, [], false)->toArray(), RkReactRedux::"' . $this->singular_case . '")
             ->addComponents([
                 Input::createString("name", "Nome")->setColsMedium(),
             ]);
