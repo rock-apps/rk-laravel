@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Services;
 
 use Faker\Factory;
+use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 class FakerService
@@ -87,6 +88,65 @@ class FakerService
             $url .= implode('&', array_filter([$grey_param, $blur_param, $random_param]));
         }
         return $url;
+    }
+
+    public static function imageUrlAvatarByJoeschmoe(?string $gender = null, ?string $name = null): string
+    {
+        $url = 'https://joeschmoe.io/api/v1';
+
+        if (!$gender && !$name) {
+            return "$url/random";
+        }
+
+        if ($gender && !$name) {
+            $gender = Str::lower($gender);
+            if ($gender === 'male') {
+                $arr = [
+                    'james',
+                    'jack',
+                    'jed',
+                    'joe',
+                    'jia',
+                    'jordan',
+                    'jon',
+                    'jake',
+                    'jacques',
+                    'jai',
+                    'jude',
+                    'josh',
+                    'jean',
+                    'jerry'
+                ];
+            } else {
+                $arr = [
+                    'jaqueline',
+                    'jeri',
+                    'jazebelle',
+                    'jenni',
+                    'julie',
+                    'jolee',
+                    'josephine',
+                    'jana',
+                    'jabala',
+                    'jane',
+                    'jeane',
+                    'jess',
+                    'jocelyn',
+                    'jodi',
+                ];
+            }
+
+            shuffle($arr);
+
+            return "$url/$gender/$arr[0]";
+        }
+
+        if (!$gender && $name) {
+            $name = Str::lower($name);
+            return "$url/$name";
+        }
+
+        return "$url/$gender/$name";
     }
 
     public static function convertJpgToTxt(): void

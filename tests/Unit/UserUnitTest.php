@@ -13,6 +13,7 @@ class UserUnitTest extends UnitTestCase
     public function test_user_create():void
     {
         $user = factory(User::class)->create(['name' => 'John Doe', 'email' => 'jj@jj.com']);
+
         $this->assertEquals('John Doe', $user->name);
         $this->assertEquals('jj@jj.com', $user->email);
     }
