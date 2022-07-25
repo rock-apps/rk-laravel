@@ -45,8 +45,17 @@ class MetricsSerie extends MetricsBase
         ]);
     }
 
-    public function addSerieLinearProgress($title, $key, $color, $start_at, $end_at, $value_start, $value_end)
-    {
+    public function addSerieLinearProgress(
+        $title,
+        $key,
+        $color,
+        $start_at,
+        $end_at,
+        $value_start,
+        $value_end,
+        $show_label = true,
+        $dot = true
+    ) {
         $format = '';
         $group_by = '';
         switch ($this->group_by) {
@@ -77,21 +86,23 @@ class MetricsSerie extends MetricsBase
             $i++;
         }
 
-        $this->addSerie($title, $key, $color, $values);
+        $this->addSerie($title, $key, $color, $show_label, $values, $dot);
     }
 
-    public function addSerie($title, $key, $color, $values)
+    public function addSerie($title, $key, $color, $show_label, $values, $dot = true)
     {
         $this->series->add([
             'title' => $title,
             'key' => 'serie_' . $key,
             'color' => $color,
-            'values' => $values
+            'values' => $values,
+            'show_label' => $show_label,
+            'dot' => $dot,
         ]);
         return $this;
     }
 
-    public function addSerieFixed($title, $key, $color, $start_at, $end_at, $value)
+    public function addSerieFixed($title, $key, $color, $start_at, $end_at, $value, $show_label = true, $dot = true)
     {
         $format = '';
         $group_by = '';
@@ -120,7 +131,7 @@ class MetricsSerie extends MetricsBase
             ];
         }
 
-        $this->addSerie($title, $key, $color, $values);
+        $this->addSerie($title, $key, $color, $show_label, $values, $dot);
     }
 
     public function addSerieByQuery(
@@ -132,7 +143,9 @@ class MetricsSerie extends MetricsBase
         $key,
         $color,
         $range_start = null,
-        $range_end = null
+        $range_end = null,
+        $show_label = true,
+        $dot = true
     ) {
         if (!$range_start) {
             $range_start = $this->date_start;
@@ -143,7 +156,7 @@ class MetricsSerie extends MetricsBase
 
         $values = $this->calculate($query, $function, $function_column, $range_column, $range_start, $range_end);
 
-        $this->addSerie($title, $key, $color, $values);
+        $this->addSerie($title, $key, $color, $show_label, $values, $dot);
     }
 
     private function calculate(Builder $query, $function, $function_column, $range_column, $range_start, $range_end)
@@ -168,29 +181,33 @@ class MetricsSerie extends MetricsBase
         $period = \Carbon\CarbonPeriod::create($range_start, $group_by, $range_end);
         $values = [];
         foreach ($period as $dt) {
+            $v = (clone $query)
+                ->when($this->group_by === self::GROUP_BY_DAYS, function (Builder $query) use ($dt, $range_column) {
+                    $query->whereDate($range_column, '=', $dt->format("Y-m-d"));
+                })
+                ->when(
+                    $this->group_by === self::GROUP_BY_MONTHS,
+                    function (Builder $query) use ($dt, $range_column) {
+                        $query->whereMonth($range_column, '=', $dt->format("m"))
+                            ->whereYear($range_column, '=', $dt->format("Y"));
+                    }
+                )
+                ->when(
+                    $this->group_by === self::GROUP_BY_YEARS,
+                    function (Builder $query) use ($dt, $range_column) {
+                        $query->whereYear($range_column, '=', $dt->format("Y"));
+                    }
+                )
+                ->$function(
+                    $function_column
+                );
+
+//            if($v) {
             $values[] = [
                 'date' => $dt->format($format),
-                'value' => (clone $query)
-                    ->when($this->group_by === self::GROUP_BY_DAYS, function (Builder $query) use ($dt, $range_column) {
-                        $query->whereDate($range_column, '=', $dt->format("Y-m-d"));
-                    })
-                    ->when(
-                        $this->group_by === self::GROUP_BY_MONTHS,
-                        function (Builder $query) use ($dt, $range_column) {
-                            $query->whereMonth($range_column, '=', $dt->format("m"))
-                                ->whereYear($range_column, '=', $dt->format("Y"));
-                        }
-                    )
-                    ->when(
-                        $this->group_by === self::GROUP_BY_YEARS,
-                        function (Builder $query) use ($dt, $range_column) {
-                            $query->whereYear($range_column, '=', $dt->format("Y"));
-                        }
-                    )
-                    ->$function(
-                        $function_column
-                    )
+                'value' => $v
             ];
+//            }
         }
         return ($values);
     }
