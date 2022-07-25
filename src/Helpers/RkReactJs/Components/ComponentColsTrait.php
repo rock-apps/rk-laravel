@@ -15,6 +15,11 @@ trait ComponentColsTrait
         return $this->setKeyValue(self::cols, ['xs' => $xs, 'sm' => $sm, 'md' => $md, 'lg' => $lg, 'order' => $order]);
     }
 
+    public function setNoCols(): self
+    {
+        return $this->setKeyValue(self::cols, []);
+    }
+
     public function setColsFullWidth($order = 1): self
     {
         return $this->setCols(24, 24, 24, 24, $order);

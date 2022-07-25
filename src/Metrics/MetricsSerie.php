@@ -230,7 +230,7 @@ class MetricsSerie extends MetricsBase
         ];
 
         foreach ($this->series as $serie) {
-            $return[$serie['key']] = $serie;
+            $return[$serie['key']] = $serie['values'];
         }
 
         return $return;
