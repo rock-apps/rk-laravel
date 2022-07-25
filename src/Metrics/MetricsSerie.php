@@ -1,0 +1,239 @@
+<?php
+
+namespace Rockapps\RkLaravel\Metrics;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+
+class MetricsSerie extends MetricsBase
+{
+    const GROUP_BY_DAYS = 'DAYS';
+    const GROUP_BY_MONTHS = 'MONTHS';
+    const GROUP_BY_YEARS = 'YEARS';
+
+    public string $prefix = '';
+    public string $title = '';
+    public string $subtitle = '';
+    public string $tooltip = '';
+    public float $decimals = 0;
+    private array $span = ['xs' => 24, 'sm' => 24, 'md' => 24, 'lg' => 24];
+    private array $offset = ['xs' => 0, 'sm' => 0, 'md' => 0, 'lg' => 0];
+    private int $position = 1;
+    private Collection $extra_data;
+
+    private ?string $date_start = null;
+    private ?string $date_end = null;
+    private Collection $series;
+    private string $group_by;
+
+    public function __construct($group_by, $date_start = null, $date_end = null, $extra_data = [])
+    {
+        $this->group_by = $group_by;
+        $this->extra_data = collect($extra_data);
+        $this->series = collect([]);
+        $this->date_start = $date_start;
+        $this->date_end = $date_end;
+    }
+
+    public function addSerieByValues($title, $key, $color, $values)
+    {
+        $this->series->add([
+            'title' => $title,
+            'key' => $key,
+            'color' => $color,
+            'values' => $values
+        ]);
+    }
+
+    public function addSerieLinearProgress($title, $key, $color, $start_at, $end_at, $value_start, $value_end)
+    {
+        $format = '';
+        $group_by = '';
+        switch ($this->group_by) {
+            case self::GROUP_BY_DAYS:
+                $format = 'Y-m-d';
+                $group_by = '1 day';
+                break;
+            case self::GROUP_BY_MONTHS:
+                $format = 'Y-m';
+                $group_by = '1 month';
+                break;
+            case self::GROUP_BY_YEARS:
+                $format = 'Y';
+                $group_by = '1 year';
+                break;
+        }
+
+        $period = \Carbon\CarbonPeriod::create($start_at, $group_by, $end_at);
+        $values = [];
+
+        $delta = abs($value_end - $value_start) / $period->count();
+        $i = 0;
+        foreach ($period as $dt) {
+            $values[] = [
+                'date' => $dt->format($format),
+                'value' => $value_start + $i * $delta,
+            ];
+            $i++;
+        }
+
+        $this->addSerie($title, $key, $color, $values);
+    }
+
+    public function addSerie($title, $key, $color, $values)
+    {
+        $this->series->add([
+            'title' => $title,
+            'key' => 'serie_' . $key,
+            'color' => $color,
+            'values' => $values
+        ]);
+        return $this;
+    }
+
+    public function addSerieFixed($title, $key, $color, $start_at, $end_at, $value)
+    {
+        $format = '';
+        $group_by = '';
+        switch ($this->group_by) {
+            case self::GROUP_BY_DAYS:
+                $format = 'Y-m-d';
+                $group_by = '1 day';
+                break;
+            case self::GROUP_BY_MONTHS:
+                $format = 'Y-m';
+                $group_by = '1 month';
+                break;
+            case self::GROUP_BY_YEARS:
+                $format = 'Y';
+                $group_by = '1 year';
+                break;
+        }
+
+        $period = \Carbon\CarbonPeriod::create($start_at, $group_by, $end_at);
+        $values = [];
+
+        foreach ($period as $dt) {
+            $values[] = [
+                'date' => $dt->format($format),
+                'value' => $value,
+            ];
+        }
+
+        $this->addSerie($title, $key, $color, $values);
+    }
+
+    public function addSerieByQuery(
+        Builder $query,
+        $function,
+        $function_column,
+        $range_column,
+        $title,
+        $key,
+        $color,
+        $range_start = null,
+        $range_end = null
+    ) {
+        if (!$range_start) {
+            $range_start = $this->date_start;
+        }
+        if (!$range_end) {
+            $range_end = $this->date_end;
+        }
+
+        $values = $this->calculate($query, $function, $function_column, $range_column, $range_start, $range_end);
+
+        $this->addSerie($title, $key, $color, $values);
+    }
+
+    private function calculate(Builder $query, $function, $function_column, $range_column, $range_start, $range_end)
+    {
+        $format = '';
+        $group_by = '';
+        switch ($this->group_by) {
+            case self::GROUP_BY_DAYS:
+                $format = 'Y-m-d';
+                $group_by = '1 day';
+                break;
+            case self::GROUP_BY_MONTHS:
+                $format = 'Y-m';
+                $group_by = '1 month';
+                break;
+            case self::GROUP_BY_YEARS:
+                $format = 'Y';
+                $group_by = '1 year';
+                break;
+        }
+
+        $period = \Carbon\CarbonPeriod::create($range_start, $group_by, $range_end);
+        $values = [];
+        foreach ($period as $dt) {
+            $values[] = [
+                'date' => $dt->format($format),
+                'value' => (clone $query)
+                    ->when($this->group_by === self::GROUP_BY_DAYS, function (Builder $query) use ($dt, $range_column) {
+                        $query->whereDate($range_column, '=', $dt->format("Y-m-d"));
+                    })
+                    ->when(
+                        $this->group_by === self::GROUP_BY_MONTHS,
+                        function (Builder $query) use ($dt, $range_column) {
+                            $query->whereMonth($range_column, '=', $dt->format("m"))
+                                ->whereYear($range_column, '=', $dt->format("Y"));
+                        }
+                    )
+                    ->when(
+                        $this->group_by === self::GROUP_BY_YEARS,
+                        function (Builder $query) use ($dt, $range_column) {
+                            $query->whereYear($range_column, '=', $dt->format("Y"));
+                        }
+                    )
+                    ->$function(
+                        $function_column
+                    )
+            ];
+        }
+        return ($values);
+    }
+
+    public function transformResult()
+    {
+        if (!$this->extra_data->offsetExists('tooltip')) {
+            $this->extra_data->offsetSet('tooltip', $this->tooltip);
+        }
+        if (!$this->extra_data->offsetExists('prefix')) {
+            $this->extra_data->offsetSet('prefix', $this->prefix);
+        }
+        if (!$this->extra_data->offsetExists('title')) {
+            $this->extra_data->offsetSet('title', $this->title);
+        }
+        if (!$this->extra_data->offsetExists('subtitle')) {
+            $this->extra_data->offsetSet('subtitle', $this->subtitle);
+        }
+        if (!$this->extra_data->offsetExists('decimals')) {
+            $this->extra_data->offsetSet('decimals', $this->decimals);
+        }
+        if (!$this->extra_data->offsetExists('span')) {
+            $this->extra_data->offsetSet('span', $this->span);
+        }
+        if (!$this->extra_data->offsetExists('position')) {
+            $this->extra_data->offsetSet('position', $this->position);
+        }
+        if (!$this->extra_data->offsetExists('offset')) {
+            $this->extra_data->offsetSet('offset', $this->offset);
+        }
+
+        $return = [
+            'type' => 'series',
+            'group_by' => $this->group_by,
+            'extra_data' => $this->extra_data->toArray(),
+            'series' => $this->series->toArray(),
+        ];
+
+        foreach ($this->series as $serie) {
+            $return[$serie['key']] = $serie;
+        }
+
+        return $return;
+    }
+
+}

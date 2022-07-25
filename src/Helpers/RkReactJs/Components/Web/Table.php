@@ -3,13 +3,16 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Illuminate\Support\Collection;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 
 class Table extends WebComponentBase
 {
     public Collection $columns;
     public array $tableProps = [];
-    public const DEFAULT_PROPS = ['style' => ['border' => '1px solid #e8e8e8', 'borderRadius' => '6px']];
+    public const DEFAULT_PROPS = [
+        'style' => ['border' => '1px solid #e8e8e8', 'borderRadius' => '6px'],
+        'sorter' => true,
+        'showSorterTooltip' => false
+    ];
 
     public function __construct(array $props = self::DEFAULT_PROPS, $field = '')
     {
@@ -24,9 +27,16 @@ class Table extends WebComponentBase
         return (new self($props, $field));
     }
 
+    private function addColumn($data): self
+    {
+        $data['sorter'] = true;
+        $this->columns->add($data);
+        return $this;
+    }
+
     public function addColumnString($label, $field, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'string',
@@ -43,7 +53,7 @@ class Table extends WebComponentBase
 
     public function addColumnHtml($label, $field, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'html',
@@ -55,7 +65,7 @@ class Table extends WebComponentBase
 
     public function addColumnTag($label, $field, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'tag',
@@ -67,7 +77,7 @@ class Table extends WebComponentBase
 
     public function addColumnTagState($label, $field, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'tag_state',
@@ -100,7 +110,7 @@ class Table extends WebComponentBase
      */
     public function addColumnLink($label, $display_field, $link, $link_prop = null, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $display_field,
             'type' => 'link',
@@ -114,7 +124,7 @@ class Table extends WebComponentBase
 
     public function addColumnBool($label, $field, $inverted = false, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'bool',
@@ -135,7 +145,7 @@ class Table extends WebComponentBase
 
     public function addColumnDate($label, $field, $format = 'DD/MM/YY HH:mm', $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'date',
@@ -148,7 +158,7 @@ class Table extends WebComponentBase
 
     public function addColumnDocument($label, $field, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'document',
@@ -158,22 +168,29 @@ class Table extends WebComponentBase
         return $this;
     }
 
-    public function addColumnAvatar($label, $field, $size = 50, $width = null, $tooltip = null): self
-    {
-        $this->columns->add([
+    public function addColumnAvatar(
+        $label,
+        $field,
+        $size = 50,
+        $width = null,
+        $tooltip = null,
+        $field_tooltip = null
+    ): self {
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'avatar',
             'tooltip' => $tooltip,
             'width' => $width,
             'size' => $size,
+            'field_tooltip' => $field_tooltip, // Este campo cria a tooltip do avatar com uma propriedade específica
         ]);
         return $this;
     }
 
     public function addColumnPhone($label, $field, $showLinks = true, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'phone',
@@ -186,7 +203,7 @@ class Table extends WebComponentBase
 
     public function addColumnEmail($label, $field, $showLinks = true, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'email',
@@ -199,7 +216,7 @@ class Table extends WebComponentBase
 
     public function addColumnCNPJ($label, $field, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'cnpj',
@@ -211,7 +228,7 @@ class Table extends WebComponentBase
 
     public function addColumnCPF($label, $field, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'cpf',
@@ -223,7 +240,7 @@ class Table extends WebComponentBase
 
     public function addColumnFile($label, $field, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'file_config_option',
@@ -235,7 +252,7 @@ class Table extends WebComponentBase
 
     public function addColumnNumber($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'number',
@@ -251,7 +268,7 @@ class Table extends WebComponentBase
 
     public function addColumnPercent($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'perc',
@@ -269,7 +286,7 @@ class Table extends WebComponentBase
 //        foreach ($buttons as $button) {
 //            if(!(instan))
 //        }
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'buttons' => collect($buttons)->map(function (Button $button) {
@@ -284,7 +301,7 @@ class Table extends WebComponentBase
 
     public function addColumnCurrency($label, $field, $decimals = 2, $prefix = 'R$ ', $suffix = '', $width = null, $tooltip = null): self
     {
-        $this->columns->add([
+        $this->addColumn([
             'label' => $label,
             'field' => $field,
             'type' => 'number',

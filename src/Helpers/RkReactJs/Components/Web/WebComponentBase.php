@@ -8,6 +8,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentColsTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentFieldAutoTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentShowHideTrait;
+
 use function collect;
 
 class WebComponentBase extends ComponentBase implements ComponentInterface
@@ -35,11 +36,13 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'tabs',
         'tabpane',
         'table',
+        'tag',
         'typography_text',
         'typography_paragraph',
         'typography_title',
         'kpi_metrics_trend',
         'kpi_metrics_value',
+        'kpi_metrics_series',
         'row',
         'statistic',
     ];
