@@ -28,5 +28,6 @@ class RkReactRedux
     public const KB = 'knowledge_base';
     public const CONFIG_OPTIONS = 'config_option';
     public const PRODUCT_STOCK = 'product_stock';
+    public const USER = 'user';
 
 }

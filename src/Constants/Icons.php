@@ -45,4 +45,5 @@ class Icons
     public const SALE = 'sack-dollar';
     public const TASK = 'clipboard-check';
     public const TEAM = 'people-carry';
+    public const USER = 'user';
 }
