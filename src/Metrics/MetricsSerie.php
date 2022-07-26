@@ -11,6 +11,7 @@ class MetricsSerie extends MetricsBase
     const GROUP_BY_MONTHS = 'MONTHS';
     const GROUP_BY_YEARS = 'YEARS';
 
+    public bool $show_legend = true;
     public string $prefix = '';
     public string $title = '';
     public string $subtitle = '';
@@ -53,8 +54,7 @@ class MetricsSerie extends MetricsBase
         $end_at,
         $value_start,
         $value_end,
-        $show_label = true,
-        $dot = true
+        array $opts = []
     ) {
         $format = '';
         $group_by = '';
@@ -86,23 +86,29 @@ class MetricsSerie extends MetricsBase
             $i++;
         }
 
-        $this->addSerie($title, $key, $color, $show_label, $values, $dot);
+        $this->addSerie($title, $key, $color, $values, $opts);
     }
 
-    public function addSerie($title, $key, $color, $show_label, $values, $dot = true)
+    public function addSerie($title, $key, $color, $values, array $opts = [])
     {
         $this->series->add([
             'title' => $title,
             'key' => 'serie_' . $key,
             'color' => $color,
             'values' => $values,
-            'show_label' => $show_label,
-            'dot' => $dot,
+            'show_label' => $opts['show_label'] ?? true,
+            'dot' => $opts['dot'] ?? true,
+            'format_type' => [
+                'type' => $opts['type'] ?? 'number',
+                'decimals' => $opts['decimals'] ?? 2,
+                'prefix' => $opts['prefix'] ?? '',
+                'suffix' => $opts['suffix'] ?? '',
+            ]
         ]);
         return $this;
     }
 
-    public function addSerieFixed($title, $key, $color, $start_at, $end_at, $value, $show_label = true, $dot = true)
+    public function addSerieFixed($title, $key, $color, $start_at, $end_at, $value, array $opts = [])
     {
         $format = '';
         $group_by = '';
@@ -131,7 +137,7 @@ class MetricsSerie extends MetricsBase
             ];
         }
 
-        $this->addSerie($title, $key, $color, $show_label, $values, $dot);
+        $this->addSerie($title, $key, $color, $values, $opts);
     }
 
     public function addSerieByQuery(
@@ -144,8 +150,7 @@ class MetricsSerie extends MetricsBase
         $color,
         $range_start = null,
         $range_end = null,
-        $show_label = true,
-        $dot = true
+        array $opts = []
     ) {
         if (!$range_start) {
             $range_start = $this->date_start;
@@ -156,7 +161,7 @@ class MetricsSerie extends MetricsBase
 
         $values = $this->calculate($query, $function, $function_column, $range_column, $range_start, $range_end);
 
-        $this->addSerie($title, $key, $color, $show_label, $values, $dot);
+        $this->addSerie($title, $key, $color, $values, $opts);
     }
 
     private function calculate(Builder $query, $function, $function_column, $range_column, $range_start, $range_end)
@@ -202,12 +207,10 @@ class MetricsSerie extends MetricsBase
                     $function_column
                 );
 
-//            if($v) {
             $values[] = [
                 'date' => $dt->format($format),
-                'value' => $v
+                'value' => $v ? $v : null
             ];
-//            }
         }
         return ($values);
     }
@@ -237,6 +240,9 @@ class MetricsSerie extends MetricsBase
         }
         if (!$this->extra_data->offsetExists('offset')) {
             $this->extra_data->offsetSet('offset', $this->offset);
+        }
+        if (!$this->extra_data->offsetExists('show_legend')) {
+            $this->extra_data->offsetSet('show_legend', $this->show_legend);
         }
 
         $return = [

@@ -10,7 +10,18 @@ trait ComponentHasFormatTypeTrait
     {
         return $this->setKeyValue(self::rkReactJsFormatType, [
             'type' => 'number',
-            'decimal' => $decimals,
+            'decimals' => $decimals,
+            'prefix' => $prefix,
+            'suffix' => $suffix,
+            'tooltip' => $tooltip,
+        ]);
+    }
+
+    public function setFormatTypeHumanNumber($decimals = 2, $prefix = null, $suffix = null, $tooltip = null): self
+    {
+        return $this->setKeyValue(self::rkReactJsFormatType, [
+            'type' => 'human_number',
+            'decimals' => $decimals,
             'prefix' => $prefix,
             'suffix' => $suffix,
             'tooltip' => $tooltip,
@@ -153,7 +164,6 @@ trait ComponentHasFormatTypeTrait
         ]);
 
     }
-
 
     public function setFormatTypePercent($decimals = 2, $prefix = null, $suffix = null, $tooltip = null): self
     {

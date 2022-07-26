@@ -266,8 +266,38 @@ class Table extends WebComponentBase
         return $this;
     }
 
-    public function addColumnPercent($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
-    {
+    public function addColumnHumanNumber(
+        $label,
+        $field,
+        $decimals = 2,
+        $prefix = null,
+        $suffix = null,
+        $width = null,
+        $tooltip = null
+    ): self {
+        $this->addColumn([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'human_number',
+            'decimals' => $decimals,
+            'prefix' => $prefix,
+            'suffix' => $suffix,
+            'width' => $width,
+            'tooltip' => $tooltip,
+            'align' => 'right',
+        ]);
+        return $this;
+    }
+
+    public function addColumnPercent(
+        $label,
+        $field,
+        $decimals = 2,
+        $prefix = null,
+        $suffix = null,
+        $width = null,
+        $tooltip = null
+    ): self {
         $this->addColumn([
             'label' => $label,
             'field' => $field,
@@ -277,6 +307,7 @@ class Table extends WebComponentBase
             'suffix' => $suffix,
             'width' => $width,
             'tooltip' => $tooltip,
+            'align' => 'right',
         ]);
         return $this;
     }
