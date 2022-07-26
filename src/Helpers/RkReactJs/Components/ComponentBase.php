@@ -16,6 +16,7 @@ class ComponentBase
     public const rkReactJsHideIf = 'rkReactJsHideIf';
     public const allowClear = 'allowClear';
     public const cols = 'cols';
+    public const flex = 'flex';
     public const morph = 'morph';
     public const childComponents = 'childComponents';
     public const decimals = 'decimals';
@@ -112,12 +113,15 @@ class ComponentBase
                 'formula' => $props->get(self::rkReactJsFormula),
             ],
             'props' => $this->props->get(self::propsToComponent),
+            'flex' => $props->get(self::flex),
             'col' => $props->get(self::cols),
             'morph' => $props->get(self::morph),
             'columns' => isset($this->columns) ? $this->columns->toArray() : null,
-            'childComponents' => $props->get(self::childComponents) ? $props->get(self::childComponents)->map(function (ComponentInterface $c) use ($formData) {
-                return $c->exportToReact($formData);
-            }) : null,
+            'childComponents' => $props->get(self::childComponents) ? $props->get(self::childComponents)->map(
+                function (ComponentInterface $c) use ($formData) {
+                    return $c->exportToReact($formData);
+                }
+            ) : null,
             'input' => [
                 'prefix' => $props->get(self::prefix),
                 'suffix' => $props->get(self::suffix),

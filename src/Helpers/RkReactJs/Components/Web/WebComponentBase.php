@@ -37,6 +37,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'tabpane',
         'table',
         'tag',
+        'tag_config_option',
         'typography_text',
         'typography_paragraph',
         'typography_title',

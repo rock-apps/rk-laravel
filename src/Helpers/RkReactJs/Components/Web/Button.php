@@ -21,6 +21,22 @@ class Button extends WebComponentBase
             ->customize($label, $type, $icon, $block);
     }
 
+    public static function createButtonLinkProp(
+        $field,
+        $link,
+        $link_prop,
+        $type = 'primary',
+        $icon = null,
+        $block = true
+    ): self {
+        return (new self($field))->setType('button_link')
+            ->setPropsToComponent([
+                'link' => $link,
+                'link_prop' => $link_prop
+            ])
+            ->customize($field, $type, $icon, $block);
+    }
+
     public function customize($label, $type = 'primary', $icon = null, $block = true)
     {
         return $this->setPropsToComponent([
