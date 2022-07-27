@@ -3,11 +3,13 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFormatTypeTrait;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasTooltip;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 
 class Tag extends WebComponentBase implements ComponentInterface
 {
     use ComponentHasFormatTypeTrait;
+    use ComponentHasTooltip;
 
     const VALUE_STYLE = [];
 

@@ -2,19 +2,14 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
-use Illuminate\Support\Collection;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentBase;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentColsTrait;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentFieldAutoTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFormatTypeTrait;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasTooltip;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentShowHideTrait;
-use Rockapps\RkLaravel\Services\FakerService;
-use function collect;
 
 class Typography extends WebComponentBase implements ComponentInterface
 {
     use ComponentHasFormatTypeTrait;
+    use ComponentHasTooltip;
 
     public static function createText($content, $field = null,array $props = []): self
     {

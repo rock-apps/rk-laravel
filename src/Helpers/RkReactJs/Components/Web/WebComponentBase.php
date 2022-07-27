@@ -18,6 +18,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
     use ComponentFieldAutoTrait;
 
     const TYPES = [
+        'avatar',
         'button_action',
         'button_link',
         'button_open_modal',
@@ -28,6 +29,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'divider',
         'description',
         'description_item',
+        'icon',
         'list_item',
         'modal',
         'modal_page',

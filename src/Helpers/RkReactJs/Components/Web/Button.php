@@ -32,7 +32,12 @@ class Button extends WebComponentBase
         return (new self($field))->setType('button_link')
             ->setPropsToComponent([
                 'link' => $link,
-                'link_prop' => $link_prop
+                'link_prop' => $link_prop,
+//                'padding' => '0',
+//                'whiteSpace'=> "normal",
+//                'height'=>'auto',
+//                'line-height'=>'20px',
+//                'text-align'=>'left',
             ])
             ->customize($field, $type, $icon, $block);
     }
