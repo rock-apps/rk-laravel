@@ -18,7 +18,7 @@ trait ComponentColsTrait
     public function setFlex($value = 1): self
     {
         return $this->setNoCols()
-            ->setKeyValue(self::flex, $value);
+            ->setKeyValue(self::flex, (string)$value);
     }
 
     public function setNoCols(): self
