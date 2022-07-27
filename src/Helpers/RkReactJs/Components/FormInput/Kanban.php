@@ -48,7 +48,11 @@ class Kanban extends FormInputBase implements ComponentInterface
             ->setKeyValue(self::rkReactJsUrl, $url)
             ->setKeyValue(self::rkReactJsUrlAction, $url_action)
             ->setKeyValue(self::rkReactJsModelKey, $model_key)
-            ->setKeyValue(self::rkReactJsColumnsList, $columns);
+            ->setKeyValue(
+                self::rkReactJsColumnsList,
+                $columns
+            )//            ->setKeyValue(self::rkReactJsColumnsListSummary, $summary)
+            ;
     }
 
     public function setStyle(
@@ -65,11 +69,14 @@ class Kanban extends FormInputBase implements ComponentInterface
         ]);
     }
 
-    public function addSummary($func, $field)
+    public function addSummary($func, $field, $tooltip, $format_type)
     {
-        $this->summary[] = ['func' => $func, 'field' => $field];
-        return $this->setPropsToComponent([
-            'summary' => $this->summary,
-        ]);
+        $this->summary[] = [
+            'func' => $func,
+            'field' => $field,
+            'tooltip' => $tooltip,
+            'format_type' => $format_type
+        ];
+        return $this->setKeyValue(self::rkReactJsColumnsListSummary, $this->summary);
     }
 }

@@ -43,6 +43,7 @@ class ComponentBase
     public const rkReactJsUrlAction = 'rkReactJsUrlAction';
     public const rkReactJsModelKey = 'rkReactJsModelKey';
     public const rkReactJsColumnsList = 'rkReactJsColumnsList';
+    public const rkReactJsColumnsListSummary = 'rkReactJsColumnsListSummary';
     public const rkReactJsTableActionButtons = 'rkReactJsTableActionButtons';
     public const rkReactJsTableReduxModel = 'rkReactJsTableReduxModel';
     public const rkReactJsRequest = 'rkReactJsRequest';
@@ -107,6 +108,7 @@ class ComponentBase
                 'urlAction' => $props->get(self::rkReactJsUrlAction),
                 'modelKey' => $props->get(self::rkReactJsModelKey),
                 'columnsList' => $props->get(self::rkReactJsColumnsList),
+                'columnsListSummary' => $props->get(self::rkReactJsColumnsListSummary),
                 'tableActionButtons' => $props->get(self::rkReactJsTableActionButtons),
                 'model' => $props->get(self::rkReactJsTableReduxModel),
                 'request' => $props->get(self::rkReactJsRequest),
