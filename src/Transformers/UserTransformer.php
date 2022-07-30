@@ -55,15 +55,17 @@ class UserTransformer extends TransformerBase
 		'suspended' => $user->suspended,
 		'telephone' => $user->telephone,
 		'two_factor_token' => $user->two_factor_token,
-		'updated_at' => (string) $user->updated_at,
-		'username' => $user->username,
-		'verification_token' => $user->verification_token,
-		'verified' => $user->verified,
-		'virtual_unit_balance' => $user->virtual_unit_balance,
-		'medias' => $this->transformMedias($user),
-		###### REPLACE-TRANSFORMER-END ######
+            'updated_at' => (string)$user->updated_at,
+            'username' => $user->username,
+            'verification_token' => $user->verification_token,
+            'verified' => $user->verified,
+            'virtual_unit_balance' => $user->virtual_unit_balance,
+            'medias' => $this->transformMedias($user),
+            ###### REPLACE-TRANSFORMER-END ######
             'online_status' => (string)($user->show_online_status ? $user->online_status : User::ONLINE_STATUS_DISABLED),
         ];
+
+        unset($return['password']);
 
         foreach (Role::all() as $role) {
             /** @var $role Role */

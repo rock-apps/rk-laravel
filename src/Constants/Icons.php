@@ -16,7 +16,7 @@ class Icons
     public const CUSTOMER = 'users';
     public const SUPPLIER = 'id-card-alt';
     public const EMPLOYEE = 'user-tie';
-    public const POST = 'posts';
+    public const POST = 'bullhorn';
     public const GRADE = 'users-class';
     public const KNOWLEDGE_BASE = 'info';
     public const COMUNICADO = 'bullhorn';

@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Models;
 
 use Eloquent;
-use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +15,6 @@ use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
-use Rockapps\RkLaravel\ModelFilters\PostFilter;
 use Rockapps\RkLaravel\Traits\Commentable;
 use Rockapps\RkLaravel\Traits\HasAssignees;
 use Rockapps\RkLaravel\Traits\HasCategories;
@@ -186,16 +184,19 @@ class Post extends ModelBase implements CommentableInterface, HasMedia
 		'priority_id' => 'nullable|numeric',
 		'slug' => 'required',
 		'start_at' => 'nullable|date',
-		'status' => 'required',
-		'title' => 'required',
-		'type' => 'nullable',
-		'visibility' => 'required',
-		###### REPLACE-RULES-END ######
+        'status' => 'required',
+        'title' => 'required',
+        'type' => 'nullable',
+        'visibility' => 'required',
+        ###### REPLACE-RULES-END ######
         'status' => 'required|string|in:DRAFT,PENDING,APPROVED',
     ];
 
     protected $guarded = [];
 
+    protected $attributes = [
+        'visibility' => 'ALL'
+    ];
 
     public function validate(array $rules = array()): bool
     {

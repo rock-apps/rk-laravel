@@ -7,7 +7,6 @@ use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Kreait\Firebase\Contract\Messaging;
 use Laravel\Passport\HasApiTokens;
 use QCod\Gamify\Gamify;
@@ -233,6 +232,10 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
 
     public const GENDER_MALE = 'MALE';
     public const GENDER_FEMALE = 'FEMALE';
+    public const GENDERS = [
+        self::GENDER_MALE,
+        self::GENDER_FEMALE,
+    ];
 
     public const DEFICIENCIA_VISUAL = 'VISUAL';
     public const DEFICIENCIA_AUDITIVA = 'AUDITIVA';

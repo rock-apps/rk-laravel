@@ -25,6 +25,7 @@ class RkReactRoutes
     public const PRODUCT = '/product';
     public const REPORT = '/report';
     public const TEAM = '/team';
+    public const USER = '/user';
     public const TEMPLATE_EMAIL = '/mail-template';
     public const DEV_ARTISAN = '/dev/artisan';
     public const DEV_FORM_INPUTS = '/dev/form-inputs';
