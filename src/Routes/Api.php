@@ -187,11 +187,23 @@ class Api
         $api->get('posts', $class . '@index');
         $api->get('posts/{id}', $class . '@show');
         self::favorite($api, 'posts', $class);
+        self::rate($api, 'posts', $class);
+        self::comment($api, 'posts', $class);
     }
 
     public static function favorite(Router $api, $prefix, $class): void
     {
         $api->put("$prefix/{id}/favorite/{value}", $class . '@favorite');
+    }
+
+    public static function comment(Router $api, $prefix, $class): void
+    {
+        $api->put("$prefix/{id}/comment", $class . '@comment');
+    }
+
+    public static function rate(Router $api, $prefix, $class): void
+    {
+        $api->put("$prefix/{id}/rate", $class . '@rate');
     }
 
     public static function postsAdmin(Router $api, $class = PostController::class): void

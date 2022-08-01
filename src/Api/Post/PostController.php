@@ -6,7 +6,9 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Models\Post;
+use Rockapps\RkLaravel\Traits\Api\CommentController;
 use Rockapps\RkLaravel\Traits\Api\FavoriteController;
+use Rockapps\RkLaravel\Traits\Api\RateController;
 
 /**
  * @resource Post
@@ -17,6 +19,8 @@ use Rockapps\RkLaravel\Traits\Api\FavoriteController;
 class PostController extends ControllerBase
 {
     use FavoriteController;
+    use RateController;
+    use CommentController;
 
     public ?string $model = Post::class;
 
