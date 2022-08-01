@@ -15,7 +15,9 @@ use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
+use Rockapps\RkLaravel\Interfaces\FavoritableInterface;
 use Rockapps\RkLaravel\Traits\Commentable;
+use Rockapps\RkLaravel\Traits\Favoritable;
 use Rockapps\RkLaravel\Traits\HasAssignees;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Traits\Like\Likeable;
@@ -105,10 +107,11 @@ use Spatie\MediaLibrary\Models\Media;
  * @method static Builder|Post wherePriorityId($value)
  * @method static Builder|Post whereStartAt($value)
  */
-class Post extends ModelBase implements CommentableInterface, HasMedia
+class Post extends ModelBase implements CommentableInterface, HasMedia, FavoritableInterface
 {
     use SoftDeletes;
     use Rateable, Votable, Likeable;
+    use Favoritable;
     use Commentable;
     use HasMediaTrait;
     use HasCategories;

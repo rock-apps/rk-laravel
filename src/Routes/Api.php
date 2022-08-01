@@ -41,12 +41,12 @@ use Rockapps\RkLaravel\Api\PushNotification\PushNotificationController;
 use Rockapps\RkLaravel\Api\Search\SearchController;
 use Rockapps\RkLaravel\Api\ShippingMethod\ShippingMethodController;
 use Rockapps\RkLaravel\Api\Subscription\SubscriptionController;
+use Rockapps\RkLaravel\Api\System\MenuController;
 use Rockapps\RkLaravel\Api\System\PermissionController;
 use Rockapps\RkLaravel\Api\System\RoleController;
+use Rockapps\RkLaravel\Api\System\SystemController;
 use Rockapps\RkLaravel\Api\System\TermsController;
 use Rockapps\RkLaravel\Api\System\ValidationController;
-use Rockapps\RkLaravel\Api\System\MenuController;
-use Rockapps\RkLaravel\Api\System\SystemController;
 use Rockapps\RkLaravel\Api\Team\TeamController;
 use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
@@ -186,6 +186,12 @@ class Api
     {
         $api->get('posts', $class . '@index');
         $api->get('posts/{id}', $class . '@show');
+        self::favorite($api, 'posts', $class);
+    }
+
+    public static function favorite(Router $api, $prefix, $class): void
+    {
+        $api->put("$prefix/{id}/favorite/{value}", $class . '@favorite');
     }
 
     public static function postsAdmin(Router $api, $class = PostController::class): void
@@ -225,7 +231,7 @@ class Api
         $api->put('products/{id}', $class . '@update');
         $api->delete('products/{id}', $class . '@destroy');
         $api->delete('products/{id}', $class . '@destroy');
-        $api->post('products/{product}/children', $class.'@saveChildren');
+        $api->post('products/{product}/children', $class . '@saveChildren');
     }
 
     public static function banners(Router $api, $class = BannerController::class): void

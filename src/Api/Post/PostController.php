@@ -6,7 +6,7 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Models\Post;
-use Rockapps\RkLaravel\Transformers\PostTransformer;
+use Rockapps\RkLaravel\Traits\Api\FavoriteController;
 
 /**
  * @resource Post
@@ -16,6 +16,10 @@ use Rockapps\RkLaravel\Transformers\PostTransformer;
  */
 class PostController extends ControllerBase
 {
+    use FavoriteController;
+
+    public ?string $model = Post::class;
+
     /**
      * Get All Posts
      *
@@ -47,8 +51,12 @@ class PostController extends ControllerBase
         $class = config('rk-laravel.post.model', Post::class);
         $post = new $class($request->all());
 
-        if (!$request->get('owner_type')) $post->owner_type = config('rk-laravel.user.model');
-        if (!$request->get('owner_id')) $post->owner_id = \Auth::getUser()->id;
+        if (!$request->get('owner_type')) {
+            $post->owner_type = config('rk-laravel.user.model');
+        }
+        if (!$request->get('owner_id')) {
+            $post->owner_id = \Auth::getUser()->id;
+        }
 
         $post->save();
         $this->addMedias($post, $request->get('medias_upload'));

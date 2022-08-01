@@ -62,6 +62,7 @@ $api->version('v1', function (Router $api) {
                 Api::parameters($api);
                 Api::permissions($api);
                 Api::plans($api);
+                Api::posts($api);
                 Api::products($api);
                 Api::roles($api);
                 Api::search($api);
