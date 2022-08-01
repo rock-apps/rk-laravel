@@ -34,7 +34,7 @@ class PostSaveRequest extends RequestBase
     public function getPage(): PageInterface
     {
         return (new FormPage($this->rules()))
-            ->setFormCard(true)
+            ->setFormCard(false)
             ->setForm('/posts', Post::factory([], 1, [], false)->toArray(), RkReactRedux::POST)
             ->setOnSubmitRefreshWithKey(RkReactRoutes::POST . '/::')
             ->addComponents([
