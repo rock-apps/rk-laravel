@@ -410,20 +410,21 @@ class ModelColumns extends Command
         $this->log->info('Model Filter');
         $data = PHP_EOL;
 
-        $has_status_string = false;
-        foreach ($this->model_transfomer as $column => $type) {
-            if ($column === 'status') {
-                $has_status_string = true;
-            }
-        }
         foreach ($this->model_transfomer as $column => $type) {
             if (in_array($column, ['id', 'deleted_at', 'created_at', 'updated_at'])) {
                 continue;
             }
 
-            // Condição somente para casos onde já exista o status id com string e int (config Option)
-            if ($has_status_string && $column === 'status_id') {
-                $function_name = 'statusId';
+            /**
+             * Se a coluna tiver _id e houver um campo com o mesmo nome sem id
+             *
+             * Ex1: risk => risk
+             * e risk_id => riskId
+             *
+             * Ex2: responsible_id => responsible
+             */
+            if (Str::contains($column, '_id') && $this->model_transfomer->get(str_replace('_id', '', $column))) {
+                $function_name = Str::camel(str_replace('_id', 'Id', $column));;
             } else {
                 $function_name = Str::camel(str_replace('_id', '', $column));
             }
