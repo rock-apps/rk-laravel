@@ -32,7 +32,7 @@ class PostIndexRequest extends RequestBase
         return [
             'title' => 'nullable|string',
             'heading' => 'nullable|string',
-            'status' => 'nullable|string|in:DRAFT,PENDING,APPROVED',
+            'status' => 'nullable|string',
             'owner_id' => 'nullable|numeric',
             'owner_type' => 'nullable|string',
             'visibility' => 'nullable|string',

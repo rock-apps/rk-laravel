@@ -29,6 +29,22 @@ class Image
         return self::storeMediable($data64, $object, $collection, $extension, $name, $width, $height, $sharpen);
     }
 
+    public static function storeMediableFromPath(
+        $path,
+        HasMedia $object,
+        $collection = 'default',
+        $extension = null,
+        $name = null,
+        $width = null,
+        $height = null,
+        $sharpen = null
+    ) {
+        $type = pathinfo($path, PATHINFO_EXTENSION);
+        $data = file_get_contents($path);
+        $base64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
+        return self::storeMediable($base64, $object, $collection, $extension, $name, $width, $height, $sharpen);
+    }
+
     public static function getImageBase64FromUrl($url): ?string
     {
         if (!$url) {
