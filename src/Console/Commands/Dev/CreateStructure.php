@@ -496,7 +496,7 @@ class ' . $this->singular_case . 'SaveRequest extends RequestBase
     {
         return (new FormPage($this->rules()))
             ->setPageHeader(PageHeader::create("Formulário de ' . $this->plural_pt . '"))
-            ->setForm("/' . $this->url . '", ' . $this->singular_case . '::factory([], 1, [], false)->toArray(), RkReactRedux::"' . $this->singular_case . '")
+            ->setForm("/' . $this->url . '", ' . $this->singular_case . '::factory([], 1, [], false)->toArray(), RkReactRedux::' . $this->upper . ')
             ->addComponents([
                 Input::createString("name", "Nome")->setColsMedium(),
             ]);
