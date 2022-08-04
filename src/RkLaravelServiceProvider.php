@@ -13,6 +13,7 @@ use Rockapps\RkLaravel\Console\Commands\Dev\UpdateIdeModel;
 use Rockapps\RkLaravel\Console\Commands\GetUserToken;
 use Rockapps\RkLaravel\Console\Commands\ResetPassword;
 use Rockapps\RkLaravel\Console\Commands\SendScheduledPushNotification;
+use Rockapps\RkLaravel\Console\Commands\TestPushNotification;
 use Rockapps\RkLaravel\Console\Commands\UpdateBalance;
 use Rockapps\RkLaravel\Console\Commands\UpdateOngoingSubscription;
 use Rockapps\RkLaravel\Console\Commands\UpdateProcessingPayments;
@@ -219,6 +220,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             # Push Notifications
             SendScheduledPushNotification::class,
             CloseFailedPushNotification::class,
+            TestPushNotification::class,
         ]);
     }
 }

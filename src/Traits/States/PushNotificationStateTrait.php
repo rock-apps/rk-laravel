@@ -68,13 +68,45 @@ trait PushNotificationStateTrait
         ],
     ];
 
+    public static function afterSENDING(PushNotification $pushNotification, TransitionEvent $te): void
+    {
+        /** @var PushNotificationSending $event */
+        $event = config('rk-laravel.push_notification.event_sending', PushNotificationSending::class);
+        if ($event) {
+            event(new $event($pushNotification));
+        }
+
+
+        if (\App::runningInConsole()) {
+            dump('Push Messages criadas: ' . $pushNotification->pushMessages()->count());
+        }
+
+        $chunk = \config('rk-laravel.push_notification.chunk', 200);
+        $pushNotification->pushMessages()->chunk($chunk, function (Collection $items) use ($chunk) {
+            if (\App::runningInConsole()) {
+                dump(now()->format('Y-m-d H:i:s') . " - Disparando bloco de $chunk Push Messages");
+            }
+            $items->each(function (PushMessage $pushMessage) {
+                $pushMessage->send();
+            });
+        });
+    }
+
+    public static function afterFINISHED(PushNotification $pushNotification, TransitionEvent $te): void
+    {
+        /** @var PushNotificationSending $event */
+        $event = config('rk-laravel.push_notification.event_finished', PushNotificationFinished::class);
+        if ($event) {
+            event(new $event($pushNotification));
+        }
+    }
+
     public function getNextStates(): array
     {
         $transitions = collect(self::$state_machine['transitions']);
 
         $next_states = [];
         foreach ($transitions as $transition => $values) {
-
             if (in_array($this->status, $values['from'], true)) {
                 $label = null;
                 switch ($values['to']) {
@@ -110,27 +142,29 @@ trait PushNotificationStateTrait
         $users = $service::findUsersByKey($this->destination, $this);
 
         foreach ($users as $user) {
-            foreach ($user->devices as $device) {
+            /**
+             * Se o usuário possuir um device com FCM
+             * Somente um device é adicionado pois o método routeNotificationForFcm no objeto user já
+             * pega todos os tokens do usuário
+             */
+            $fcm_device = $user->devices()->where('provider', 'fcm')->first();
+            if ($fcm_device) {
                 $pushMessage = new PushMessage();
                 $pushMessage->user_id = $user->id;
-                $pushMessage->user_device_id = $device->id;
+                $pushMessage->user_device_id = $fcm_device->id;
                 $pushMessage->push_notification_id = $this->id;
                 $pushMessage->save();
+            } else {
+                // Se o usuário não possuir um device com FCM (provavelmente EXPO)
+                foreach ($user->devices as $device) {
+                    $pushMessage = new PushMessage();
+                    $pushMessage->user_id = $user->id;
+                    $pushMessage->user_device_id = $device->id;
+                    $pushMessage->push_notification_id = $this->id;
+                    $pushMessage->save();
+                }
             }
         }
-    }
-
-    public static function afterSENDING(PushNotification $pushNotification, TransitionEvent $te): void
-    {
-        /** @var PushNotificationSending $event */
-        $event = config('rk-laravel.push_notification.event_sending', PushNotificationSending::class);
-        if ($event) event(new $event($pushNotification));
-
-        $pushNotification->pushMessages()->chunk(200, function (Collection $items) {
-            $items->each(function (PushMessage $pushMessage) {
-                $pushMessage->send();
-            });
-        });
     }
 
     public function FINISHED(): void
@@ -142,13 +176,5 @@ trait PushNotificationStateTrait
         $this->total_success = $this->pushMessagesTotalSuccess();
         $this->total_waiting = $this->pushMessagesTotalSuccess();
         $this->total_perc = $this->total_count ? $this->total_success / $this->total_count : 0;
-    }
-
-    public static function afterFINISHED(PushNotification $pushNotification, TransitionEvent $te): void
-    {
-
-        /** @var PushNotificationSending $event */
-        $event = config('rk-laravel.push_notification.event_finished', PushNotificationFinished::class);
-        if ($event) event(new $event($pushNotification));
     }
 }

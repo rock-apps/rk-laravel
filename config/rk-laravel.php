@@ -3,7 +3,6 @@
 use Rockapps\RkLaravel\Events\ChatMessageSent;
 use Rockapps\RkLaravel\Events\PaymentPaid;
 use Rockapps\RkLaravel\Events\PaymentRefused;
-use Rockapps\RkLaravel\Events\PushNotificationSending;
 use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\PaymentMethod;
 use Rockapps\RkLaravel\Models\ShippingMethod;
@@ -517,6 +516,7 @@ return [
         'event_sending' => \Rockapps\RkLaravel\Events\PushNotificationSending::class,
         'event_finished' => \Rockapps\RkLaravel\Events\PushNotificationFinished::class,
         'notification_sent' => \Rockapps\RkLaravel\Notifications\PushMessageSent::class,
+        'chunk' => 200,
         'queue' => 'default',
         'remove_device_on_error' => true,
         'send_to_sentry_on_error' => false,

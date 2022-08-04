@@ -29,6 +29,10 @@ class FcmChannel
      * @var \Illuminate\Contracts\Events\Dispatcher
      */
     protected $events;
+    /**
+     * @var string|null
+     */
+    protected $fcmProject = null;
 
     /**
      * FcmChannel constructor.
@@ -39,11 +43,6 @@ class FcmChannel
     {
         $this->events = $dispatcher;
     }
-
-    /**
-     * @var string|null
-     */
-    protected $fcmProject = null;
 
     /**
      * Send the given notification.
@@ -59,6 +58,8 @@ class FcmChannel
     public function send($notifiable, Notification $notification): array
     {
         $token = $notifiable->routeNotificationFor('fcm', $notification);
+
+//        dump($token); //array ou string
 
         if (empty($token)) {
             return [];
@@ -89,9 +90,11 @@ class FcmChannel
                 $responses[] = $this->sendToFcm($fcmMessage, $token);
             }
         } catch (MessagingException $exception) {
+            dump($exception);
             $this->failedNotification($notifiable, $notification, $exception);
             throw CouldNotSendNotification::serviceRespondedWithAnError($exception);
         }
+
 
         $invalid_tokens = [];
         $valid_tokens = [];
@@ -100,15 +103,18 @@ class FcmChannel
             if ($response instanceof MulticastSendReport) {
                 $invalid_tokens = array_merge($invalid_tokens, $response->invalidTokens(), $response->unknownTokens());
                 $valid_tokens = array_merge($valid_tokens, $response->validTokens());
+
+                $response->failures()->map(function (SendReport $report) {
+                    $this->processFailureResponse($report);
+                });
             }
             if ($response instanceof SendReport) {
-
                 if ($response->isFailure()) {
                     $invalid_tokens[] = $response->target()->value();
+                    $this->processFailureResponse($report);
                 } else {
                     $valid_tokens[] = $response->target()->value();
                 }
-
             }
         }
 
@@ -137,6 +143,18 @@ class FcmChannel
         return $responses;
     }
 
+    /**
+     * @param $fcmMessage
+     * @param array $tokens
+     * @return \Kreait\Firebase\Messaging\MulticastSendReport
+     *
+     * @throws \Kreait\Firebase\Exception\MessagingException
+     * @throws FirebaseException
+     */
+    protected function sendToFcmMulticast($fcmMessage, array $tokens): MulticastSendReport
+    {
+        return $this->messaging()->sendMulticast($fcmMessage, $tokens);
+    }
 
     /**
      * @return Messaging
@@ -176,19 +194,6 @@ class FcmChannel
     }
 
     /**
-     * @param $fcmMessage
-     * @param array $tokens
-     * @return \Kreait\Firebase\Messaging\MulticastSendReport
-     *
-     * @throws \Kreait\Firebase\Exception\MessagingException
-     * @throws FirebaseException
-     */
-    protected function sendToFcmMulticast($fcmMessage, array $tokens): MulticastSendReport
-    {
-        return $this->messaging()->sendMulticast($fcmMessage, $tokens);
-    }
-
-    /**
      * Dispatch failed event.
      *
      * @param mixed $notifiable
@@ -198,14 +203,26 @@ class FcmChannel
      */
     protected function failedNotification($notifiable, Notification $notification, Throwable $exception): ?array
     {
-        return $this->events->dispatch(new NotificationFailed(
-            $notifiable,
-            $notification,
-            self::class,
-            [
-                'message' => $exception->getMessage(),
-                'exception' => $exception,
-            ]
-        ));
+        return $this->events->dispatch(
+            new NotificationFailed(
+                $notifiable,
+                $notification,
+                self::class,
+                [
+                    'message' => $exception->getMessage(),
+                    'exception' => $exception,
+                ]
+            )
+        );
+    }
+
+    private function processFailureResponse(SendReport $report)
+    {
+//        $token = $report->target()->value();
+//        dump($a->message()->jsonSerialize());
+
+        if (\App::runningInConsole()) {
+            dump($report->error()->getMessage());
+        }
     }
 }
