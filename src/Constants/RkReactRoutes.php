@@ -10,6 +10,7 @@ class RkReactRoutes
     public const ASSIGNEE = '/assignee';
     public const BANK_TRANSFER = '/bank-transfer';
     public const BANNER = '/banner';
+    public const COMPANY = '/company';
     public const CONFIG_OPTIONS = '/config-options';
     public const DASHBOARD = '/dashboard';
     public const EMPLOYEE = '/employee';

@@ -148,7 +148,7 @@ class ' . $this->singular_case . ' extends ModelBase implements \OwenIt\Auditing
         return $this->morphTo(\'object\');
     }
 
-    public function modelFilter()
+    public function modelFilter(): ?string
     {
         return $this->provideFilter(' . $this->singular_case . 'Filter::class);
     }
