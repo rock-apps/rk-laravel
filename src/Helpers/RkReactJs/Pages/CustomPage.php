@@ -2,13 +2,12 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
-use Rockapps\RkLaravel\Exceptions\ResourceException;
-
 class CustomPage extends PageBase implements PageInterface
 {
     use HasPageHeaderTrait;
     use HasFormPageTrait;
     use HasPagePropsTrait;
+    use HasModalsPageTrait;
 
     public function __construct(array $rules = [])
     {
