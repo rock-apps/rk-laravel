@@ -51,12 +51,11 @@ class ComponentBase
     public const showCount = 'showCount';
     public const suffix = 'suffix';
     public const tooltip = 'tooltip';
-
     public const TYPES = [];
-
     public Collection $props;
     public string $field;
     public string $type;
+    public bool $isRandomField = false;
 
     public function setPropsToComponent(array $value = []): self
     {
@@ -75,7 +74,15 @@ class ComponentBase
         if (!in_array($type, $this::TYPES)) {
             throw new ResourceException("Tipo de componente inválido: $type");
         }
+
         $this->type = $type;
+
+        $is_random = isset($this->isRandomField) && $this->isRandomField;
+        if ($is_random) {
+            $field = $this->type . '_' . $this->field;
+            $this->field = $field;
+        }
+
         return $this;
     }
 
@@ -83,15 +90,25 @@ class ComponentBase
     public function setField(string $field = '')
     {
         $this->field = $field;
+
         return $this;
     }
 
     public function exportToReact(?PageInterface $formData = null): array
     {
         $props = $this->props;
+
+        $field = $this->field;
+        $is_random = isset($this->isRandomField) && $this->isRandomField;
+        if ($is_random) {
+            $field = $this->type . '_' . $this->field;
+            $this->field = $field;
+        }
+
         $export = [
             'rk_react_js' => [
-                'field' => $this->field,
+                'aaaaa' => $is_random,
+                'field' => $field,
                 'type' => $this->type,
                 'url' => $props->get(self::rkReactJsUrl),
                 'formatType' => $props->get(self::rkReactJsFormatType),

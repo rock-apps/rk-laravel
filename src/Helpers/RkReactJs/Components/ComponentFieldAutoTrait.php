@@ -10,6 +10,7 @@ trait ComponentFieldAutoTrait
     public function setField($field = '')
     {
         $this->field = (string)$field ?: FakerService::randomString(10);
+        $this->isRandomField = !$field;
         return $this;
     }
 }

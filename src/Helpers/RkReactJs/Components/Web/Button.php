@@ -3,9 +3,12 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasMorph;
 
 class Button extends WebComponentBase
 {
+    use ComponentHasMorph;
+
     public function __construct($field = null)
     {
         parent::__construct($field);

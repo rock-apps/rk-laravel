@@ -6,13 +6,21 @@ use Illuminate\Support\Collection;
 
 class Table extends WebComponentBase
 {
-    public Collection $columns;
-    public array $tableProps = [];
     public const DEFAULT_PROPS = [
         'style' => ['border' => '1px solid #e8e8e8', 'borderRadius' => '6px'],
         'sorter' => true,
         'showSorterTooltip' => false
     ];
+    public const LIST_FORM_PROPS = [
+        'style' => [
+            'border' => '0px solid #e8e8e8',
+//            'margin' => '-24px',
+        ],
+        'sorter' => true,
+        'showSorterTooltip' => false
+    ];
+    public Collection $columns;
+    public array $tableProps = [];
 
     public function __construct(array $props = self::DEFAULT_PROPS, $field = '')
     {
@@ -22,16 +30,18 @@ class Table extends WebComponentBase
         $this->setPropsToComponent($props);
     }
 
+    public static function createListFormTable(array $props = self::LIST_FORM_PROPS, $field = ''): Table
+    {
+        $table = new self($props, $field);
+        $table->columns = collect([]);
+        $table->setType('table');
+        $table->setPropsToComponent($props);
+        return $table;
+    }
+
     public static function create(array $props = self::DEFAULT_PROPS, $field = ''): Table
     {
         return (new self($props, $field));
-    }
-
-    private function addColumn($data): self
-    {
-        $data['sorter'] = true;
-        $this->columns->add($data);
-        return $this;
     }
 
     public function addColumnString($label, $field, $width = null, $tooltip = null): self
@@ -43,6 +53,13 @@ class Table extends WebComponentBase
             'width' => $width,
             'tooltip' => $tooltip,
         ]);
+        return $this;
+    }
+
+    private function addColumn($data): self
+    {
+        $data['sorter'] = true;
+        $this->columns->add($data);
         return $this;
     }
 
@@ -108,8 +125,14 @@ class Table extends WebComponentBase
      * @param null $tooltip Texto da tooltip
      * @return $this
      */
-    public function addColumnLink($label, $display_field, $link, $link_prop = null, $width = null, $tooltip = null): self
-    {
+    public function addColumnLink(
+        $label,
+        $display_field,
+        $link,
+        $link_prop = null,
+        $width = null,
+        $tooltip = null
+    ): self {
         $this->addColumn([
             'label' => $label,
             'field' => $display_field,
@@ -250,8 +273,15 @@ class Table extends WebComponentBase
         return $this;
     }
 
-    public function addColumnNumber($label, $field, $decimals = 2, $prefix = null, $suffix = null, $width = null, $tooltip = null): self
-    {
+    public function addColumnNumber(
+        $label,
+        $field,
+        $decimals = 2,
+        $prefix = null,
+        $suffix = null,
+        $width = null,
+        $tooltip = null
+    ): self {
         $this->addColumn([
             'label' => $label,
             'field' => $field,
@@ -330,8 +360,15 @@ class Table extends WebComponentBase
         return $this;
     }
 
-    public function addColumnCurrency($label, $field, $decimals = 2, $prefix = 'R$ ', $suffix = '', $width = null, $tooltip = null): self
-    {
+    public function addColumnCurrency(
+        $label,
+        $field,
+        $decimals = 2,
+        $prefix = 'R$ ',
+        $suffix = '',
+        $width = null,
+        $tooltip = null
+    ): self {
         $this->addColumn([
             'label' => $label,
             'field' => $field,

@@ -2,8 +2,8 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
-use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasChildrenComponentsTrait;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasMorph;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasRequestTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 
@@ -11,6 +11,7 @@ class Modal extends WebComponentBase implements ComponentInterface
 {
     use ComponentHasChildrenComponentsTrait;
     use ComponentHasRequestTrait;
+    use ComponentHasMorph;
 
     const DEFAULT_PROPS = [
         'okText' => 'OK',
@@ -34,23 +35,4 @@ class Modal extends WebComponentBase implements ComponentInterface
             ->setPropsToComponent(array_merge(self::DEFAULT_PROPS, $props));
     }
 
-    /**
-     * @param array $morph
-     * @return $this
-     *
-     * ->setMorph([['field' => 'purchase_id', 'value' => 'id']]),
-     *
-     */
-    public function setMorph(array $morph)
-    {
-//        dd($morph);
-        foreach ($morph as $item) {
-            if (!isset($item['field']) || !isset($item['value'])) {
-                throw new ResourceException('O array de morph precisa conter os campos field e value');
-            }
-        }
-
-        $this->setKeyValue(self::morph, $morph);
-        return $this;
-    }
 }

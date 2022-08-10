@@ -50,8 +50,8 @@ class CreateCompaniesTable extends Migration
             $table->string('mobile')->nullable();
             $table->string('telephone')->nullable();
 
-            $table->decimal('long', 10, 7)->nullable();
-            $table->decimal('lat', 10, 7)->nullable();
+            $table->string('long')->nullable();
+            $table->string('lat')->nullable();
 
             $table->string('recipient_id')->nullable();
             $table->string('bank_account_id')->nullable();
