@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Models;
 
 use Bramus\Monolog\Formatter\ColoredLineFormatter;
-use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Illuminate\Validation\Rule;
 use Monolog\Handler\StreamHandler;
@@ -91,67 +90,67 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-		'duration' => 'int',
-		'id' => 'int',
-		'log_echo' => 'bool',
-		'owner_id' => 'int',
-		'progress' => 'float',
-		'related_id' => 'int',
-		###### REPLACE-CASTS-END ######
+        'duration' => 'int',
+        'id' => 'int',
+        'log_echo' => 'bool',
+        'owner_id' => 'int',
+        'progress' => 'float',
+        'related_id' => 'int',
+        ###### REPLACE-CASTS-END ######
         'progress_text' => 'array',
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-		'created_at',
-		'finished_at',
-		'started_at',
-		'updated_at',
-		###### REPLACE-DATES-END ######
+        'created_at',
+        'finished_at',
+        'started_at',
+        'updated_at',
+        ###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-		'description',
-		'duration',
-		'error',
-		'finished_at',
-		'log',
-		'log_echo',
-		'log_file',
-		'log_name',
-		'name',
-		'owner_id',
-		'owner_type',
-		'progress',
-		'progress_text',
-		'related_id',
-		'related_type',
-		'started_at',
-		'status',
-		###### REPLACE-FILLABLE-END ######
+        'description',
+        'duration',
+        'error',
+        'finished_at',
+        'log',
+        'log_echo',
+        'log_file',
+        'log_name',
+        'name',
+        'owner_id',
+        'owner_type',
+        'progress',
+        'progress_text',
+        'related_id',
+        'related_type',
+        'started_at',
+        'status',
+        ###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'description' => 'nullable',
-		'duration' => 'nullable|numeric',
-		'error' => 'nullable',
-		'finished_at' => 'nullable|date',
-		'log' => 'nullable',
-		'log_echo' => 'required|bool',
-		'log_file' => 'nullable',
-		'log_name' => 'required',
-		'name' => 'required',
-		'owner_id' => 'nullable|numeric',
-		'owner_type' => 'nullable',
-		'progress' => 'nullable|numeric',
-		'progress_text' => 'nullable',
-		'related_id' => 'nullable|numeric',
-		'related_type' => 'nullable',
-		'started_at' => 'nullable|date',
-		'status' => 'required',
-		###### REPLACE-RULES-END ######
+        'description' => 'nullable',
+        'duration' => 'nullable|numeric',
+        'error' => 'nullable',
+        'finished_at' => 'nullable|date',
+        'log' => 'nullable',
+        'log_echo' => 'required|bool',
+        'log_file' => 'nullable',
+        'log_name' => 'required',
+        'name' => 'required',
+        'owner_id' => 'nullable|numeric',
+        'owner_type' => 'nullable',
+        'progress' => 'nullable|numeric',
+        'progress_text' => 'nullable',
+        'related_id' => 'nullable|numeric',
+        'related_type' => 'nullable',
+        'started_at' => 'nullable|date',
+        'status' => 'required',
+        ###### REPLACE-RULES-END ######
         'progress_text' => 'nullable|array',
     ];
 
@@ -185,8 +184,9 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
      */
     public function getLogger()
     {
-        if (!$this->log_file)
+        if (!$this->log_file) {
             $this->log_file = storage_path('/logs/' . now()->format('Ymd_His') . '_job_run.' . $this->id . '.log');
+        }
 
         $this->logger = new Logger($this->log_name);
         $this->logger->pushHandler(new StreamHandler($this->log_file));
@@ -219,13 +219,25 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     public function updateProgress(float $value, $text = '')
     {
-        if ($value > 100) $value = 100;
+        $value = \round($value, 2);
+        if ($value > 100) {
+            $value = 100;
+        }
         $this->progress = $value;
         if ($text) {
             $progress_text = $this->progress_text;
             $progress_text[now()->format('Y-m-d H:i:s.u')] = $text;
             $this->progress_text = $progress_text;
+
+            $this->logInfo("Progresso: $value% $text");
         }
+        $this->save();
+    }
+
+    public function logInfo($message, array $context = [])
+    {
+        $this->logger->info($message, $context);
+        $this->log = file_get_contents($this->log_file);
         $this->save();
     }
 
@@ -280,14 +292,6 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public function logCritical($message, array $context = [])
     {
         $this->logger->critical($message, $context);
-        $this->log = file_get_contents($this->log_file);
-        $this->save();
-    }
-
-
-    public function logInfo($message, array $context = [])
-    {
-        $this->logger->info($message, $context);
         $this->log = file_get_contents($this->log_file);
         $this->save();
     }

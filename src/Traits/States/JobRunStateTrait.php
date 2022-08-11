@@ -139,6 +139,7 @@ trait JobRunStateTrait
         $this->finished_at = now();
         $this->progress = 100;
         $this->duration = $this->finished_at->diffInSeconds($this->started_at);
+        $this->logInfo('Finalizado em ' . $this->finished_at->diffForHumans($this->started_at));
     }
 
     public function CANCELLED()

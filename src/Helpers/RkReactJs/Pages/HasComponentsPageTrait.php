@@ -21,7 +21,9 @@ trait HasComponentsPageTrait
     {
         if (!isset($this->components)) $this->components = collect([]);
         foreach ($components as $component) {
-            $this->addComponent($component);
+            if ($component) {
+                $this->addComponent($component);
+            }
         }
         return $this;
     }
