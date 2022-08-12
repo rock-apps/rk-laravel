@@ -34,16 +34,16 @@ class JobRunFinished implements ShouldBroadcast, ShouldQueue
     {
         $this->jobRun = $jobRun;
 
-        $event = config(
-            'rk-laravel.job_run.event_finished',
+        $notification = config(
+            'rk-laravel.job_run.notification_finished',
             \Rockapps\RkLaravel\Notifications\JobRun\JobRunFinished::class
         );
 
-        if ($event && $jobRun->owner && method_exists($jobRun->owner, 'notify')) {
-            $jobRun->owner->notify(new $event($jobRun));
+        if ($notification && $jobRun->owner && method_exists($jobRun->owner, 'notify')) {
+            $jobRun->owner->notify(new $notification($jobRun));
         }
-        if ($event && $jobRun->related && method_exists($jobRun->related, 'notify')) {
-            $jobRun->related->notify(new $event($jobRun));
+        if ($notification && $jobRun->related && method_exists($jobRun->related, 'notify')) {
+            $jobRun->related->notify(new $notification($jobRun));
         }
     }
 
