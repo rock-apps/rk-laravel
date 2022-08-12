@@ -14,17 +14,6 @@ class JobRunFilter extends BaseModelFilter
         /** @var User $user */
         $user = \Auth::getUser();
 
-        if (!$user) {
-            return $this->where('owner_id', 0);
-        }
-
-        if ($user->hasRole('admin')) {
-            return $this->whitelistMethod('relate')
-                ->withTrashed();
-        } else {
-            return $this->where('related_type', config('rk-laravel.user.model', User::class))
-                ->where('related_id', $user->id);
-        }
     }
 
     ###### REPLACE-FILTERS-START ######

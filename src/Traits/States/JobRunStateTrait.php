@@ -42,24 +42,6 @@ trait JobRunStateTrait
                 'history' => [
                     'do' => JobRun::class . '@storeHistory',
                 ],
-
-                JobRun::STATUS_ONGOING => [
-                    'on' => JobRun::STATUS_ONGOING,
-                    'do' => self::class . '@afterSENDING',
-                    'args' => ['object', 'event'],
-                ],
-
-                JobRun::STATUS_FAILED => [
-                    'on' => JobRun::STATUS_FAILED,
-                    'do' => self::class . '@afterFAILED',
-                    'args' => ['object', 'event'],
-                ],
-
-                JobRun::STATUS_FINISHED => [
-                    'on' => JobRun::STATUS_FINISHED,
-                    'do' => self::class . '@afterFINISHED',
-                    'args' => ['object', 'event'],
-                ],
             ],
             'before' => [
                 'before_history' => [

@@ -28,7 +28,7 @@ class Icons
     public const EMPLOYEE_POSITION = 'user-hard-hat';
     public const GRADE = 'users-class';
     public const KNOWLEDGE_BASE = 'info';
-    public const JOB_RUN = 'project-diagram';
+    public const JOB_RUN = 'microchip';
     public const LINK_RELATION = 'link';
     public const PANEL_INFO = 'pencil';
     public const PARAMETER = 'cogs';
