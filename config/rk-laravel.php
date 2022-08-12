@@ -1,6 +1,10 @@
 <?php
 
 use Rockapps\RkLaravel\Events\ChatMessageSent;
+use Rockapps\RkLaravel\Events\JobRun\JobRunFailed;
+use Rockapps\RkLaravel\Events\JobRun\JobRunFinished;
+use Rockapps\RkLaravel\Events\JobRun\JobRunOngoing;
+use Rockapps\RkLaravel\Events\JobRun\JobRunUpdateProgress;
 use Rockapps\RkLaravel\Events\PaymentPaid;
 use Rockapps\RkLaravel\Events\PaymentRefused;
 use Rockapps\RkLaravel\Models\Payment;
@@ -69,6 +73,16 @@ return [
     'marketplace' => [
         'mode' => \Rockapps\RkLaravel\Constants\Constants::MARKETPLACE_MODE_DISABLED,
         'split_service' => \Rockapps\RkLaravel\Services\MarketplaceSplitService::class,
+    ],
+    'job_run' => [
+        'notification_ongoing' => \Rockapps\RkLaravel\Notifications\JobRun\JobRunOngoing::class,
+        'notification_failed' => \Rockapps\RkLaravel\Notifications\JobRun\JobRunFailed::class,
+        'notification_finished' => \Rockapps\RkLaravel\Notifications\JobRun\JobRunFinished::class,
+        'notification_update_progress' => \Rockapps\RkLaravel\Notifications\JobRun\JobRunUpdateProgress::class,
+        'event_ongoing' => JobRunOngoing::class,
+        'event_failed' => JobRunFailed::class,
+        'event_finished' => JobRunFinished::class,
+        'event_update_progress' => JobRunUpdateProgress::class,
     ],
     'payment' => [
         'pagarme' => [

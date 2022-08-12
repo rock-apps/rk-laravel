@@ -18,6 +18,7 @@ class RkReactRoutes
     public const OPTION = '/option';
     public const ORDER = '/order';
     public const ORDER_ITEM = '/order-item';
+    public const JOB_RUN = '/job-run';
     public const PARAMETER = '/parameter';
     public const PAYMENT = '/payments';
     public const POST = '/post';

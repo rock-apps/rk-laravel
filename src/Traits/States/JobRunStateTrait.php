@@ -2,7 +2,10 @@
 
 namespace Rockapps\RkLaravel\Traits\States;
 
-
+use Rockapps\RkLaravel\Events\JobRun\JobRunFailed;
+use Rockapps\RkLaravel\Events\JobRun\JobRunFinished;
+use Rockapps\RkLaravel\Events\JobRun\JobRunOngoing;
+use Rockapps\RkLaravel\Helpers\StateHistoryManager;
 use Rockapps\RkLaravel\Models\JobRun;
 use SM\Event\TransitionEvent;
 
@@ -17,7 +20,6 @@ trait JobRunStateTrait
             JobRun::STATUS_ONGOING,
             JobRun::STATUS_FINISHED,
             JobRun::STATUS_FAILED,
-            JobRun::STATUS_CANCELED,
         ],
 
         // list of all possible transitions
@@ -34,15 +36,29 @@ trait JobRunStateTrait
                 'from' => [JobRun::STATUS_CREATED, JobRun::STATUS_ONGOING],
                 'to' => JobRun::STATUS_FAILED,
             ],
-            JobRun::STATUS_CANCELED => [
-                'from' => [JobRun::STATUS_ONGOING, JobRun::STATUS_CREATED],
-                'to' => JobRun::STATUS_CANCELED,
-            ],
         ],
         'callbacks' => [
             'after' => [
                 'history' => [
                     'do' => JobRun::class . '@storeHistory',
+                ],
+
+                JobRun::STATUS_ONGOING => [
+                    'on' => JobRun::STATUS_ONGOING,
+                    'do' => self::class . '@afterSENDING',
+                    'args' => ['object', 'event'],
+                ],
+
+                JobRun::STATUS_FAILED => [
+                    'on' => JobRun::STATUS_FAILED,
+                    'do' => self::class . '@afterFAILED',
+                    'args' => ['object', 'event'],
+                ],
+
+                JobRun::STATUS_FINISHED => [
+                    'on' => JobRun::STATUS_FINISHED,
+                    'do' => self::class . '@afterFINISHED',
+                    'args' => ['object', 'event'],
                 ],
             ],
             'before' => [
@@ -58,38 +74,29 @@ trait JobRunStateTrait
      */
     public static function storeHistory(TransitionEvent $transitionEvent)
     {
-        \Rockapps\RkLaravel\Helpers\StateHistoryManager::storeHistory($transitionEvent);
+        StateHistoryManager::storeHistory($transitionEvent);
         $sm = $transitionEvent->getStateMachine();
         /** @var JobRun $job_run */
         $job_run = $sm->getObject();
 
-//        switch ($transitionEvent->getTransition()) {
-////            case Match::STATUS_PLANNED:
-//            case Match::STATUS_AWAITING_PRESENCE:
-//
-//                if ($match->anchor_presence && $match->supplier_presence) {
-//                    $match->apply(Match::STATUS_CONFIRMED);
-//                    $match->save();
-//                }
-//                break;
-//
-//            case Match::STATUS_CONFIRMED:
-//
-//                event(new MatchConfirmed($match));
-//                break;
-//            case Match::STATUS_ONGOING:
-//                event(new MatchOngoing($match));
-//                break;
-//            case Match::STATUS_FINISHED:
-//                event(new MatchFinished($match));
-//                break;
-//            case Match::STATUS_CANCELED:
-//                event(new MatchCanceled($match));
-//                break;
-//            default:
-//                break;
-//        }
+        $event = false;
+        switch ($transitionEvent->getTransition()) {
+            case JobRun::STATUS_FINISHED:
+                $event = config('rk-laravel.job_run.event_finished', JobRunFinished::class);
+                break;
+            case JobRun::STATUS_FAILED:
+                $event = config('rk-laravel.job_run.event_failed', JobRunFailed::class);
+                break;
+            case JobRun::STATUS_ONGOING:
+                $event = config('rk-laravel.job_run.event_ongoing', JobRunOngoing::class);
+                break;
+            default:
+                break;
+        }
 
+        if ($event) {
+            event(new $event($job_run));
+        }
     }
 
     /**
@@ -101,21 +108,18 @@ trait JobRunStateTrait
 
         $next_states = [];
         foreach ($transitions as $transition => $values) {
-
             if (in_array($this->status, $values['from'])) {
                 $label = null;
                 switch ($values['to']) {
-
                     case JobRun::STATUS_ONGOING:
                         $label = 'Em Andamento';
                         break;
                     case JobRun::STATUS_FINISHED:
                         $label = 'Encerrado';
                         break;
-                    case JobRun::STATUS_CANCELED:
-                        $label = 'Cancelado';
+                    case JobRun::STATUS_FAILED:
+                        $label = 'Falhou';
                         break;
-
                 }
                 if ($label) {
                     $next_states[] = [
@@ -142,11 +146,9 @@ trait JobRunStateTrait
         $this->logInfo('Duração ' . $this->finished_at->diffForHumans($this->started_at));
     }
 
-    public function CANCELLED()
-    {
-    }
-
     public function FAILED()
     {
     }
+
+
 }

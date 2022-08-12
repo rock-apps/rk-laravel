@@ -12,22 +12,33 @@ class JobRunTransformer extends TransformerBase
      * @param JobRun $jobRun
      * @return array
      */
-    public function transform(JobRun $jobRun)
+    public function transform(JobRun $job_run)
     {
         $return = [
 
-            'name' => (string)$jobRun->name,
-            'status' => (string)$jobRun->status,
-            'owner_type' => (int)$jobRun->owner_type,
-            'owner_id' => (int)$jobRun->owner_id,
-            'related_type' => (string)$jobRun->related_type,
-            'related_id' => (int)$jobRun->related_id,
-            'duration' => (int)$jobRun->duration,
-            'log' => (string)$jobRun->log,
-            'progress' => (float)$jobRun->progress,
-            'progress_text' => $jobRun->progress_text,
-            'started_at' => (string)$jobRun->started_at,
-            'finished_at' => (string)$jobRun->finished_at,
+            ###### REPLACE-TRANSFORMER-START ######
+            'created_at' => (string)$job_run->created_at,
+            'description' => $job_run->description,
+            'duration' => $job_run->duration,
+            'error' => $job_run->error,
+            'finished_at' => (string)$job_run->finished_at,
+            'id' => $job_run->id,
+            'log' => $job_run->log,
+            'log_echo' => $job_run->log_echo,
+            'log_file' => $job_run->log_file,
+            'log_name' => $job_run->log_name,
+            'name' => $job_run->name,
+            'owner_id' => $job_run->owner_id,
+            'owner_type' => $job_run->owner_type,
+            'progress' => $job_run->progress,
+            'progress_text' => $job_run->progress_text,
+            'related_id' => $job_run->related_id,
+            'related_type' => $job_run->related_type,
+            'started_at' => (string)$job_run->started_at,
+            'status' => $job_run->status,
+            'updated_at' => (string)$job_run->updated_at,
+            'medias' => $this->transformMedias($job_run),
+            ###### REPLACE-TRANSFORMER-END ######
         ];
 
         return $return;

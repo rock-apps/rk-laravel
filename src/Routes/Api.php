@@ -25,6 +25,7 @@ use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\CustomAttributes\CustomAttributesController;
 use Rockapps\RkLaravel\Api\Develop\ArtisanController;
 use Rockapps\RkLaravel\Api\Faker\FakerController;
+use Rockapps\RkLaravel\Api\JobRun\JobRunController;
 use Rockapps\RkLaravel\Api\LogRequest\LogRequestController;
 use Rockapps\RkLaravel\Api\MailTemplate\MailTemplateController;
 use Rockapps\RkLaravel\Api\Media\MediaController;
@@ -490,6 +491,13 @@ class Api
         $api->get('log-requests', $class . '@index');
         $api->get('log-requests/{id}', $class . '@show');
         $api->delete('log-requests/{id}', $class . '@destroy');
+    }
+
+    public static function jobRunSupport(Router $api, $class = JobRunController::class): void
+    {
+        $api->get('job-runs', $class . '@index');
+        $api->get('job-runs/{id}', $class . '@show');
+        $api->delete('job-runs/{id}', $class . '@destroy');
     }
 
     public static function fakerSupport(Router $api, $class = FakerController::class): void

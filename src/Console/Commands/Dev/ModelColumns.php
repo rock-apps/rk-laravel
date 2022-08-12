@@ -429,6 +429,13 @@ class ModelColumns extends Command
                 $function_name = Str::camel(str_replace('_id', '', $column));
             }
 
+            if ($column === 'related_id') {
+                $function_name = 'relate';
+            }
+            if ($column === 'related_type') {
+                $function_name = 'relateType';
+            }
+
 
             switch ($type) {
                 case 'date':

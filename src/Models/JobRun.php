@@ -3,12 +3,15 @@
 namespace Rockapps\RkLaravel\Models;
 
 use Bramus\Monolog\Formatter\ColoredLineFormatter;
+use EloquentFilter\Filterable;
 use Iben\Statable\Statable;
 use Illuminate\Validation\Rule;
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
 use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Events\JobRun\JobRunUpdateProgress;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\ModelFilters\JobRunFilter;
 use Rockapps\RkLaravel\Traits\States\JobRunStateTrait;
 use Rockapps\RkLaravel\Transformers\JobRunTransformer;
 
@@ -38,6 +41,7 @@ use Rockapps\RkLaravel\Transformers\JobRunTransformer;
  * @property-read \Illuminate\Database\Eloquent\Collection|\OwenIt\Auditing\Models\Audit[] $audits
  * @property-read int|null $audits_count
  * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $owner
+ * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent $related
  * @property-read \Illuminate\Database\Eloquent\Collection|\Iben\Statable\Models\StateHistory[] $stateHistory
  * @property-read int|null $state_history_count
  * @method static \Illuminate\Database\Eloquent\Builder|JobRun filter($input = [], $filter = null)
@@ -73,14 +77,13 @@ use Rockapps\RkLaravel\Transformers\JobRunTransformer;
  */
 class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use Auditable, Statable;
+    use Auditable, Statable, Filterable;
     use JobRunStateTrait;
 
     public const STATUS_CREATED = 'CREATED';
     public const STATUS_ONGOING = 'ONGOING';
     public const STATUS_FINISHED = 'FINISHED';
     public const STATUS_FAILED = 'FAILED';
-    public const STATUS_CANCELED = 'CANCELED';
 
     public Logger $logger;
 
@@ -207,7 +210,6 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
             self::STATUS_ONGOING,
             self::STATUS_FINISHED,
             self::STATUS_FAILED,
-            self::STATUS_CANCELED,
         ]);
 
         if ($this->started_at && $this->finished_at && $this->started_at->greaterThan($this->finished_at)) {
@@ -217,21 +219,30 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return parent::validate($rules);
     }
 
-    public function updateProgress(float $value, $text = '')
+    public function updateProgress(float $value, $text = '', $add_progress = true)
     {
         $value = \round($value, 2);
         if ($value > 100) {
             $value = 100;
         }
+
+        if ($add_progress) {
+            $text = "$text ($value%)";
+        }
+
         $this->progress = $value;
         if ($text) {
             $progress_text = $this->progress_text;
             $progress_text[now()->format('Y-m-d H:i:s.u')] = $text;
             $this->progress_text = $progress_text;
-
-            $this->logInfo("Progresso: $value% $text");
+            $this->logInfo($text);
         }
+
         $this->save();
+
+        /** @var JobRunUpdateProgress $event */
+        $event = config('rk-laravel.job_run.event_update_progress', JobRunUpdateProgress::class);
+        event(new $event($this));
     }
 
     public function logInfo($message, array $context = [])
@@ -252,6 +263,11 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public function owner()
     {
         return $this->morphTo('owner');
+    }
+
+    public function related()
+    {
+        return $this->morphTo('related');
     }
 
     public function logError($message, array $context = [])
@@ -294,6 +310,11 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         $this->logger->critical($message, $context);
         $this->log = file_get_contents($this->log_file);
         $this->save();
+    }
+
+    public function modelFilter()
+    {
+        return $this->provideFilter(JobRunFilter::class);
     }
 
     public function getGraph()

@@ -19,12 +19,12 @@ class LogRequestController extends ControllerBase
      * Get All LogRequests
      *
      * @transformerCollection \Rockapps\RkLaravel\Transformers\LogRequestTransformer
-     * @param LogRequestIndexRequest $request
+     * @param JobRunIndexRequest $request
      * @return \Illuminate\Http\JsonResponse
      * @throws \Illuminate\Validation\ValidationException
      * @authenticated
      */
-    public function index(LogRequestIndexRequest $request)
+    public function index(JobRunIndexRequest $request)
     {
         $LogRequests = LogRequest::filter($request->all())->get();
 

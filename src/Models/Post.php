@@ -106,6 +106,8 @@ use Spatie\MediaLibrary\Models\Media;
  * @method static Builder|Post whereEndAt($value)
  * @method static Builder|Post wherePriorityId($value)
  * @method static Builder|Post whereStartAt($value)
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Favorite[] $favorites
+ * @property-read int|null $favorites_count
  */
 class Post extends ModelBase implements CommentableInterface, HasMedia, FavoritableInterface
 {
@@ -177,16 +179,16 @@ class Post extends ModelBase implements CommentableInterface, HasMedia, Favorita
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'approved_at' => 'required|date',
-		'category_id' => 'nullable|numeric',
-		'content' => 'nullable',
-		'end_at' => 'nullable|date',
-		'heading' => 'nullable',
-		'owner_id' => 'required|numeric',
-		'owner_type' => 'required',
-		'posted_at' => 'required|date',
-		'priority_id' => 'nullable|numeric',
-		'slug' => 'required',
-		'start_at' => 'nullable|date',
+        'category_id' => 'nullable|numeric',
+        'content' => 'nullable',
+        'end_at' => 'nullable|date',
+        'heading' => 'nullable',
+        'owner_id' => 'required|numeric',
+        'owner_type' => 'required',
+        'posted_at' => 'required|date',
+        'priority_id' => 'nullable|numeric',
+        'slug' => 'required',
+        'start_at' => 'nullable|date',
         'status' => 'required',
         'title' => 'required',
         'type' => 'nullable',
