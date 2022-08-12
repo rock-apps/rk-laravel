@@ -9,9 +9,9 @@ use Illuminate\Validation\Rule;
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
 use OwenIt\Auditing\Auditable;
-use Rockapps\RkLaravel\Events\JobRun\JobRunUpdateProgress;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\ModelFilters\JobRunFilter;
+use Rockapps\RkLaravel\Notifications\JobRun\JobRunUpdateProgress;
 use Rockapps\RkLaravel\Traits\States\JobRunStateTrait;
 use Rockapps\RkLaravel\Transformers\JobRunTransformer;
 
@@ -241,8 +241,10 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         $this->save();
 
         /** @var JobRunUpdateProgress $event */
-        $event = config('rk-laravel.job_run.event_update_progress', JobRunUpdateProgress::class);
-        event(new $event($this));
+        $event = config('rk-laravel.job_run.notification_update_progress', JobRunUpdateProgress::class);
+        if ($event) {
+            event(new $event($this));
+        }
     }
 
     public function logInfo($message, array $context = [])
