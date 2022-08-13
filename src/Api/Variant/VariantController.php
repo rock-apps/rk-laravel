@@ -23,7 +23,7 @@ class VariantController extends ControllerBase
      * @param VariantIndexRequest $request
      * @return JsonResponse
      * @throws ValidationException
-     * @transformerCollection \App\Transformers\VariantTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\VariantTransformer
      */
     public function index(VariantIndexRequest $request): JsonResponse
     {
@@ -39,7 +39,7 @@ class VariantController extends ControllerBase
      * @param VariantSaveRequest $request
      * @return JsonResponse
      * @throws Exception
-     * @transformer \App\Transformers\VariantTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\VariantTransformer
      */
     public function store(VariantSaveRequest $request): JsonResponse
     {
@@ -61,7 +61,7 @@ class VariantController extends ControllerBase
     /**
      * Get specific Variant
      *
-     * @transformer \App\Transformers\VariantTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\VariantTransformer
      * @queryParam Variant required The id of the Variant.
      * @param int $id
      * @return JsonResponse
@@ -76,7 +76,7 @@ class VariantController extends ControllerBase
     /**
      * Update Variant
      *
-     * @transformer \App\Transformers\VariantTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\VariantTransformer
      * @queryParam Variant required The id of the Variant.
      * @param VariantSaveRequest $request
      * @param int $id

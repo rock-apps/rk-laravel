@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Api\Audit;
 
-use Rockapps\RkLaravel\Models\Audit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Models\Audit;
 
 /**
  * @group Audit
@@ -20,7 +20,7 @@ class AuditController extends ControllerBase
      * @param AuditIndexRequest $request
      * @return JsonResponse
      * @throws ValidationException
-     * @transformerCollection \App\Transformers\AuditTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\AuditTransformer
      */
     public function index(AuditIndexRequest $request): JsonResponse
     {
@@ -32,7 +32,7 @@ class AuditController extends ControllerBase
     /**
      * Get specific Audit
      *
-     * @transformer \App\Transformers\AuditTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\AuditTransformer
      * @queryParam Audit required The id of the Audit.
      * @param int $id
      * @return JsonResponse

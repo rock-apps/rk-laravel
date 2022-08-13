@@ -22,7 +22,7 @@ class TeamController extends ControllerBase
      * @param TeamIndexRequest $request
      * @return JsonResponse
      * @throws ValidationException
-     * @transformerCollection \App\Transformers\TeamTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\TeamTransformer
      */
     public function index(TeamIndexRequest $request)
     {
@@ -39,7 +39,7 @@ class TeamController extends ControllerBase
      * @param TeamSaveRequest $request
      * @return JsonResponse
      * @throws Exception
-     * @transformer \App\Transformers\TeamTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\TeamTransformer
      */
     public function store(TeamSaveRequest $request)
     {
@@ -58,7 +58,7 @@ class TeamController extends ControllerBase
     /**
      * Get specific Team
      *
-     * @transformer \App\Transformers\TeamTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\TeamTransformer
      * @queryParam Team required The id of the Team.
      * @param int $id
      * @return JsonResponse
@@ -73,7 +73,7 @@ class TeamController extends ControllerBase
     /**
      * Update Team
      *
-     * @transformer \App\Transformers\TeamTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\TeamTransformer
      * @queryParam Team required The id of the Team.
      * @param TeamSaveRequest $request
      * @param int $id

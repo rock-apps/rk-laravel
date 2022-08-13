@@ -22,7 +22,7 @@ class MailTemplateController extends ControllerBase
      * @param MailTemplateIndexRequest $request
      * @return JsonResponse
      * @throws ValidationException
-     * @transformerCollection \App\Transformers\MailTemplateTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\MailTemplateTransformer
      */
     public function index(MailTemplateIndexRequest $request)
     {
@@ -38,7 +38,7 @@ class MailTemplateController extends ControllerBase
      * @param MailTemplateSaveRequest $request
      * @return JsonResponse
      * @throws Exception
-     * @transformer \App\Transformers\MailTemplateTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\MailTemplateTransformer
      */
     public function store(MailTemplateSaveRequest $request)
     {
@@ -56,7 +56,7 @@ class MailTemplateController extends ControllerBase
     /**
      * Get specific MailTemplate
      *
-     * @transformer \App\Transformers\MailTemplateTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\MailTemplateTransformer
      * @queryParam MailTemplate required The id of the MailTemplate.
      * @param int $id
      * @return JsonResponse
@@ -71,7 +71,7 @@ class MailTemplateController extends ControllerBase
     /**
      * Update MailTemplate
      *
-     * @transformer \App\Transformers\MailTemplateTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\MailTemplateTransformer
      * @queryParam MailTemplate required The id of the MailTemplate.
      * @param MailTemplateSaveRequest $request
      * @param int $id

@@ -22,7 +22,7 @@ class AssigneeController extends ControllerBase
      * @param AssigneeIndexRequest $request
      * @return JsonResponse
      * @throws ValidationException
-     * @transformerCollection \App\Transformers\AssigneeTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\AssigneeTransformer
      */
     public function index(AssigneeIndexRequest $request): JsonResponse
     {
@@ -38,7 +38,7 @@ class AssigneeController extends ControllerBase
      * @param AssigneeSaveRequest $request
      * @return JsonResponse
      * @throws Exception
-     * @transformer \App\Transformers\AssigneeTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\AssigneeTransformer
      */
     public function store(AssigneeSaveRequest $request): JsonResponse
     {
@@ -55,7 +55,7 @@ class AssigneeController extends ControllerBase
     /**
      * Get specific Assignee
      *
-     * @transformer \App\Transformers\AssigneeTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\AssigneeTransformer
      * @queryParam Assignee required The id of the Assignee.
      * @param int $id
      * @return JsonResponse
@@ -70,7 +70,7 @@ class AssigneeController extends ControllerBase
     /**
      * Update Assignee
      *
-     * @transformer \App\Transformers\AssigneeTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\AssigneeTransformer
      * @queryParam Assignee required The id of the Assignee.
      * @param AssigneeSaveRequest $request
      * @param int $id

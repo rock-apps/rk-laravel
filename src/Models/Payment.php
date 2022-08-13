@@ -160,6 +160,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::STATUS_CANCELED
     ];
     public const STATUS_NAME = [
+        self::STATUS_NOT_STARTED => 'Não Iniciado',
         self::STATUS_WAITING_PAYMENT => 'Aguardando Pagamento',
         self::STATUS_PROCESSING => 'Processando',
         self::STATUS_AUTHORIZED => 'Autorizado',

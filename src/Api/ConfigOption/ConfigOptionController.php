@@ -22,7 +22,7 @@ class ConfigOptionController extends ControllerBase
      * @param ConfigOptionIndexRequest $request
      * @return JsonResponse
      * @throws ValidationException
-     * @transformerCollection \App\Transformers\ConfigOptionTransformer
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\ConfigOptionTransformer
      */
     public function index(ConfigOptionIndexRequest $request)
     {
@@ -38,7 +38,7 @@ class ConfigOptionController extends ControllerBase
      * @param ConfigOptionSaveRequest $request
      * @return JsonResponse
      * @throws Exception
-     * @transformer \App\Transformers\ConfigOptionTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\ConfigOptionTransformer
      */
     public function store(ConfigOptionSaveRequest $request)
     {
@@ -56,7 +56,7 @@ class ConfigOptionController extends ControllerBase
     /**
      * Get specific ConfigOption
      *
-     * @transformer \App\Transformers\ConfigOptionTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\ConfigOptionTransformer
      * @queryParam ConfigOption required The id of the ConfigOption.
      * @param int $id
      * @return JsonResponse
@@ -71,7 +71,7 @@ class ConfigOptionController extends ControllerBase
     /**
      * Update ConfigOption
      *
-     * @transformer \App\Transformers\ConfigOptionTransformer
+     * @transformer \Rockapps\RkLaravel\Transformers\ConfigOptionTransformer
      * @queryParam ConfigOption required The id of the ConfigOption.
      * @param ConfigOptionSaveRequest $request
      * @param int $id
