@@ -200,6 +200,7 @@ class Post extends ModelBase implements CommentableInterface, HasMedia, Favorita
     protected $guarded = [];
 
     protected $attributes = [
+        'status' => self::STATUS_DRAFT,
         'visibility' => 'ALL'
     ];
 
