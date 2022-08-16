@@ -24,6 +24,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'button_open_modal',
         'card',
         'calendar',
+        'calendar_simple',
         'calendar_week',
         'col',
         'divider',

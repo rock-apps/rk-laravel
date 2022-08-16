@@ -2,7 +2,6 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
-use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Modal;
 
@@ -44,14 +43,28 @@ class PageBase
         throw new ResourceException('Estender conforme a página instanciada');
     }
 
+    /**
+     * @param string|null $key
+     * @return array|string|int|null
+     */
+    public static function getParams(?string $key = null)
+    {
+        $data = json_decode(\request()->query('params', []), 1);
+        if ($key) {
+            return $data[$key] ?? null;
+        }
+        return $data;
+    }
+
     protected function adjustValidationToReact(): array
     {
         $result = [];
 
-        if (!isset($this->components)) $this->components = collect([]);
+        if (!isset($this->components)) {
+            $this->components = collect([]);
+        }
 
         foreach ($this->components as $component) {
-
             $field = $component->field;
 
             $result[$field] = $component->exportToReact($this);
