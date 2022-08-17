@@ -11,6 +11,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentDisableTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentShowHideTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
+
 use function collect;
 
 class FormInputBase extends ComponentBase implements ComponentInterface
@@ -47,6 +48,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
         'select_action',
         'select_bool',
         'select_action_multiple',
+        'status_wizard',
         'string',
         'switch',
         'textarea',
