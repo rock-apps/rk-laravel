@@ -13,7 +13,6 @@ class JobRunFilter extends BaseModelFilter
     {
         /** @var User $user */
         $user = \Auth::getUser();
-
     }
 
     ###### REPLACE-FILTERS-START ######

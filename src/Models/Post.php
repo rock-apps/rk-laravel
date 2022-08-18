@@ -178,7 +178,7 @@ class Post extends ModelBase implements CommentableInterface, HasMedia, Favorita
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'approved_at' => 'required|date',
+        'approved_at' => 'required|date',
         'category_id' => 'nullable|numeric',
         'content' => 'nullable',
         'end_at' => 'nullable|date',
