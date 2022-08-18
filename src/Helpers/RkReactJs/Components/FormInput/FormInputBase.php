@@ -48,7 +48,6 @@ class FormInputBase extends ComponentBase implements ComponentInterface
         'select_action',
         'select_bool',
         'select_action_multiple',
-        'status_wizard',
         'string',
         'switch',
         'textarea',
