@@ -24,7 +24,14 @@ class FormPage extends PageBase implements PageInterface
         $this->setPageProps([
             'onSubmit' => $onSubmit,
             'onSubmitGoTo'=>null,
-            'onSubmitKeyParam'=>null,
+            'onSubmitKeyParam' => null,
+        ]);
+    }
+
+    public function setOnSubmitDoNothing()
+    {
+        return $this->setPageProps([
+            'onSubmit' => self::ON_SUBMIT_DO_NOTHING,
         ]);
     }
 
