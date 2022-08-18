@@ -25,7 +25,7 @@ class Icon extends WebComponentBase
             ]);
     }
 
-    public static function createFA($icon, $size = null, $color = null): self
+    public static function createFA($icon, ?int $size = null, $color = null): self
     {
         return (new self())->setType('icon')
             ->setPropsToComponent([

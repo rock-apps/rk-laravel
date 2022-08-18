@@ -55,6 +55,13 @@ class Button extends WebComponentBase
         ]);
     }
 
+    public function setBlock($block = true)
+    {
+        return $this->setPropsToComponent([
+            'block' => $block
+        ]);
+    }
+
     public function setStyleIconLink($icon, $style = [], $block = false)
     {
         return $this->setPropsToComponent([

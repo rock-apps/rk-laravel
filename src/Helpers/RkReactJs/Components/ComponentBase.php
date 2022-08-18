@@ -63,6 +63,11 @@ class ComponentBase
         return $this->setKeyValue(self::propsToComponent, $value);
     }
 
+    public function setComponentStyle(array $value = []): self
+    {
+        return $this->setPropsToComponent(['style' => $value]);
+    }
+
     public function setKeyValue($key, $value): self
     {
         $this->props[$key] = $value;
