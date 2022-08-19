@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Models;
 
 use Eloquent;
-use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -98,78 +97,78 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-		'active' => 'bool',
-		'company_id' => 'int',
-		'id' => 'int',
-		'image' => 'int',
-		'parent_id' => 'int',
-		'readonly' => 'bool',
-		'sequence' => 'int',
-		'system' => 'bool',
-		'tenant_id' => 'int',
-		'user_id' => 'int',
-		###### REPLACE-CASTS-END ######
+        'active' => 'bool',
+        'company_id' => 'int',
+        'id' => 'int',
+        'image' => 'int',
+        'parent_id' => 'int',
+        'readonly' => 'bool',
+        'sequence' => 'int',
+        'system' => 'bool',
+        'tenant_id' => 'int',
+        'user_id' => 'int',
+        ###### REPLACE-CASTS-END ######
         'meta' => 'array',
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-		'created_at',
-		'deleted_at',
-		'updated_at',
-		###### REPLACE-DATES-END ######
+        'created_at',
+        'deleted_at',
+        'updated_at',
+        ###### REPLACE-DATES-END ######
     ];
 
     protected $guarded = [];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-		'active',
-		'back_color',
-		'color',
-		'company_id',
-		'description',
-		'icon',
-		'icon_family',
-		'image',
-		'meta',
-		'name',
-		'object_type',
-		'parent_id',
-		'readonly',
-		'sequence',
-		'short_name',
-		'slug',
-		'system',
-		'tenant_id',
-		'type',
-		'user_id',
-		###### REPLACE-FILLABLE-END ######
+        'active',
+        'back_color',
+        'color',
+        'company_id',
+        'description',
+        'icon',
+        'icon_family',
+        'image',
+        'meta',
+        'name',
+        'object_type',
+        'parent_id',
+        'readonly',
+        'sequence',
+        'short_name',
+        'slug',
+        'system',
+        'tenant_id',
+        'type',
+        'user_id',
+        ###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'active' => 'required|bool',
-		'back_color' => 'nullable',
-		'color' => 'nullable',
-		'company_id' => 'nullable|numeric',
-		'description' => 'nullable',
-		'icon' => 'nullable',
-		'icon_family' => 'nullable',
-		'image' => 'nullable|numeric',
-		'meta' => 'nullable',
-		'name' => 'required',
-		'object_type' => 'nullable',
-		'parent_id' => 'nullable|numeric',
-		'readonly' => 'required|bool',
-		'sequence' => 'nullable|numeric',
-		'short_name' => 'nullable',
-		'slug' => 'required',
-		'system' => 'required|bool',
-		'tenant_id' => 'nullable|numeric',
-		'type' => 'required',
-		'user_id' => 'nullable|numeric',
-		###### REPLACE-RULES-END ######
+        'active' => 'required|bool',
+        'back_color' => 'nullable',
+        'color' => 'nullable',
+        'company_id' => 'nullable|numeric',
+        'description' => 'nullable',
+        'icon' => 'nullable',
+        'icon_family' => 'nullable',
+        'image' => 'nullable|numeric',
+        'meta' => 'nullable',
+        'name' => 'required',
+        'object_type' => 'nullable',
+        'parent_id' => 'nullable|numeric',
+        'readonly' => 'required|bool',
+        'sequence' => 'nullable|numeric',
+        'short_name' => 'nullable',
+        'slug' => 'required',
+        'system' => 'required|bool',
+        'tenant_id' => 'nullable|numeric',
+        'type' => 'required',
+        'user_id' => 'nullable|numeric',
+        ###### REPLACE-RULES-END ######
     ];
 
     protected $attributes = [
@@ -182,6 +181,31 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         'error.save' => 'Erro ao salvar Configuração.',
         'error.not_found' => 'Configuração não encontrada.',
     ];
+
+    public static function getAllTransformedByType(string $type): array
+    {
+        return self::whereType($type)->get()->map(function (ConfigOption $c) {
+            return $c->transform();
+        })->toArray();
+    }
+
+    public static function createFast(
+        string $name,
+        string $type,
+        ?string $short_name = null,
+        ?string $color = null,
+        ?string $back_color = null
+    ): self {
+        return ConfigOption::create(
+            [
+                'name' => $name,
+                'type' => $type,
+                'short_name' => $short_name ?: $name,
+                'color' => $color,
+                'back_color' => $back_color,
+            ]
+        );
+    }
 
     public function object(): MorphTo
     {
@@ -204,12 +228,5 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         $this->type = Str::slug($this->type);
 
         return parent::validate($rules);
-    }
-
-    public static function getAllTransformedByType(string $type): array
-    {
-        return self::whereType($type)->get()->map(function (ConfigOption $c) {
-            return $c->transform();
-        })->toArray();
     }
 }
