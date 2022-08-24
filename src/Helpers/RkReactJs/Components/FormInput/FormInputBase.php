@@ -39,6 +39,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
         'file_config_option',
         'google_address_autocomplete',
         'password',
+        'password',
         'kanban',
         'html',
         'phone',
@@ -50,6 +51,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
         'select_action_multiple',
         'string',
         'switch',
+        'status_wizard',
         'textarea',
         'zipcode',
     ];
