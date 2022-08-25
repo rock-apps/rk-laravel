@@ -25,6 +25,7 @@ class MediaTransformer extends TransformerBase
             }
         }
         return [
+            '_class' => \get_class($media),
             'id' => (int)$media->id,
             'collection_name' => (string)$media->collection_name,
             'order_column' => (string)$media->order_column,
