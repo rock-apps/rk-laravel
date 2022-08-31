@@ -172,6 +172,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_destination_to_push_notification.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/add_payment_method_to_payment.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_product_variants_table.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_object_options_table.php.stub.stub';
 
         // run the up() method of that migration class
         (new CreateParametersTable)->up();
@@ -253,5 +254,6 @@ trait MigrationTestTrait
         (new AddDestinationToPushNotification())->up();
         (new AddPaymentMethodToPayment())->up();
         (new CreateProductVariantsTable())->up();
+        (new CreateObjectOptionsTable())->up();
     }
 }
