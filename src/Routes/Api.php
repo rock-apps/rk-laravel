@@ -53,6 +53,7 @@ use Rockapps\RkLaravel\Api\User\UserController;
 use Rockapps\RkLaravel\Api\User\UserLoggedController;
 use Rockapps\RkLaravel\Api\Variant\VariantController;
 use Rockapps\RkLaravel\Api\Voucher\VoucherController;
+use Rockapps\RkLaravel\Tests\Api\ObjectOption\ObjectOptionController;
 
 class Api
 {
@@ -401,6 +402,11 @@ class Api
         $api->delete('addresses/{id}', $class . '@destroy');
         $api->put('addresses/{id}', $class . '@update');
         $api->put('addresses/{id}/default', $class . '@setDefault');
+    }
+
+    public static function objectOptionsAdmin(Router $api, $class = ObjectOptionController::class): void
+    {
+        $api->resource('object-options', $class);
     }
 
     public static function webhooks(Router $api, $class = PaymentController::class): void

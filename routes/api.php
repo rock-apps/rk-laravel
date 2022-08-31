@@ -88,6 +88,7 @@ $api->version('v1', function (Router $api) {
                 Api::companiesAdmin($api);
                 Api::configOptionsAdmin($api);
                 Api::mediasAdmin($api);
+                Api::objectOptionsAdmin($api);
                 Api::ordersVirtualUnitsAdmin($api);
                 Api::parametersAdmin($api);
                 Api::paymentsAdmin($api);
