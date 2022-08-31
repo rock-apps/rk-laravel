@@ -2,7 +2,6 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use OwenIt\Auditing\Auditable;

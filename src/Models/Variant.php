@@ -10,7 +10,6 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use OwenIt\Auditing\Auditable;
-use Reliese\Coders\Model\Relations\BelongsToMany;
 use Rockapps\RkLaravel\ModelFilters\VariantFilter;
 use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Transformers\VariantTransformer;

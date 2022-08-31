@@ -2,9 +2,9 @@
 
 namespace Rockapps\RkLaravel\Api\MailTemplate;
 
+use Rockapps\RkLaravel\Api\RequestBase;
 use Rockapps\RkLaravel\Constants\Icons;
 use Rockapps\RkLaravel\Constants\RkReactRoutes;
-use Rockapps\RkLaravel\Api\RequestBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Button;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;

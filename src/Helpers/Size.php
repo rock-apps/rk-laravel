@@ -2,10 +2,6 @@
 
 namespace Rockapps\RkLaravel\Helpers;
 
-use Sentry\Severity;
-use Sentry\State\Hub;
-use Sentry\State\Scope;
-
 class Size
 {
     public static function formatBytes($size = 0, $precision = 2)

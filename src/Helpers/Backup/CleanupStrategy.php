@@ -4,8 +4,8 @@ namespace Rockapps\RkLaravel\Helpers\Backup;
 
 use Spatie\Backup\BackupDestination\Backup;
 use Spatie\Backup\BackupDestination\BackupCollection;
-use Spatie\Backup\Tasks\Cleanup\Strategies\DefaultStrategy;
 use Spatie\Backup\Tasks\Cleanup\Period;
+use Spatie\Backup\Tasks\Cleanup\Strategies\DefaultStrategy;
 
 class CleanupStrategy extends DefaultStrategy
 {

@@ -6,7 +6,6 @@ namespace Rockapps\RkLaravel\Api\Company;
 use DB;
 use Illuminate\Http\Request;
 use Rockapps\RkLaravel\Api\ControllerBase;
-use Rockapps\RkLaravel\Helpers\Image;
 use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Transformers\CompanyTransformer;
 

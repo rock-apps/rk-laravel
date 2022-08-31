@@ -6,7 +6,6 @@ use DB;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
-use Rockapps\RkLaravel\Helpers\PagarMe\PagarMePlan;
 use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Transformers\PlanTransformer;
 

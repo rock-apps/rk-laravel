@@ -2,7 +2,6 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\ModelFilters\LogRequestFilter;
 use Rockapps\RkLaravel\Services\LogRequestService;
 use Rockapps\RkLaravel\Transformers\LogRequestTransformer;

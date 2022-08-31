@@ -2,10 +2,8 @@
 
 namespace Rockapps\RkLaravel\Transformers;
 
-use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\Category;
-use Rockapps\RkLaravel\Transformers\CategoryTransformer;
-use Rockapps\RkLaravel\Transformers\TransformerBase;
+use Rockapps\RkLaravel\Models\Company;
 
 class CompanySingleTransformer extends TransformerBase
 {

@@ -2,10 +2,6 @@
 
 namespace Rockapps\RkLaravel\Notifications;
 
-use Rockapps\RkLaravel\Channels\ExpoChannel;
-use Rockapps\RkLaravel\Models\Order;
-use Rockapps\RkLaravel\Models\OrderVirtualUnit;
-use Rockapps\RkLaravel\Models\User;
 use Exception;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Bus\Queueable;
@@ -13,7 +9,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Rockapps\RkLaravel\Channels\ExpoChannel;
 use Rockapps\RkLaravel\Helpers\ExpoPushMessage;
+use Rockapps\RkLaravel\Models\Order;
+use Rockapps\RkLaravel\Models\OrderVirtualUnit;
+use Rockapps\RkLaravel\Models\User;
 
 class OrderVirtualUnitPending extends Notification implements ShouldQueue
 {

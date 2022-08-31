@@ -1,0 +1,6 @@
+<component name="ProjectRunConfigurationManager">
+    <configuration default="false" name="dev:update-ide-models" type="PhpLocalRunConfigurationType"
+                   factoryName="PHP Console" path="$PROJECT_DIR$/artisan" scriptParameters="dev:update-ide-models">
+        <method v="2"/>
+    </configuration>
+</component>

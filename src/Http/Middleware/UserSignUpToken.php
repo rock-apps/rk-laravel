@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Http\Middleware;
 
 use Closure;
-use Rockapps\RkLaravel\Exceptions\AccessDeniedException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 

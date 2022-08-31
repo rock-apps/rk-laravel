@@ -9,6 +9,7 @@ use Rockapps\RkLaravel\Models\ModelBase;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Tymon\JWTAuth\Exceptions\TokenExpiredException;
 use Tymon\JWTAuth\Exceptions\TokenInvalidException;
+
 use function Sentry\captureException;
 
 class ApiHandler extends DingoHandler

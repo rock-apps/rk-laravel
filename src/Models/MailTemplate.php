@@ -2,7 +2,6 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use EloquentFilter\Filterable;
 use Illuminate\Contracts\Mail\Mailable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;

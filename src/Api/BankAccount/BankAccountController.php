@@ -11,7 +11,6 @@ use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankAccount;
 use Rockapps\RkLaravel\Models\BankAccount;
 use Rockapps\RkLaravel\Models\User;
-use Rockapps\RkLaravel\Services\CheckObjectPermissionService;
 use Rockapps\RkLaravel\Transformers\BankAccountTransformer;
 
 /**

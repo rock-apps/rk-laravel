@@ -5,9 +5,9 @@ namespace Rockapps\RkLaravel\Models;
 use Carbon\Carbon;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\ModelFilters\CreditCardFilter;
+use Rockapps\RkLaravel\Traits\Auditable;
 
 /**
  * Rockapps\RkLaravel\Models\CreditCard

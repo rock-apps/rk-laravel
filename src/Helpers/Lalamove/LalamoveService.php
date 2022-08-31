@@ -1,4 +1,5 @@
-<?php /** @noinspection ALL */
+<?php
+/** @noinspection ALL */
 
 namespace Rockapps\RkLaravel\Helpers\Lalamove;
 
@@ -36,7 +37,9 @@ class LalamoveService
         $request->method = "POST";
         $request->path = "/v2/quotations";
         $request->body = $body;
-        if ($region) $request->region = $region;
+        if ($region) {
+            $request->region = $region;
+        }
 
         return $request->send();
     }
@@ -55,7 +58,9 @@ class LalamoveService
         $request->method = "POST";
         $request->path = "/v2/orders";
         $request->body = $body;
-        if ($region) $request->region = $region;
+        if ($region) {
+            $request->region = $region;
+        }
         return $request->send();
     }
 

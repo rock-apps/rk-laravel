@@ -9,10 +9,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
-use Rockapps\RkLaravel\Services\PushNotificationService;
-use Rockapps\RkLaravel\Models\PushMessage;
 use Rockapps\RkLaravel\Models\PushNotification;
-use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Traits\States\PushNotificationStateTrait;
 use Rockapps\RkLaravel\Transformers\PushNotificationTransformer;
 

@@ -6,11 +6,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
-use Rockapps\RkLaravel\Models\Parameter;
-use Rockapps\RkLaravel\Models\Variant;
 use Rockapps\RkLaravel\Models\Category;
+use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Models\Role;
 use Rockapps\RkLaravel\Models\User;
+use Rockapps\RkLaravel\Models\Variant;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
 class VariantControllerTest extends RequestTestCase

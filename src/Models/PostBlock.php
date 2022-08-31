@@ -2,7 +2,6 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\ModelFilters\PostBlockFilter;
 use Rockapps\RkLaravel\Transformers\PostBlockTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;

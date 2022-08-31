@@ -5,8 +5,8 @@ namespace Rockapps\RkLaravel\Models;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Rockapps\RkLaravel\ModelFilters\CampaignFilter;
-use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Traits\Auditable;
+use Rockapps\RkLaravel\Traits\HasCategories;
 use Rockapps\RkLaravel\Transformers\CampaignTransformer;
 
 

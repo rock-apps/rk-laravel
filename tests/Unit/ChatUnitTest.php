@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Rockapps\RkLaravel\Events\ChatMessageSent;
 use Rockapps\RkLaravel\Helpers\Chat;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\UnitTestCase;

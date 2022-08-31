@@ -3,9 +3,7 @@
 namespace Rockapps\RkLaravel\HelpersTests;
 
 use Exception;
-use Illuminate\Foundation\Testing\Assert;
 use Illuminate\Foundation\Testing\TestResponse;
-use Rockapps\RkLaravel\Helpers\PhpToCurl;
 use Rockapps\RkLaravel\Models\ModelBase;
 use Rockapps\RkLaravel\Models\User;
 

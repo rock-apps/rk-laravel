@@ -2,11 +2,11 @@
 
 namespace Rockapps\RkLaravel\Tests\Http\Auth;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Notifications\UserResetPassword;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
 class ForgotPasswordTest extends RequestTestCase

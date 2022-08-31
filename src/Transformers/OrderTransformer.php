@@ -4,10 +4,7 @@ namespace Rockapps\RkLaravel\Transformers;
 
 use Rockapps\RkLaravel\Models\Item;
 use Rockapps\RkLaravel\Models\Order;
-
 use Rockapps\RkLaravel\Models\Payment;
-use Rockapps\RkLaravel\Transformers\CreditCardTransformer;
-use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 
 class OrderTransformer extends TransformerBase
 {

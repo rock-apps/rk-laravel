@@ -3,15 +3,9 @@
 namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Rockapps\RkLaravel\Constants\Constants;
-use Rockapps\RkLaravel\Events\VoucherRedeemed;
 use Rockapps\RkLaravel\Models\Address;
 use Rockapps\RkLaravel\Models\Company;
-use Rockapps\RkLaravel\Models\Parameter;
-use Rockapps\RkLaravel\Models\Product;
 use Rockapps\RkLaravel\Models\ShippingMethod;
-use Rockapps\RkLaravel\Models\User;
-use Rockapps\RkLaravel\Models\Voucher;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
 class ShippingMethodUnitTest extends UnitTestCase

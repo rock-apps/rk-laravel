@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 use Rockapps\RkLaravel\Models\ConfigOption;
-use Rockapps\RkLaravel\Transformers\TransformerBase;
 
 class ConfigOptionTransformer extends TransformerBase
 {

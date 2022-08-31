@@ -38,7 +38,10 @@ class SocialAccountService
             if (!$user) {
                 $user = User::create([
                     'password' => microtime(),
-                    'name' => $providerUser->getName() ? $providerUser->getName() : explode('@', $providerUser->getEmail())[0],
+                    'name' => $providerUser->getName() ? $providerUser->getName() : explode(
+                        '@',
+                        $providerUser->getEmail()
+                    )[0],
                     'email' => $providerUser->getEmail(),
                     'photo' => $providerUser->getAvatar(),
                     'verified' => 1

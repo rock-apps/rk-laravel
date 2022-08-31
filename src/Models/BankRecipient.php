@@ -2,8 +2,8 @@
 
 namespace Rockapps\RkLaravel\Models;
 
-use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMe;
+use Rockapps\RkLaravel\Traits\Auditable;
 
 /**
  * Rockapps\RkLaravel\Models\BankRecipient

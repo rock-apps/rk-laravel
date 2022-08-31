@@ -2,9 +2,7 @@
 
 /** @var \Illuminate\Database\Eloquent\Factory $factory */
 
-use \Rockapps\RkLaravel\Models\Banner;
 use Faker\Generator as Faker;
-use \Rockapps\RkLaravel\Helpers\Image;
 
 $factory->define(\Rockapps\RkLaravel\Models\PaymentMethod::class, function (Faker $faker) {
 

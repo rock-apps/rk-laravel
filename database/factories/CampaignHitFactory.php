@@ -2,9 +2,9 @@
 
 /** @var Factory $factory */
 
-use Rockapps\RkLaravel\Models\CampaignHit;
 use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
+use Rockapps\RkLaravel\Models\CampaignHit;
 
 $factory->define(CampaignHit::class, function (Faker $faker) {
     $user = \Rockapps\RkLaravel\Models\User::inRandomOrder()->first();

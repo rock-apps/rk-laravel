@@ -1,0 +1,22 @@
+<component name="ProjectRunConfigurationManager">
+    <configuration default="false" name="Start Services" type="docker-deploy" factoryName="docker-compose.yml"
+                   server-name="Docker">
+        <deployment type="docker-compose.yml">
+            <settings>
+                <option name="envFilePath" value=""/>
+                <option name="services">
+                    <list>
+                        <option value="nginx"/>
+                        <option value="mysql"/>
+                        <option value="laravel-horizon"/>
+                        <option value="redis"/>
+                        <option value="mailhog"/>
+                        <option value="php-worker"/>
+                    </list>
+                </option>
+                <option name="sourceFilePath" value="laradock/docker-compose.yml"/>
+            </settings>
+        </deployment>
+        <method v="2"/>
+    </configuration>
+</component>

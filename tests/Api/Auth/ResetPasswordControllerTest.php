@@ -4,7 +4,6 @@ namespace Rockapps\RkLaravel\Tests\Api\Auth;
 
 use Carbon\Carbon;
 use DB;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;

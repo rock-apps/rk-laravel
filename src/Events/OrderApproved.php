@@ -2,13 +2,13 @@
 
 namespace Rockapps\RkLaravel\Events;
 
-use Rockapps\RkLaravel\Models\Order;
-use Rockapps\RkLaravel\Transformers\OrderTransformer;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Rockapps\RkLaravel\Models\Order;
+use Rockapps\RkLaravel\Transformers\OrderTransformer;
 
 class OrderApproved implements ShouldBroadcast
 {

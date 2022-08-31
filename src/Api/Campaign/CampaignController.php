@@ -35,13 +35,15 @@ class CampaignController extends ControllerBase
      */
     public function actionView(Request $request)
     {
-        if(is_array($request->get('element_filters'))) {
+        if (is_array($request->get('element_filters'))) {
             $filters = $request->get('element_filters');
-        }else{
+        } else {
             $filters = json_decode($request->get('element_filters'), 1, 512, JSON_THROW_ON_ERROR);
         }
 
-        if(!is_array($filters)) $filters = $request->get('element_filters');
+        if (!is_array($filters)) {
+            $filters = $request->get('element_filters');
+        }
 
         $campaign = Campaign::getRandomActive($request->get('element_type'));
 
@@ -54,7 +56,7 @@ class CampaignController extends ControllerBase
         $campaign_element = $campaign->elements()->where('active', true)
             ->whereHasMorph('element', $request->get('element_type'), function (Builder $qq) use ($filters) {
                 foreach ($filters as $key => $value) {
-                    $qq->where($key,$value);
+                    $qq->where($key, $value);
                 }
                 return $qq;
             })
@@ -91,7 +93,6 @@ class CampaignController extends ControllerBase
         $medias = '';
 
         if ($element instanceof Banner) {
-
             $image = (string)$element->image;
             $position = (string)$element->position;
             $medias = [];
@@ -101,12 +102,14 @@ class CampaignController extends ControllerBase
             }
         }
 
-        return $this->showData(collect([
-            'url_click' => $url_click,
-            'image' => $image,
-            'position' => $position,
-            'medias' => $medias,
-        ]));
+        return $this->showData(
+            collect([
+                'url_click' => $url_click,
+                'image' => $image,
+                'position' => $position,
+                'medias' => $medias,
+            ])
+        );
     }
 
     /**
@@ -127,10 +130,14 @@ class CampaignController extends ControllerBase
         $campaign = Campaign::findOrFail($campaign_id);
 
         /** @var CampaignElement $campaign_element */
-        $campaign_element = CampaignElement::filter()->where('campaign_id', $campaign->id)->findOrFail($campaign_element_id);
+        $campaign_element = CampaignElement::filter()->where('campaign_id', $campaign->id)->findOrFail(
+            $campaign_element_id
+        );
 
         $element = $campaign_element->element;
-        if (!$element) throw new ResourceException('O elemento não está disponível');
+        if (!$element) {
+            throw new ResourceException('O elemento não está disponível');
+        }
 
         $user = \Auth::getUser();
         $hit = new CampaignHit();
@@ -178,7 +185,9 @@ class CampaignController extends ControllerBase
         $user = \Auth::getUser();
 
         $campaign = new Campaign($request->all());
-        if ($user->company_id) $campaign->company_id = $user->company_id;
+        if ($user->company_id) {
+            $campaign->company_id = $user->company_id;
+        }
         $campaign->save();
 
         $elements = collect($request->get('elements'))->map(function ($item) use ($campaign) {

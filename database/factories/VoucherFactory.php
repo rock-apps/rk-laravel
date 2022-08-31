@@ -2,9 +2,9 @@
 
 /** @var Factory $factory */
 
-use Rockapps\RkLaravel\Models\Voucher;
 use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
+use Rockapps\RkLaravel\Models\Voucher;
 
 $factory->define(Voucher::class, function (Faker $faker) {
     return [

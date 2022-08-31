@@ -3,8 +3,8 @@
 namespace Rockapps\RkLaravel\Api\Develop;
 
 
-use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Checkbox;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Date;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Html;
@@ -16,7 +16,6 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Switche;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Divider;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 
 
 class ComponentsIndexRequest extends RequestBase

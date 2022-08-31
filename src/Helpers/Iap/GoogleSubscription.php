@@ -5,7 +5,6 @@ namespace Rockapps\RkLaravel\Helpers\Iap;
 use Carbon\Carbon;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\PayerInterface;
-use Rockapps\RkLaravel\Models\Payment;
 use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Models\Subscription;
 

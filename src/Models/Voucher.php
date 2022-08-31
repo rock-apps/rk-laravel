@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Models;
 
 use Carbon\Carbon;
-use EloquentFilter\Filterable;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\ModelFilters\VoucherFilter;
 use Rockapps\RkLaravel\Services\VoucherCodeGenerator;

@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Models;
 
 use Eloquent;
-use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;

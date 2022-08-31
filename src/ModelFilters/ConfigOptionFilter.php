@@ -2,8 +2,6 @@
 
 namespace Rockapps\RkLaravel\ModelFilters;
 
-use Rockapps\RkLaravel\ModelFilters\BaseModelFilter;
-
 class ConfigOptionFilter extends BaseModelFilter
 {
     protected $blacklist = [];

@@ -2,9 +2,9 @@
 
 /** @var Factory $factory */
 
-use Rockapps\RkLaravel\Models\CampaignElement;
 use Faker\Generator as Faker;
 use Illuminate\Database\Eloquent\Factory;
+use Rockapps\RkLaravel\Models\CampaignElement;
 
 $factory->define(CampaignElement::class, function (Faker $faker) {
     $banner = \Rockapps\RkLaravel\Models\Banner::factory([]);

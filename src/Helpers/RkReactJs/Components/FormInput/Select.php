@@ -2,9 +2,7 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput;
 
-use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 
 class Select extends FormInputBase
 {

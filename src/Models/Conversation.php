@@ -4,16 +4,11 @@ namespace Rockapps\RkLaravel\Models;
 
 
 use EloquentFilter\Filterable;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
-use Musonza\Chat\Models\Message;
 use Musonza\Chat\Models\MessageNotification;
 use Rockapps\RkLaravel\Helpers\Chat;
 use Rockapps\RkLaravel\ModelFilters\ConversationFilter;
-use Rockapps\RkLaravel\Traits\Like\Likeable;
 use Rockapps\RkLaravel\Traits\Auditable;
-use Rockapps\RkLaravel\Interfaces\CommentableInterface;
-use Rockapps\RkLaravel\Traits\Commentable;
 use Rockapps\RkLaravel\Traits\ModelTransform;
 
 /**

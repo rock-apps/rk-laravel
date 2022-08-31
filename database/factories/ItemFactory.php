@@ -2,9 +2,8 @@
 
 /** @var \Illuminate\Database\Eloquent\Factory $factory */
 
-use Rockapps\RkLaravel\Models\OrderItem;
-use Rockapps\RkLaravel\Models\Order;
 use Faker\Generator as Faker;
+use Rockapps\RkLaravel\Models\OrderItem;
 
 $factory->define(ORderItem::class, function (Faker $faker) {
 //    /** @var Order $order */

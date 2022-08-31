@@ -2,9 +2,8 @@
 
 namespace Rockapps\RkLaravel\Api\BankAccount;
 
-use Rockapps\RkLaravel\Constants\RkReactRedux;
 use Rockapps\RkLaravel\Api\RequestBase;
-use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Constants\RkReactRedux;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Select;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;

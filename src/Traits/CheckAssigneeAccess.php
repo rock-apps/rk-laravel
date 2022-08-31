@@ -2,8 +2,8 @@
 
 namespace Rockapps\RkLaravel\Traits;
 
-use Rockapps\RkLaravel\Models\Assignee;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Models\Assignee;
 use Rockapps\RkLaravel\Models\ModelBase;
 
 trait CheckAssigneeAccess

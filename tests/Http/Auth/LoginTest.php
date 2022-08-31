@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Tests\Http\Auth;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
 use Rockapps\RkLaravel\HelpersTests\MigrationTestTrait;
 use Rockapps\RkLaravel\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
 class LoginTest extends RequestTestCase

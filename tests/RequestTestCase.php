@@ -5,7 +5,6 @@ namespace Rockapps\RkLaravel\Tests;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\WithFaker;
 use Rockapps\RkLaravel\HelpersTests\ApiTestCase as RkApiTestCase;
-use Throwable;
 
 abstract class RequestTestCase extends RkApiTestCase
 {

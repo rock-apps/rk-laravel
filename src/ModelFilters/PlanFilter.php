@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\ModelFilters;
 
 
-use Rockapps\RkLaravel\Models\Plan;
 use Rockapps\RkLaravel\Models\User;
 
 class PlanFilter extends BaseModelFilter

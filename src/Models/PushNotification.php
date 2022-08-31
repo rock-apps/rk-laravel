@@ -3,7 +3,6 @@
 namespace Rockapps\RkLaravel\Models;
 
 use Eloquent;
-use EloquentFilter\Filterable;
 use Iben\Statable\Models\StateHistory;
 use Iben\Statable\Statable;
 use Illuminate\Database\Eloquent\Builder;

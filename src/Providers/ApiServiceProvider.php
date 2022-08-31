@@ -2,8 +2,8 @@
 
 namespace Rockapps\RkLaravel\Providers;
 
-use Rockapps\RkLaravel\Exceptions\ApiHandler;
 use Dingo\Api\Provider\DingoServiceProvider;
+use Rockapps\RkLaravel\Exceptions\ApiHandler;
 
 class ApiServiceProvider extends DingoServiceProvider
 {

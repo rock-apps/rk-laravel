@@ -2,9 +2,9 @@
 
 namespace Rockapps\RkLaravel\Tests\Http;
 
-use Rockapps\RkLaravel\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\RequestTestCase;
 
 class ResetPasswordTest extends RequestTestCase
