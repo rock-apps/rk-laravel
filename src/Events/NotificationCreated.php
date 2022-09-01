@@ -28,7 +28,9 @@ class NotificationCreated implements ShouldBroadcast
 
     public function broadcastWith()
     {
-        return \fractal($this->user->unreadNotifications, DatabaseNotificationTransformer::class)->toArray()['data'];
+        return [
+            'unread_count' => $this->user->unreadNotifications()->count()
+        ];
     }
 
     public function broadcastAs()

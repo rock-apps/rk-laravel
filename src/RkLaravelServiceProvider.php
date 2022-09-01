@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel;
 
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Database\Eloquent\Factory;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\ServiceProvider;
 use Rockapps\RkLaravel\Console\Commands\CloseFailedPushNotification;
 use Rockapps\RkLaravel\Console\Commands\Dev\CreateStructure;
@@ -20,6 +21,7 @@ use Rockapps\RkLaravel\Console\Commands\UpdateProcessingPayments;
 use Rockapps\RkLaravel\Console\Commands\UserAnonimize;
 use Rockapps\RkLaravel\Helpers\Meta\MetaBag;
 use Rockapps\RkLaravel\Models\LogRequest;
+use Rockapps\RkLaravel\Observers\DatabaseNotificationObserver;
 
 class RkLaravelServiceProvider extends ServiceProvider
 {
@@ -40,6 +42,8 @@ class RkLaravelServiceProvider extends ServiceProvider
         $this->registerEloquentFactoriesFrom(__DIR__ . '/../database/factories');
         $this->registerEloquentFactoriesFrom(__DIR__ . '/../tests/Factories');
 
+
+        DatabaseNotification::observe(DatabaseNotificationObserver::class);
 
         if ($this->app->runningInConsole()) {
             $this->publishes([
