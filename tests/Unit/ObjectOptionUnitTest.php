@@ -3,8 +3,10 @@
 
 namespace Rockapps\RkLaravel\Tests\Unit;
 
+use Rockapps\RkLaravel\Models\ConfigOption;
 use Rockapps\RkLaravel\Models\ObjectOption;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Rockapps\RkLaravel\Models\Post;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
 class ObjectOptionUnitTest extends UnitTestCase
@@ -13,19 +15,19 @@ class ObjectOptionUnitTest extends UnitTestCase
 
     public function testObjectOption(): void
     {
+        $c = ConfigOption::factory();
+        $post = Post::factory();
+
         $object_option = ObjectOption::factory([
-            'registration_id' => $registration->id,
+            'config_option_id' => $c->id,
+            'object_type' => Post::class,
+            'object_id' => $post->id
        ]);
 
         $this->assertInstanceOf( ObjectOption::class, $object_option);
-        $this->assertEquals(Related::class, $object_option->related);
+        $this->assertInstanceOf( ConfigOption::class, $object_option->configOption);
+        $this->assertInstanceOf( Post::class, $object_option->object);
     }
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        (new \RoleTableSeeder())->run();
-        (new \ParameterSeeder())->run();
-    }
 }
 

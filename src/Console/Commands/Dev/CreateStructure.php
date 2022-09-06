@@ -97,7 +97,7 @@ use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Models\ModelBase;
-use Rockapps\RkLaravel\ModelFilters\' . $this->singular_case . 'Filter;
+use Rockapps\RkLaravel\ModelFilters\\' . $this->singular_case . 'Filter;
 use App\Transformers\\' . $this->singular_case . 'Transformer;
 
 
