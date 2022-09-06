@@ -14,6 +14,7 @@ class Row extends WebComponentBase implements ComponentInterface
         return (new self($field))
             ->setChildComponents($children)
             ->setType('row')
+            ->setPropsToComponent(['gutter'=>24])
             ->setPropsToComponent($props)
             ->setColsFullWidth();
     }

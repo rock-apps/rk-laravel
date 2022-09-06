@@ -16,4 +16,13 @@ class DatabaseNotificationObserver
             event(new NotificationCreated($notifiable));
         }
     }
+
+    public function saved(DatabaseNotification $notification): void
+    {
+        $notifiable = $notification->notifiable()->get();
+
+        if ($notifiable instanceof User) {
+            event(new NotificationCreated($notifiable));
+        }
+    }
 }
