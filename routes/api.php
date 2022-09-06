@@ -97,6 +97,7 @@ $api->version('v1', function (Router $api) {
                 Api::plansAdmin($api);
                 Api::productsAdmin($api);
                 Api::rolesAdmin($api);
+                Api::objectOptionsAdmin($api);
                 Api::usersAdmin($api);
                 Api::subscriptionsAdmin($api);
                 Api::mailTemplatesAdmin($api);

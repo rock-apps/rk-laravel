@@ -2,7 +2,8 @@
 
 namespace Rockapps\RkLaravel\Tests\Api;
 
-use App\Models\User;
+use Rockapps\RkLaravel\Models\ConfigOption;
+use Rockapps\RkLaravel\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\HelpersTests\ApiCrudTestTrait;
@@ -25,7 +26,7 @@ class ObjectOptionApiTest extends RequestTestCase
     public function setUp(): void
     {
         parent::setUp();
-//        $this->setupMigration("/../..");
+        $this->setupMigration("/../..");
 
         (new \RkRoleTableSeeder())->run();
 
@@ -35,16 +36,11 @@ class ObjectOptionApiTest extends RequestTestCase
         $this->user = User::factory();
         $this->user->attachRole(Role::findOrFailByName(Constants::ROLE_USER));
 
+        $this->config_option = ConfigOption::factory();
+
         $this->model_data =  ObjectOption::factory([
-//            "priority_id" => $priority->id,
-//            "title" => "Tarefa Teste",
-//            "start_at" => now()->startOfDay(),
-//            "end_at" => now()->endOfDay(),
-//            "archived" => false,
-//            "status" => Task::STATUS_A_FAZER,
-//            "description" => "Descrição da Atividade",
-//            "assignee_id" => $user->id,
-//            "category_id" => $category->id,
+            'object_type' => User::class,
+            'object_id' => $this->user->id,
         ],1,[],false)->toArray();
     }
 
@@ -52,11 +48,6 @@ class ObjectOptionApiTest extends RequestTestCase
     {
         $object_option = $this->callStoreByUri($this->admin, 201, "/v1/object-options", $this->model_data, false)
             ->decodeResponseJson()['data'];
-
-        $this->assertDatabaseHas('media', [
-            'model_type' => ObjectOption::class,
-            'model_id' => $object_option['id']
-        ]);
 
         $this->assertDatabaseHas('object_options', array_merge(
             ['id' => $object_option['id']],
@@ -70,20 +61,18 @@ class ObjectOptionApiTest extends RequestTestCase
         /** @var ObjectOption $object_option */
         $object_option = ObjectOption::factory($this->model_data);
 
+        $config = ConfigOption::factory();
+
         $this->callUpdateByUri($this->admin, 200, '/v1/object-options/' . $object_option->id, [
-            'title' => 'Novo nome',
-            'active' => true,
-            'image_upload' => Constants::LOGO_RK_B64
+            'config_option_id' => $config->id,
         ], false)->assertJsonFragment([
             'id' => $object_option->id,
-            'title' => 'Novo nome',
-            'active' => true
+            'config_option_id' => $config->id,
         ]);
 
         $this->assertDatabaseHas('object_options', [
             'id' => $object_option->id,
-            'title' => 'Novo nome',
-            'active' => true
+            'config_option_id' => $config->id,
         ]);
     }
 
@@ -95,35 +84,19 @@ class ObjectOptionApiTest extends RequestTestCase
         $this->callDestroyByUri($this->admin, 200, '/v1/object-options/' . $object_option->id)
             ->assertJsonFragment(['message' => 'ok']);
 
-        $object_option->refresh();
-        $this->assertNotNull($object_option->deleted_at);
+        $this->assertDatabaseMissing('object_options',['id'=>$object_option->id]);
     }
 
     public function testAdminShowObjectOptions(): void
     {
         $object_option = ObjectOption::factory($this->model_data);
 
-        $this->callIndexByUri($this->admin, 200, '/v1/object-options/' . $object_option->id)            ->assertJsonStructure(['data' => [
+        $this->callIndexByUri($this->admin, 200, '/v1/object-options/' . $object_option->id)
+            ->assertJsonStructure(['data' => [
                 'id',// => (int)object_option->id,
-                'title',// => (string)object_option->title,
             ]]);
     }
 
-    public function testAdminIndexObjectOptions(): void
-    {
-        ObjectOption::factory(['active' => true, 'title' => 'Teste'], 2);
-        ObjectOption::factory(['active' => false, 'object_type' => 'MODEL', 'object_id' => 1234], 2);
-
-        $this->callIndexByUri($this->admin, 200, '/v1/object-options', null, 4);
-        $this->callIndexByUri($this->admin, 200, '/v1/object-options', ['active' => true], 2);
-        $this->callIndexByUri($this->admin, 200, '/v1/object-options', ['title' => 'Teste'], 2);
-        $this->callIndexByUri($this->admin, 200, '/v1/object-options', ['object_type' => 'MODEL'], 2);
-        $this->callIndexByUri($this->admin, 200, '/v1/object-options', ['object_id' => 1234], 2);
-        $this->callIndexByUri($this->admin, 200, '/v1/object-options', ['title' => 'Teste', 'active' => false], 0);
-
-        $this->callIndexByUri($this->admin, 200, 'v1/object-options', ['page' => 1, 'per_page' => 2], 2)
-            ->assertJsonStructure(['meta' => ['pagination' => ['total', 'count', 'per_page', 'current_page', 'total_pages']]]);
-    }
 
 }
 
