@@ -92,6 +92,18 @@ class Table extends WebComponentBase
         return $this;
     }
 
+    public function addColumnTagMultiple($label, $field, $width = null, $tooltip = null): self
+    {
+        $this->addColumn([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'tag_multiple',
+            'width' => $width,
+            'tooltip' => $tooltip,
+        ]);
+        return $this;
+    }
+
     public function addColumnTagState($label, $field, $width = null, $tooltip = null): self
     {
         $this->addColumn([

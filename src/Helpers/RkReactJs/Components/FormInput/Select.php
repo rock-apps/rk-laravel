@@ -400,6 +400,23 @@ class Select extends FormInputBase
     }
 
     /**
+     * Permite que uma propriedade ao selecionar uma opção, seja utilizado um campo diferente de id
+     *
+     * Selects::productsFromSupplier('product_id', $p->supplier)->setFieldObject('productObj')
+     *
+     * Dessa forma pode obter o dado no front
+     * Typography::createText('productObj.unit_value')
+     *
+     * @param $fieldName
+     * @return Select
+     */
+    public function setFieldToSelect($fieldName = 'id'): self
+    {
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        return $this->setPropsToFormItem(self::rkReactFieldToSelect,$fieldName);
+    }
+
+    /**
      * Permite que uma propriedade seja injetada em outra propriedade
      * Não pode ser utilizada a propriedade esperada 'product' para não conflitar
      *

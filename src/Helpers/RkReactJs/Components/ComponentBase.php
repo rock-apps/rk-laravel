@@ -47,6 +47,7 @@ class ComponentBase
     public const rkReactJsTableActionButtons = 'rkReactJsTableActionButtons';
     public const rkReactJsTableReduxModel = 'rkReactJsTableReduxModel';
     public const rkReactJsRequest = 'rkReactJsRequest';
+    public const rkReactFieldToSelect = 'rkReactFieldToSelect';
     public const rows = 'rows';
     public const showCount = 'showCount';
     public const suffix = 'suffix';
@@ -112,7 +113,6 @@ class ComponentBase
 
         $export = [
             'rk_react_js' => [
-                'aaaaa' => $is_random,
                 'field' => $field,
                 'type' => $this->type,
                 'url' => $props->get(self::rkReactJsUrl),
@@ -135,6 +135,7 @@ class ComponentBase
                 'model' => $props->get(self::rkReactJsTableReduxModel),
                 'request' => $props->get(self::rkReactJsRequest),
                 'formula' => $props->get(self::rkReactJsFormula),
+                'fieldToSelect' => $props->get(self::rkReactFieldToSelect),
             ],
             'props' => $this->props->get(self::propsToComponent),
             'flex' => $props->get(self::flex),
