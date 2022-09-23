@@ -17,7 +17,8 @@ class KpiComponentBase extends ComponentBase implements ComponentInterface
     use ComponentShowHideTrait;
     use ComponentFieldAutoTrait;
 
-    const TYPES = [
+    public const TYPES = [
+        'kpi_metrics_pie_chart',
         'kpi_metrics_trend',
         'kpi_metrics_value',
         'kpi_metrics_series',

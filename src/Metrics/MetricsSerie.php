@@ -7,9 +7,9 @@ use Illuminate\Support\Collection;
 
 class MetricsSerie extends MetricsBase
 {
-    const GROUP_BY_DAYS = 'DAYS';
-    const GROUP_BY_MONTHS = 'MONTHS';
-    const GROUP_BY_YEARS = 'YEARS';
+    public const GROUP_BY_DAYS = 'DAYS';
+    public const GROUP_BY_MONTHS = 'MONTHS';
+    public const GROUP_BY_YEARS = 'YEARS';
 
     public bool $show_legend = true;
     public string $prefix = '';
@@ -36,7 +36,7 @@ class MetricsSerie extends MetricsBase
         $this->date_end = $date_end;
     }
 
-    public function addSerieByValues($title, $key, $color, $values)
+    public function addSerieByValues($title, $key, $color, $values): void
     {
         $this->series->add([
             'title' => $title,
@@ -55,7 +55,7 @@ class MetricsSerie extends MetricsBase
         $value_start,
         $value_end,
         array $opts = []
-    ) {
+    ): void {
         $format = '';
         $group_by = '';
         switch ($this->group_by) {
@@ -89,7 +89,7 @@ class MetricsSerie extends MetricsBase
         $this->addSerie($title, $key, $color, $values, $opts);
     }
 
-    public function addSerie($title, $key, $color, $values, array $opts = [])
+    public function addSerie($title, $key, $color, $values, array $opts = []): MetricsSerie
     {
         $this->series->add([
             'title' => $title,
@@ -108,7 +108,7 @@ class MetricsSerie extends MetricsBase
         return $this;
     }
 
-    public function addSerieFixed($title, $key, $color, $start_at, $end_at, $value, array $opts = [])
+    public function addSerieFixed($title, $key, $color, $start_at, $end_at, $value, array $opts = []): void
     {
         $format = '';
         $group_by = '';
@@ -151,7 +151,7 @@ class MetricsSerie extends MetricsBase
         $range_start = null,
         $range_end = null,
         array $opts = []
-    ) {
+    ): void {
         if (!$range_start) {
             $range_start = $this->date_start;
         }
@@ -164,7 +164,7 @@ class MetricsSerie extends MetricsBase
         $this->addSerie($title, $key, $color, $values, $opts);
     }
 
-    private function calculate(Builder $query, $function, $function_column, $range_column, $range_start, $range_end)
+    private function calculate(Builder $query, $function, $function_column, $range_column, $range_start, $range_end): array
     {
         $format = '';
         $group_by = '';
@@ -215,7 +215,7 @@ class MetricsSerie extends MetricsBase
         return ($values);
     }
 
-    public function transformResult()
+    public function transformResult(): array
     {
         if (!$this->extra_data->offsetExists('tooltip')) {
             $this->extra_data->offsetSet('tooltip', $this->tooltip);

@@ -285,4 +285,35 @@ class Colors
     public const BLUE_GREY_700 = '#455a64';
     public const BLUE_GREY_800 = '#37474f';
     public const BLUE_GREY_900 = '#263238';
+
+    public static function getRandom($color_prefix = null, $intense = null): string
+    {
+        if (!$color_prefix) {
+            $prefixes = [
+                'RED',
+                'PINK',
+                'PURPLE',
+                'DEEP_PURPLE',
+                'INDIGO',
+                'BLUE',
+                'LIGHT_BLUE',
+                'CYAN',
+                'TEAL',
+                'GREEN',
+                'LIGHT_GREEN',
+                'LIME',
+                'YELLOW',
+                'AMBER',
+                'ORANGE',
+                'DEEP_ORANGE',
+                'BROWN',
+                'GREY',
+                'BLUE_GREY',
+            ];
+            $color_prefix = $prefixes[array_rand($prefixes)];
+        }
+
+        $color = $color_prefix . ($intense ? '_' . $intense : '_500');
+        return constant("\Rockapps\RkLaravel\Constants\Colors::$color");
+    }
 }
