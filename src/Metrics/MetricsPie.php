@@ -86,7 +86,7 @@ class MetricsPie extends MetricsBase
                 throw new ResourceException('A Query não está no padrão correto. Verifique a documentação do método');
             }
 
-            $title = $fn_title ? $fn_title->__invoke($item['title']) : null;
+            $title = $fn_title ? $fn_title->__invoke($item['title']) : $item['title'];
             $color = $fn_color ? $fn_color->__invoke($item['title']) : null;
             $this->addSerie($title, $item['value'], $color, null, $opts);
         }
