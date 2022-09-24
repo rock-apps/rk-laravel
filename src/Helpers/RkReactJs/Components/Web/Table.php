@@ -116,6 +116,18 @@ class Table extends WebComponentBase
         return $this;
     }
 
+
+    public function addColumnProgress($label, $field, $width = null, $tooltip = null): self
+    {
+        $this->addColumn([
+            'label' => $label,
+            'field' => $field,
+            'type' => 'progress',
+            'width' => $width,
+            'tooltip' => $tooltip,
+        ]);
+        return $this;
+    }
     /**
      *
      *
