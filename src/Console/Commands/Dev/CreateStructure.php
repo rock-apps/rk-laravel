@@ -338,7 +338,7 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
      */
     public function show($id): JsonResponse
     {
-        /** @var' . $this->singular_case . '$' . $this->singular . ' */
+        /** @var ' . $this->singular_case . ' $' . $this->singular . ' */
         $' . $this->singular . ' = ' . $this->singular_case . '::filter()->findOrFail($id);
         return $this->showOne($' . $this->singular . ', 200);
     }
@@ -377,7 +377,7 @@ class ' . $this->singular_case . 'Controller extends ControllerBase
      */
     public function destroy($id): JsonResponse
     {
-        /** @var' . $this->singular_case . '$' . $this->singular . ' */
+        /** @var ' . $this->singular_case . ' $' . $this->singular . ' */
         $' . $this->singular . ' = ' . $this->singular_case . '::filter()->findOrFail($id);
         $' . $this->singular . '->delete();
 
