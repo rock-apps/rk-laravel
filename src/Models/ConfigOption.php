@@ -208,11 +208,14 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         );
     }
 
-    public static function validateByType(string $type, int $id, ?string $exception_msg)
+    public static function validateByType(string $type, int $id, ?string $exception_msg = null)
     {
-        $config = self::whereType($type)->where('id',$id)->first();
+        $config = self::whereType($type)->where('id', $id)->first();
 
-        if(!$config && $exception_msg) {
+        if (!$config) {
+            if (!$exception_msg) {
+                $exception_msg = "Opção não encontrada. ($type:$id)";
+            }
             throw new ResourceException($exception_msg);
         }
 
