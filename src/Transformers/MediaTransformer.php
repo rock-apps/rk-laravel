@@ -3,33 +3,39 @@
 namespace Rockapps\RkLaravel\Transformers;
 
 
-
 use Rockapps\RkLaravel\Helpers\Size;
+
+use Spatie\MediaLibrary\Models\Media;
+
+use function get_class;
 
 class MediaTransformer extends TransformerBase
 {
     /**
      * A Fractal transformer.
      *
-     * @param \Spatie\MediaLibrary\Models\Media $media
+     * @param Media $media
      * @return array
      */
-    public function transform(\Spatie\MediaLibrary\Models\Media $media)
+    public function transform(Media $media)
     {
         $urls = [
             'default' => $media->getUrl()
         ];
         foreach ($media['custom_properties'] as $custom_properties) {
             foreach ($custom_properties as $key => $value) {
-                if ($value) $urls[$key] = $media->getUrl($key);
+                if ($value) {
+                    $urls[$key] = $media->getUrl($key);
+                }
             }
         }
         return [
-            '_class' => \get_class($media),
+            '_class' => get_class($media),
             'id' => (int)$media->id,
             'collection_name' => (string)$media->collection_name,
             'order_column' => (string)$media->order_column,
             'url' => $urls,
+            'full_url' => $media->getFullUrl(),
             'size' => (integer)$media->size,
             'size_human' => Size::formatBytes($media->size),
             'mime_type' => (string)$media->mime_type,
