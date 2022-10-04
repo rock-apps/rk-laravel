@@ -49,7 +49,7 @@ class PageBase
      */
     public static function getParams(?string $key = null)
     {
-        $data = json_decode(\request()->query('params', []), 1);
+        $data = json_decode(\request()->query('params', null), 1);
         if ($key) {
             return $data[$key] ?? null;
         }
