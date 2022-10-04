@@ -11,6 +11,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use OwenIt\Auditing\Auditable;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\ModelFilters\ConfigOptionFilter;
 use Rockapps\RkLaravel\Transformers\ConfigOptionTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
@@ -205,6 +206,17 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
                 'back_color' => $back_color,
             ]
         );
+    }
+
+    public static function validateByType(string $type, int $id, ?string $exception_msg)
+    {
+        $config = self::whereType($type)->where('id',$id)->first();
+
+        if(!$config && $exception_msg) {
+            throw new ResourceException($exception_msg);
+        }
+
+        return $config;
     }
 
     public function object(): MorphTo
