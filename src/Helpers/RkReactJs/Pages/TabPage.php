@@ -16,6 +16,7 @@ class TabPage extends PageBase implements PageInterface
     public bool $tabCardShow = true;
     public string $tabCardTitle = '';
     public string $tabCardSubtitle = '';
+    public bool $tabDestroyInactiveTabPane = false;
     public string $prefixTabField = '';
 
     public function __construct(string $redux_model, string $tabDefaultActiveKey = '')
@@ -30,6 +31,12 @@ class TabPage extends PageBase implements PageInterface
         $this->tabCardShow = $cardShow;
         $this->tabCardTitle = $cardTitle;
         $this->tabCardSubtitle = $cardSubtitle;
+        return $this;
+    }
+
+    public function setDestroyInactiveTabPane($value = false): self
+    {
+        $this->tabDestroyInactiveTabPane = $value;
         return $this;
     }
 
@@ -57,6 +64,7 @@ class TabPage extends PageBase implements PageInterface
 
         return [
             'orientation' => $this->tabOrientation,
+            'destroyInactiveTabPane' => $this->tabDestroyInactiveTabPane,
             'defaultActiveKey' => $this->tabDefaultActiveKey ?: $this->tabPanes[0]->field,
             'tabPanes' => $tabs,
             'card' => [

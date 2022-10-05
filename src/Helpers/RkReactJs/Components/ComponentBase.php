@@ -44,6 +44,7 @@ class ComponentBase
     public const rkReactJsModelKey = 'rkReactJsModelKey';
     public const rkReactJsColumnsList = 'rkReactJsColumnsList';
     public const rkReactJsColumnsListSummary = 'rkReactJsColumnsListSummary';
+    public const rkReactJsMorphValues = 'rkReactJsMorphValues';
     public const rkReactJsTableActionButtons = 'rkReactJsTableActionButtons';
     public const rkReactJsTableReduxModel = 'rkReactJsTableReduxModel';
     public const rkReactJsRequest = 'rkReactJsRequest';
@@ -118,6 +119,7 @@ class ComponentBase
                 'url' => $props->get(self::rkReactJsUrl),
                 'formatType' => $props->get(self::rkReactJsFormatType),
                 'fixParams' => $props->get(self::rkReactJsFixParams),
+                'morphValues' => $props->get(self::rkReactJsMorphValues),
                 'customName' => $props->get(self::rkReactJsSelectCustomName),
                 'initialValue' => $props->get(self::rkReactJsInitialValue),
                 'configOptionType' => $props->get(self::rkReactJsConfigOptionType),

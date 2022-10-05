@@ -8,6 +8,7 @@ class Select extends FormInputBase
 {
     use InputPlaceholderTrait;
     use InputAllowClearTrait;
+    use InputSetMorphTrait;
 
     public static function buildOption($id, $name, $disabled = false, $className = null): array
     {

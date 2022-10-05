@@ -7,9 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use OwenIt\Auditing\Auditable;
 use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\ModelFilters\TeamFilter;
 use Rockapps\RkLaravel\Transformers\TeamTransformer;
@@ -108,8 +106,16 @@ class Team extends ConfigOption
 
     public function users(): BelongsToMany
     {
-        $class = config('rk-laravel.user.model',User::class);
+        $class = config('rk-laravel.user.model', User::class);
         return $this->belongsToMany($class, 'team_user', 'team_id', 'user_id');
+    }
+
+    public function checkHasMember($user_id): bool
+    {
+        return (bool)$this->users()->get()->filter(function ($user) use ($user_id) {
+            /** @var User $user */
+            return $user->id === $user_id;
+        })->count();
     }
 
     public function modelFilter(): string
