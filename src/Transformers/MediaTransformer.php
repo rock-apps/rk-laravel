@@ -42,6 +42,7 @@ class MediaTransformer extends TransformerBase
             "file_name" => (string)$media->file_name,
             "name" => (string)$media->name,
             "created_at" => (string)$media->created_at,
+            "updated_at" => (string)$media->updated_at,
         ];
     }
 }
