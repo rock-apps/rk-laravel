@@ -368,6 +368,7 @@ class Api
     public static function comments(Router $api, $class = CommentController::class): void
     {
         $api->post('comments', $class . '@store');
+        $api->put('comments/{id}', $class . '@update');
         $api->get('comments', $class . '@index');
     }
 

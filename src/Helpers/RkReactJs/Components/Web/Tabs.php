@@ -3,12 +3,14 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasChildrenComponentsTrait;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFixParams;
 use Rockapps\RkLaravel\Services\FakerService;
 
 class Tabs extends WebComponentBase
 {
 
     use ComponentHasChildrenComponentsTrait;
+    use ComponentHasFixParams;
 
     public static function createTabs(array $tabs, array $props = [], $field = ''): self
     {
@@ -67,8 +69,4 @@ class Tabs extends WebComponentBase
         ]);
     }
 
-    public function setFixParams($value): self
-    {
-        return $this->setKeyValue(self::rkReactJsFixParams, $value);
-    }
 }

@@ -3,12 +3,14 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput;
 
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFixParams;
 
 class Select extends FormInputBase
 {
     use InputPlaceholderTrait;
     use InputAllowClearTrait;
     use InputSetMorphTrait;
+    use ComponentHasFixParams;
 
     public static function buildOption($id, $name, $disabled = false, $className = null): array
     {
@@ -433,11 +435,6 @@ class Select extends FormInputBase
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return $this->setPropsToFormItem('fieldObject',$fieldName);
-    }
-
-    public function setFixParams($value): self
-    {
-        return $this->setKeyValue(self::rkReactJsFixParams, $value);
     }
 
 }

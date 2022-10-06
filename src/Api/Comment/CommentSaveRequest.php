@@ -23,8 +23,8 @@ class CommentSaveRequest extends RequestBase
     {
         return [
             'comment' => 'required|string',
-            'commentable_id' => 'required|numeric',
-            'commentable_type' => 'required|string',
+            'commentable_id' => 'nullable|numeric',
+            'commentable_type' => 'nullable|string',
             'commenter_id' => 'nullable|numeric',
             'commenter_type' => 'nullable|string',
         ];

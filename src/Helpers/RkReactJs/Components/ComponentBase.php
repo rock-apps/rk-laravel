@@ -49,6 +49,7 @@ class ComponentBase
     public const rkReactJsTableReduxModel = 'rkReactJsTableReduxModel';
     public const rkReactJsRequest = 'rkReactJsRequest';
     public const rkReactFieldToSelect = 'rkReactFieldToSelect';
+    public const rkReactDontInitializeValues = 'rkReactDontInitializeValues';
     public const rows = 'rows';
     public const showCount = 'showCount';
     public const suffix = 'suffix';
@@ -138,6 +139,7 @@ class ComponentBase
                 'request' => $props->get(self::rkReactJsRequest),
                 'formula' => $props->get(self::rkReactJsFormula),
                 'fieldToSelect' => $props->get(self::rkReactFieldToSelect),
+                'dontInitializeValues' => $props->get(self::rkReactDontInitializeValues),
             ],
             'props' => $this->props->get(self::propsToComponent),
             'flex' => $props->get(self::flex),

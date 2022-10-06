@@ -27,6 +27,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'calendar_week',
         'col',
         'divider',
+        'div_html',
         'description',
         'description_item',
         'filter',

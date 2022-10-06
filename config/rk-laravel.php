@@ -426,6 +426,11 @@ return [
         'filter' => \Rockapps\RkLaravel\ModelFilters\EmployeeFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\EmployeeTransformer::class,
     ],
+    'comment' => [
+        'model' => \Rockapps\RkLaravel\Models\Comment::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\CommentFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\CommentTransformer::class,
+    ],
     'user' => [
         'model' => User::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\UserFilter::class,

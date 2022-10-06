@@ -15,6 +15,7 @@ trait HasFormPageTrait
     public array $rules;
     public array $autofill = [];
     public bool $formCardShow = true;
+    public ?string $formMethod = null;
     public string $formCardTitle = '';
     public string $formCardSubtitle = '';
     public string $formActionUrl = '';
@@ -39,11 +40,12 @@ trait HasFormPageTrait
         return $this->rules;
     }
 
-    public function setForm($action_url, array $autofill, string $redux_model): self
+    public function setForm($action_url, array $autofill, string $redux_model,string $method = null): self
     {
         $this->setReduxProps($redux_model);
         $this->formActionUrl = $action_url;
         $this->autofill = $autofill;
+        $this->formMethod = $method;
         if(!$redux_model) throw new ResourceException('É necessário definir o ReduxModel');
         return $this;
     }
@@ -99,6 +101,7 @@ trait HasFormPageTrait
             'actionUrl' => $this->formActionUrl,
             'autofill' => $this->autofill,
             'fixParams' => $this->fixParams,
+            'method' => $this->formMethod,
             'card' => [
                 'show' => $this->formCardShow,
                 'title' => $this->formCardTitle,

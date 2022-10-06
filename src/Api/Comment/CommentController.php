@@ -66,7 +66,7 @@ class CommentController extends ControllerBase
     {
         /** @var Comment $comment */
         $comment = Comment::whereId($id)->filter([], CommentFilter::class)->firstOrFail();
-        $comment->fill($request->except('medias_upload'));
+        $comment->comment = $request->get('comment');
         $comment->save();
         $this->addMedias($comment, $request->get('medias_upload'));
 

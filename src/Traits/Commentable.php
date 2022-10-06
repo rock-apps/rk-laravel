@@ -12,17 +12,21 @@ use Rockapps\RkLaravel\Models\Comment;
  */
 trait Commentable
 {
-    public function isCommentedBy(CommenterInterface $commenter)
+    public function isCommentedBy(CommenterInterface $commenter): bool
     {
-        return (bool)Comment::query()
+        /** @var Comment $class */
+        $class = config('rk-laravel.comment.model',Comment::class);
+        return (bool)$class::query()
             ->where('commentable_type', \get_class($this))
             ->where('commentable_id', $this->id)
             ->where('commenter_type', \get_class($commenter))
             ->where('commenter_id', $commenter->id)->get()->count();
     }
 
-    public function comments()
+    public function comments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->morphMany(Comment::class, 'commentable');
+        /** @var Comment $class */
+        $class = config('rk-laravel.comment.model',Comment::class);
+        return $this->morphMany($class, 'commentable');
     }
 }
