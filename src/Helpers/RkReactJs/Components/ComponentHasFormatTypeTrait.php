@@ -34,7 +34,22 @@ trait ComponentHasFormatTypeTrait
             'type' => 'string',
             'tooltip' => $tooltip,
         ]);
+    }
 
+    public function setFormatTypeOrderedList($tooltip = null): self
+    {
+        return $this->setKeyValue(self::rkReactJsFormatType, [
+            'type' => 'ol',
+            'tooltip' => $tooltip,
+        ]);
+    }
+
+    public function setFormatTypeUnorderedList($tooltip = null): self
+    {
+        return $this->setKeyValue(self::rkReactJsFormatType, [
+            'type' => 'ul',
+            'tooltip' => $tooltip,
+        ]);
     }
 
     public function setFormatTypeTag($tooltip = null): self
