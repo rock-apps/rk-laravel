@@ -4,9 +4,12 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Menu;
 
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Services\FakerService;
+use Rockapps\RkLaravel\Traits\WhenTrait;
 
 class MenuItem implements MenuElement
 {
+    use WhenTrait;
+
     public string $id;
     public string $path;
     public string $label;

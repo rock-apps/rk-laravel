@@ -4,9 +4,11 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Modal;
+use Rockapps\RkLaravel\Traits\WhenTrait;
 
 class PageBase
 {
+    use WhenTrait;
 
     public const MAIN_COMP_INDEX = 'IndexRequest';
     public const MAIN_COMP_FORM = 'StoreRequest';

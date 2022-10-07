@@ -3,9 +3,12 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Menu;
 
 use Illuminate\Support\Collection;
+use Rockapps\RkLaravel\Traits\WhenTrait;
 
 class Menu
 {
+    use WhenTrait;
+
     public Collection $groups;
     public Collection $menuItems;
     public Collection $routes;
@@ -79,4 +82,5 @@ class Menu
         ];
 
     }
+
 }

@@ -6,9 +6,12 @@ use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Convertions;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
+use Rockapps\RkLaravel\Traits\WhenTrait;
 
 class ComponentBase
 {
+    use WhenTrait;
+
     public const propsToComponent = 'propsToComponent';
     public const rkReactJsShowIf = 'rkReactJsShowIf';
     public const rkReactJsFormula = 'rkReactJsFormula';

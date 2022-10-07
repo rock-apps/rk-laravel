@@ -2,8 +2,12 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Extra\Formula;
 
+use Rockapps\RkLaravel\Traits\WhenTrait;
+
 class Formula
 {
+    use WhenTrait;
+
     public FormulaOperation $operation;
     public ?FormulaCondition $condition;
 

@@ -4,9 +4,12 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Menu;
 
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Services\FakerService;
+use Rockapps\RkLaravel\Traits\WhenTrait;
 
 class Routes
 {
+    use WhenTrait;
+
     public string $id = '';
     public string $path = '';
     public string $request = '';

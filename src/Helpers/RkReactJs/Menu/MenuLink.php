@@ -4,9 +4,12 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Menu;
 
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Services\FakerService;
+use Rockapps\RkLaravel\Traits\WhenTrait;
 
 class MenuLink implements MenuElement
 {
+    use WhenTrait;
+
     public string $id;
     public Routes $route;
     public string $label;
