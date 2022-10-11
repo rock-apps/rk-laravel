@@ -3,28 +3,31 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput;
 
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasChildrenComponentsTrait;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFilter;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Filter;
 
-class Kanban extends FormInputBase implements ComponentInterface
+class Kanban extends FormInputBase
 {
     use ComponentHasChildrenComponentsTrait;
+    use ComponentHasFilter;
 
     public array $summary = [];
 
-    const STYLE_KANBAN = [
+    public const STYLE_KANBAN = [
         'backgroundColor' => 'transparent',
         'padding' => 0,
         'overflow-x' => 'scroll',
         'minHeight' => '70vh',
         '::-webkit-scrollbar-track' => ['background' => 'red']
     ];
-    const STYLE_COLUMNS_TITLE = [
+    public const STYLE_COLUMNS_TITLE = [
         'color' => '#535353',
         'margin' => '10px 10px 20px 10px',
         'padding' => '0px 10px ',
         'textAlign' => 'center'
     ];
-    const STYLE_COLUMNS = [
+    public const STYLE_COLUMNS = [
         'backgroundColor' => '#e8e8e8',
         'margin' => 10,
         'width' => 300,
@@ -33,7 +36,7 @@ class Kanban extends FormInputBase implements ComponentInterface
         'border' => '1px solid #e8e8e8',
         'borderRadius' => '6px'
     ];
-    const STYLE_ITEMS = [
+    public const STYLE_ITEMS = [
         'backgroundColor' => 'transparent',
         'marginTop' => 0,
         'marginBotton' => 0,

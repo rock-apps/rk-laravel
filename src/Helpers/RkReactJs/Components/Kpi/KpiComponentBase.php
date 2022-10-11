@@ -18,6 +18,7 @@ class KpiComponentBase extends ComponentBase implements ComponentInterface
     use ComponentFieldAutoTrait;
 
     public const TYPES = [
+        'kpi_metrics_funnel_chart',
         'kpi_metrics_pie_chart',
         'kpi_metrics_trend',
         'kpi_metrics_value',

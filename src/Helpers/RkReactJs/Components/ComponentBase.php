@@ -6,12 +6,9 @@ use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Convertions;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
-use Rockapps\RkLaravel\Traits\WhenTrait;
 
 class ComponentBase
 {
-    use WhenTrait;
-
     public const propsToComponent = 'propsToComponent';
     public const rkReactJsShowIf = 'rkReactJsShowIf';
     public const rkReactJsFormula = 'rkReactJsFormula';
@@ -46,6 +43,7 @@ class ComponentBase
     public const rkReactJsUrlAction = 'rkReactJsUrlAction';
     public const rkReactJsModelKey = 'rkReactJsModelKey';
     public const rkReactJsColumnsList = 'rkReactJsColumnsList';
+    public const rkReactJsFilter = 'rkReactJsFilter';
     public const rkReactJsColumnsListSummary = 'rkReactJsColumnsListSummary';
     public const rkReactJsMorphValues = 'rkReactJsMorphValues';
     public const rkReactJsTableActionButtons = 'rkReactJsTableActionButtons';
@@ -132,6 +130,7 @@ class ComponentBase
                 'hiddenIf' => $props->get(self::rkReactJsHideIf),
                 'disableIf' => $props->get(self::rkReactJsDisableIf),
                 'hidden' => $props->get(self::rkReactJsHidden),
+                'filter' => $props->get(self::rkReactJsFilter) ? $props->get(self::rkReactJsFilter)->exportToReact($formData) : null,
                 'storeOnField' => $props->get(self::rkStoreOnField),
                 'urlAction' => $props->get(self::rkReactJsUrlAction),
                 'modelKey' => $props->get(self::rkReactJsModelKey),
