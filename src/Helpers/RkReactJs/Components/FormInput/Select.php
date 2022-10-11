@@ -419,22 +419,4 @@ class Select extends FormInputBase
         return $this->setPropsToFormItem(self::rkReactFieldToSelect,$fieldName);
     }
 
-    /**
-     * Permite que uma propriedade seja injetada em outra propriedade
-     * Não pode ser utilizada a propriedade esperada 'product' para não conflitar
-     *
-     * Selects::productsFromSupplier('product_id', $p->supplier)->setFieldObject('productObj')
-     *
-     * Dessa forma pode obter o dado no front
-     * Typography::createText('productObj.unit_value')
-     *
-     * @param $fieldName
-     * @return Select
-     */
-    public function setFieldObject($fieldName): self
-    {
-        /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return $this->setPropsToFormItem('fieldObject',$fieldName);
-    }
-
 }
