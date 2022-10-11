@@ -110,5 +110,11 @@ class Date extends FormInputBase implements ComponentInterface
         return $this->setPropsToInput('disabled_time_seconds', $items);
     }
 
+    public function setDefaultRanges(): self
+    {
+        return $this
+            ->addRange('Este Mês', now()->day(1), now()->endOfMonth())
+            ->addRange('Último Mês', now()->subMonth()->day(1), now()->subMonth()->endOfMonth());
+    }
 
 }
