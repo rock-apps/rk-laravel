@@ -165,6 +165,12 @@ class PagarMe
             } else {
                 $msg .= $gateway_message[1];
             }
+        }elseif ($gateway_parameter === 'pan') {
+            if ($gateway_message[1] === 'Formato inválido.') {
+                $msg .= ' Confira o número do cartão de crédito. ';
+            } else {
+                $msg .= $gateway_message[1];
+            }
         } else {
             $msg .= " [{$gateway_parameter}] {$gateway_message[1]}";
         }

@@ -45,7 +45,7 @@ class IntegrationException extends HttpException implements MessageBagErrors
 
         $this->errors = new MessageBag;
 
-        parent::__construct(500, $message, $previous, $headers, $code);
+        parent::__construct(422, $message, $previous, $headers, $code);
     }
 
     /**
