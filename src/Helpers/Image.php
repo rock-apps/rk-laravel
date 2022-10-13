@@ -104,7 +104,6 @@ class Image
             $extension = self::extractExtension($data64);
         }
 
-//        $object_name = ClassManipulation::extractClassSlugName($object);
         $imageName = date('Ymdhis') . '-' . Str::orderedUuid() . $extension;
         $media = $object
             ->addMediaFromBase64($data64)
@@ -121,7 +120,15 @@ class Image
             $media->sharpen($sharpen);
         }
 
-        return $media->toMediaCollection($collection);
+        $media = $media->toMediaCollection($collection);
+
+        if ($name) {
+            $media->name = $name;
+            $media->file_name = $name . '.' . $media->getExtensionAttribute();
+            $media->save();
+        }
+
+        return $media;
     }
 
     /**
