@@ -20,7 +20,7 @@ class PagarMe
      * @param $request
      * @param null $test
      */
-    public static function webhook($request, $test = null)
+    public static function webhook($request, $test = null): void
     {
         if ($test) {
             $object = $request['object'];
@@ -85,18 +85,17 @@ class PagarMe
     /**
      * @return Client
      */
-    public static function initApi()
+    public static function initApi(): Client
     {
-        $env_sandbox = filter_var(env('PAGARME_SANDBOX'), FILTER_VALIDATE_BOOLEAN);
-        $sandbox = config('rk-laravel.payment.pagarme.sandbox', $env_sandbox);
+        $sandbox = filter_var(config('rk-laravel.payment.pagarme.sandbox', false));
 
         if ($sandbox) {
-            $api_key = config('rk-laravel.payment.pagarme.api_key_dev', env('PAGARME_API_KEY_DEV'));
+            $api_key = config('rk-laravel.payment.pagarme.api_key_dev');
             if (!$api_key) {
                 throw new IntegrationException('PAGARME_API_KEY_DEV não configurada');
             }
         } else {
-            $api_key = config('rk-laravel.payment.pagarme.api_key_prod', env('PAGARME_API_KEY_PROD'));
+            $api_key = config('rk-laravel.payment.pagarme.api_key_prod');
             if (!$api_key) {
                 throw new IntegrationException('PAGARME_API_KEY_PROD não configurada');
             }
@@ -109,8 +108,13 @@ class PagarMe
      * @param PagarMeException|Exception $e
      * @param $data
      */
-    public static function processException($e, $data)
+    public static function processException($e, $data): void
     {
+        if ($e instanceof \Rockapps\RkLaravel\Exceptions\ResourceException ||
+            $e instanceof \Rockapps\RkLaravel\Exceptions\IntegrationException) {
+            throw new \Rockapps\RkLaravel\Exceptions\ResourceException($e->getMessage());
+        }
+
         $errors['error'] = [
             'type' => $e->getType(),
             'parameter_name' => $e->getParameterName(),
@@ -165,7 +169,7 @@ class PagarMe
             } else {
                 $msg .= $gateway_message[1];
             }
-        }elseif ($gateway_parameter === 'pan') {
+        } elseif ($gateway_parameter === 'pan') {
             if ($gateway_message[1] === 'Formato inválido.') {
                 $msg .= ' Confira o número do cartão de crédito. ';
             } else {
@@ -178,7 +182,7 @@ class PagarMe
         throw new IntegrationException($msg, $errors, null, $e);
     }
 
-    public static function checkMarketplaceMode()
+    public static function checkMarketplaceMode(): void
     {
         if (Constants::isMarketplaceMultiple()) {
             throw new ResourceException(
