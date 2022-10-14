@@ -190,6 +190,17 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         })->toArray();
     }
 
+    /**
+     * @param $type
+     * @param $path string 'meta->initial'
+     * @param $value string|array [true]
+     * @return \Illuminate\Database\Eloquent\Builder|Model|object|null
+     */
+    public static function getByTypeJson($type, $path, $value)
+    {
+        return self::where('type', $type)->whereJsonContains($path, $value)->first();
+    }
+
     public static function createFast(
         string $name,
         string $type,
