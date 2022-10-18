@@ -44,6 +44,14 @@ trait ComponentHasFormatTypeTrait
         ]);
     }
 
+    public function setFormatTypeHtml($tooltip = null): self
+    {
+        return $this->setKeyValue(self::rkReactJsFormatType, [
+            'type' => 'html',
+            'tooltip' => $tooltip,
+        ]);
+    }
+
     public function setFormatTypeUnorderedList($tooltip = null): self
     {
         return $this->setKeyValue(self::rkReactJsFormatType, [

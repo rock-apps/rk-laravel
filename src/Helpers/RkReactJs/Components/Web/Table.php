@@ -3,9 +3,12 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Illuminate\Support\Collection;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasOnClick;
 
 class Table extends WebComponentBase
 {
+    use ComponentHasOnClick;
+
     public const DEFAULT_PROPS = [
         'style' => ['border' => '1px solid #e8e8e8', 'borderRadius' => '6px'],
         'sorter' => true,
@@ -29,6 +32,7 @@ class Table extends WebComponentBase
         $this->setType('table');
         $this->setPropsToComponent($props);
     }
+
 
     public static function createListFormTable(array $props = self::LIST_FORM_PROPS, $field = ''): Table
     {

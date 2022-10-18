@@ -51,6 +51,7 @@ class ComponentBase
     public const rkReactJsRequest = 'rkReactJsRequest';
     public const rkReactFieldToSelect = 'rkReactFieldToSelect';
     public const rkReactDontInitializeValues = 'rkReactDontInitializeValues';
+    public const onClick = 'onClick';
     public const rows = 'rows';
     public const showCount = 'showCount';
     public const suffix = 'suffix';
@@ -147,6 +148,7 @@ class ComponentBase
             'flex' => $props->get(self::flex),
             'col' => $props->get(self::cols),
             'morph' => $props->get(self::morph),
+            'onClick' => $props->get(self::onClick),
             'columns' => isset($this->columns) ? $this->columns->toArray() : null,
             'childComponents' => $props->get(self::childComponents) ? $props->get(self::childComponents)->map(
                 function (ComponentInterface $c) use ($formData) {
