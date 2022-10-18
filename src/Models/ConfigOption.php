@@ -196,7 +196,7 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
      * @param $value string|array [true]
      * @return \Illuminate\Database\Eloquent\Builder|Model|object|null
      */
-    public static function getByTypeJson($type, $path, $value)
+    public static function getFirstByTypeJson($type, $path, $value)
     {
         return self::where('type', $type)->whereJsonContains($path, $value)->first();
     }
