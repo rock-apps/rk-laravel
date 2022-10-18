@@ -152,87 +152,87 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-		'active' => 'bool',
-		'active_android' => 'bool',
-		'active_ios' => 'bool',
-		'balance' => 'float',
-		'company_id' => 'int',
-		'dimension_depth' => 'float',
-		'dimension_height' => 'float',
-		'dimension_width' => 'float',
-		'id' => 'int',
-		'main_product_id' => 'int',
-		'parent_id' => 'int',
-		'unit_value' => 'float',
-		'virtual_units_release' => 'float',
-		'weight' => 'float',
-		###### REPLACE-CASTS-END ######
+        'active' => 'bool',
+        'active_android' => 'bool',
+        'active_ios' => 'bool',
+        'balance' => 'float',
+        'company_id' => 'int',
+        'dimension_depth' => 'float',
+        'dimension_height' => 'float',
+        'dimension_width' => 'float',
+        'id' => 'int',
+        'main_product_id' => 'int',
+        'parent_id' => 'int',
+        'unit_value' => 'float',
+        'virtual_units_release' => 'float',
+        'weight' => 'float',
+        ###### REPLACE-CASTS-END ######
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-		'created_at',
-		'deleted_at',
-		'updated_at',
-		###### REPLACE-DATES-END ######
+        'created_at',
+        'deleted_at',
+        'updated_at',
+        ###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-		'active',
-		'active_android',
-		'active_ios',
-		'apple_product_id',
-		'balance',
-		'barcode',
-		'company_id',
-		'description',
-		'dimension_depth',
-		'dimension_height',
-		'dimension_width',
-		'google_product_id',
-		'image',
-		'instance',
-		'main_product_id',
-		'name',
-		'parent_id',
-		'sku',
-		'type',
-		'unit_value',
-		'variation_property',
-		'variation_value',
-		'virtual_units_release',
-		'weight',
-		###### REPLACE-FILLABLE-END ######
+        'active',
+        'active_android',
+        'active_ios',
+        'apple_product_id',
+        'balance',
+        'barcode',
+        'company_id',
+        'description',
+        'dimension_depth',
+        'dimension_height',
+        'dimension_width',
+        'google_product_id',
+        'image',
+        'instance',
+        'main_product_id',
+        'name',
+        'parent_id',
+        'sku',
+        'type',
+        'unit_value',
+        'variation_property',
+        'variation_value',
+        'virtual_units_release',
+        'weight',
+        ###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'active' => 'required|bool',
-		'active_android' => 'required|bool',
-		'active_ios' => 'required|bool',
-		'apple_product_id' => 'nullable',
-		'balance' => 'nullable|numeric',
-		'barcode' => 'nullable',
-		'company_id' => 'nullable|numeric',
-		'description' => 'nullable',
-		'dimension_depth' => 'nullable|numeric',
-		'dimension_height' => 'nullable|numeric',
-		'dimension_width' => 'nullable|numeric',
-		'google_product_id' => 'nullable',
-		'image' => 'nullable',
-		'instance' => 'required',
-		'main_product_id' => 'nullable|numeric',
-		'name' => 'nullable',
-		'parent_id' => 'nullable|numeric',
-		'sku' => 'nullable',
-		'type' => 'required',
-		'unit_value' => 'required|numeric',
-		'variation_property' => 'nullable',
-		'variation_value' => 'nullable',
-		'virtual_units_release' => 'required|numeric',
-		'weight' => 'nullable|numeric',
-		###### REPLACE-RULES-END ######
+        'active' => 'required|bool',
+        'active_android' => 'required|bool',
+        'active_ios' => 'required|bool',
+        'apple_product_id' => 'nullable',
+        'balance' => 'nullable|numeric',
+        'barcode' => 'nullable',
+        'company_id' => 'nullable|numeric',
+        'description' => 'nullable',
+        'dimension_depth' => 'nullable|numeric',
+        'dimension_height' => 'nullable|numeric',
+        'dimension_width' => 'nullable|numeric',
+        'google_product_id' => 'nullable',
+        'image' => 'nullable',
+        'instance' => 'required',
+        'main_product_id' => 'nullable|numeric',
+        'name' => 'nullable',
+        'parent_id' => 'nullable|numeric',
+        'sku' => 'nullable',
+        'type' => 'required',
+        'unit_value' => 'required|numeric',
+        'variation_property' => 'nullable',
+        'variation_value' => 'nullable',
+        'virtual_units_release' => 'required|numeric',
+        'weight' => 'nullable|numeric',
+        ###### REPLACE-RULES-END ######
         'name' => 'required|string',//|min:5',
         'active' => 'required|boolean',
         'company_id' => 'required|exists:companies,id',
@@ -431,7 +431,6 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 //        return $add - ($remove + $sold + $cart);
     }
 
-
     public function getBalanceChildren()
     {
         return $this->productChildren()->sum('balance');
@@ -439,12 +438,14 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 
     public function productChildren(): HasMany
     {
-        return $this->hasMany(__CLASS__, 'parent_id', 'id')->with('variants');
+        $class = config('rk-laravel.product.model', __CLASS__);
+        return $this->hasMany($class, 'parent_id', 'id')->with('variants');
     }
 
     public function productParent(): HasOne
     {
-        return $this->hasOne(__CLASS__, 'id', 'parent_id');
+        $class = config('rk-laravel.product.model', __CLASS__);
+        return $this->hasOne($class, 'id', 'parent_id');
     }
 
     public function modelFilter(): ?string

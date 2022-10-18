@@ -12,7 +12,7 @@ class AddressUnitTest extends UnitTestCase
     use RefreshDatabase;
 
     /** @test */
-    public function address_create_one()
+    public function address_create_one(): void
     {
         /** @var Company $company */
         /** @var Address $address */
@@ -28,7 +28,7 @@ class AddressUnitTest extends UnitTestCase
     }
 
     /** @test */
-    public function addresses_create_many()
+    public function addresses_create_many(): void
     {
         /** @var Company $company */
         $company = factory(Company::class)->create();
@@ -50,29 +50,31 @@ class AddressUnitTest extends UnitTestCase
     }
 
     /** @test */
-    public function credit_address_set_default()
+    public function credit_address_set_default(): void
     {
         /** @var Company $company */
-        $company = factory(Company::class)->create();
+        $company = Company::factory();
 
         /** @var Address $address1 */
         /** @var Address $address2 */
         /** @var Address $address3 */
-        $address1 = factory(Address::class)->create([
+        $address1 = Address::factory([
             'default' => 1,
             'related_type' => Company::class,
             'related_id' => $company->id
         ]);
-        $address2 = factory(Address::class)->create([
+
+        $address2 = Address::factory([
             'default' => 0,
             'related_type' => Company::class,
             'related_id' => $company->id
         ]);
-        $address3 = factory(Address::class)->create([
+        $address3 = Address::factory([
             'default' => 0,
             'related_type' => Company::class,
             'related_id' => $company->id
         ]);
+        $this->assertTrue($address1->default);
 
         $address3->setDefault();
         $address3->save();
@@ -81,6 +83,7 @@ class AddressUnitTest extends UnitTestCase
         $address1->refresh();
         $this->assertFalse($address2->default);
         $this->assertFalse($address1->default);
+        $this->assertTrue($address3->default);
     }
 
     protected function setUp(): void

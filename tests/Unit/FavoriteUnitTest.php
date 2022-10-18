@@ -3,38 +3,37 @@
 namespace Rockapps\RkLaravel\Tests\Unit;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use RkRoleTableSeeder;
 use Rockapps\RkLaravel\Models\Favorite;
 use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Tests\UnitTestCase;
 
+use function get_class;
+
 class FavoriteUnitTest extends UnitTestCase
 {
     use RefreshDatabase;
 
-    function test_favorite():void
+    public function test_favorite():void
     {
-        /** @var User $user1 */
-        /** @var User $user2 */
-        /** @var Company $company1 */
-        /** @var Company $company2 */
-        $user1 = \factory(User::class)->create();
-        $user2 = \factory(User::class)->create();
-        $company1 = \factory(Company::class)->create();
-        $company2 = \factory(Company::class)->create();
+        $user1 = User::factory();
+        $user2 = User::factory();
+        $company1 = Company::factory();
+        $company2 = Company::factory();
 
         $this->assertTrue($user1->favorite($company1, true));
         $this->assertDatabaseHas('favorites', [
-            'favoritable_type' => \get_class($company1),
+            'favoritable_type' => get_class($company1),
             'favoritable_id' => $company1->id,
-            'favoriter_type' => \get_class($user1),
+            'favoriter_type' => get_class($user1),
             'favoriter_id' => $user1->id,
         ]);
 
         $favorite = Favorite::query()
-            ->where('favoritable_type',\get_class($company1))
+            ->where('favoritable_type', get_class($company1))
             ->where('favoritable_id',$company1->id)
-            ->where('favoriter_type', \get_class($user1))
+            ->where('favoriter_type', get_class($user1))
             ->where('favoriter_id', $user1->id)
             ->get()->first();
 
@@ -54,9 +53,9 @@ class FavoriteUnitTest extends UnitTestCase
         $this->assertTrue($user1->favorite($company1, false));
         $this->assertEquals(1, $company1->favorites()->count());
         $this->assertDatabaseMissing('favorites', [
-            'favoritable_type' => \get_class($company1),
+            'favoritable_type' => get_class($company1),
             'favoritable_id' => $company1->id,
-            'favoriter_type' => \get_class($user1),
+            'favoriter_type' => get_class($user1),
             'favoriter_id' => $user1->id,
         ]);
 
@@ -69,7 +68,7 @@ class FavoriteUnitTest extends UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        (new \RkRoleTableSeeder())->run();
+        (new RkRoleTableSeeder())->run();
 //        (new \RkParameterSeeder())->run();
     }
 }

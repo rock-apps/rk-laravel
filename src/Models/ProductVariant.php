@@ -59,33 +59,33 @@ class ProductVariant extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-		'id' => 'int',
-		'product_id' => 'int',
-		'variant_id' => 'int',
-		###### REPLACE-CASTS-END ######
+        'id' => 'int',
+        'product_id' => 'int',
+        'variant_id' => 'int',
+        ###### REPLACE-CASTS-END ######
         'object_id' => 'decimal:2',
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-		'created_at',
-		'deleted_at',
-		'updated_at',
-		###### REPLACE-DATES-END ######
+        'created_at',
+        'deleted_at',
+        'updated_at',
+        ###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-		'product_id',
-		'variant_id',
-		###### REPLACE-FILLABLE-END ######
+        'product_id',
+        'variant_id',
+        ###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'product_id' => 'required|numeric',
-		'variant_id' => 'required|numeric',
-		###### REPLACE-RULES-END ######
+        'product_id' => 'required|numeric',
+        'variant_id' => 'required|numeric',
+        ###### REPLACE-RULES-END ######
     ];
 
     protected $attributes = [
@@ -99,11 +99,14 @@ class ProductVariant extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
 
     public function validate(array $rules = array()): bool
     {
-        $p = Product::findOrFail($this->product_id);
+        $p_model = config('rk-laravel.product.model',Product::class);
+        $p = $p_model::findOrFail($this->product_id);
+
         $v = Variant::findOrFail($this->variant_id);
 
         $v_ids = $v->categories()->get()->pluck('id')->toArray();
         $p_ids = $p->categories()->get()->pluck('id')->toArray();
+
 
         if($v_ids === array_diff($v_ids,$p_ids)) {
             throw new ResourceException('Esta variante não possui nenhuma categoria deste produto.');
