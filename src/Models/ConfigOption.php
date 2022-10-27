@@ -208,7 +208,7 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         ?string $color = null,
         ?string $back_color = null
     ): self {
-        return ConfigOption::create(
+        return self::create(
             [
                 'name' => $name,
                 'type' => $type,
