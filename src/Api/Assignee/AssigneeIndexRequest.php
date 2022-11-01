@@ -60,8 +60,8 @@ class AssigneeIndexRequest extends RequestBase
             'assignee_id' => 'nullable|numeric',
             'object_type' => 'nullable|string',
             'object_id' => 'nullable|numeric',
-            'can_read' => 'nullable|bool',
-            'can_write' => 'nullable|bool',
+//            'can_read' => 'nullable|bool', Desativei pois estava com erro
+//            'can_write' => 'nullable|bool',
             'medias_upload' => 'nullable|array',
         ];
     }

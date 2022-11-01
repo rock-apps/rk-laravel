@@ -11,6 +11,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use OwenIt\Auditing\Auditable;
+use Reliese\Coders\Model\Relations\HasMany;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\ModelFilters\ConfigOptionFilter;
 use Rockapps\RkLaravel\Transformers\ConfigOptionTransformer;
@@ -208,7 +209,7 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         ?string $color = null,
         ?string $back_color = null
     ): self {
-        return self::create(
+        return ConfigOption::create(
             [
                 'name' => $name,
                 'type' => $type,
@@ -236,6 +237,11 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     public function object(): MorphTo
     {
         return $this->morphTo('object');
+    }
+
+    public function children(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(self::class,'parent_id','id');
     }
 
     public function modelFilter(): string
