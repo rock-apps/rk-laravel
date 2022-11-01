@@ -82,9 +82,15 @@ trait ComponentColsTrait
         return $this->setCols(24, 24, 2 * $multiply, 2 * $multiply, $order);
     }
 
+    public function setColsInt($size, $order = 1): self
+    {
+        return $this->setCols(24, 24, $size, $size, $order);
+    }
+
     public function setOrder($value): self
     {
         return $this->setKeyValue(self::order, $value);
     }
+
 
 }
