@@ -17,7 +17,7 @@ trait HasStatusOption
 
     public function applyStatusId($id): bool
     {
-        if (!defined('STATUS_CONSTANT')) {
+        if (!defined('self::STATUS_CONSTANT')) {
             throw new ResourceException('É necessário configurar a variável $STATUS_CONSTANT');
         }
 
@@ -47,7 +47,7 @@ trait HasStatusOption
 
     public function getValidatedStatusWithShortName(?string $status_short_name = null): ConfigOption
     {
-        if (!defined('STATUS_CONSTANT')) {
+        if (!defined('self::STATUS_CONSTANT')) {
             throw new ResourceException('É necessário configurar a variável $STATUS_CONSTANT');
         }
 
@@ -58,7 +58,7 @@ trait HasStatusOption
 
     public function getValidatedStatusWithId(?int $id = null): ConfigOption
     {
-        if (!defined('STATUS_CONSTANT')) {
+        if (!defined('self::STATUS_CONSTANT')) {
             throw new ResourceException('É necessário configurar a variável $STATUS_CONSTANT');
         }
 
@@ -69,7 +69,7 @@ trait HasStatusOption
 
     public static function getStatusByShortName(string $short_name): ConfigOption
     {
-        if (!defined('STATUS_CONSTANT')) {
+        if (!defined('self::STATUS_CONSTANT')) {
             throw new ResourceException('É necessário configurar a variável $STATUS_CONSTANT');
         }
 
