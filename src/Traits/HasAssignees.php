@@ -56,8 +56,9 @@ trait HasAssignees
      * @param array $props
      * @param null $class
      * @return HasAssignees
+     * @noinspection ReturnTypeCanBeDeclaredInspection
      */
-    public function syncAssignees($props, $class = null): self
+    public function syncAssignees($props, $class = null)
     {
         if (!$props) {
             return $this;
