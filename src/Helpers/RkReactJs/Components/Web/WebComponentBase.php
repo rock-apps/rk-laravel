@@ -31,6 +31,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'description',
         'description_item',
         'filter',
+        'gantt',
         'icon',
         'iframe',
         'loop',

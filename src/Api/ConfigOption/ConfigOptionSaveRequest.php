@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Api\ConfigOption;
 
 use Rockapps\RkLaravel\Constants\RkReactRedux;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageBase;
 use Rockapps\RkLaravel\Models\ConfigOption;
 use Rockapps\RkLaravel\Api\RequestBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
@@ -46,7 +47,7 @@ class ConfigOptionSaveRequest extends RequestBase
 //                ['field' => 'relate_id', 'value' => 'id'],
 //            ])
             ->setFixParams([
-//                'gateway' => 'asdasdad'
+                'type' => PageBase::getParams('type')
             ])
             ->addTable((new Table([]))
 //            ->addColumnLink('Nome', 'name', RkReactRoutes::PRODUCT, 'id')
