@@ -18,6 +18,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
     use ComponentFieldAutoTrait;
 
     public const TYPES = [
+        'alert',
         'avatar',
         'button_action',
         'button_link',
