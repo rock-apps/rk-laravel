@@ -207,7 +207,8 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         string $type,
         ?string $short_name = null,
         ?string $color = null,
-        ?string $back_color = null
+        ?string $back_color = null,
+        ?array $meta = []
     ): self {
         return ConfigOption::create(
             [
@@ -216,6 +217,7 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
                 'short_name' => $short_name ?: $name,
                 'color' => $color,
                 'back_color' => $back_color,
+                'meta' => $meta,
             ]
         );
     }

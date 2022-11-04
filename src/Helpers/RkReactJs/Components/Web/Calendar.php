@@ -2,10 +2,12 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasOnClickTypeRequest;
 
-class Calendar extends WebComponentBase implements ComponentInterface
+class Calendar extends WebComponentBase
 {
+    use ComponentHasOnClickTypeRequest;
+
     public static function create(array $props = [], $field = '', $url = '/calendars'): self
     {
         return (new self($field))

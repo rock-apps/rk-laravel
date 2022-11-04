@@ -11,11 +11,12 @@ class FormPage extends PageBase implements PageInterface
     use HasPagePropsTrait;
     use HasModalsPageTrait;
 
-    const ON_SUBMIT_GO_BACK = 'GO_BACK'; // Ao salvar, volta para a página principal
-    const ON_SUBMIT_REFRESH_WITH_KEY = 'ON_SUBMIT_REFRESH_WITH_KEY'; // Ao salvar, incluir o id na url
-    const ON_SUBMIT_DO_NOTHING = 'ON_SUBMIT_DO_NOTHING';
-    const ON_SUBMIT_GO_TO = 'ON_SUBMIT_GO_TO'; // Salvar e navegar para outra página
-    const ON_SUBMIT_CLOSE_MODAL = 'ON_SUBMIT_CLOSE_MODAL';
+    public const ON_SUBMIT_GO_BACK = 'GO_BACK'; // Ao salvar, volta para a página principal
+    public const ON_SUBMIT_REFRESH_WITH_KEY = 'ON_SUBMIT_REFRESH_WITH_KEY'; // Ao salvar, incluir o id na url
+    public const ON_SUBMIT_DO_NOTHING = 'ON_SUBMIT_DO_NOTHING';
+    public const ON_SUBMIT_GO_TO = 'ON_SUBMIT_GO_TO'; // Salvar e navegar para outra página
+    public const ON_SUBMIT_CLOSE_MODAL = 'ON_SUBMIT_CLOSE_MODAL';
+    public const ON_SUBMIT_REFRESH_ROUTE = 'ON_SUBMIT_REFRESH_ROUTE';
 
     public function __construct(array $rules, $onSubmit = self::ON_SUBMIT_GO_BACK)
     {
@@ -50,25 +51,29 @@ class FormPage extends PageBase implements PageInterface
             'modalField' => $modal_field,
         ]);
     }
-
-    public function setOnSubmitRefreshWithKey(string $url, string $keyParams = 'id')
+    public function setOnSubmitRefreshRoute()
     {
-        $this->setPageProps([
+        return $this->setPageProps([
+            'onSubmit' => self::ON_SUBMIT_REFRESH_ROUTE,
+        ]);
+    }
+
+    public function setOnSubmitRefreshWithKey(string $url, string $keyParams = 'id'): FormPage
+    {
+        return $this->setPageProps([
             'onSubmit' => self::ON_SUBMIT_REFRESH_WITH_KEY,
             'onSubmitGoTo' => $url,
             'onSubmitKeyParam' => [$keyParams],
         ]);
-        return $this;
     }
 
-    public function setOnSubmitRefreshWithKeyMultiple(string $url, array $keyParams)
+    public function setOnSubmitRefreshWithKeyMultiple(string $url, array $keyParams): FormPage
     {
-        $this->setPageProps([
+        return $this->setPageProps([
             'onSubmit' => self::ON_SUBMIT_REFRESH_WITH_KEY,
             'onSubmitGoTo' => $url,
             'onSubmitKeyParam' => $keyParams,
         ]);
-        return $this;
     }
 
     public function validation(): void

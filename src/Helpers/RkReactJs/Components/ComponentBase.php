@@ -150,11 +150,13 @@ class ComponentBase
             'morph' => $props->get(self::morph),
             'onClick' => $props->get(self::onClick),
             'columns' => isset($this->columns) ? $this->columns->toArray() : null,
-            'childComponents' => $props->get(self::childComponents) ? $props->get(self::childComponents)->map(
-                function (ComponentInterface $c) use ($formData) {
-                    return $c->exportToReact($formData);
-                }
-            ) : null,
+            'childComponents' => $props->get(self::childComponents) ? $props->get(self::childComponents)
+                ->filter() // Remove elementos em branco ou vazios
+                ->map(
+                    function (ComponentInterface $c) use ($formData) {
+                        return $c->exportToReact($formData);
+                    }
+                ) : null,
             'input' => [
                 'prefix' => $props->get(self::prefix),
                 'suffix' => $props->get(self::suffix),
