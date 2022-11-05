@@ -2,8 +2,52 @@
 
 namespace Rockapps\RkLaravel\Constants;
 
+use Illuminate\Support\Str;
+
 class Colors
 {
+    public const PREFIXES = [
+        'RED',
+        'PINK',
+        'PURPLE',
+        'DEEP_PURPLE',
+        'INDIGO',
+        'BLUE',
+        'LIGHT_BLUE',
+        'CYAN',
+        'TEAL',
+        'GREEN',
+        'LIGHT_GREEN',
+        'LIME',
+        'YELLOW',
+        'AMBER',
+        'ORANGE',
+        'DEEP_ORANGE',
+        'BROWN',
+        'GREY',
+        'BLUE_GREY',
+    ];
+
+    public const PREFIX_RED = 'RED';
+    public const PREFIX_PINK = 'PINK';
+    public const PREFIX_PURPLE = 'PURPLE';
+    public const PREFIX_DEEP_PURPLE = 'DEEP_PURPLE';
+    public const PREFIX_INDIGO = 'INDIGO';
+    public const PREFIX_BLUE = 'BLUE';
+    public const PREFIX_LIGHT_BLUE = 'LIGHT_BLUE';
+    public const PREFIX_CYAN = 'CYAN';
+    public const PREFIX_TEAL = 'TEAL';
+    public const PREFIX_GREEN = 'GREEN';
+    public const PREFIX_LIGHT_GREEN = 'LIGHT_GREEN';
+    public const PREFIX_LIME = 'LIME';
+    public const PREFIX_YELLOW = 'YELLOW';
+    public const PREFIX_AMBER = 'AMBER';
+    public const PREFIX_ORANGE = 'ORANGE';
+    public const PREFIX_DEEP_ORANGE = 'DEEP_ORANGE';
+    public const PREFIX_BROWN = 'BROWN';
+    public const PREFIX_GREY = 'GREY';
+    public const PREFIX_BLUE_GREY = 'BLUE_GREY';
+
     public const WHITE = '#ffffff';
     public const BLACK = '#000000';
     public const RED_50 = '#ffebee';
@@ -286,34 +330,26 @@ class Colors
     public const BLUE_GREY_800 = '#37474f';
     public const BLUE_GREY_900 = '#263238';
 
-    public static function getRandom($color_prefix = null, $intense = null): string
+    public static function getRandom($prefix = null, $intense = null): string
     {
-        if (!$color_prefix) {
-            $prefixes = [
-                'RED',
-                'PINK',
-                'PURPLE',
-                'DEEP_PURPLE',
-                'INDIGO',
-                'BLUE',
-                'LIGHT_BLUE',
-                'CYAN',
-                'TEAL',
-                'GREEN',
-                'LIGHT_GREEN',
-                'LIME',
-                'YELLOW',
-                'AMBER',
-                'ORANGE',
-                'DEEP_ORANGE',
-                'BROWN',
-                'GREY',
-                'BLUE_GREY',
-            ];
-            $color_prefix = $prefixes[array_rand($prefixes)];
+        if (!$prefix) {
+            $prefix = self::PREFIXES[array_rand(self::PREFIXES)];
         }
+        $prefix = Str::upper($prefix);
 
-        $color = $color_prefix . ($intense ? '_' . $intense : '_500');
+        $color = $prefix . ($intense ? '_' . $intense : '_500');
         return constant("\Rockapps\RkLaravel\Constants\Colors::$color");
+    }
+
+    public static function getTagColor($prefix, $inverse = false): array
+    {
+        if (!$prefix) {
+            $prefix = self::PREFIXES[array_rand(self::PREFIXES)];
+        }
+        $prefix = Str::upper($prefix);
+        $front = constant("\Rockapps\RkLaravel\Constants\Colors::{$prefix}_100");
+        $back = constant("\Rockapps\RkLaravel\Constants\Colors::{$prefix}_700");
+
+        return $inverse ? [$back, $front] : [$front, $back];
     }
 }
