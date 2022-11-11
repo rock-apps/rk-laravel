@@ -351,9 +351,13 @@ class Select extends FormInputBase
 
     public static function createSelectSimpleArray($field, $options, $label = null): self
     {
+        $optionsAux = [];
+        foreach (array_filter($options) as $o) {
+            $optionsAux[] = $o;
+        }
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))
-            ->setOptions(collect($options)->map(function ($value) {
+            ->setOptions(collect($optionsAux)->map(function ($value) {
                 return ['id' => $value, 'name' => $value];
             }))
             ->setType('select')
