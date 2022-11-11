@@ -10,6 +10,7 @@ use Rockapps\RkLaravel\Console\Commands\CloseFailedPushNotification;
 use Rockapps\RkLaravel\Console\Commands\Dev\CreateStructure;
 use Rockapps\RkLaravel\Console\Commands\Dev\ModelColumns;
 use Rockapps\RkLaravel\Console\Commands\Dev\ModelColumnsFull;
+use Rockapps\RkLaravel\Console\Commands\Dev\Seed;
 use Rockapps\RkLaravel\Console\Commands\Dev\UpdateIdeModel;
 use Rockapps\RkLaravel\Console\Commands\GetUserToken;
 use Rockapps\RkLaravel\Console\Commands\ResetPassword;
@@ -212,6 +213,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             ModelColumns::class,
             ModelColumnsFull::class,
             UpdateIdeModel::class,
+            Seed::class,
             # Users
             UserAnonimize::class,
             ResetPassword::class,
