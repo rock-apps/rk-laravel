@@ -24,6 +24,7 @@ use Rockapps\RkLaravel\Api\Contact\ContactController;
 use Rockapps\RkLaravel\Api\CreditCard\CreditCardController;
 use Rockapps\RkLaravel\Api\CustomAttributes\CustomAttributesController;
 use Rockapps\RkLaravel\Api\Develop\ArtisanController;
+use Rockapps\RkLaravel\Api\Develop\DevelopController;
 use Rockapps\RkLaravel\Api\Faker\FakerController;
 use Rockapps\RkLaravel\Api\JobRun\JobRunController;
 use Rockapps\RkLaravel\Api\LogRequest\LogRequestController;
@@ -224,6 +225,10 @@ class Api
     public static function artisanAdmin(Router $api, $class = ArtisanController::class): void
     {
         $api->post('artisan/run', $class . '@run');
+    }
+    public static function develop(Router $api, $class = DevelopController::class): void
+    {
+        $api->post('develop/dashboard', $class . '@dashboard');
     }
 
     public static function configOptionsAdmin(Router $api, $class = ConfigOptionController::class): void
