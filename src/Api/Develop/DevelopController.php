@@ -5,7 +5,10 @@ namespace Rockapps\RkLaravel\Api\Develop;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Constants\RkReactRedux;
+use Rockapps\RkLaravel\Helpers\Meta\MetaMessage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Typography;
 use Rockapps\RkLaravel\Metrics\MetricsTable;
 use Rockapps\RkLaravel\Models\Post;
 
@@ -13,10 +16,6 @@ class DevelopController extends ControllerBase
 {
     public function dashboard(Request $request): JsonResponse
     {
-//        foreach (Post::all() as $post) {
-//            MetaMessage::addFlash($post->title, $post->content);
-//        }
-
         $data = Post::limit(4)->orderByDesc('id')->get()->map(fn(Post $p) => $p->transform());
 
         return $this->showData(
@@ -30,27 +29,37 @@ class DevelopController extends ControllerBase
                         'linha1',
                         'linha2',
                     ],
-//                'list'=>'abcdef;asdf'
                 ],
                 'post_table' => (new MetricsTable(
                     (new Table()), $data
                 ))->build(),
-                'description_field' => [
-                    'itema' => ['label' => 'Teste A', 'value' => 'Valor'],
-                    'itemb' => ['label' => 'Teste B', 'value' => 14567.3],
-                    'itemc' => ['label' => 'Teste C', 'value' => 56.78],
-//                    DescriptionItem::create([])
-                ],
                 'tab_field' => [
                     'itema' => ['label' => 'Teste A', 'value' => 'Valor'],
                     'itemb' => ['label' => 'Teste B', 'value' => 14567.3],
                     'itemc' => ['label' => 'Teste C', 'value' => 56.78],
-//                    DescriptionItem::create([])
                 ]
-//            'payments_sum' => KpiService::getPaymentsSum($request->all()),
-//            'orders_count' => KpiService::getNewOrders($request->all()),
             ])
         );
+    }
+
+    public function meta(Request $request): JsonResponse
+    {
+        MetaMessage::addFlash('Título do Flash', 'flash1','Conteúdo do flash',);
+        MetaMessage::addToast('Título do Toast', 'toast','Conteúdo do Toast','danger');
+        MetaMessage::addPopup('Título do Popup', 'popup','Conteúdo do Popup','error');
+        MetaMessage::addSocketChannel([
+            'App.User.'.auth()->id()
+        ]);
+        MetaMessage::addSocketChannel([
+            MetaMessage::createSocketChannel('private-App.Orders.Available', 'OrdersAvailable', [
+                MetaMessage::SOCKET_ACTION_URL_REFRESH,
+                MetaMessage::SOCKET_ACTION_TOAST,
+                MetaMessage::SOCKET_ACTION_POPUP,
+            ], 'order', true, null, 'order_available'),
+//            ], RkReactRedux::ORDER, true, null, RkReactRedux::ORDERS_AVAILABLE),
+        ]);
+
+        return $this->showData(collect([]));
     }
 
 }

@@ -228,7 +228,8 @@ class Api
     }
     public static function develop(Router $api, $class = DevelopController::class): void
     {
-        $api->post('develop/dashboard', $class . '@dashboard');
+        $api->get('develop/dashboard', $class . '@dashboard');
+        $api->get('develop/meta', $class . '@meta');
     }
 
     public static function configOptionsAdmin(Router $api, $class = ConfigOptionController::class): void
