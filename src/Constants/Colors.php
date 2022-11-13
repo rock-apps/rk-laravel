@@ -347,7 +347,7 @@ class Colors
             $prefix = self::PREFIXES[array_rand(self::PREFIXES)];
         }
         $prefix = Str::upper($prefix);
-        $front = constant("\Rockapps\RkLaravel\Constants\Colors::{$prefix}_100");
+        $front = constant("\Rockapps\RkLaravel\Constants\Colors::{$prefix}_50");
         $back = constant("\Rockapps\RkLaravel\Constants\Colors::{$prefix}_700");
 
         return $inverse ? [$back, $front] : [$front, $back];
