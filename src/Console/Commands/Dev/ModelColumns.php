@@ -424,7 +424,7 @@ class ModelColumns extends Command
              * Ex2: responsible_id => responsible
              */
             if (Str::contains($column, '_id') && $this->model_transfomer->get(str_replace('_id', '', $column))) {
-                $function_name = Str::camel(str_replace('_id', 'Id', $column));;
+                $function_name = Str::camel(str_replace('_id', 'Id', $column));
             } else {
                 $function_name = Str::camel(str_replace('_id', '', $column));
             }
@@ -439,29 +439,34 @@ class ModelColumns extends Command
 
             switch ($type) {
                 case 'date':
-                    $function = "\tpublic function $function_name(\$value){return \$this->whereDate('$column', \$value); }";
+                    $functions = "\tpublic function $function_name(\$value){return \$this->whereDate('$column', \$value); }".PHP_EOL;
+                    $functions .= "\tpublic function {$function_name}StartAt(\$value){return \$this->whereDate('$column', '>=', \$value); }".PHP_EOL;
+                    $functions .= "\tpublic function {$function_name}EndAt(\$value){return \$this->whereDate('$column', '<=', \$value); }".PHP_EOL;
                     break;
                 case 'string':
                     if (Str::contains($column, '_type')) {
                         // Quando a função for um morph, não pode haver like
-                        $function = "\tpublic function $function_name(\$value){return \$this->where('$column', \$value); }";
+                        $functions = "\tpublic function $function_name(\$value){return \$this->where('$column', \$value); }".PHP_EOL;
                     } else {
-                        $function = "\tpublic function $function_name(\$value){return \$this->whereLike('$column', \$value); }";
+                        $functions = "\tpublic function $function_name(\$value){return \$this->whereLike('$column', \$value); }".PHP_EOL;
                     }
                     break;
                 case 'numeric':
-                    $function = "\tpublic function $function_name(\$value){return \$this->where('$column', \$value); }";
+                    $functions = "\tpublic function $function_name(\$value){ if(is_array(\$value)) { return \$this->whereIn('$column', \$value); } return \$this->where('$column', \$value); }".PHP_EOL;
+                    $functions .= "\tpublic function {$function_name}Min(\$value){return \$this->where('$column', '>=', \$value); }".PHP_EOL;
+                    $functions .= "\tpublic function {$function_name}Max(\$value){return \$this->where('$column', '<=', \$value); }".PHP_EOL;
                     break;
                 case 'bool':
-                    $function = "\tpublic function $function_name(\$value){return \$this->whereBool('$column', \$value); }";
+                    $functions = "\tpublic function $function_name(\$value){return \$this->whereBool('$column', \$value); }".PHP_EOL;
                     break;
-                default:
-                    $function = null;
+                default :
+                    $functions = null;
             }
 
-            if ($function) {
-                $data .= $function . PHP_EOL;
-                file_put_contents($this->log_file, $function . PHP_EOL, FILE_APPEND | LOCK_EX);
+            if ($functions) {
+                $data .= $functions . PHP_EOL;
+
+                file_put_contents($this->log_file, $functions . PHP_EOL, FILE_APPEND | LOCK_EX);
             }
         }
         $data .= "\t";
