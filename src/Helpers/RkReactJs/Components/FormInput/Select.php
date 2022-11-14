@@ -5,6 +5,8 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFixParams;
 
+use function config;
+
 class Select extends FormInputBase
 {
     use InputPlaceholderTrait;
@@ -71,10 +73,12 @@ class Select extends FormInputBase
     public function setOptions(iterable $options): self
     {
         foreach ($options as $option) {
-            if (!isset($option['id']) || !$option['id'])
+            if (!isset($option['id']) || !$option['id']) {
                 throw new ResourceException('Opções inválidas. A opção precisa ter uma propriedade id.');
-            if (!isset($option['name']) || !$option['name'])
+            }
+            if (!isset($option['name']) || !$option['name']) {
                 throw new ResourceException('Opções inválidas. A opção precisa ter uma propriedade name.');
+            }
         }
 
         /** @noinspection PhpIncompatibleReturnTypeInspection */
@@ -357,9 +361,11 @@ class Select extends FormInputBase
         }
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))
-            ->setOptions(collect($optionsAux)->map(function ($value) {
-                return ['id' => $value, 'name' => $value];
-            }))
+            ->setOptions(
+                collect($optionsAux)->map(function ($value) {
+                    return ['id' => $value, 'name' => $value];
+                })
+            )
             ->setType('select')
             ->setLabel($label);
     }
@@ -367,9 +373,13 @@ class Select extends FormInputBase
     public static function createSelectBankNumber($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return (new self($field))::createSelect($field, collect(\config('rk-laravel.bank_transfer.bank_list'))->map(function ($value) {
-            return ['id' => $value['value'], 'name' => $value['label']];
-        }), 'select')
+        return (new self($field))::createSelect(
+            $field,
+            collect(config('rk-laravel.bank_transfer.bank_list'))->map(function ($value) {
+                return ['id' => $value['value'], 'name' => $value['label']];
+            }),
+            'select'
+        )
             ->setLabel($label);
     }
 
@@ -420,7 +430,17 @@ class Select extends FormInputBase
     public function setFieldToSelect($fieldName = 'id'): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return $this->setPropsToFormItem(self::rkReactFieldToSelect,$fieldName);
+        return $this->setPropsToFormItem(self::rkReactFieldToSelect, $fieldName);
     }
 
+    public function setMultiple(): self
+    {
+        return $this->setMode('multiple');
+    }
+
+    /** @noinspection PhpIncompatibleReturnTypeInspection */
+    public function setMode($mode): self
+    {
+        return $this->setPropsToInput('mode', $mode);
+    }
 }

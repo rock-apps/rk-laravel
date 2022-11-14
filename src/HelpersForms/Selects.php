@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\HelpersForms;
 
 use Illuminate\Database\Eloquent\Builder;
 use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\FormInputBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Select;
 use Rockapps\RkLaravel\Models\BankTransfer;
 use Rockapps\RkLaravel\Models\ConfigOption;
@@ -15,6 +16,17 @@ use function config;
 
 class Selects
 {
+    public static function configOptionMultiple(
+        $config_type,
+        $field,
+        $label,
+        $custom_name = 'name',
+        $fixParams = []
+    ): Select {
+        return self::configOption($config_type, $field, $label, $custom_name, $fixParams)
+            ->setMultiple();
+    }
+
     public static function configOption($config_type, $field, $label, $custom_name = 'name', $fixParams = []): Select
     {
         return Select::createSelect(
@@ -82,7 +94,7 @@ class Selects
         ], $label)->setColsSmall();
     }
 
-    public static function bankTransferStatus($field = 'status', $label = 'Status')
+    public static function bankTransferStatus($field = 'status', $label = 'Status'): Select
     {
         $opts = ConfigOption::where('type', Constants::BANK_TRANSFER_STATUS)->get();
 
@@ -106,13 +118,15 @@ class Selects
             ->setColsSmall();
     }
 
-    public static function bankTransferTypes($field = 'type', $label = 'Tipo')
+    public static function bankTransferTypes($field = 'type', $label = 'Tipo'): Select
     {
         return Select::createSelectSimpleArray($field, BankTransfer::TYPES, $label)->setColsSmall();
     }
 
-    public static function bankTransferGateways($field = 'gateway', $label = 'Gateway')
-    {
+    public static function bankTransferGateways(
+        $field = 'gateway',
+        $label = 'Gateway'
+    ): FormInputBase {
         return Select::createSelectSimpleArray($field, BankTransfer::GATEWAYS, $label)
             ->setInitialValue(BankTransfer::GATEWAY_MANUAL)
             ->setColsSmall();
