@@ -5,18 +5,19 @@ namespace Rockapps\RkLaravel\Models;
 use Eloquent;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use OwenIt\Auditing\Auditable;
-use Reliese\Coders\Model\Relations\HasMany;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\ModelFilters\ConfigOptionFilter;
 use Rockapps\RkLaravel\Transformers\ConfigOptionTransformer;
 use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
+use Spatie\MediaLibrary\Models\Media;
 
 
 /**
@@ -86,7 +87,7 @@ use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
  * @method static Builder|ConfigOption withTrashed()
  * @method static Builder|ConfigOption withoutTrashed()
  * @mixin Eloquent
- * @property-read Collection|\Spatie\MediaLibrary\Models\Media[] $media
+ * @property-read Collection|Media[] $media
  * @property-read int|null $media_count
  */
 class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
@@ -236,14 +237,28 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
         return $config;
     }
 
+    public static function validateByTypes(array $types, int $id, ?string $exception_msg = null)
+    {
+        $config = self::whereIn('type', $types)->where('id', $id)->first();
+        $types_str = implode(',', $types);
+        if (!$config) {
+            if (!$exception_msg) {
+                $exception_msg = "Opção não encontrada. ($types_str:$id)";
+            }
+            throw new ResourceException($exception_msg);
+        }
+
+        return $config;
+    }
+
     public function object(): MorphTo
     {
         return $this->morphTo('object');
     }
 
-    public function children(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function children(): HasMany
     {
-        return $this->hasMany(self::class,'parent_id','id');
+        return $this->hasMany(self::class, 'parent_id', 'id');
     }
 
     public function modelFilter(): string
