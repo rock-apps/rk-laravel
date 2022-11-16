@@ -516,6 +516,7 @@ class Api
     public static function fakerSupport(Router $api, $class = FakerController::class): void
     {
         $api->get('faker/image', $class . '@getImage');
+        $api->get('faker/model', $class . '@getModel');
     }
 
     public static function plans(Router $api, $class = PlanController::class): void
