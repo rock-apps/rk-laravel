@@ -1,4 +1,5 @@
 <?php
+/** @noinspection CurlSslServerSpoofingInspection */
 
 return [
 
@@ -29,24 +30,39 @@ return [
     */
 
     'connections' => [
+        'encrypted' => true,
+
 
         'pusher' => [
             'driver' => 'pusher',
-            'key' => env('PUSHER_KEY'),
-            'secret' => env('PUSHER_SECRET'),
+            'key' => env('PUSHER_APP_KEY'),
+            'secret' => env('PUSHER_APP_SECRET'),
             'app_id' => env('PUSHER_APP_ID'),
             'options' => [
-                'cluster' => env('PUSHER_CLUSTER',null),
-                'encrypted' => env('PUSHER_ENCRYPT',true),
-                'host' => env('PUSHER_HOST','127.0.0.1'),
-                'port' => env('PUSHER_PORT',6001),
-                'scheme' => env('PUSHER_SCHEME','https'),
+                'cluster' => env('PUSHER_APP_CLUSTER'),
+                'host' => 'localhost',
+                'port' => 6001,
+                'scheme' => 'http'
+            ],
+        ],
+        'pusher-rk' => [
+            'driver' => 'pusher',
+            'key' => env('PUSHER_APP_KEY'),
+            'secret' => env('PUSHER_APP_SECRET'),
+            'app_id' => env('PUSHER_APP_ID'),
+            'options' => [
+                'cluster' => null,
+                'encrypted' => true,
+                'host' => env('PUSHER_HOST', '127.0.0.1'),
+                'port' => env('PUSHER_PORT', 6001),
+                'scheme' => env('PUSHER_SCHEME', 'https'),
                 'curl_options' => [
                     CURLOPT_SSL_VERIFYHOST => 0,
                     CURLOPT_SSL_VERIFYPEER => 0,
                 ]
             ]
         ],
+
 
         'redis' => [
             'driver' => 'redis',

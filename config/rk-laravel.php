@@ -17,6 +17,9 @@ use Rockapps\RkLaravel\Transformers\ChatMessageTransformer;
 use Rockapps\RkLaravel\Transformers\PaymentTransformer;
 
 return [
+    'system' =>[
+        'react_host' => env('RK_REACT_HOST', false)
+    ],
     'email' => [
         'salutation' => 'Time RockApps'
     ],

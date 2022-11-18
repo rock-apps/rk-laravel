@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Str;
-
 return [
 
     /*
@@ -44,24 +42,29 @@ return [
     */
 
     'disks' => [
-
+        'media' => [
+            'driver' => 'local',
+            'root' => public_path('media'),
+        ],
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app'),
+            'url' => env('APP_URL'),
         ],
 
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'visibility' => 'public',
+            'url' => env('APP_URL'),
         ],
         'backup' => [
             'driver' => 's3',
             'key' => env('S3_BACKUP_KEY'),
             'secret' => env('S3_BACKUP_SECRET'),
-            'endpoint' => env('S3_BACKUP_ENDPOINT','https://s3.docker.rockapps.com.br'),
-            'region' => env('S3_BACKUP_REGION','region'),
-            'bucket' => env('S3_BACKUP_BUCKET','bucket'),
+            'endpoint' => env('S3_BACKUP_ENDPOINT', 'https://s3.docker.rockapps.com.br'),
+            'region' => env('S3_BACKUP_REGION', 'region'),
+            'bucket' => env('S3_BACKUP_BUCKET', 'bucket'),
             'use_path_style_endpoint' => true,
 //            'root' => Str::slug(env('APP_NAME','rk-laravel')),
             'visibility' => 'public',
@@ -71,14 +74,12 @@ return [
             'driver' => 's3',
             'key' => env('S3_CDN_KEY'),
             'secret' => env('S3_CDN_SECRET'),
-            'endpoint' => env('S3_CDN_ENDPOINT','https://s3.docker.rockapps.com.br'),
-            'region' => env('S3_CDN_REGION','region'),
-            'bucket' => env('S3_CDN_BUCKET','bucket'),
+            'endpoint' => env('S3_CDN_ENDPOINT', 'https://s3.docker.rockapps.com.br'),
+            'region' => env('S3_CDN_REGION', 'region'),
+            'bucket' => env('S3_CDN_BUCKET', 'bucket'),
             'use_path_style_endpoint' => true,
-            'root' => Str::slug(env('S3_CDN_ROOT_FOLDER',null)),
+            'root' => \Illuminate\Support\Str::slug(env('S3_CDN_ROOT_FOLDER', null)),
             'visibility' => 'public',
         ],
-
     ],
-
 ];
