@@ -28,6 +28,15 @@ class Date extends FormInputBase implements ComponentInterface
             ->setLabel($label);
     }
 
+    public static function createMonth($field, $label = null): self
+    {
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        return (new self($field))->setType('date')
+            ->setLabel($label)
+            ->setPropsToInput('picker', 'month')
+            ->setPropsToInput('format','MM/YYYY');
+    }
+
     public static function createDateTimeRange($field, $label = null): self
     {
         /** @noinspection PhpIncompatibleReturnTypeInspection */
