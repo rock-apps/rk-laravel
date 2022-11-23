@@ -2,6 +2,7 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
+use Rockapps\RkLaravel\Constants\Colors;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasMorph;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasTooltip;
@@ -87,6 +88,28 @@ class Button extends WebComponentBase
                 'model' => $redux_model,
             ])
             ->customize($label);
+    }
+
+
+    /**
+     * @param string $url Rota de exclusão do objeto
+     * @param string $link Link de destino para onde o usuário será redirecionado após a exclusão
+     * @param string $label
+     * @param string $suffix
+     * @return static
+     */
+    public static function createButtonActionDelete(string $url, string $link = '/', string $label = 'Excluir', string $suffix = '/::id'): self
+    {
+        return (new self())->setType('button_action')
+            ->setPropsToComponent([
+                'method' => 'DELETE',
+                'url' => $url.$suffix,
+                'link' => $link,
+            ])
+            ->customize('Excluir','link','trash',false)
+            ->setComponentStyle([
+                'color'=>Colors::RED_300
+            ]);
     }
 
     public static function createButtonOpenModal(string $modal_field, $label): self
