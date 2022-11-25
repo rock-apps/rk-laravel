@@ -13,6 +13,7 @@ use Rockapps\RkLaravel\Console\Commands\Dev\ModelColumnsFull;
 use Rockapps\RkLaravel\Console\Commands\Dev\Seed;
 use Rockapps\RkLaravel\Console\Commands\Dev\UpdateIdeModel;
 use Rockapps\RkLaravel\Console\Commands\GetUserToken;
+use Rockapps\RkLaravel\Console\Commands\LogRequestPurge;
 use Rockapps\RkLaravel\Console\Commands\ResetPassword;
 use Rockapps\RkLaravel\Console\Commands\SendScheduledPushNotification;
 use Rockapps\RkLaravel\Console\Commands\TestPushNotification;
@@ -227,6 +228,8 @@ class RkLaravelServiceProvider extends ServiceProvider
             SendScheduledPushNotification::class,
             CloseFailedPushNotification::class,
             TestPushNotification::class,
+            # Others
+            LogRequestPurge::class,
         ]);
     }
 }

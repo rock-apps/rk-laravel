@@ -4,6 +4,11 @@ namespace Rockapps\RkLaravel\Api\Develop;
 
 use Rockapps\RkLaravel\Api\Address\AddressIndexRequest;
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Kpi\MetricsFunnel;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Kpi\MetricsPie;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Kpi\MetricsSeries;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Kpi\MetricsTrend;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Kpi\MetricsValue;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Alert;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Button;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Card;
@@ -14,6 +19,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Icon;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Result;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Tabs;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Typography;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\CustomPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
@@ -34,7 +40,15 @@ class DevelopDashboardRequest extends RequestBase
                     ->setColsMedium()
             ])
             ->addComponents([
-
+                Typography::createTitle('Gráficos e Métricas'),
+                MetricsSeries::create('metric_serie')->setColsMedium(),
+                MetricsTrend::create('metric_trend')->setColsMedium(),
+                MetricsValue::create('metric_value')->setColsMedium(),
+                MetricsPie::create('metric_pie')->setColsMedium(),
+                MetricsFunnel::create('metric_funnel')->setColsMedium(),
+            ])
+            ->addComponents([
+                Typography::createTitle('Results'),
                 Result::create(
                     'Great, we have done all the operations!',
                     'info',
