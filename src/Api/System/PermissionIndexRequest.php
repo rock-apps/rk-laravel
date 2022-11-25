@@ -2,7 +2,16 @@
 
 namespace Rockapps\RkLaravel\Api\System;
 
+use App\Constants\Icons;
+use App\Constants\RkReactRedux;
+use App\Constants\RkReactRoutes;
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Button;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\IndexPage;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
 /**
  * @queryParam name
@@ -16,6 +25,25 @@ class PermissionIndexRequest extends RequestBase
         return true;
     }
 
+    public function getPage(): PageInterface
+    {
+        return (new IndexPage($this->rules()))
+            ->setPageHeader(PageHeader::create("Lista de Permissões", "", [], [
+                Button::createButtonLink("Nova Permissão", RkReactRoutes::PERMISSIONS . "/store", "primary", Icons::PERMISSION)
+            ]))
+            ->setFormCard(true)
+            ->setForm("/permissions", [], RkReactRedux::PERMISSION)
+            ->addComponent(Number::createInputId('id'))
+            ->addTable((new Table())
+                ->setOnClickLink(RkReactRoutes::PERMISSIONS, "id")
+                ->addColumnLink("ID", "id", RkReactRoutes::PERMISSIONS, "id")
+                ->addColumnString('Código','name')
+                ->addColumnBool('Sistema','system',false,null,'Não é permitido alterar permissões do sistema')
+                ->addColumnString('Nome Detalhado','display_name')
+                ->addColumnString('Descrição','description')
+            );
+    }
+    
     public function rules()
     {
         return [

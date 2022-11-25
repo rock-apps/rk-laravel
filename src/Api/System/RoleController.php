@@ -45,39 +45,14 @@ class RoleController extends ControllerBase
      */
     public function store(RoleSaveRequest $request)
     {
+        \DB::beginTransaction();
         $class = config('entrust.role', Role::class);
         $plan = new $class($request->all());
         $plan->save();
 
+        \DB::commit();
         return $this->showOne($plan, 201, RoleTransformer::class);
     }
-
-    /**
-     * Attach Permission to Role
-     *
-     * @transformer \Rockapps\RkLaravel\Transformers\RoleTransformer
-     * @authenticated
-     * @param $role_id
-     * @param $permission_id
-     * @return JsonResponse
-     */
-    public function attachPermission($role_id, $permission_id)
-    {
-        /** @var Role $role */
-        /** @var Permission $permisson */
-        $class = config('entrust.role', Role::class);
-        $role = $class::filter()->findOrFail($role_id);
-        $class = config('entrust.permission', Permission::class);
-        $permission = $class::filter()->findOrFail($permission_id);
-
-        if (!$role->hasPermission($permission->name)) {
-            $role->attachPermission($permission);
-            \Cache::tags(config('entrust.role_user_table'))->flush();
-        }
-
-        return $this->showOne($role, 201, RoleTransformer::class);
-    }
-
 
     /**
      * Dettach Permission to Role
@@ -135,11 +110,66 @@ class RoleController extends ControllerBase
      */
     public function update(RoleSaveRequest $request, $id)
     {
+        \DB::beginTransaction();
         $class = config('entrust.role', Role::class);
         $role = $class::filter()->findOrFail($id);
         $role->fill($request->all());
         $role->save();
+
+
+        \Cache::tags(config('entrust.role_user_table'))->flush();
+
+        if ($request->get('permissions')) {
+            foreach ($request->get('permissions') as $permission_name => $add_permission) {
+                $class = config('entrust.permission', Permission::class);
+                /** @var Permission $permission */
+                $permission = $class::filter()->where('name', $permission_name)->firstOrFail();
+
+                if ($add_permission) {
+                    if (!$role->hasPermission($permission->name)) {
+                        $role->attachPermission($permission);
+                    }
+                }else{
+                    if ($role->hasPermission($permission->name)) {
+                        $role->detachPermission($permission->id);
+                    }
+                }
+            }
+        }
+
+        \Cache::tags(config('entrust.role_user_table'))->flush();
+
+        \DB::commit();
         return $this->showOne($role, 200, RoleTransformer::class);
+    }
+
+    /**
+     * Attach Permission to Role
+     *
+     * @transformer \Rockapps\RkLaravel\Transformers\RoleTransformer
+     * @authenticated
+     * @param $role_id
+     * @param $permission_id
+     * @return JsonResponse
+     */
+    public
+    function attachPermission(
+        $role_id,
+        $permission_id
+    ) {
+        /** @var Role $role */
+        /** @var Permission $permisson */
+        $class = config('entrust.role', Role::class);
+        $role = $class::filter()->findOrFail($role_id);
+        $class = config('entrust.permission', Permission::class);
+        $permission = $class::filter()->findOrFail($permission_id);
+
+        if (!$role->hasPermission($permission->name)) {
+            $role->attachPermission($permission);
+            \Cache::tags(config('entrust.role_user_table'))->flush();
+        }
+
+        return $this->showOne($role, 201, RoleTransformer::class);
     }
 
     /**
@@ -163,4 +193,5 @@ class RoleController extends ControllerBase
 
         return $this->successDelete();
     }
+
 }

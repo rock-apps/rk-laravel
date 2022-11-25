@@ -47,5 +47,7 @@ class Icons
     public const TEAM = 'people-carry';
     public const TEMPLATE_EMAIL = 'mail-bulk';
     public const USER = 'user';
+    public const PERMISSION = 'cube';
+    public const ROLE = 'cube';
 
 }

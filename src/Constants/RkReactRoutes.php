@@ -32,6 +32,8 @@ class RkReactRoutes
     public const DEV_ARTISAN = '/dev/artisan';
     public const DEV_FORM_INPUTS = '/dev/form-inputs';
     public const DEV_COMPONENTS = '/dev/components';
+    public const ROLES = '/roles';
+    public const PERMISSIONS = '/permissions';
 
     /**
      * @return array
