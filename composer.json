@@ -50,6 +50,7 @@
         "pragmarx/health": "^1.0",
         "qcod/laravel-gamify": "^1.0",
         "sentry/sentry-laravel": "^2.6",
+        "simshaun/recurr": "^5.0",
         "spatie/laravel-backup": "^6.8",
         "spatie/laravel-database-mail-templates": "^3.5",
         "spatie/laravel-fractal": "^5.3",
