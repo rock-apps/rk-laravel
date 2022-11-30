@@ -26,9 +26,8 @@ class DevelopController extends ControllerBase
 
         return $this->showData(
             collect([
-                'image' => [
-                    'field'=>'https://www.google.com/logos/doodles/2022/2022-world-cup-nov-30-6753651837110001-ladc.gif',
-                ],
+                'link_prop_label' => 'Label do Button',
+                'custom_id' => 12345,
                 'metric_pie' => $this->metricPie()->transformResult(),
                 'metric_serie' => $this->metricSerie()->transformResult(),
                 'metric_trend' => $this->metricTrend()->count(),
@@ -119,6 +118,17 @@ class DevelopController extends ControllerBase
             10,
             50,
             ['show_label' => false, 'dot' => false]
+        );
+        $metric_serie->addSerieLinearProgress(
+            'Bar',
+            'ev4',
+            Colors::GREY_400,
+            $start,
+            $end,
+            10,
+            50,
+            ['show_label' => false, 'dot' => false,'fill'=>Colors::GREY_200],
+            MetricsSerie::SERIE_TYPE_BAR
         );
 
         $metric_serie->addSerieFixed(

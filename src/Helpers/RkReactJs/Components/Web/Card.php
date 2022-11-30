@@ -2,10 +2,10 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasChildrenComponentsTrait;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 
-class Card extends WebComponentBase implements ComponentInterface
+class Card extends WebComponentBase
 {
     use ComponentHasChildrenComponentsTrait;
 
@@ -17,4 +17,12 @@ class Card extends WebComponentBase implements ComponentInterface
             ->setPropsToComponent(array_merge($props, ['title' => $title]));
     }
 
+    public function setExtraComponents(array $components = [])
+    {
+        return $this->setPropsToComponent([
+            'extra' => collect($components)->map(function (ComponentBase $c) {
+                return $c->exportToReact();
+            })
+        ]);
+    }
 }

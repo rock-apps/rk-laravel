@@ -15,7 +15,7 @@ class Button extends WebComponentBase
     public function __construct($field = null)
     {
         parent::__construct($field);
-        $this->setCols(24, 24, 4, 4, 1);
+        $this->setCols(24, 24, 4, 4);
     }
 
     public static function createButtonLink($label, $link, $type = 'primary', $icon = null, $block = true): self
@@ -106,7 +106,7 @@ class Button extends WebComponentBase
                 'url' => $url.$suffix,
                 'link' => $link,
             ])
-            ->customize('Excluir','link','trash',false)
+            ->customize($label,'link','trash',false)
             ->setComponentStyle([
                 'color'=>Colors::RED_300
             ]);
@@ -118,6 +118,16 @@ class Button extends WebComponentBase
             ->setPropsToComponent([
                 'label' => $label,
                 'modal_field' => $modal_field,
+            ])
+            ->customize($label);
+    }
+
+    public static function createDropdown(string $label = null, array $children = []): self
+    {
+        return (new self())->setType('dropdown')
+            ->setPropsToComponent([
+
+                'menus' => $children
             ])
             ->customize($label);
     }

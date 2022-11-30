@@ -30,8 +30,23 @@ class DevelopDashboardRequest extends RequestBase
     public function getPage(): PageInterface
     {
         return (new CustomPage($this->rules()))
+            ->setReduxProps('ABC',['custom_id'=>'abc'])
             ->setPageProps(['url' => '/develop/dashboard'])
             ->addComponents([
+                Typography::createTitle('Dropdown')->setColsFullWidth(),
+                Button::createDropdown('Dropdown',[
+                    Button::createButtonLink('Button Link','/'),
+                    Button::createButtonLinkProp(null,'/users','custom_id')
+                        ->customize('Button Link Prop')
+                ]),
+                Button::createDropdown('Dropdown Link',[
+                    Button::createButtonLink('Button Link','/'),
+                    Button::createButtonLinkProp('link_prop_label','/users/','custom_id')
+//                        ->customize('Button Link Prop')
+                ])->customize('Dropdown Link','link','eye',0),
+            ])
+            ->addComponents([
+                Typography::createTitle('Alert')->setColsFullWidth(),
                 Alert::create('Sucesso!', "<ul><li>Linha 1</li><li>Linha 2</li></ul>")
                     ->setColsMedium(),
                 Alert::create(
@@ -50,7 +65,7 @@ class DevelopDashboardRequest extends RequestBase
                 MetricsFunnel::create('metric_funnel')->setColsMedium(),
             ])
             ->addComponents([
-                Typography::createTitle('Results'),
+                Typography::createTitle('Results')->setColsFullWidth(),
                 Result::create(
                     'Great, we have done all the operations!',
                     'info',
@@ -77,14 +92,26 @@ class DevelopDashboardRequest extends RequestBase
                     )
                     ->setColsMedium(),
             ])
-            ->addComponent(Divider::create('Grid / Colunas'))
-            ->addComponent(
+            ->addComponents([
+                Typography::createTitle('Cards')->setColsFullWidth(),
                 Card::create([
                     Divider::create('Card child 1'),
                     Divider::create('Card child 2'),
                 ], 'Card', [])
-            )
+                    ->setPropsToComponent(['size'=>'small'])
+                    ->setExtraComponents([
+                        Button::createDropdown('Dropdown',[
+                            Button::createButtonLink('Button Link','/'),
+                            Button::createButtonLinkProp(null,'/users','custom_id')
+                                ->customize('Button Link Prop')
+                        ])
+                            ->setComponentStyle(['margin'=>0,'padding'=>0])
+                            ->customize('Opções','link'),
+                    ])
+                    ->setColsMedium()
+            ])
             ->addComponents([
+                Typography::createTitle('Descriptions')->setColsFullWidth(),
                 Description::create(
                     [
                         DescriptionItem::create('desc.text', 'Texto', 'Carregando...'),
@@ -108,7 +135,7 @@ class DevelopDashboardRequest extends RequestBase
                 ]),
             ])
             ->addComponents([
-                Typography::createTitle('Imagens'),
+                Typography::createTitle('Images')->setColsFullWidth(),
                 Image::create('image.field')
                     ->setPropsToComponent(['width'=>'100%','preview'=>false])
                     ->setColsMedium()
@@ -122,6 +149,7 @@ class DevelopDashboardRequest extends RequestBase
 
             ])
             ->addComponent(
+                Typography::createTitle('Tabs')->setColsFullWidth(),
                 Tabs::createTabs(
                     [
                         Tabs::createTabPaneChildren([
@@ -136,7 +164,7 @@ class DevelopDashboardRequest extends RequestBase
             );
     }
 
-    public function tableColumns()
+    public function tableColumns(): Table
     {
         return (new Table())
             ->addColumnLink('Código', '_table_id', '/customer/physic', 'id', '100px')

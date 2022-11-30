@@ -31,6 +31,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'div_html',
         'description',
         'description_item',
+        'dropdown',
         'filter',
         'gantt',
         'icon',
