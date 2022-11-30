@@ -35,6 +35,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'gantt',
         'icon',
         'iframe',
+        'image',
         'loop',
         'list_item',
         'list_custom_object',
