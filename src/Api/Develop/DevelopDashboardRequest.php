@@ -4,6 +4,7 @@ namespace Rockapps\RkLaravel\Api\Develop;
 
 use Rockapps\RkLaravel\Api\Address\AddressIndexRequest;
 use Rockapps\RkLaravel\Api\RequestBase;
+use Rockapps\RkLaravel\Constants\Constants;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Kpi\MetricsFunnel;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Kpi\MetricsPie;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Kpi\MetricsSeries;
@@ -16,6 +17,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Description;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\DescriptionItem;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Divider;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Icon;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Image;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Result;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Tabs;
@@ -104,6 +106,20 @@ class DevelopDashboardRequest extends RequestBase
                         'color' => 'grey'
                     ],
                 ]),
+            ])
+            ->addComponents([
+                Typography::createTitle('Imagens'),
+                Image::create('image.field')
+                    ->setPropsToComponent(['width'=>'100%','preview'=>false])
+                    ->setColsMedium()
+                ,
+                Image::create()
+                    ->setPropsToComponent(['width'=>'500px','src'=>'https://www.google.com/logos/doodles/2022/2022-world-cup-nov-30-6753651837110001-ladc.gif']),
+                Image::create()
+                    ->setPropsToComponent(['width'=>'500px','src'=>'https://www.erro.com/a.gif']),
+                Image::create()
+                    ->setPropsToComponent(['width'=>'500px','src'=>Constants::LOGO_RK_B64]),
+
             ])
             ->addComponent(
                 Tabs::createTabs(

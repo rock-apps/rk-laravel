@@ -26,6 +26,9 @@ class DevelopController extends ControllerBase
 
         return $this->showData(
             collect([
+                'image' => [
+                    'field'=>'https://www.google.com/logos/doodles/2022/2022-world-cup-nov-30-6753651837110001-ladc.gif',
+                ],
                 'metric_pie' => $this->metricPie()->transformResult(),
                 'metric_serie' => $this->metricSerie()->transformResult(),
                 'metric_trend' => $this->metricTrend()->count(),
