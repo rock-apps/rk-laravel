@@ -65,7 +65,7 @@ class DevelopDashboardRequest extends RequestBase
                 MetricsFunnel::create('metric_funnel')->setColsMedium(),
             ])
             ->addComponents([
-                Typography::createTitle('Results')->setColsFullWidth(),
+                Typography::createTitle('Results e Ícones')->setColsFullWidth(),
                 Result::create(
                     'Great, we have done all the operations!',
                     'info',
@@ -94,6 +94,21 @@ class DevelopDashboardRequest extends RequestBase
             ])
             ->addComponents([
                 Typography::createTitle('Cards')->setColsFullWidth(),
+                Card::create([
+                    Divider::create('Card child 1'),
+                    Divider::create('Card child 2'),
+                ], 'Card', [])
+                    ->setPropsToComponent(['size'=>'small'])
+                    ->setExtraComponents([
+                        Button::createDropdown('Dropdown',[
+                            Button::createButtonLink('Button Link','/'),
+                            Button::createButtonLinkProp(null,'/users','custom_id')
+                                ->customize('Button Link Prop')
+                        ])
+                            ->setComponentStyle(['margin'=>0,'padding'=>0])
+                            ->customize('Opções','link'),
+                    ])
+                    ->setColsMedium(),
                 Card::create([
                     Divider::create('Card child 1'),
                     Divider::create('Card child 2'),
