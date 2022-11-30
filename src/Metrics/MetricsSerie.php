@@ -42,9 +42,15 @@ class MetricsSerie extends MetricsBase
         $this->date_end = $date_end;
     }
 
-    public function addSerieByValues($title, $key, $color, $values, $opts = []): void
-    {
-        $this->addSerie($title, $key, $color, $values, $opts);
+    public function addSerieByValues(
+        $title,
+        $key,
+        $color,
+        $values,
+        $opts = [],
+        $serie_type = self::SERIE_TYPE_LINE
+    ): void {
+        $this->addSerie($title, $key, $color, $values, $opts, $serie_type);
     }
 
     public function addSerie(
@@ -64,6 +70,7 @@ class MetricsSerie extends MetricsBase
             'title' => $title,
             'key' => 'serie_' . $key,
             'color' => $color,
+            'fill' => $opts['fill'] ?? null,
             'values' => $values,
             'show_label' => $opts['show_label'] ?? true,
             'dot' => $opts['dot'] ?? true,
