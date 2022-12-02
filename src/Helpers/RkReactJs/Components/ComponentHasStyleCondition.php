@@ -70,7 +70,6 @@ trait ComponentHasStyleCondition
                 'operator' => $operator,
                 'type' => $type,
                 'value' => $value,
-                'element' => 'col',
                 'style' => $style,
             ], $extra)
         );
