@@ -4,10 +4,12 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasOnClick;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasStyleCondition;
 
 class Table extends WebComponentBase
 {
     use ComponentHasOnClick;
+    use ComponentHasStyleCondition;
 
     public const DEFAULT_PROPS = [
         'style' => ['border' => '1px solid #e8e8e8', 'borderRadius' => '6px'],
@@ -32,7 +34,6 @@ class Table extends WebComponentBase
         $this->setType('table');
         $this->setPropsToComponent($props);
     }
-
 
     public static function createListFormTable(array $props = self::LIST_FORM_PROPS, $field = ''): Table
     {
@@ -132,6 +133,7 @@ class Table extends WebComponentBase
         ]);
         return $this;
     }
+
     /**
      *
      *
@@ -411,4 +413,17 @@ class Table extends WebComponentBase
         return $this;
     }
 
+
+    public function addStyleConditionCol($field, $operator, $type, $value = null, array $style = []): self
+    {
+        return $this->addStyleCondition($field, $operator, $type, $value, $style, [
+            'element' => 'col'
+        ]);
+    }
+    public function addStyleConditionRow($field, $operator, $type, $value = null, array $style = []): self
+    {
+        return $this->addStyleCondition($field, $operator, $type, $value, $style, [
+            'element' => 'row'
+        ]);
+    }
 }

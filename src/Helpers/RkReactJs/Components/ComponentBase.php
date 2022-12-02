@@ -52,6 +52,7 @@ class ComponentBase
     public const rkReactFieldToSelect = 'rkReactFieldToSelect';
     public const rkReactDontInitializeValues = 'rkReactDontInitializeValues';
     public const onClick = 'onClick';
+    public const styleConditions = 'styleConditions';
     public const rows = 'rows';
     public const showCount = 'showCount';
     public const suffix = 'suffix';
@@ -149,6 +150,7 @@ class ComponentBase
             'col' => $props->get(self::cols),
             'morph' => $props->get(self::morph),
             'onClick' => $props->get(self::onClick),
+            'styleConditions' => $props->get(self::styleConditions),
             'columns' => isset($this->columns) ? $this->columns->toArray() : null,
             'childComponents' => $props->get(self::childComponents) ? $props->get(self::childComponents)
                 ->filter() // Remove elementos em branco ou vazios
