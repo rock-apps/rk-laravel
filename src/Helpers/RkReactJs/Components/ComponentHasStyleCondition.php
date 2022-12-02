@@ -43,7 +43,7 @@ trait ComponentHasStyleCondition
         if (!in_array($type, self::$CONDITION_TYPES, true)) {
             throw new ResourceException('Tipo inválido. Permitido: ' . implode(',', self::$CONDITION_TYPES));
         }
-        if (!$value && in_array(
+        if (!isset($value) && in_array(
                 $operator,
                 ['>', '>=', '==', '===', '!=', '!==', '<', '<=', 'in', 'out', 'contain', 'notcontain']
             )) {
@@ -70,6 +70,7 @@ trait ComponentHasStyleCondition
                 'operator' => $operator,
                 'type' => $type,
                 'value' => $value,
+                'element' => 'component',
                 'style' => $style,
             ], $extra)
         );

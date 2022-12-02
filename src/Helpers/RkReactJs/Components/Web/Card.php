@@ -4,10 +4,14 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasChildrenComponentsTrait;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasStyleCondition;
 
 class Card extends WebComponentBase
 {
     use ComponentHasChildrenComponentsTrait;
+    use ComponentHasStyleCondition {
+        addStyleCondition as protected traitAddStyleCondition;
+    }
 
     public static function create(array $children, $title = '', array $props = [], $field = null): self
     {
@@ -25,4 +29,26 @@ class Card extends WebComponentBase
             })
         ]);
     }
+
+    public function addStyleCondition($field, $operator, $type, $value = null, array $style = []): self
+    {
+        return $this->traitAddStyleCondition($field, $operator, $type, $value, ['style'=>$style], [
+            'element' => 'component'
+        ]);
+    }
+
+    public function addStyleConditionHead($field, $operator, $type, $value = null, array $style = []): self
+    {
+        return $this->traitAddStyleCondition($field, $operator, $type, $value, ['headStyle'=>$style], [
+            'element' => 'component.title'
+        ]);
+    }
+
+    public function addStyleConditionBody($field, $operator, $type, $value = null, array $style = []): self
+    {
+        return $this->traitAddStyleCondition($field, $operator, $type, $value, ['bodyStyle'=>$style], [
+            'element' => 'component.body'
+        ]);
+    }
+
 }

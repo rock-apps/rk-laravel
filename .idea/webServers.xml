@@ -5,6 +5,13 @@
       <webServer id="87cf946e-31ba-4885-bd6a-1843db2c9801" name="GWL Local" url="http://localhost">
         <fileTransfer mountedRoot="\\wsl$\Ubuntu-20.04\home\erickne\gwl-backend\vendor\rockapps\rk-laravel" accessType="MOUNT" port="0" />
       </webServer>
+      <webServer id="6958800b-25fe-4504-8998-2a3621f87e74" name="GWL Develop" url="http://localhost">
+        <fileTransfer rootFolder="/var/www/vhosts/develop.rockapps.com.br/api.gwl.develop.rockapps.com.br/vendor/rockapps/rk-laravel" accessType="SFTP" host="topaz.rockapps.com.br" port="22" sshConfigId="e7d697f9-eb4b-4fd8-833d-d6429a7d164d" sshConfig="develop@topaz.rockapps.com.br:22 key" keyPair="true">
+          <advancedOptions>
+            <advancedOptions keepAliveTimeout="0" />
+          </advancedOptions>
+        </fileTransfer>
+      </webServer>
     </option>
   </component>
 </project>
