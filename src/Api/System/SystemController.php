@@ -21,6 +21,10 @@ class SystemController extends ControllerBase
     {
         $health->setAction('check');
 
-        return $this->showData($health->health());
+        $data = collect([]);
+        foreach ($health->health() as $health_item) {
+            $data[] = $health_item;
+        }
+        return $this->showData($data);
     }
 }
