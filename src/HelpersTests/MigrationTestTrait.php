@@ -173,6 +173,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/add_payment_method_to_payment.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_product_variants_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_object_options.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/create_table_health_checks.php.stub';
 
         // run the up() method of that migration class
         (new CreateParametersTable)->up();
@@ -255,5 +256,6 @@ trait MigrationTestTrait
         (new AddPaymentMethodToPayment())->up();
         (new CreateProductVariantsTable())->up();
         (new \CreateObjectOptions())->up();
+        (new \CreateTableHealthChecks())->up();
     }
 }

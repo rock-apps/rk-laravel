@@ -141,6 +141,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_produto_to_payment',
             'add_virtual_unit_to_bank_transfer',
             'create_tables_variants',
+            'create_table_health_checks',
             'add_mobile_fields_to_plans',
             'add_username_is_active_to_users',
             'add_renewed_at_to_subscription',
