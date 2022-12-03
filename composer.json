@@ -47,7 +47,7 @@
         "nesbot/carbon": "^2.32",
         "owen-it/laravel-auditing": "^10.0",
         "pagarme/pagarme-php": "4.0.4",
-        "pragmarx/health": "^1.0",
+        "pragmarx/health": "^1",
         "qcod/laravel-gamify": "^1.0",
         "sentry/sentry-laravel": "^2.6",
         "simshaun/recurr": "^5.0",
