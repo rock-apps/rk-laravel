@@ -2,15 +2,25 @@
 
 namespace Rockapps\RkLaravel\Models;
 
+use App;
+use Auth;
+use DB;
+use Eloquent;
 use EloquentFilter\Filterable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\AccessModelDeniedException;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Exceptions\StoreResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Traits\ModelBaseSave;
 use Sentry\Severity;
+use Validator;
+
+use function count;
+use function property_exists;
 
 /**
  * Rockapps\RkLaravel\Models\ModelBase
@@ -18,7 +28,7 @@ use Sentry\Severity;
  * @method static Builder|ModelBase newModelQuery()
  * @method static Builder|ModelBase newQuery()
  * @method static Builder|ModelBase query()
- * @mixin \Eloquent
+ * @mixin Eloquent
  * @method static Builder|ModelBase filter($input = [], $filter = null)
  * @method static Builder|ModelBase paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
  * @method static Builder|ModelBase simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
@@ -26,7 +36,7 @@ use Sentry\Severity;
  * @method static Builder|ModelBase whereEndsWith($column, $value, $boolean = 'and')
  * @method static Builder|ModelBase whereLike($column, $value, $boolean = 'and')
  */
-class ModelBase extends \Illuminate\Database\Eloquent\Model
+class ModelBase extends Model
 {
     use Filterable;
     use ModelBaseSave;
@@ -85,7 +95,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
     public static function getRulesRequest(): array
     {
         $self = new self();
-        return \property_exists($self, 'rules') ? $self->rules : [];
+        return property_exists($self, 'rules') ? $self->rules : [];
     }
 
     /**
@@ -105,7 +115,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
             $results = factory($class, $qty)->states($states)->make($attributes);
         }
 
-        return \count($results) === 1 ? $results[0] : $results;
+        return count($results) === 1 ? $results[0] : $results;
     }
 
     /**
@@ -145,7 +155,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
     public function canRead($user = null, $throw_exception = true): bool
     {
         if (!$user) {
-            $user = \Auth::getUser();
+            $user = Auth::getUser();
         }
         return $this->checkPermission($user, self::PERMISSION_READ, $throw_exception);
     }
@@ -193,7 +203,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
     public function canWrite($user = null, $throw_exception = true): bool
     {
         if (!$user) {
-            $user = \Auth::getUser();
+            $user = Auth::getUser();
         }
         return $this->checkPermission($user, self::PERMISSION_WRITE, $throw_exception);
     }
@@ -247,7 +257,6 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         return $this->$relation();
     }
 
-    /** @noinspection ForgottenDebugOutputInspection */
     public function save(array $options = [])
     {
         $validated = $this->validate();
@@ -258,8 +267,8 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         }
 
         if (!$validated || $errors->isNotEmpty() || $this->isInvalid() || !$parent_save) {
-            if (\DB::transactionLevel()) {
-                \DB::rollBack();
+            if (DB::transactionLevel()) {
+                DB::rollBack();
             }
 
             $msg = array_key_exists(
@@ -270,16 +279,18 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
             if (config('rk-laravel.sentry.log_validation_messages')) {
                 Sentry::capture($msg, $this->getErrors(), Severity::DEBUG());
             }
-            if (\App::environment('testing')) {
+            if (App::environment('testing')) {
                 dump($msg, $this->getErrors(), $options, $this->toArray());
             }
-            if (\App::runningInConsole()) {
+            if (App::runningInConsole()) {
                 dump($msg, $this->getErrors(), $options, $this->toArray());
             }
             throw new StoreResourceException($msg, $this->getErrors());
         }
         return true;
     }
+
+    /** @noinspection ForgottenDebugOutputInspection */
 
     /**
      * Validate the model instance
@@ -302,7 +313,7 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
             return true;
         }
 
-        $validator = \Validator::make($this->getAttributes(), $rules, $this->validationMessages);
+        $validator = Validator::make($this->getAttributes(), $rules, $this->validationMessages);
 
         if ($validator->passes()) {
             return true;
@@ -311,5 +322,45 @@ class ModelBase extends \Illuminate\Database\Eloquent\Model
         // otherwise set the new ones
         $this->validationErrors = $validator->messages();
         return false;
+    }
+
+    /**
+     * @param $attributes
+     * @param User $user
+     * @return $this
+     */
+    public function fillWithRole($attributes, $user = null): self
+    {
+//        $this->fillable_by_role['user'] = ['a','b','c'];
+//        $this->fillable_by_role['customer'] = ['b','e'];
+
+        if(!$user) {
+            $user = Auth::getUser();
+        }
+        if(!$user) {
+            throw new ResourceException('É necessário passar um usuário ou o autenticado para utilizar o método fillWithRole');
+        }
+        if (!$this->fillable_by_role) {
+            throw new ResourceException('O método fillWithRole precisa da propriedade fillable_by_role no objeto');
+        }
+
+        $roles = array_keys($this->fillable_by_role);
+        $fillable = [];
+
+        foreach ($roles as $role) {
+            if ($user->hasRole($role)) {
+                /** @noinspection SlowArrayOperationsInLoopInspection */
+                $fillable = array_merge($fillable, $this->fillable_by_role[$role]);
+            }
+        }
+
+        $final_attributes = [];
+        foreach ($attributes as $attribute => $value) {
+            if (in_array($attribute, $fillable, true)) {
+                $final_attributes[$attribute] = $value;
+            }
+        }
+
+        return $this->fill($final_attributes);
     }
 }

@@ -648,6 +648,47 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
         return true;
     }
 
+
+    /**
+     * @param $attributes
+     * @param User $user
+     * @return $this
+     */
+    public function fillWithRole($attributes, $user = null): self
+    {
+//        $this->fillable_by_role['user'] = ['a','b','c'];
+//        $this->fillable_by_role['customer'] = ['b','e'];
+
+        if(!$user) {
+            $user = \Auth::getUser();
+        }
+        if(!$user) {
+            throw new ResourceException('É necessário passar um usuário ou o autenticado para utilizar o método fillWithRole');
+        }
+        if (!$this->fillable_by_role) {
+            throw new ResourceException('O método fillWithRole precisa da propriedade fillable_by_role no objeto');
+        }
+
+        $roles = array_keys($this->fillable_by_role);
+        $fillable = [];
+
+        foreach ($roles as $role) {
+            if ($user->hasRole($role)) {
+                /** @noinspection SlowArrayOperationsInLoopInspection */
+                $fillable = array_merge($fillable, $this->fillable_by_role[$role]);
+            }
+        }
+
+        $final_attributes = [];
+        foreach ($attributes as $attribute => $value) {
+            if (in_array($attribute, $fillable, true)) {
+                $final_attributes[$attribute] = $value;
+            }
+        }
+
+        return $this->fill($final_attributes);
+    }
+
     /**
      * Validate the model instance
      *
