@@ -117,6 +117,7 @@ class Api
     public static function systemAdmin(Router $api, $class = SystemController::class): void
     {
         $api->get('system/health', $class . '@getHealth');
+        $api->get('system/health-dashboard', $class . '@getHealthDashboard');
     }
 
     public static function rolesAdmin(Router $api, $class = RoleController::class): void
