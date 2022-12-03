@@ -119,6 +119,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'create_push_notifications_table',
             'create_push_messages_table',
             'create_failed_jobs_table',
+            'create_table_health_checks',
             'create_bank_recipients_table',
             'create_vouchers_table',
             'create_user_social_accounts_table',
@@ -169,7 +170,6 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_payment_method_to_payment',
             'create_product_variants_table',
             'create_object_options',
-            'create_table_health_checks',
         ];
 
         $publish = [];
