@@ -114,13 +114,9 @@ class Api
         $api->get('search', $class . '@search');
     }
 
-    public static function rolesAdmin(Router $api, $class = RoleController::class): void
+    public static function systemAdmin(Router $api, $class = SystemController::class): void
     {
-        $api->post('roles', $class . '@store');
-        $api->post('roles/{role_id}/permission/{permission_id}', $class . '@attachPermission');
-        $api->put('roles/{id}', $class . '@update');
-        $api->delete('roles/{id}', $class . '@destroy');
-        $api->delete('roles/{role_id}/permission/{permission_id}', $class . '@dettachPermission');
+        $api->get('health', $class . '@getHealth');
     }
 
     public static function permissions(Router $api, $class = PermissionController::class): void
