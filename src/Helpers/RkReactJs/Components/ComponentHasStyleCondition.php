@@ -20,11 +20,28 @@ trait ComponentHasStyleCondition
         'in',
         'out',
         'contain',
-        'notcontain'
+        'notcontain',
+        'between',
+        'notbetween',
     ];
     private static array $CONDITION_ALLOWED_OPERATORS = [
-        'date' => ['>', '>=', '=', '!=', '<', '<=', 'exist', 'missing', 'in', 'out', 'contain', 'notcontain'],
-        'number' => ['>', '>=', '=', '!=', '<', '<=', 'exist', 'missing', 'in', 'out'],
+        'date' => [
+            '>',
+            '>=',
+            '=',
+            '!=',
+            '<',
+            '<=',
+            'exist',
+            'missing',
+            'in',
+            'out',
+            'contain',
+            'notcontain',
+            'between',
+            'notbetween'
+        ],
+        'number' => ['>', '>=', '=', '!=', '<', '<=', 'exist', 'missing', 'in', 'out', 'between', 'notbetween'],
         'string' => ['=', '!=', 'exist', 'missing', 'in', 'out', 'contain', 'notcontain'],
     ];
     public ?Collection $styleConditions;
@@ -49,7 +66,7 @@ trait ComponentHasStyleCondition
             )) {
             throw new ResourceException('É necessário enviar o valor comparativo para esse tipo de operador');
         }
-        if (!is_array($value) && in_array($operator, ['in', 'out'])) {
+        if (!is_array($value) && in_array($operator, ['in', 'out', 'between', 'notbetween'])) {
             throw new ResourceException(
                 'É necessário enviar o valor comparativo como array para esse tipo de operador'
             );
