@@ -27,12 +27,13 @@ class Icons
     public const EMPLOYEE_DEPENDENT = 'child';
     public const EMPLOYEE_POSITION = 'user-hard-hat';
     public const GRADE = 'users-class';
-    public const KNOWLEDGE_BASE = 'info';
     public const JOB_RUN = 'microchip';
+    public const KNOWLEDGE_BASE = 'info';
     public const LINK_RELATION = 'link';
     public const PANEL_INFO = 'pencil';
     public const PARAMETER = 'cogs';
     public const PAYMENT = 'money-bill-alt';
+    public const PERMISSION = 'cube';
     public const POST = 'bullhorn';
     public const PRODUCT = 'shopping-cart';
     public const PRODUCT_STOCK = 'boxes';
@@ -40,14 +41,14 @@ class Icons
     public const PROJECT = 'glass-cheers';
     public const PURCHASE = 'cash-register';
     public const PUSH_NOTIFICATION = 'comment-alt-lines';
+    public const RECURRENCE = 'retweet';
     public const REPORT = 'file-chart-line';
+    public const ROLE = 'cube';
     public const SALE = 'sack-dollar';
     public const SUPPLIER = 'id-card-alt';
     public const TASK = 'clipboard-check';
     public const TEAM = 'people-carry';
     public const TEMPLATE_EMAIL = 'mail-bulk';
     public const USER = 'user';
-    public const PERMISSION = 'cube';
-    public const ROLE = 'cube';
 
 }

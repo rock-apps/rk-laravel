@@ -200,4 +200,118 @@ class Selects
             $label
         );
     }
+
+    public static function recurrenceFrequence($field = 'recurrence.freq', $label = 'Periodicidade'): Select
+    {
+        return Select::createSelect($field, [
+            Select::buildOption('YEARLY', 'Anual'),
+            Select::buildOption('MONTHLY', 'Mensal'),
+            Select::buildOption('WEEKLY', 'Semanal'),
+            Select::buildOption('DAILY', 'Diário'),
+//        Select::buildOption('HOURLY','HOURLY'),
+//        Select::buildOption('MINUTELY','MINUTELY'),
+//        Select::buildOption('SECONDLY','SECONDLY'),
+        ], $label);
+    }
+
+    public static function recurrenceByDay(
+        $field = 'recurrence.by_day',
+        $label = 'Dias da Semana',
+        $frq_field = 'recurrence.freq'
+    ): Select {
+
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        return Select::createSelect($field, [
+            Select::buildOption('MO', 'Segunda'),
+            Select::buildOption('TU', 'Terça'),
+            Select::buildOption('WE', 'Quarta'),
+            Select::buildOption('TH', 'Quinta'),
+            Select::buildOption('FR', 'Sexta'),
+            Select::buildOption('SA', 'Sábado'),
+            Select::buildOption('SU', 'Domingo'),
+        ], $label)
+            ->setShowIf($frq_field,['MONTHLY','YEARLY'])
+            ->setPropsToInput('mode', 'multiple');
+    }
+
+    public static function recurrenceByMonth(
+        $field = 'recurrence.by_month',
+        $label = 'Meses',
+        $frq_field = 'recurrence.freq'
+    ): Select {
+
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        return Select::createSelect($field, [
+            Select::buildOption(1,'Janeiro'),
+            Select::buildOption(2,'Fevereiro'),
+            Select::buildOption(3,'Março'),
+            Select::buildOption(4,'Abril'),
+            Select::buildOption(5,'Maio'),
+            Select::buildOption(6,'Junho'),
+            Select::buildOption(7,'Julho'),
+            Select::buildOption(8,'Agosto'),
+            Select::buildOption(9,'Setembro'),
+            Select::buildOption(10,'Outubro'),
+            Select::buildOption(11,'Novembro'),
+            Select::buildOption(12,'Dezembro'),
+        ], $label)
+//            ->setRequired(true)
+            ->setShowIf($frq_field,['MONTHLY','YEARLY'])
+            ->setPropsToInput('mode', 'multiple');
+    }
+
+    public static function recurrenceLimitMode(
+        $field = 'recurrence.limit_mode',
+        $label = 'Limites'
+    ): Select
+    {
+
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        return Select::createSelectSimpleArray($field, ['Ilimitado','Quantidade','Até uma Data'], $label);
+    }
+
+
+    public static function recurrenceByMonthDay(
+        $field = 'recurrence.by_month_day',
+        $label = 'Dias do Mês'
+    ): Select {
+
+        /** @noinspection PhpIncompatibleReturnTypeInspection */
+        return Select::createSelect($field, [
+            Select::buildOption(1,1),
+            Select::buildOption(2,2),
+            Select::buildOption(3,3),
+            Select::buildOption(4,4),
+            Select::buildOption(5,5),
+            Select::buildOption(6,6),
+            Select::buildOption(7,7),
+            Select::buildOption(8,8),
+            Select::buildOption(9,9),
+            Select::buildOption(10,10),
+            Select::buildOption(11,11),
+            Select::buildOption(12,12),
+            Select::buildOption(13,13),
+            Select::buildOption(14,14),
+            Select::buildOption(15,15),
+            Select::buildOption(16,16),
+            Select::buildOption(17,17),
+            Select::buildOption(18,18),
+            Select::buildOption(19,19),
+            Select::buildOption(20,20),
+            Select::buildOption(21,21),
+            Select::buildOption(22,22),
+            Select::buildOption(23,23),
+            Select::buildOption(24,24),
+            Select::buildOption(25,25),
+            Select::buildOption(26,26),
+            Select::buildOption(27,27),
+            Select::buildOption(28,28),
+            Select::buildOption(29,29),
+            Select::buildOption(30,30),
+            Select::buildOption(31,31),
+        ], $label)
+            ->setRequired(false)
+            ->setTooltip('Repetirá em todos os dias selecionados, em todos os meses')
+            ->setPropsToInput('mode', 'multiple');
+    }
 }

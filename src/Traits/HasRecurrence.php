@@ -18,14 +18,6 @@ trait HasRecurrence
     {
         $fields = $this->getRecurrenceStructure();
 
-//        'YEARLY'   => 0,
-//        'MONTHLY'  => 1,
-//        'WEEKLY'   => 2,
-//        'DAILY'    => 3,
-//        'HOURLY'   => 4,
-//        'MINUTELY' => 5,
-//        'SECONDLY' => 6,
-
         $this->$fields['recurrence_field'] = [
             'freq' => $data['freq'] ?? null,
             'by_day' => $data['by_day'] ?? null,
@@ -59,6 +51,7 @@ trait HasRecurrence
                  * Se disparar com o parent, vai duplicar a função afterDuplicate no pai
                  */
                 if ($model->id !== $this->id) {
+                    $model->beforeDuplicate($parent);
                     $model->save();
                     $model->afterDuplicate($parent);
                 }
@@ -128,6 +121,12 @@ trait HasRecurrence
         if (isset($data['by_day'])) {
             $rule->setByDay($data['by_day']);
         }
+        if (isset($data['by_month_day'])) {
+            $rule->setByMonthDay($data['by_month_day']);
+        }
+        if (isset($data['by_month'])) {
+            $rule->setByMonth($data['by_month']);
+        }
         if (isset($data['count'])) {
             $rule->setCount($data['count']);
         }
@@ -140,6 +139,10 @@ trait HasRecurrence
     }
 
     public function afterDuplicate(self $parent): void
+    {
+        // Extender essa função para criar objetos filhos, enviar notificações, etc.
+    }
+    public function beforeDuplicate(self $parent): void
     {
         // Extender essa função para criar objetos filhos, enviar notificações, etc.
     }

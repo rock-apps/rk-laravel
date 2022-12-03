@@ -5,7 +5,10 @@ namespace Rockapps\RkLaravel\Services;
 class RecurrenceService
 {
 
-// criar uma interface onde os models que extendem precisar implementar algumas funções indicando os campos de data e os campos que serão replicados nos próximos componentes?
+    public static function process(array $arr = [])
+    {
+
+    }
 // criar um model de RecurrenceConfig com morph indicando o model que será replicado
 // criar um menu de recorrência para selecionar o objeto template a ser replicado e as configurações de recorrencia
 // criar o CLI que vai verificar se é para replicar e replicar o objeto
