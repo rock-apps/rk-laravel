@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Console\Commands;
 
 use DB;
+use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Rockapps\RkLaravel\Models\PushMessage;
@@ -37,38 +38,44 @@ class CloseFailedPushNotification extends Command
     /**
      * Execute the console command.
      *
-     * @return mixed
-     * @throws \Exception
+     * @return int
+     * @throws Exception
      */
-    public function handle()
+    public function handle(): int
     {
-        DB::beginTransaction();
-        $pushMessages = PushMessage::query()
-            ->where('status', PushMessage::STATUS_WAITING)
+        $pushMessages = PushMessage::where('status', PushMessage::STATUS_WAITING)
             ->whereNull('sent_at')
             ->get();
 
-        foreach ($pushMessages as $message) {
-            /** @var PushMessage $message */
-            if ($message->created_at->diffInHours(now()) >= 24) {
-                $message->status = PushMessage::STATUS_ERROR;
-                $message->save();
+        if ($pushMessages->count()) {
+            DB::beginTransaction();
+            foreach ($pushMessages as $message) {
+                /** @var PushMessage $message */
+                if ($message->created_at->diffInHours(now()) >= 24) {
+                    $message->status = PushMessage::STATUS_ERROR;
+                    $message->save();
+                }
             }
+            DB::commit();
         }
 
-        PushNotification::query()
+        $pns = PushNotification::query()
             ->where('status', PushNotification::STATUS_SENDING)
             ->whereNull('deleted_at')
             ->whereDoesntHave('pushMessages', function (Builder $query) {
                 return $query->where('status', PushMessage::STATUS_WAITING);
             })
-            ->get()
-            ->each(function (PushNotification $pushNotification) {
-                $pushNotification->apply(PushNotification::STATUS_FINISHED);
-                $pushNotification->save();
-            });
+            ->get();
 
-        DB::commit();
+        if ($pns->count()) {
+            DB::beginTransaction();
+            foreach ($pns as $pn) {
+                $pn->apply(PushNotification::STATUS_FINISHED);
+                $pn->save();
+            }
+            DB::commit();
+        }
+
 
         return 0;
     }
