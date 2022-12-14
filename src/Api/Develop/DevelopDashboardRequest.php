@@ -19,6 +19,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Divider;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Icon;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Image;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Result;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Ribbon;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Tabs;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Typography;
@@ -32,6 +33,20 @@ class DevelopDashboardRequest extends RequestBase
         return (new CustomPage($this->rules()))
             ->setReduxProps('ABC',['custom_id'=>'abc'])
             ->setPageProps(['url' => '/develop/dashboard'])
+
+            ->addComponents([
+                Typography::createTitle('Badges')->setColsFullWidth(),
+                Ribbon::create([
+                    Card::create([
+                        Typography::createParagraph('conteúdo','ribbon_card_content')
+                    ])
+                ],'ribbon_title','ribbon_color')->setColsMedium(),
+                Ribbon::create([
+                    Card::create([
+                        Typography::createParagraph('conteúdo','ribbon_card_content')
+                    ])
+                ],'Texto Red','red')->setColsMedium(),
+            ])
             ->addComponents([
                 Typography::createTitle('Dropdown')->setColsFullWidth(),
                 Button::createDropdown('Dropdown',[

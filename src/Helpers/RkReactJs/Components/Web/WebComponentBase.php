@@ -45,6 +45,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'page_header',
         'pivot_table',
         'result',
+        'ribbon',
         'statistics',
         'tabs',
         'tabpane',

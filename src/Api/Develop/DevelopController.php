@@ -26,6 +26,10 @@ class DevelopController extends ControllerBase
 
         return $this->showData(
             collect([
+                'ribbon_title' => 'Label da Ribbon',
+                'ribbon_color' => 'green',
+                'ribbon_card_content' => 'Lorem Ipsum via Request',
+                'link_prop_label' => 'Label do Button',
                 'link_prop_label' => 'Label do Button',
                 'custom_id' => 12345,
                 'metric_pie' => $this->metricPie()->transformResult(),
