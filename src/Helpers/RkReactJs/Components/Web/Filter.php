@@ -3,9 +3,8 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasChildrenComponentsTrait;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 
-class Filter extends WebComponentBase implements ComponentInterface
+class Filter extends WebComponentBase
 {
     use ComponentHasChildrenComponentsTrait;
 

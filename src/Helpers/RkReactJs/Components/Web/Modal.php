@@ -15,7 +15,7 @@ class Modal extends WebComponentBase implements ComponentInterface
     use ComponentHasMorph;
     use ComponentHasFixParams;
 
-    const DEFAULT_PROPS = [
+    public const DEFAULT_PROPS = [
         'okText' => 'OK',
         'cancelText' => 'Fechar',
         'method' => 'info'

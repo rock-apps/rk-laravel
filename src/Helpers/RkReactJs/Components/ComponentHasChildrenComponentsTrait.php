@@ -2,7 +2,6 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components;
 
-use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 trait ComponentHasChildrenComponentsTrait
 {

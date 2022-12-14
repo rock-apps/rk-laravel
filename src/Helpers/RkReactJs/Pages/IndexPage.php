@@ -9,6 +9,7 @@ class IndexPage extends PageBase implements PageInterface
     use HasPageHeaderTrait;
     use HasFormPageTrait;
     use HasTablePageTrait;
+    use HasComponentsExpandablePageTrait;
 
     public function __construct(array $rules)
     {
@@ -23,7 +24,6 @@ class IndexPage extends PageBase implements PageInterface
 
         if (!$this->formActionUrl)
             throw new ResourceException('formActionUrl não definido');
-
     }
 
 }

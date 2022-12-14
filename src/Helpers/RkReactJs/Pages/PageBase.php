@@ -21,30 +21,6 @@ class PageBase
 
     public string $main_component;
 
-    public function exportToReact()
-    {
-        $this->validation();
-
-        return [
-            'pageHeader' => isset($this->pageHeader) ? $this->pageHeader->exportToReact() : [],
-            'form' => method_exists($this, 'getFormValues') ? $this->getFormValues() : null,
-            'redux' => isset($this->reduxProps) ? $this->reduxProps->toArray() : [],
-            'mainComponent' => $this->main_component,
-            'page' => isset($this->pageProps) ? $this->pageProps->toArray() : [],
-            'broadcast' => isset($this->broadcastProps) ? $this->broadcastProps->toArray() : [],
-            'components' => method_exists($this, 'adjustValidationToReact') ? $this->adjustValidationToReact() : null,
-            'modals' => isset($this->modals) ? $this->modals->map(function(Modal $modal){ return $modal->exportToReact();}) : [],
-            'table' => isset($this->table) ? $this->table->exportToReact() : [],
-            'tabs' => method_exists($this, 'getTabsValues') ? $this->getTabsValues() : null,
-            'morph' => $this->morphValues ?? null,
-        ];
-    }
-
-    public function validation()
-    {
-        throw new ResourceException('Estender conforme a página instanciada');
-    }
-
     /**
      * @param string|null $key
      * @return array|string|int|null
@@ -57,16 +33,61 @@ class PageBase
         }
         return $data;
     }
+//
+//    protected function adjustValidationToReact(): array
+//    {
+//        $result = [];
+//
+//        if (!isset($this->components)) {
+//            $this->components = collect([]);
+//        }
+//
+//        foreach ($this->components as $component) {
+//            $field = $component->field;
+//
+//            $result[$field] = $component->exportToReact($this);
+//        }
+//
+//        return $result;
+//    }
 
-    protected function adjustValidationToReact(): array
+    public function exportToReact(): array
     {
-        $result = [];
+        $this->validation();
 
-        if (!isset($this->components)) {
-            $this->components = collect([]);
+        return [
+            'pageHeader' => isset($this->pageHeader) ? $this->pageHeader->exportToReact() : [],
+            'form' => method_exists($this, 'getFormValues') ? $this->getFormValues() : null,
+            'redux' => isset($this->reduxProps) ? $this->reduxProps->toArray() : [],
+            'mainComponent' => $this->main_component,
+            'page' => isset($this->pageProps) ? $this->pageProps->toArray() : [],
+            'broadcast' => isset($this->broadcastProps) ? $this->broadcastProps->toArray() : [],
+//            'components' => method_exists($this, 'adjustValidationToReact') ? $this->adjustValidationToReact() : null,
+            'components' => $this->exportComponentsToReact($this->components ?? null),
+            'componentsExpandable' => $this->exportComponentsToReact($this->componentsExpandable ?? null),
+            'modals' => isset($this->modals) ? $this->modals->map(function (Modal $modal) {
+                return $modal->exportToReact();
+            }) : [],
+            'table' => isset($this->table) ? $this->table->exportToReact() : [],
+            'tabs' => method_exists($this, 'getTabsValues') ? $this->getTabsValues() : null,
+            'morph' => $this->morphValues ?? null,
+        ];
+    }
+
+    public function validation()
+    {
+        throw new ResourceException('Estender conforme a página instanciada');
+    }
+
+    public function exportComponentsToReact($components = null): ?array
+    {
+        if (!$components) {
+            return [];
         }
 
-        foreach ($this->components as $component) {
+        $result = [];
+
+        foreach ($components as $component) {
             $field = $component->field;
 
             $result[$field] = $component->exportToReact($this);
