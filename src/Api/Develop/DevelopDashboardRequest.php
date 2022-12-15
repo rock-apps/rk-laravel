@@ -39,12 +39,12 @@ class DevelopDashboardRequest extends RequestBase
                 Ribbon::create([
                     Card::create([
                         Typography::createParagraph('conteúdo','ribbon_card_content')
-                    ])
+                    ])->setColsFullWidth()
                 ],'ribbon_title','ribbon_color')->setColsMedium(),
                 Ribbon::create([
                     Card::create([
                         Typography::createParagraph('conteúdo','ribbon_card_content')
-                    ])
+                    ])->setColsFullWidth()
                 ],'Texto Red','red')->setColsMedium(),
             ])
             ->addComponents([
