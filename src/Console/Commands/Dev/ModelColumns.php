@@ -199,9 +199,12 @@ class ModelColumns extends Command
                     )] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\ArrayType::class:
+                case \Doctrine\DBAL\Types\JsonType::class:
+                    // O Laravel cria esse campo como longText. Ver se no laravel 9 isso tb acontece ou cria como json mesmo
                     $type = 'array';
                     $cast = 'array';
                     $rule = 'array';
+                    $faker = '[]';
                     break;
                 case \Doctrine\DBAL\Types\BooleanType::class:
                     $type = 'bool';
