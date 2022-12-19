@@ -13,6 +13,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Radio;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Select;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Switche;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\TreeSelect;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Divider;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
@@ -20,11 +21,34 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
 class FormComponentsIndexRequest extends RequestBase
 {
-    public function getPage() :PageInterface
+    public function getPage(): PageInterface
     {
+        $a[] = TreeSelect::buildOption('a', 'Título A', [
+            TreeSelect::buildOption('a1', 'Título A.1', [
+                TreeSelect::buildOption('a11', 'Título A.1.1'),
+                TreeSelect::buildOption('a12', 'Título A.1.2',[],true),
+                TreeSelect::buildOption('a13', 'Título A.1.3'),
+            ]),
+            TreeSelect::buildOption('a2', 'Título A.2', [
+                TreeSelect::buildOption('a21', 'Título A.2.1'),
+                TreeSelect::buildOption('a22', 'Título A.2.2'),
+            ]),
+        ]);
+        $a[] = TreeSelect::buildOption('b', 'Título B', [
+            TreeSelect::buildOption('b1', 'Título B.1', [
+                TreeSelect::buildOption('b11', 'Título B.1.1'),
+                TreeSelect::buildOption('b12', 'Título B.1.2'),
+                TreeSelect::buildOption('b13', 'Título B.1.3'),
+            ]),
+            TreeSelect::buildOption('b2', 'Título B.2', [
+                TreeSelect::buildOption('b21', 'Título B.2.1',[],true),
+                TreeSelect::buildOption('b22', 'Título B.2.2'),
+            ]),
+        ]);
         return (new FormPage($this->rules()))
-            ->setForm('/',[],'dev')
-            ->addComponent(Input::createGoogleAddressAutoComplete('goole_address','Google Address Autocomplete'))
+            ->setForm('/', [], 'dev')
+            ->addComponent(TreeSelect::create('tree_select', 'Tree Select', $a))
+            ->addComponent(Input::createGoogleAddressAutoComplete('goole_address', 'Google Address Autocomplete'))
             ->addComponent(Divider::create('Grid / Colunas'))
             ->addComponent(Divider::create('Grid / Colunas'))
             ->addComponent(Input::createString('id0', 'setColsTiny')->setDisabled(true)->setColsTiny())
@@ -36,7 +60,13 @@ class FormComponentsIndexRequest extends RequestBase
             ->addComponent(Input::createString('id6', 'setColsLarge')->setDisabled(true)->setColsLarge())
             ->addComponent(Input::createString('id7', 'setColsFullWidth')->setDisabled(true))
             ->addComponent(Divider::create('Customização'))
-            ->addComponent(Input::createString('string1')->setPrefix('Prefixo')->setSuffix('Sufixo')->setAllowClear(true)->setShowCount(true)->setTooltip('Texto Tooltip')->setPlaceholder('placeholder do nome')->setExtra('Conteúdo extra'))
+            ->addComponent(
+                Input::createString('string1')->setPrefix('Prefixo')->setSuffix('Sufixo')->setAllowClear(
+                    true
+                )->setShowCount(true)->setTooltip('Texto Tooltip')->setPlaceholder('placeholder do nome')->setExtra(
+                    'Conteúdo extra'
+                )
+            )
             ->addComponent(Input::createTextArea('textarea')->setShowCount(true)->setExtra('Conteúdo extra'))
             ->addComponent(Divider::create('Documentos'))
             ->addComponent(Input::createDocument('document'))
@@ -49,15 +79,48 @@ class FormComponentsIndexRequest extends RequestBase
 //          ->$this->addComponent(FormComponent::createddInputPerc('percent',1, 'Percentual'))
             ->addComponent(Divider::create('Selects'))
             ->addComponent(Select::createSelectBool('select_bool', 'Select Bool'))
-            ->addComponent(Select::createSelectAction('select_action', '/products', '_custom_name', ['roles' => Constants::ROLE_ADMIN], 'Select Action'))
-            ->addComponent(Select::createSelectActionMultiple('select_action_multiple', '/products', '_custom_name', ['roles' => Constants::ROLE_ADMIN], 'Select Action Multiple'))
-            ->addComponent(Select::createSelect('select', collect(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])->map(function ($value) {
-                return Select::buildOption($value, 'Tipo ' . $value, (bool)rand(0, 1), (bool)rand(0, 1) ?? 'ant-tag');
-            }), 'Select'))
+            ->addComponent(
+                Select::createSelectAction(
+                    'select_action',
+                    '/products',
+                    '_custom_name',
+                    ['roles' => Constants::ROLE_ADMIN],
+                    'Select Action'
+                )
+            )
+            ->addComponent(
+                Select::createSelectActionMultiple(
+                    'select_action_multiple',
+                    '/products',
+                    '_custom_name',
+                    ['roles' => Constants::ROLE_ADMIN],
+                    'Select Action Multiple'
+                )
+            )
+            ->addComponent(
+                Select::createSelect(
+                    'select',
+                    collect(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])->map(function ($value) {
+                        return Select::buildOption(
+                            $value,
+                            'Tipo ' . $value,
+                            (bool)rand(0, 1),
+                            (bool)rand(0, 1) ?? 'ant-tag'
+                        );
+                    }),
+                    'Select'
+                )
+            )
             ->addComponent(Select::createSelectSimpleArray('select_simple_array', ['T', 'K'], 'Select Simple Array'))
-            ->addComponent(Radio::createRadio('radio', collect(['Tipo1', 'Tipo2'])->map(function ($value) {
-                return Radio::buildOption($value,$value);
-            })->toArray(), 'Radio'))
+            ->addComponent(
+                Radio::createRadio(
+                    'radio',
+                    collect(['Tipo1', 'Tipo2'])->map(function ($value) {
+                        return Radio::buildOption($value, $value);
+                    })->toArray(),
+                    'Radio'
+                )
+            )
             ->addComponent(Divider::create('Datas'))
             ->addComponent(Date::createDate('date', 'Date '))
             ->addComponent(Date::createDateRange('date_range', 'Date Range'))
@@ -68,13 +131,14 @@ class FormComponentsIndexRequest extends RequestBase
             ->addComponent(Input::createPhone('telephone', 'Telefone'))
             ->addComponent(Input::createZipCode('zipcode'))
             ->addComponent(Divider::create('Outros'))
-            ->addComponent(Checkbox::create('checkbox1', 'Conteúdo', 'Label')->setLabel('Checkbox')->setInitialValue(true))
+            ->addComponent(
+                Checkbox::create('checkbox1', 'Conteúdo', 'Label')->setLabel('Checkbox')->setInitialValue(true)
+            )
             ->addComponent(Switche::create('switch', 'Switch'))
-            ->addComponent(Html::create('html', 'HTML'))
-            ;
+            ->addComponent(Html::create('html', 'HTML'));
     }
 
-    public function rules():array
+    public function rules(): array
     {
         return [
             'div_grid' => 'nullable',

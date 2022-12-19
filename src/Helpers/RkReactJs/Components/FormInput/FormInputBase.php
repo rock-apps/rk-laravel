@@ -53,6 +53,7 @@ class FormInputBase extends ComponentBase implements ComponentInterface
         'switch',
         'status_wizard',
         'textarea',
+        'tree_select',
         'zipcode',
     ];
 
