@@ -50,14 +50,14 @@ class PushNotificationIndexRequest extends RequestBase
             ->setForm("/push-notifications", [], RkReactRedux::PUSH_NOTIFICATION)
             ->addComponents([
                 Number::createInputId('id'),
-                Input::createString('Título'),
+                Input::createString('title','Título'),
                 Selects::pushNotificationStatus(),
                 Selects::pushNotificationDestinations(),
             ])->addTable((new Table())
                 ->addColumnLink("Cód.", "id", RkReactRoutes::PUSH_NOTIFICATION, "id")
                 ->addColumnString("Nome", "name")
                 ->addColumnString("Título", "title")
-                ->addColumnString("Status", "status")
+                ->addColumnString("Status", "status_name")
                 ->addColumnString("Destinatário", "destination")
                 ->addColumnDate("Agendamento", "scheduled_at", "DD/MM/YY HH:mm")
                 ->addColumnPercent( '%','_total_perc',0,'','','','Percentual')

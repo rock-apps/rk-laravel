@@ -33,7 +33,7 @@ class PushNotificationSaveRequest extends RequestBase
         return [
             'name' => 'required|string',
             'status' => 'required|string',
-            'type' => 'required|string',
+//            'type' => 'required|string',
             'destination' => 'required|string',
             'scheduled_at' => 'required|date',
             'title' => 'required|string',
@@ -48,17 +48,18 @@ class PushNotificationSaveRequest extends RequestBase
         return (new FormPage($this->rules()))
             ->setPageHeader(PageHeader::create("Formulário de Notificação"))
             ->setForm("/push-notifications", PushNotification::factory([], 1, [], false)->toArray(), RkReactRedux::PUSH_NOTIFICATION)
+            ->setFixParams(['type'=>'PUSH'])
             ->addComponents([
-                Readonly::create('id','Cód.')->setColsExtraSmall(),
-                Input::createString('name','Nome')->setRequired(),
-                Input::createString('type','Tipo')->setRequired(),
+                Input::createString('id','Cód.')->setColsExtraSmall()->setDisabled(1),
+                Input::createString('name','Nome da Campanha')->setColsInt(14)->setRequired(),
+//                Input::createString('type','Tipo')->setRequired(),
                 Date::createDateTime('scheduled_at','Data do Envio')->setRequired(),
-                Selects::pushNotificationStatus()->setRequired(),
+                Selects::pushNotificationStatus()->setRequired()->setInitialValue(PushNotification::STATUS_SCHEDULED),
                 Selects::pushNotificationDestinations()->setRequired(),
                 Selects::users('destination_model_id_user','Usuário')->setShowIf('destination',['USER'])->setStoreOnField('destination_model_id'),
                 Selects::teams('destination_model_id_team','Time')->setShowIf('destination',['TEAM'])->setStoreOnField('destination_model_id'),
                 Selects::roles('destination_model_id_role','Papel')->setShowIf('destination',['ROLE'])->setStoreOnField('destination_model_id'),
-                Row::create([])->setColsFullWidth(),
+//                Row::create([])->setColsFullWidth(),
                 Input::createString('title','Título')->setRequired(),
                 Input::createString('body','Mensagem')->setColsFullWidth(),
             ]);

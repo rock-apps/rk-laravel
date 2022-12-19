@@ -12,6 +12,8 @@ class Menu
     public Collection $groups;
     public Collection $menuItems;
     public Collection $routes;
+    public Collection $items;
+    public Collection $quickAccess;
 
     public function __construct()
     {
@@ -19,9 +21,10 @@ class Menu
         $this->groups = collect([]);
         $this->menuItems = collect([]);
         $this->items = collect([]);
+        $this->quickAccess = collect([]);
     }
 
-    public function addRoutes(Routes $route)
+    public function addRoutes(Routes $route): Menu
     {
         $this->routes->add($route);
         return $this;
@@ -33,7 +36,13 @@ class Menu
         return $this;
     }
 
-    public function toArray()
+    public function addElementQuickAccess(MenuElement $element): self
+    {
+        $this->quickAccess->add($element);
+        return $this;
+    }
+
+    public function toArray(): array
     {
 
         foreach ($this->items as $item) {
@@ -77,6 +86,9 @@ class Menu
                 return $r->toArray();
             }),
             'items' => $this->items->map(function (MenuElement $element) {
+                return $element->toArray();
+            }),
+            'quickAccess' => $this->quickAccess->map(function (MenuElement $element) {
                 return $element->toArray();
             }),
         ];

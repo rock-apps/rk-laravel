@@ -22,13 +22,13 @@ class SearchController extends ControllerBase
      * @param Request $request
      * @return JsonResponse
      */
-    public function search(Request $request)
+    public function search(Request $request): JsonResponse
     {
         /** @var SearchService $service */
         $service = config('rk-laravel.search.service');
         if(!$service) throw new ResourceException('rk-laravel.search.service não definido');
 
-        return $this->successResponse($service::run($request));
+        return $this->showData($service::run($request));
     }
 
 }

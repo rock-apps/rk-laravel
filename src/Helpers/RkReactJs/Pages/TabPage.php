@@ -49,9 +49,11 @@ class TabPage extends PageBase implements PageInterface
         return $this;
     }
 
-    public function addTab(WebComponentBase $tab): self
+    public function addTab(?WebComponentBase $tab = null): self
     {
-        $this->tabPanes[] = $tab;
+        if($tab) {
+            $this->tabPanes[] = $tab;
+        }
         return $this;
     }
 
