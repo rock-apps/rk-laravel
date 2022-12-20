@@ -30,6 +30,14 @@ class Menu
         return $this;
     }
 
+    public function addElements(array $elements = []): self
+    {
+        foreach ($elements as $element) {
+            $this->items->add($element);
+        }
+        return $this;
+    }
+
     public function addElement(MenuElement $element): self
     {
         $this->items->add($element);
@@ -42,11 +50,17 @@ class Menu
         return $this;
     }
 
+    public function addElementsQuickAccess(array $elements = []): self
+    {
+        foreach ($elements as $element) {
+            $this->quickAccess->add($element);
+        }
+        return $this;
+    }
+
     public function toArray(): array
     {
-
         foreach ($this->items as $item) {
-
             switch (get_class($item)) {
                 case MenuLink::class:
                     $this->routes->add($item->route);
@@ -62,7 +76,6 @@ class Menu
 
                     /** @var MenuGroup $group */
                     foreach ($item->menuItems as $menuItem) {
-
                         switch (get_class($menuItem)) {
                             case MenuLink::class:
                                 $this->routes->add($menuItem->route);
@@ -73,13 +86,11 @@ class Menu
                                     $this->routes->add($subitem->route);
                                 }
                                 break;
-
                         }
                     }
 
                     break;
             }
-
         }
         return [
             'routes' => $this->routes->map(function (Routes $r) {
@@ -92,7 +103,6 @@ class Menu
                 return $element->toArray();
             }),
         ];
-
     }
 
 }
