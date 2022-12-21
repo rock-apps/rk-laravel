@@ -152,6 +152,13 @@ class ComponentBase
             'onClick' => $props->get(self::onClick),
             'styleConditions' => $props->get(self::styleConditions),
             'columns' => isset($this->columns) ? $this->columns->toArray() : null,
+            'actions' => isset($this->actions) ? $this->actions
+                ->filter() // Remove elementos em branco ou vazios
+                ->map(
+                    function (ComponentInterface $c) use ($formData) {
+                        return $c->exportToReact($formData);
+                    }
+                ) : null,
             'childComponents' => $props->get(self::childComponents) ? $props->get(self::childComponents)
                 ->filter() // Remove elementos em branco ou vazios
                 ->map(

@@ -19,7 +19,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
 
-class FormComponentsIndexRequest extends RequestBase
+class DevInputsFormRequest extends RequestBase
 {
     public function getPage(): PageInterface
     {

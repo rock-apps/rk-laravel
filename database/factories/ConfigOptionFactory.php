@@ -10,26 +10,6 @@ $factory->define(ConfigOption::class, function (Faker $faker) {
     //$status = \Rockapps\RkLaravel\Models\ConfigOption::whereType(\Rockapps\RkLaravel\Constants\Constants::STATUS_PROJETOS)->inRandomOrder()->firstOrFail();
     return [
         ###### REPLACE-FACTORY-START ######
-		'active' => $faker->boolean(),
-		'back_color' => $faker->words(3,true),
-		'color' => $faker->words(3,true),
-		'company_id' => null,
-		'description' => $faker->words(3,true),
-		'icon' => $faker->words(3,true),
-		'icon_family' => $faker->words(3,true),
-		'image' => $faker->numberBetween(0,10000),
-		'meta' => $faker->words(3,true),
-		'name' => $faker->words(3,true),
-		'object_type' => $faker->words(3,true),
-		'parent_id' => null,
-		'readonly' => $faker->boolean(),
-		'sequence' => $faker->numberBetween(0,10000),
-		'short_name' => $faker->words(3,true),
-		'slug' => $faker->words(3,true),
-		'system' => $faker->boolean(),
-		'tenant_id' => null,
-		'type' => $faker->words(3,true),
-		'user_id' => null,
 		###### REPLACE-FACTORY-END ######
         'slug' => null,
 //        'type' => null,

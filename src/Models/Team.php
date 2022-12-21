@@ -86,6 +86,8 @@ use Rockapps\RkLaravel\Transformers\TeamTransformer;
  * @method static Builder|Team whereKey($value)
  * @property-read Collection|\Spatie\MediaLibrary\Models\Media[] $media
  * @property-read int|null $media_count
+ * @property-read Collection|\Rockapps\RkLaravel\Models\ConfigOption[] $children
+ * @property-read int|null $children_count
  */
 class Team extends ConfigOption
 {

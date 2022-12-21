@@ -122,6 +122,7 @@ use Spatie\MediaLibrary\Models\Media;
  * @method static Builder|Product whereBarcode($value)
  * @property float|null $balance
  * @method static Builder|Product whereBalance($value)
+ * @property-read Product|null $parent
  */
 class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
@@ -261,16 +262,16 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         return $this->belongsTo($class, 'company_id', 'id');
     }
 
-    public function mainProduct(): BelongsTo
+    public function parent(): HasOne
     {
         $class = config('rk-laravel.product.model', __CLASS__);
-        return $this->belongsTo($class, 'main_product_id', 'id');
+        return $this->hasOne($class, 'id', 'parent_id');
     }
 
     public function productsVariations(): HasMany
     {
         $class = config('rk-laravel.product.model', __CLASS__);
-        return $this->hasMany($class, 'main_product_id', 'id');
+        return $this->hasMany($class, 'id', 'parent_id');
     }
 
     public function orders(): HasMany
@@ -336,6 +337,17 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
         }
 
         return $newProducts;
+    }
+
+    public function updateProductStock(): void
+    {
+        $this->balance = $this->getBalance();
+        $this->save();
+        $parent = $this->parent;
+        if($parent) {
+            $parent->balance = $parent->getBalance();
+            $parent->save();
+        }
     }
 
     public function deleteChildren()

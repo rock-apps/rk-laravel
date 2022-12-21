@@ -25,12 +25,14 @@ class Table extends WebComponentBase
         'showSorterTooltip' => false
     ];
     public Collection $columns;
+    public Collection $actions;
     public array $tableProps = [];
 
     public function __construct(array $props = self::DEFAULT_PROPS, $field = '')
     {
         parent::__construct($field);
         $this->columns = collect([]);
+        $this->actions = collect([]);
         $this->setType('table');
         $this->setPropsToComponent($props);
     }
@@ -47,6 +49,34 @@ class Table extends WebComponentBase
     public static function create(array $props = self::DEFAULT_PROPS, $field = ''): Table
     {
         return (new self($props, $field));
+    }
+
+    /**
+     * @param array $actions
+     * @param string $rows_prop Define a propriedade das rows selecionadas que será enviada
+     * @param string $request_key Define a propriedade onde as informações serão enviadas na request
+     * @return $this
+     */
+    public function setActions(array $actions = [], $rows_prop = 'id', $request_key = 'ids'): self
+    {
+        foreach ($actions as $action) {
+            /** @var Button $action */
+//            if($action->type !== 'button_action') {
+//                throw new ResourceException('Não é permitido utilizar outro componente')
+//            }
+
+            if(!$action->props->get('selectedRowsProp')) {
+                $action->setPropsToComponent(['selectedRowsProp'=> $rows_prop]);
+            }
+
+            if(!$action->props->get('selectedRowsKey')) {
+                $action->setPropsToComponent(['selectedRowsKey'=> $request_key]);
+            }
+            $this->actions->add($action);
+        }
+
+
+        return $this;
     }
 
     public function addColumnString($label, $field, $width = null, $tooltip = null): self
@@ -420,6 +450,7 @@ class Table extends WebComponentBase
             'element' => 'col'
         ]);
     }
+
     public function addStyleConditionRow($field, $operator, $type, $value = null, array $style = []): self
     {
         return $this->addStyleCondition($field, $operator, $type, $value, $style, [

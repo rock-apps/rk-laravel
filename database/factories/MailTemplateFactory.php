@@ -11,13 +11,6 @@ $factory->define(MailTemplate::class, function (Faker $faker) {
     //$status = \Rockapps\RkLaravel\Models\ConfigOption::whereType(\Rockapps\RkLaravel\Constants\Constants::STATUS_PROJETOS)->inRandomOrder()->firstOrFail();
     return [
         ###### REPLACE-FACTORY-START ######
-		'html_template' => $faker->words(3,true),
-		'mailable' => $faker->words(3,true),
-		'name' => $faker->words(3,true),
-		'subject' => $faker->words(3,true),
-		'substitutions' => $faker->words(3,true),
-		'text_template' => $faker->words(3,true),
-		'type' => $faker->words(3,true),
 		###### REPLACE-FACTORY-END ######
 
 //        'name' => 'Email de aniversário para clientes',

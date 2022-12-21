@@ -89,6 +89,8 @@ use Spatie\MediaLibrary\Models\Media;
  * @mixin Eloquent
  * @property-read Collection|Media[] $media
  * @property-read int|null $media_count
+ * @property-read Collection|ConfigOption[] $children
+ * @property-read int|null $children_count
  */
 class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
