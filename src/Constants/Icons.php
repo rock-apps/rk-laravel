@@ -26,6 +26,7 @@ class Icons
     public const EMPLOYEE_DEDUCTION = 'thumbs-down';
     public const EMPLOYEE_DEPENDENT = 'child';
     public const EMPLOYEE_POSITION = 'user-hard-hat';
+    public const GANTT = 'sliders-h';
     public const GRADE = 'users-class';
     public const JOB_RUN = 'microchip';
     public const KNOWLEDGE_BASE = 'info';
