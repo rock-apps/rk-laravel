@@ -10,7 +10,9 @@ use Recurr\Recurrence;
 use Recurr\Rule;
 use Recurr\Transformer\ArrayTransformer;
 use Recurr\Transformer\ArrayTransformerConfig;
+use Recurr\Transformer\Constraint;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Models\ModelBase;
 
 trait HasRecurrence
 {
@@ -41,16 +43,17 @@ trait HasRecurrence
         ];
     }
 
-    public function createNextRecurrences(): Collection
+    public function createNextRecurrences(callable $recu_collec_func = null, ?Constraint $constraint = null): Collection
     {
         $parent = $this;
-        return $this->getNextRecurrences()
+        return $this->getNextRecurrences($recu_collec_func, $constraint)
             ->each(function (self $model) use ($parent) {
                 /*
                  * O loop só irá salvar os elementos filhos para disparar a função afterDuplicate
                  * Se disparar com o parent, vai duplicar a função afterDuplicate no pai
                  */
-                if ($model->id !== $this->id) {
+                if (!$model->id) {
+//                if ($model->id !== $this->id) {
                     $model->beforeDuplicate($parent);
                     $model->save();
                     $model->afterDuplicate($parent);
@@ -60,10 +63,21 @@ trait HasRecurrence
     }
 
     /**
-     * @return Collection|self[]
+     *
+     * Gera as próximas recorrências do objeto. Não são cria
+     *
+     * A função de verá ser chamada com o argumento
+     *
+     *  $transaction->getNextRecurrences(function (RecurrenceCollection $r) {
+     *      return $r->endsBetween();
+     *  });
+     *
+     * @param callable|null $recu_collec_func
+     * @param Constraint|null $constraint
+     * @return Collection
      * @throws InvalidWeekday
      */
-    public function getNextRecurrences(): Collection
+    public function getNextRecurrences(callable $recu_collec_func = null, ?Constraint $constraint = null): Collection
     {
         $fields = $this->getRecurrenceStructure();
 
@@ -75,16 +89,45 @@ trait HasRecurrence
         $transformerConfig->enableLastDayOfMonthFix();
         $transformer->setConfig($transformerConfig);
 
+//        if (!$constraint) {
+//            $constraint = new Constraint\BetweenConstraint(now()->addYears(20), now()->subYears(20),1);
+//        }
+
+        $recurrenct_collection = $transformer->transform($rrule, $constraint);
+
+        if ($recu_collec_func) {
+            $recurrenct_collection = $recu_collec_func($recurrenct_collection);
+        }
+
         $items = collect([]);
         $items->add($this); // Adiciona o próprio primeiro elemento
         $i = 0;
-        foreach ($transformer->transform($rrule) as $recurrence) {
+
+        foreach ($recurrenct_collection as $recurrence) {
             $i++;
             if ($i === 1) {
                 continue;
             }
             /** @var $recurrence Recurrence */
-            /** @var self $replicate */
+            /** @var self|ModelBase $replicate */
+
+            $default = config('database.default');
+            $conns = config('database.connections');
+
+            $query = self::whereJsonContains($fields['recurrence_field'] . '->parent_recurrence_id', $this->id);
+            if ($conns[$default]['driver'] === 'sqlite') {
+                $query = self::whereLike($fields['recurrence_field'], $this->id);
+            }
+
+            $exist_replica = $query
+                ->where($fields['start_field'], $recurrence->getStart())
+                ->where($fields['end_field'], $recurrence->getEnd())
+                ->first();
+
+            if ($exist_replica) {
+                $items->add($exist_replica);
+                continue;
+            }
 
             $replicate = $this->replicate();
             if ($this->{$fields['start_field']}) {
@@ -131,19 +174,34 @@ trait HasRecurrence
             $rule->setCount($data['count']);
         }
         if (isset($data['until'])) {
-            $rule->setUntil(Carbon::parse($data['unit']));
+            $rule->setUntil(Carbon::parse($data['until']));
         }
 
 
         return $rule;
     }
 
-    public function afterDuplicate(self $parent): void
-    {
-        // Extender essa função para criar objetos filhos, enviar notificações, etc.
-    }
     public function beforeDuplicate(self $parent): void
     {
         // Extender essa função para criar objetos filhos, enviar notificações, etc.
     }
+
+    public function afterDuplicate(self $parent): void
+    {
+        // Extender essa função para criar objetos filhos, enviar notificações, etc.
+    }
+
+    /**
+     * Obtém todas as instâncias já geradas do objeto principal
+     *
+     * @return Collection
+     */
+    public function getRecurrenceInstances(): Collection
+    {
+        $fields = $this->getRecurrenceStructure();
+
+        return self::whereJsonContains($fields['recurrence_field'] . '->parent_recurrence_id', $this->id)
+            ->get();
+    }
+
 }
