@@ -114,7 +114,7 @@ trait HasRecurrence
             $default = config('database.default');
             $conns = config('database.connections');
 
-            $query = self::whereJsonContains($fields['recurrence_field'] . '->parent_recurrence_id', $this->id);
+            $query = self::whereJsonContains($fields['recurrence_field'] . '->recurrence_parent_id', $this->id);
             if ($conns[$default]['driver'] === 'sqlite') {
                 $query = self::whereLike($fields['recurrence_field'], $this->id);
             }
@@ -137,7 +137,7 @@ trait HasRecurrence
                 $replicate->{$fields['end_field']} = $recurrence->getEnd();
             }
             $replicate->{$fields['recurrence_field']} = [
-                'parent_recurrence_id' => $this->id,
+                'recurrence_parent_id' => $this->id,
                 'instance' => $i
             ];
 
@@ -200,7 +200,7 @@ trait HasRecurrence
     {
         $fields = $this->getRecurrenceStructure();
 
-        return self::whereJsonContains($fields['recurrence_field'] . '->parent_recurrence_id', $this->id)
+        return self::whereJsonContains($fields['recurrence_field'] . '->recurrence_parent_id', $this->id)
             ->get();
     }
 
