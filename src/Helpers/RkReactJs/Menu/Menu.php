@@ -14,6 +14,7 @@ class Menu
     public Collection $routes;
     public Collection $items;
     public Collection $quickAccess;
+    public Collection $profile;
 
     public function __construct()
     {
@@ -41,6 +42,20 @@ class Menu
     public function addElement(MenuElement $element): self
     {
         $this->items->add($element);
+        return $this;
+    }
+
+    public function addProfiles(array $profiles = []): self
+    {
+        foreach ($profiles as $profile) {
+            $this->profile->add($profile);
+        }
+        return $this;
+    }
+
+    public function addProfile(MenuElement $profile): self
+    {
+        $this->profile->add($profile);
         return $this;
     }
 
@@ -100,6 +115,9 @@ class Menu
                 return $element->toArray();
             }),
             'quickAccess' => $this->quickAccess->map(function (MenuElement $element) {
+                return $element->toArray();
+            }),
+            'profile' => $this->profile->map(function (MenuElement $element) {
                 return $element->toArray();
             }),
         ];
