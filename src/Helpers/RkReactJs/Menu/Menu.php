@@ -23,6 +23,7 @@ class Menu
         $this->menuItems = collect([]);
         $this->items = collect([]);
         $this->quickAccess = collect([]);
+        $this->profile = collect([]);
     }
 
     public function addRoutes(Routes $route): Menu
