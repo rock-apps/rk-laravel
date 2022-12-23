@@ -63,7 +63,7 @@ class PagarMeTransaction
      * @return array|null
      * @throws Exception
      */
-    private function buildSplitRules($split_rules = null)
+    private function buildSplitRules($split_rules = null): ?array
     {
         $payment = $this->payment;
         /**
@@ -116,7 +116,7 @@ class PagarMeTransaction
     /**
      *
      */
-    private function buildAmount()
+    private function buildAmount(): string
     {
         $payment = $this->payment;
 
@@ -128,15 +128,15 @@ class PagarMeTransaction
         return number_format($value, 2, '', '');
     }
 
-    private function buildBilling()
+    private function buildBilling(): array
     {
         return [
-            'name' => $this->payer->name,
+            'name' => $this->payer->name ?? null,
             'address' => PagarMeAddress::processAddress($this->payment->address)
         ];
     }
 
-    private function buildGateway()
+    private function buildGateway(): string
     {
         switch ($this->payment->gateway) {
             case  Payment::GATEWAY_PAGARME_CC:
@@ -146,11 +146,13 @@ class PagarMeTransaction
                 return 'boleto';
             case Payment::GATEWAY_PAGARME_PIX:
                 return 'pix';
+            case Payment::GATEWAY_PAGARME_LINK:
+                return 'link';
         }
         throw new ResourceException('Pagar.Me Gateway inválido');
     }
 
-    private function buildCustomer()
+    private function buildCustomer(): array
     {
         if (config('rk-laravel.marketplace.mode')) {
             return PagarMeCustomer::buildCreateData($this->payer);
@@ -168,7 +170,7 @@ class PagarMeTransaction
         return $sd;
     }
 
-    private function buildAsync()
+    private function buildAsync(): bool
     {
         if ($this->payment->async && in_array(
                 $this->payment->gateway,
@@ -180,7 +182,7 @@ class PagarMeTransaction
         return $this->payment->async;
     }
 
-    private function setWebhook()
+    private function setWebhook(): void
     {
         if (!env('PAGARME_WEBHOOK', false)) {
             throw new IntegrationException('É necessário definir um webhook para transações assíncronas ou boleto.', []
@@ -214,7 +216,7 @@ class PagarMeTransaction
         return false;
     }
 
-    public static function sync(Payment $payment)
+    public static function sync(Payment $payment): Payment
     {
         $pgm_transaction = PagarMe::initApi()->transactions()->get(['id' => $payment->pgm_transaction_id]);
         $status = Str::upper($pgm_transaction->status);
@@ -255,7 +257,7 @@ class PagarMeTransaction
      * @param string $status
      * @return Payment
      */
-    public static function simulateStatus($payment, $status = 'paid')
+    public static function simulateStatus($payment, $status = 'paid'): Payment
     {
         \Rockapps\RkLaravel\Helpers\PagarMe\PagarMe::initApi()->transactions()->simulateStatus([
             'id' => $payment->pgm_transaction_id,
@@ -265,7 +267,7 @@ class PagarMeTransaction
         return $payment;
     }
 
-    public function chargeBoleto($boleto_expiration_date = null, $boleto_instructions = null)
+    public function chargeBoleto($boleto_expiration_date = null, $boleto_instructions = null): Payment
     {
         $payment = $this->payment;
 
@@ -305,7 +307,7 @@ class PagarMeTransaction
     /**
      * @param $instanced_gateway
      */
-    private function checkPermission()
+    private function checkPermission(): void
     {
         switch ($this->gateway) {
             case Payment::GATEWAY_PAGARME_CC:
@@ -321,6 +323,8 @@ class PagarMeTransaction
                 $prop = 'can_pay_with_boleto';
                 $msg = 'O cliente não pode realizar pagamentos por boleto.';
                 break;
+            case Payment::GATEWAY_PAGARME_LINK:
+                return; // Sempre autorizado
             default:
                 $prop = false;
                 $msg = '';
@@ -331,7 +335,7 @@ class PagarMeTransaction
         }
     }
 
-    public function chargeCC($data = [])
+    public function chargeCC($data = []): Payment
     {
         $payment = $this->payment;
 
@@ -382,7 +386,7 @@ class PagarMeTransaction
         return $payment;
     }
 
-    public function chargePix()
+    public function chargePix(): Payment
     {
         $payment = $this->payment;
 
@@ -418,7 +422,79 @@ class PagarMeTransaction
         return $payment;
     }
 
-    public function addItem(string $id, $title, $quantity = 1, $unit_price = null, $tangible = false)
+    public function chargeLink(): Payment
+    {
+        $payment = $this->payment;
+
+        $this->checkPermission();
+
+        /**
+         *
+         * Ainda não está sincronizando o link de pagamento
+         *
+         * O link não é um pgm_transaction_id
+         * Ao gerar o link, a transação não é gerada ainda. Precisamos aprofundar esse processo
+         * TODO Pagamento via link no pagarme
+         */
+
+
+//        if (!$payment->pix_expiration_date) {
+//            throw new ResourceException('É necessário definir a data de expiração do PIX');
+//        }
+
+        if($payment->link_expiration_date) {
+            $this->data['expires_at'] = $payment->link_expiration_date->format('Y-m-d');
+        }
+
+        $this->data['review_informations'] = true;
+
+        if($payment->payer) {
+            $this->data['customer_config'] = [
+                'customer' => PagarMeCustomer::buildCreateData($payment->payer),
+                'billing' => $this->buildBilling(),
+            ];
+        }
+
+        $this->data['payment_config'] = [
+            'boleto' => [
+                'enabled' => true,
+                'expires_in' => 20
+            ],
+            'credit_card' => [
+                'enabled' => true,
+                'free_installments' => 4,
+                'interest_rate' => 25,
+                'max_installments' => 12
+            ],
+            'default_payment_method' => 'boleto'
+        ];
+        $this->data['max_orders'] = 1;
+
+        try {
+            $pgm_link = PagarMe::initApi()->paymentLinks()->create($this->data);
+            $payment = $this->payment;
+            $payment->link_url = $pgm_link->url;
+            $payment->async = true;
+            $payment->pgm_link_id = $pgm_link->items[0]->model_id;
+            $payment->apply(Str::upper($pgm_link->status));
+            $payment->save();
+
+            if (config('rk-laravel.payment.commit_on_failed_payment', true)) {
+                DB::commit();
+            }
+
+            if (!$payment->async) {
+                if (!$payment->isPaid()) {
+                    throw new ResourceException('O pagamento não foi aceito.');
+                }
+            }
+        } catch (\Exception $e) {
+            PagarMe::processException($e, $this->data);
+        }
+        return $payment;
+    }
+
+    public function addItem(string $id, $title, $quantity = 1, $unit_price = null, $tangible = false): void
     {
         $this->data['items'][] = [
             'id' => $id,

@@ -174,6 +174,7 @@ trait MigrationTestTrait
         include_once __DIR__ . $prefix . '/database/migrations/create_product_variants_table.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_object_options.php.stub';
         include_once __DIR__ . $prefix . '/database/migrations/create_table_health_checks.php.stub';
+        include_once __DIR__ . $prefix . '/database/migrations/add_link_on_payments_table.php.stub';
 
         // run the up() method of that migration class
         (new CreateParametersTable)->up();
@@ -257,5 +258,6 @@ trait MigrationTestTrait
         (new CreateProductVariantsTable())->up();
         (new \CreateObjectOptions())->up();
         (new \CreateTableHealthChecks())->up();
+        (new \AddLinkOnPaymentsTable())->up();
     }
 }

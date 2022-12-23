@@ -170,6 +170,7 @@ class RkLaravelServiceProvider extends ServiceProvider
             'add_payment_method_to_payment',
             'create_product_variants_table',
             'create_object_options',
+            'add_link_on_payments_table',
         ];
 
         $publish = [];

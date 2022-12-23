@@ -144,6 +144,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public const STATUS_PROCESSING = 'PROCESSING';
     public const STATUS_AUTHORIZED = 'AUTHORIZED';
     public const STATUS_PAID = 'PAID';
+    public const STATUS_ACTIVE = 'ACTIVE'; // Link de Pagamento
     public const STATUS_REFUNDED = 'REFUNDED';
     public const STATUS_WAITING_PAYMENT = 'WAITING_PAYMENT';
     public const STATUS_PENDING_REFUND = 'PENDING_REFUND';
@@ -154,6 +155,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::STATUS_PROCESSING,
         self::STATUS_AUTHORIZED,
         self::STATUS_PAID,
+        self::STATUS_ACTIVE,
         self::STATUS_PENDING_REFUND,
         self::STATUS_REFUNDED,
         self::STATUS_REFUSED,
@@ -164,6 +166,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::STATUS_WAITING_PAYMENT => 'Aguardando Pagamento',
         self::STATUS_PROCESSING => 'Processando',
         self::STATUS_AUTHORIZED => 'Autorizado',
+        self::STATUS_ACTIVE => 'Em Andamento',
         self::STATUS_PAID => 'Pago',
         self::STATUS_PENDING_REFUND => 'Pendente Reembolso',
         self::STATUS_REFUNDED => 'Reembolsado',
@@ -175,6 +178,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     public const GATEWAY_PAGARME_CC_DIRECT = 'PAGARME_CC_DIRECT'; // Os dados do cartão são passados manualmente
     public const GATEWAY_PAGARME_BOLETO = 'PAGARME_BOLETO';
     public const GATEWAY_PAGARME_PIX = 'PAGARME_PIX';
+    public const GATEWAY_PAGARME_LINK = 'PAGARME_LINK';
     public const GATEWAY_FATURA = 'FATURA';
     public const GATEWAY_BANK_TRANSFER = 'BANK_TRANSFER'; // Não será cadastrado!
     public const GATEWAY_BALANCE = 'BALANCE'; // Não será cadastrado!
@@ -187,6 +191,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::GATEWAY_PAGARME_CC_DIRECT,
         self::GATEWAY_PAGARME_BOLETO,
         self::GATEWAY_PAGARME_PIX,
+        self::GATEWAY_PAGARME_LINK,
         self::GATEWAY_FATURA,
         self::GATEWAY_CASH,
         self::GATEWAY_BANK_TRANSFER,
@@ -202,6 +207,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         self::GATEWAY_PAGARME_CC_DIRECT => 'Cartão de Crédito Direto (Pagar.Me)',
         self::GATEWAY_PAGARME_BOLETO => 'Boleto (Pagar.Me)',
         self::GATEWAY_PAGARME_PIX => 'PIX (Pagar.Me)',
+        self::GATEWAY_PAGARME_LINK => 'Link de Pagamento (Pagar.Me)',
         self::GATEWAY_FATURA => 'Fatura',
         self::GATEWAY_CASH => 'Dinheiro',
         self::GATEWAY_BANK_TRANSFER => 'Transferência Bancária',
@@ -540,6 +546,12 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
                 $transaction = new PagarMeTransaction($this, $split_rules);
                 $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
                 return $transaction->chargePix();
+
+            case self::GATEWAY_PAGARME_LINK:
+                $this->async = true;
+                $transaction = new PagarMeTransaction($this, $split_rules);
+                $transaction->addItem("#" . $this->purchaseable_id ?: $this->purchaseable_id, $item_title);
+                return $transaction->chargeLink();
 
             case self::GATEWAY_BALANCE:
                 if ($this->payer->getBalance() >= $this->value) {

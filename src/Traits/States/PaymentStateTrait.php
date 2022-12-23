@@ -26,6 +26,7 @@ trait PaymentStateTrait
             Payment::STATUS_PROCESSING,
             Payment::STATUS_AUTHORIZED,
             Payment::STATUS_PAID,
+            Payment::STATUS_ACTIVE,
             Payment::STATUS_PENDING_REFUND,
             Payment::STATUS_REFUNDED,
             Payment::STATUS_REFUSED,
@@ -47,11 +48,15 @@ trait PaymentStateTrait
                 'to' => Payment::STATUS_PROCESSING,
             ],
             Payment::STATUS_PAID => [
-                'from' => [Payment::STATUS_NOT_STARTED, Payment::STATUS_WAITING_PAYMENT, Payment::STATUS_PROCESSING],
+                'from' => [Payment::STATUS_NOT_STARTED, Payment::STATUS_WAITING_PAYMENT, Payment::STATUS_PROCESSING, Payment::STATUS_ACTIVE],
                 'to' => Payment::STATUS_PAID,
             ],
+            Payment::STATUS_ACTIVE => [
+                'from' => [Payment::STATUS_NOT_STARTED],
+                'to' => Payment::STATUS_ACTIVE,
+            ],
             Payment::STATUS_REFUSED => [
-                'from' => [Payment::STATUS_NOT_STARTED, Payment::STATUS_WAITING_PAYMENT, Payment::STATUS_PROCESSING],
+                'from' => [Payment::STATUS_NOT_STARTED, Payment::STATUS_WAITING_PAYMENT, Payment::STATUS_PROCESSING, Payment::STATUS_ACTIVE],
                 'to' => Payment::STATUS_REFUSED,
             ],
             Payment::STATUS_CANCELED => [
@@ -60,6 +65,7 @@ trait PaymentStateTrait
                     Payment::STATUS_PROCESSING,
                     Payment::STATUS_NOT_STARTED,
                     Payment::STATUS_PAID,
+                    Payment::STATUS_ACTIVE,
                 ],
                 'to' => Payment::STATUS_CANCELED,
             ],
@@ -174,6 +180,10 @@ trait PaymentStateTrait
         }
 
         $this->changePurchaseableStatus(true);
+    }
+
+    public function ACTIVE()
+    {
     }
 
     public function PROCESSING()

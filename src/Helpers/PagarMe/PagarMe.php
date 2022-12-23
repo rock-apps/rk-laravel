@@ -33,7 +33,7 @@ class PagarMe
                 $msg = 'Erro de comunicação com o sistema de pagamento. O postback não é válido.';
                 throw new IntegrationException($msg);
             }
-            $object = $_POST['object']; // transaction || subscription
+            $object = $_POST['object']; // transaction || subscription || payment_link
             $id = $_POST['id'];
         }
 
@@ -46,6 +46,16 @@ class PagarMe
 
 
         if ($object === 'transaction') {
+            /** @var Payment $payment */
+            $payment = Payment::wherePgmTransactionId($id)->get()->first();
+            if ($payment) {
+                if ($payment->purchaseable && $payment->purchaseable->company) {
+                    $service::setCredentials($payment->purchaseable->company, $payment->gateway);
+                }
+
+                $payment->syncWithGateway();
+            }
+        } elseif ($object === 'payment_link') {
             /** @var Payment $payment */
             $payment = Payment::wherePgmTransactionId($id)->get()->first();
             if ($payment) {
@@ -111,7 +121,9 @@ class PagarMe
     public static function processException($e, $data): void
     {
         if ($e instanceof \Rockapps\RkLaravel\Exceptions\ResourceException ||
-            $e instanceof \Rockapps\RkLaravel\Exceptions\IntegrationException) {
+            $e instanceof \Rockapps\RkLaravel\Exceptions\IntegrationException ||
+            $e instanceof \SM\SMException
+        ) {
             throw new \Rockapps\RkLaravel\Exceptions\ResourceException($e->getMessage());
         }
 
