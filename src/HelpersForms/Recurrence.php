@@ -14,7 +14,7 @@ class Recurrence
         return [
             Input::createString('recurrence.recurrence_parent_id')->setHidden(true),
 
-            Alert::create('Não possível criar uma recorrência para este objeto pois ele já é uma recorrência.')
+            Alert::create('Atenção','Não é possível criar recorrência para um elemento oriundo de outra recorrência.')
                 ->setColsFullWidth()
                 ->setShowIf('recurrence.recurrence_parent_id')
             ,
