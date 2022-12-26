@@ -78,8 +78,10 @@ class Api
     public static function userLogged(Router $api, $class = UserLoggedController::class): void
     {
         $api->get('user/me', $class . '@me');
+        $api->get('user/me/{id}', $class . '@me'); // Compatibilizar o RK React
         $api->put('user/me/destroy', $class . '@destroyMe');
         $api->put('user/me', $class . '@updateMe');
+        $api->put('user/me/{id}', $class . '@updateMe'); // Compatibilizar o RK React
         $api->post('user/invite', $class . '@invite');
         $api->post('user/device/{registration_id}', $class . '@addDevice');
         $api->delete('user/device/{registration_id}', $class . '@removeDevice');
