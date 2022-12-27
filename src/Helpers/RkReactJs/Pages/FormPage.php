@@ -24,7 +24,7 @@ class FormPage extends PageBase implements PageInterface
         $this->rules = $rules;
         $this->setPageProps([
             'onSubmit' => $onSubmit,
-            'onSubmitGoTo'=>null,
+            'onSubmitGoTo' => null,
             'onSubmitKeyParam' => null,
         ]);
     }
@@ -51,6 +51,7 @@ class FormPage extends PageBase implements PageInterface
             'modalField' => $modal_field,
         ]);
     }
+
     public function setOnSubmitRefreshRoute()
     {
         return $this->setPageProps([
@@ -78,29 +79,55 @@ class FormPage extends PageBase implements PageInterface
 
     public function validation(): void
     {
-        if (!$this->formActionUrl)
+        if (!$this->formActionUrl) {
             throw new ResourceException('formActionUrl não definido');
+        }
 
-        if (!isset($this->pageProps['onSubmit']))
+        if (!isset($this->pageProps['onSubmit'])) {
             throw new ResourceException('pageProps[onSubmit] não definido');
+        }
 
-        if ($this->pageProps['onSubmit'] === self::ON_SUBMIT_GO_TO && !$this->pageProps['onSubmitGoTo'])
-            throw new ResourceException('pageProps[onSubmitGoTo] precisa ser definido ao utilizar onSubmit=ON_SUBMIT_GO_TO');
+        if ($this->pageProps['onSubmit'] === self::ON_SUBMIT_GO_TO && !$this->pageProps['onSubmitGoTo']) {
+            throw new ResourceException(
+                'pageProps[onSubmitGoTo] precisa ser definido ao utilizar onSubmit=ON_SUBMIT_GO_TO'
+            );
+        }
 
         if ($this->pageProps['onSubmit'] === self::ON_SUBMIT_REFRESH_WITH_KEY) {
             $url = $this->pageProps['onSubmitGoTo'];
             $keyParams = $this->pageProps['onSubmitKeyParam'];
-            if(!$keyParams ||!$url) throw new ResourceException('É necessário executar o método setOnSubmitRefreshWithKey para o tipo '.self::ON_SUBMIT_REFRESH_WITH_KEY);
+            if (!$keyParams || !$url) {
+                throw new ResourceException(
+                    'É necessário executar o método setOnSubmitRefreshWithKey para o tipo ' . self::ON_SUBMIT_REFRESH_WITH_KEY
+                );
+            }
 
             $elements = count(explode('::', $url));
-            if($elements === 1 ) throw new ResourceException('É necessário passar ao menos um parâmetro (::) na url');
+            if ($elements === 1) {
+                throw new ResourceException('É necessário passar ao menos um parâmetro (::) na url');
+            }
 
             if (($elements - 1) !== count($keyParams)) {
                 $kp = implode(',', $keyParams);
-                throw new ResourceException("A quantidade de parâmetros na url ($url) é diferente dos parâmetros enviados ($kp)" . count(explode('::', $url)) . count($keyParams));
+                throw new ResourceException(
+                    "A quantidade de parâmetros na url ($url) é diferente dos parâmetros enviados ($kp)" . count(
+                        explode('::', $url)
+                    ) . count($keyParams)
+                );
             }
         }
+    }
 
+    public function buttonStoreCustomize($label = 'Salvar', $type = 'primary', $icon = null, $block = false): self
+    {
+        return $this->setPageProps([
+            'button_store' => [
+                'label' => $label,
+                'type' => $type,
+                'icon' => $icon,
+                'block' => $block
+            ]
+        ]);
     }
 
 }

@@ -290,8 +290,6 @@ class ModelBase extends Model
         return true;
     }
 
-    /** @noinspection ForgottenDebugOutputInspection */
-
     /**
      * Validate the model instance
      *
@@ -324,6 +322,19 @@ class ModelBase extends Model
         return false;
     }
 
+    /** @noinspection ForgottenDebugOutputInspection */
+
+    public function fillOnUpdate(array $attributes = []): self
+    {
+        $update_fields = $this->fillable_on_update ?? $this->fillable;
+        foreach ($attributes as $attribute => $v) {
+            if (!in_array($attribute, $update_fields, true)) {
+                unset($attributes[$attribute]);
+            }
+        }
+        return $this->fill($attributes);
+    }
+
     /**
      * @param $attributes
      * @param User $user
@@ -334,11 +345,13 @@ class ModelBase extends Model
 //        $this->fillable_by_role['user'] = ['a','b','c'];
 //        $this->fillable_by_role['customer'] = ['b','e'];
 
-        if(!$user) {
+        if (!$user) {
             $user = Auth::getUser();
         }
-        if(!$user) {
-            throw new ResourceException('É necessário passar um usuário ou o autenticado para utilizar o método fillWithRole');
+        if (!$user) {
+            throw new ResourceException(
+                'É necessário passar um usuário ou o autenticado para utilizar o método fillWithRole'
+            );
         }
         if (!$this->fillable_by_role) {
             throw new ResourceException('O método fillWithRole precisa da propriedade fillable_by_role no objeto');
