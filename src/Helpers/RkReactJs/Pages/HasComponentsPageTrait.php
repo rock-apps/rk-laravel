@@ -19,7 +19,9 @@ trait HasComponentsPageTrait
             if ($component) {
                 if (is_array($component)) {
                     foreach ($component as $item) {
-                        $this->addComponent($item);
+                        if($item) {
+                            $this->addComponent($item);
+                        }
                     }
                 } else {
                     $this->addComponent($component);
@@ -29,8 +31,11 @@ trait HasComponentsPageTrait
         return $this;
     }
 
-    public function addComponent(ComponentBase $component): self
+    public function addComponent(?ComponentBase $component): self
     {
+        if(!$component) {
+            return $this;
+        }
         if (!isset($this->components)) {
             $this->components = collect([]);
         }
