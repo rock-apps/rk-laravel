@@ -10,21 +10,31 @@ trait HasComponentsPageTrait
     /** @var Collection|ComponentBase[] $components */
     public Collection $components;
 
-    public function addComponent(ComponentBase $component)
+    public function addComponents(array $components): self
     {
-        if (!isset($this->components)) $this->components = collect([]);
-        $this->components->add($component);
+        if (!isset($this->components)) {
+            $this->components = collect([]);
+        }
+        foreach ($components as $component) {
+            if ($component) {
+                if (is_array($component)) {
+                    foreach ($component as $item) {
+                        $this->addComponent($item);
+                    }
+                } else {
+                    $this->addComponent($component);
+                }
+            }
+        }
         return $this;
     }
 
-    public function addComponents(array $components)
+    public function addComponent(ComponentBase $component): self
     {
-        if (!isset($this->components)) $this->components = collect([]);
-        foreach ($components as $component) {
-            if ($component) {
-                $this->addComponent($component);
-            }
+        if (!isset($this->components)) {
+            $this->components = collect([]);
         }
+        $this->components->add($component);
         return $this;
     }
 }
