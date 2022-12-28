@@ -21,108 +21,105 @@ use Spatie\MediaLibrary\HasMedia\HasMedia;
 use Spatie\MediaLibrary\HasMedia\HasMediaTrait;
 use Spatie\MediaLibrary\Models\Media;
 
+
 /**
  * Rockapps\RkLaravel\Models\Product
  *
- * @property-read Collection|\OwenIt\Auditing\Models\Audit[] $audits
- * @property-read int|null $audits_count
- * @property-read \Rockapps\RkLaravel\Models\Category $category
- * @property-read \Rockapps\RkLaravel\Models\Company $company
- * @property-read Collection|\Rockapps\RkLaravel\Models\Order[] $orders
- * @property-read int|null $orders_count
- * @method static Builder|\Rockapps\RkLaravel\Models\ModelBase filter($input = [], $filter = null)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product newModelQuery()
- * @method static Builder|\Rockapps\RkLaravel\Models\Product newQuery()
- * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Product onlyTrashed()
- * @method static Builder|\Rockapps\RkLaravel\Models\ModelBase paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product query()
- * @method static Builder|\Rockapps\RkLaravel\Models\ModelBase simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static Builder|\Rockapps\RkLaravel\Models\ModelBase whereBeginsWith($column, $value, $boolean = 'and')
- * @method static Builder|\Rockapps\RkLaravel\Models\ModelBase whereEndsWith($column, $value, $boolean = 'and')
- * @method static Builder|\Rockapps\RkLaravel\Models\ModelBase whereLike($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Product withTrashed()
- * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\Product withoutTrashed()
- * @mixin Eloquent
  * @property int $id
- * @property string $name
+ * @property string|null $name
+ * @property string $type
+ * @property string $instance
+ * @property string|null $sku
+ * @property string|null $variation_property
+ * @property string|null $variation_value
  * @property string|null $image
  * @property string|null $description
  * @property bool $active
+ * @property float|null $weight
+ * @property float|null $dimension_height
+ * @property float|null $dimension_width
+ * @property float|null $dimension_depth
  * @property float $unit_value
+ * @property float $virtual_units_release
+ * @property string|null $apple_product_id
+ * @property string|null $google_product_id
+ * @property bool $active_ios
+ * @property bool $active_android
  * @property int|null $company_id
- * @property int|null $category_id
+ * @property int|null $main_product_id
  * @property Carbon|null $deleted_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @method static Builder|\Rockapps\RkLaravel\Models\Product whereActive($value)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product whereCategoryId($value)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product whereDescription($value)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product whereCompanyId($value)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product whereCreatedAt($value)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product whereDeletedAt($value)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product whereId($value)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product whereImage($value)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product whereName($value)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product whereUnitValue($value)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product whereUpdatedAt($value)
+ * @property int|null $parent_id
+ * @property string|null $barcode
+ * @property float|null $balance
+ * @property-read Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
  * @property Collection|\Rockapps\RkLaravel\Models\Category[] $categories
  * @property-read int|null $categories_count
- * @property-read Collection|\Spatie\MediaLibrary\Models\Media[] $media
+ * @property-read \Rockapps\RkLaravel\Models\Company|null $company
+ * @property-read Collection|Media[] $media
  * @property-read int|null $media_count
- * @method static Builder|\Rockapps\RkLaravel\Models\Product withAllCategories($categories)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product withAnyCategories($categories)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product withCategories($categories)
- * @method static Builder|\Rockapps\RkLaravel\Models\Product withoutAnyCategories()
- * @method static Builder|\Rockapps\RkLaravel\Models\Product withoutCategories($categories)
- * @property string $type
- * @property string $instance
- * @property string|null $variation_property
- * @property string|null $variation_value
- * @property string|null $weight
- * @property string|null $dimension_height
- * @property string|null $dimension_width
- * @property string|null $dimension_depth
- * @property int|null $main_product_id
- * @property-read Product|null $mainProduct
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Order[] $orders
+ * @property-read int|null $orders_count
+ * @property-read Collection|\Rockapps\RkLaravel\Models\OrderVirtualUnit[] $ordersVirtualUnit
+ * @property-read int|null $orders_virtual_unit_count
+ * @property-read Product|null $parent
+ * @property-read Collection|Product[] $productChildren
+ * @property-read int|null $product_children_count
+ * @property-read Product|null $productParent
  * @property-read Collection|Product[] $productsVariations
  * @property-read int|null $products_variations_count
  * @property-read Collection|\Rockapps\RkLaravel\Models\Rating[] $ratings
  * @property-read int|null $ratings_count
+ * @property-read Collection|\Rockapps\RkLaravel\Models\Variant[] $variants
+ * @property-read int|null $variants_count
+ * @method static Builder|ModelBase filter($input = [], $filter = null)
+ * @method static Builder|Product newModelQuery()
+ * @method static Builder|Product newQuery()
+ * @method static \Illuminate\Database\Query\Builder|Product onlyTrashed()
+ * @method static Builder|ModelBase paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|Product query()
+ * @method static Builder|ModelBase simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|Product whereActive($value)
+ * @method static Builder|Product whereActiveAndroid($value)
+ * @method static Builder|Product whereActiveIos($value)
+ * @method static Builder|Product whereAppleProductId($value)
+ * @method static Builder|Product whereBalance($value)
+ * @method static Builder|Product whereBarcode($value)
+ * @method static Builder|ModelBase whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static Builder|Product whereCompanyId($value)
+ * @method static Builder|Product whereCreatedAt($value)
+ * @method static Builder|Product whereDeletedAt($value)
+ * @method static Builder|Product whereDescription($value)
  * @method static Builder|Product whereDimensionDepth($value)
  * @method static Builder|Product whereDimensionHeight($value)
  * @method static Builder|Product whereDimensionWidth($value)
+ * @method static Builder|ModelBase whereEndsWith($column, $value, $boolean = 'and')
+ * @method static Builder|Product whereGoogleProductId($value)
+ * @method static Builder|Product whereId($value)
+ * @method static Builder|Product whereImage($value)
  * @method static Builder|Product whereInstance($value)
+ * @method static Builder|ModelBase whereLike($column, $value, $boolean = 'and')
  * @method static Builder|Product whereMainProductId($value)
+ * @method static Builder|Product whereName($value)
+ * @method static Builder|Product whereParentId($value)
+ * @method static Builder|Product whereSku($value)
  * @method static Builder|Product whereType($value)
+ * @method static Builder|Product whereUnitValue($value)
+ * @method static Builder|Product whereUpdatedAt($value)
  * @method static Builder|Product whereVariationProperty($value)
  * @method static Builder|Product whereVariationValue($value)
- * @method static Builder|Product whereWeight($value)
- * @property string|null $apple_product_id
- * @property string|null $google_product_id
- * @method static Builder|Product whereAppleProductId($value)
- * @method static Builder|Product whereGoogleProductId($value)
- * @property float $virtual_units_release
- * @property bool $active_ios
- * @property bool $active_android
- * @method static Builder|Product whereActiveAndroid($value)
- * @method static Builder|Product whereActiveIos($value)
  * @method static Builder|Product whereVirtualUnitsRelease($value)
- * @property string|null $sku
- * @method static Builder|Product whereSku($value)
- * @property-read Collection|\Rockapps\RkLaravel\Models\OrderVirtualUnit[] $ordersVirtualUnit
- * @property-read int|null $orders_virtual_unit_count
- * @property-read Collection|\Rockapps\RkLaravel\Models\Variant[] $variants
- * @property-read int|null $variants_count
- * @property-read Collection|Product[] $productChildren
- * @property-read int|null $product_children_count
- * @property-read Product|null $productParent
- * @property int|null $parent_id
- * @method static Builder|Product whereParentId($value)
- * @property string|null $barcode
- * @method static Builder|Product whereBarcode($value)
- * @property float|null $balance
- * @method static Builder|Product whereBalance($value)
- * @property-read Product|null $parent
+ * @method static Builder|Product whereWeight($value)
+ * @method static Builder|Product withAllCategories($categories)
+ * @method static Builder|Product withAnyCategories($categories)
+ * @method static Builder|Product withCategories($categories)
+ * @method static \Illuminate\Database\Query\Builder|Product withTrashed()
+ * @method static Builder|Product withoutAnyCategories()
+ * @method static Builder|Product withoutCategories($categories)
+ * @method static \Illuminate\Database\Query\Builder|Product withoutTrashed()
+ * @mixin Eloquent
  */
 class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, HasMedia
 {
@@ -158,15 +155,15 @@ class Product extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 		'active_ios' => 'bool',
 		'balance' => 'float',
 		'company_id' => 'int',
-		'dimension_depth' => 'decimal:2',
-		'dimension_height' => 'decimal:2',
-		'dimension_width' => 'decimal:2',
+		'dimension_depth' => 'float',
+		'dimension_height' => 'float',
+		'dimension_width' => 'float',
 		'id' => 'int',
 		'main_product_id' => 'int',
 		'parent_id' => 'int',
-		'unit_value' => 'decimal:2',
-		'virtual_units_release' => 'decimal:2',
-		'weight' => 'decimal:2',
+		'unit_value' => 'float',
+		'virtual_units_release' => 'float',
+		'weight' => 'float',
 		###### REPLACE-CASTS-END ######
     ];
 

@@ -44,7 +44,7 @@ class Rating extends Model
 		'id' => 'int',
 		'model_id' => 'int',
 		'rateable_id' => 'int',
-		'value' => 'decimal:1',
+		'value' => 'float',
 		###### REPLACE-CASTS-END ######
     ];
 

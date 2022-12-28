@@ -89,7 +89,7 @@ class Parameter extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
 		'id' => 'int',
 		'readonly' => 'bool',
 		'value_bool' => 'bool',
-		'value_currency' => 'decimal:2',
+		'value_currency' => 'float',
 		'value_float' => 'float',
 		'value_int' => 'int',
 		###### REPLACE-CASTS-END ######

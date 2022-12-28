@@ -63,9 +63,9 @@ class OrderCondition extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
         ###### REPLACE-CASTS-START ######
 		'id' => 'int',
 		'order_id' => 'int',
-		'percentage' => 'decimal:2',
+		'percentage' => 'float',
 		'sequence' => 'int',
-		'value' => 'decimal:2',
+		'value' => 'float',
 		###### REPLACE-CASTS-END ######
     ];
 

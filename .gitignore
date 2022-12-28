@@ -13,3 +13,4 @@ _ide_helper.php
 /.idea/sonarlint/issuestore/index.pb
 /.idea/laravel-idea.xml
 /storage/medialibrary/temp/
+/database/migrations/*.php

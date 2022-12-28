@@ -97,7 +97,7 @@ class ModelColumns extends Command
         return 0;
     }
 
-    private function processArguments():void
+    private function processArguments(): void
     {
         $database = $this->argument('database');
         if (!$database) {
@@ -149,12 +149,10 @@ class ModelColumns extends Command
             $update_ide = $this->choice('Atualizar models ide?', ['s', 'n'], 's');
         }
         $this->update_ide = $update_ide === 's';
-
     }
 
-    private function processColumns():void
+    private function processColumns(): void
     {
-
         $columns = \Schema::connection($this->database)->getConnection()->getDoctrineSchemaManager()->listTableColumns(
             $this->table
         );
@@ -174,8 +172,14 @@ class ModelColumns extends Command
         $this->model_dates = collect([]);
         $this->model_transfomer = collect([]);
         $this->factory = collect([]);
+
+
+
         foreach ($columns as $column) {
+
             /** @var \Doctrine\DBAL\Schema\Column $column */
+
+
             $cast = null;
             $faker = null;
             $rule = null;
@@ -184,24 +188,36 @@ class ModelColumns extends Command
                     $type = 'date';
                     $rule = 'date';
                     $faker = '$faker->dateTimeBetween(\'2000-01-01\',\'2022-01-01\')->format(\'Y-m-d\')';
-                    $this->request_index_page_table_column[$column->getName(
-                    )] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/YY')";
-                    $this->request_save_page_component[$column->getName(
-                    )] = "Date::createDate('{$column->getName()}','{$column->getName()}'),";
+                    $this->request_index_page_table_column[$column->getName()] =
+                        "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/YY')";
+                    $this->request_save_page_component[$column->getName()] =
+                        "Date::createDate('{$column->getName()}','{$column->getName()}'),";
                     $this->model_dates[] = $column->getName();
                     break;
                 case \Doctrine\DBAL\Types\DateTimeType::class:
+
                     $type = 'date';
                     $rule = 'date';
                     $faker = '$faker->dateTimeBetween(\'2000-01-01 00:00:00\',\'2022-01-01 23:59:00\')->format(\'Y-m-d H:i:s\')';
-                    $this->request_index_page_table_column[$column->getName(
-                    )] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/YY HH:mm')";
-                    $this->request_save_page_component[$column->getName(
-                    )] = "Date::createDate('{$column->getName()}','{$column->getName()}'),";
+                    $this->request_index_page_table_column[$column->getName()] =
+                        "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/YY HH:mm')";
+                    $this->request_save_page_component[$column->getName()] =
+                        "Date::createDateTime('{$column->getName()}','{$column->getName()}'),";
                     $this->model_dates[] = $column->getName();
                     break;
-                case \Doctrine\DBAL\Types\FloatType::class:
 
+                case \Doctrine\DBAL\Types\DecimalType::class:
+//                    $cast = 'decimal:' . ($column->getScale() ? $column->getScale() : 2);
+                    $type = 'numeric';
+                    $cast = 'float';
+                    $rule = 'numeric';
+                    $faker = '$faker->randomFloat(2,0,10000)';
+                    $this->request_index_page_table_column[$column->getName(
+                    )] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
+                    $this->request_save_page_component[$column->getName(
+                    )] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
+                    break;
+                case \Doctrine\DBAL\Types\FloatType::class:
                     $cast = 'float';
                     $type = 'numeric';
                     $rule = 'numeric';
@@ -214,7 +230,6 @@ class ModelColumns extends Command
                 case \Doctrine\DBAL\Types\IntegerType::class:
                 case \Doctrine\DBAL\Types\SmallIntType::class:
                 case \Doctrine\DBAL\Types\BigIntType::class:
-
                     $type = 'numeric';
                     $cast = 'int';
                     $rule = 'numeric';
@@ -228,17 +243,7 @@ class ModelColumns extends Command
                     $this->request_save_page_component[$column->getName(
                     )] = "Number::createNumber('{$column->getName()}',0,'{$column->getName()}'),";
                     break;
-                case \Doctrine\DBAL\Types\DecimalType::class:
 
-                    $type = 'numeric';
-                    $cast = 'decimal:'.($column->getScale() ?$column->getScale(): 2);
-                    $rule = 'numeric';
-                    $faker = '$faker->randomFloat(2,0,10000)';
-                    $this->request_index_page_table_column[$column->getName(
-                    )] = "->addColumnNumber('{$column->getName()}', '{$column->getName()}', 2)";
-                    $this->request_save_page_component[$column->getName(
-                    )] = "Number::createNumber('{$column->getName()}',2,'{$column->getName()}'),";
-                    break;
                 case \Doctrine\DBAL\Types\ArrayType::class:
                 case \Doctrine\DBAL\Types\JsonType::class:
                     // O Laravel cria esse campo como longText. Ver se no laravel 9 isso tb acontece ou cria como json mesmo
@@ -259,7 +264,7 @@ class ModelColumns extends Command
                     break;
                 case \Doctrine\DBAL\Types\StringType::class:
                     $default = \Illuminate\Database\Schema\MySqlBuilder::$defaultStringLength;
-                    $rule = 'max:'.($column->getLength() ? $column->getLength():$default);
+                    $rule = 'max:' . ($column->getLength() ? $column->getLength() : $default);
 
                 default:
                     $type = 'string';

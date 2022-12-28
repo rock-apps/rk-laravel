@@ -97,7 +97,7 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 		'id' => 'int',
 		'log_echo' => 'bool',
 		'owner_id' => 'int',
-		'progress' => 'decimal:2',
+		'progress' => 'float',
 		'related_id' => 'int',
 		###### REPLACE-CASTS-END ######
         'progress_text' => 'array',

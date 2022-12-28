@@ -146,13 +146,13 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     protected $casts = [
         ###### REPLACE-CASTS-START ######
 		'bank_account_id' => 'int',
-		'fee' => 'decimal:2',
+		'fee' => 'float',
 		'id' => 'int',
 		'payment_id' => 'int',
 		'transfered_id' => 'int',
-		'value' => 'decimal:2',
+		'value' => 'float',
 		'virtual_units' => 'int',
-		'virtual_units_tax' => 'decimal:2',
+		'virtual_units_tax' => 'float',
 		###### REPLACE-CASTS-END ######
     ];
 

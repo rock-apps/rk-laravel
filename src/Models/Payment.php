@@ -247,7 +247,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 		'product_id' => 'int',
 		'purchaseable_id' => 'int',
 		'subscription_id' => 'int',
-		'value' => 'decimal:2',
+		'value' => 'float',
 		###### REPLACE-CASTS-END ######
     ];
 

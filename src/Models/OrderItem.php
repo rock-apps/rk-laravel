@@ -57,8 +57,8 @@ class OrderItem extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
 		'order_id' => 'int',
 		'product_id' => 'int',
 		'quantity' => 'int',
-		'total_value' => 'decimal:2',
-		'unit_value' => 'decimal:2',
+		'total_value' => 'float',
+		'unit_value' => 'float',
 		###### REPLACE-CASTS-END ######
     ];
 

@@ -150,7 +150,7 @@ class Plan extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 		'invoice_reminder' => 'int',
 		'product_id' => 'int',
 		'trial_days' => 'int',
-		'value' => 'decimal:2',
+		'value' => 'float',
 		###### REPLACE-CASTS-END ######
     ];
 
