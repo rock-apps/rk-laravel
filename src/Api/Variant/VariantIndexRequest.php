@@ -36,18 +36,18 @@ class VariantIndexRequest extends RequestBase
     {
         return [
             ###### REPLACE-INDEX-REQUEST-RULES-START ######
-		'color' => 'nullable',
-		'description' => 'nullable',
-		'icon' => 'nullable',
-		'icon_family' => 'nullable',
-		'image' => 'nullable',
-		'name' => 'nullable',
+		'color' => 'nullable|max:191',
+		'description' => 'nullable|max:191',
+		'icon' => 'nullable|max:191',
+		'icon_family' => 'nullable|max:191',
+		'image' => 'nullable|max:191',
+		'name' => 'nullable|max:191',
 		'sequence' => 'nullable|numeric',
-		'style' => 'nullable',
-		'type' => 'nullable',
+		'style' => 'nullable|max:191',
+		'type' => 'nullable|max:191',
 		'url' => 'nullable',
-		'value' => 'nullable',
-		'value_cast' => 'nullable',
+		'value' => 'nullable|max:191',
+		'value_cast' => 'nullable|max:191',
 		'medias_upload' => 'nullable|array',
 		###### REPLACE-INDEX-REQUEST-RULES-END ######
         ];

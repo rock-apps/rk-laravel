@@ -19,9 +19,31 @@ use Rockapps\RkLaravel\Traits\Auditable;
 use Rockapps\RkLaravel\Traits\States\PushNotificationStateTrait;
 use Rockapps\RkLaravel\Transformers\PushNotificationTransformer;
 
+
 /**
  * Rockapps\RkLaravel\Models\PushNotification
  *
+ * @property-read Collection|\OwenIt\Auditing\Models\Audit[] $audits
+ * @property-read int|null $audits_count
+ * @property-read Model|\Eloquent $destinationModel
+ * @property-read Collection|\Rockapps\RkLaravel\Models\PushMessage[] $pushMessages
+ * @property-read int|null $push_messages_count
+ * @property-read Collection|StateHistory[] $stateHistory
+ * @property-read int|null $state_history_count
+ * @method static Builder|ModelBase filter($input = [], $filter = null)
+ * @method static Builder|PushNotification isPast()
+ * @method static Builder|PushNotification newModelQuery()
+ * @method static Builder|PushNotification newQuery()
+ * @method static \Illuminate\Database\Query\Builder|PushNotification onlyTrashed()
+ * @method static Builder|ModelBase paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|PushNotification query()
+ * @method static Builder|ModelBase simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
+ * @method static Builder|ModelBase whereBeginsWith($column, $value, $boolean = 'and')
+ * @method static Builder|ModelBase whereEndsWith($column, $value, $boolean = 'and')
+ * @method static Builder|ModelBase whereLike($column, $value, $boolean = 'and')
+ * @method static \Illuminate\Database\Query\Builder|PushNotification withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|PushNotification withoutTrashed()
+ * @mixin Eloquent
  * @property int $id
  * @property string $name
  * @property string $status
@@ -38,44 +60,6 @@ use Rockapps\RkLaravel\Transformers\PushNotificationTransformer;
  * @property Carbon|null $deleted_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection|\Rockapps\RkLaravel\Models\PushMessage[] $pushMessages
- * @property-read int|null $push_messages_count
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification filter($input = [], $filter = null)
- * @method static bool|null forceDelete()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification newQuery()
- * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\PushNotification onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification paginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification query()
- * @method static bool|null restore()
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification simplePaginateFilter($perPage = null, $columns = [], $pageName = 'page', $page = null)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereBeginsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereBody($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereChannel($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereDeletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereDestination($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereEndsWith($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereFinishedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereLike($column, $value, $boolean = 'and')
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereObjectId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereObjectType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereScheduledAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereStartedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereTitle($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereType($value)
- * @method static \Illuminate\Database\Eloquent\Builder|\Rockapps\RkLaravel\Models\PushNotification whereUpdatedAt($value)
- * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\PushNotification withTrashed()
- * @method static \Illuminate\Database\Query\Builder|\Rockapps\RkLaravel\Models\PushNotification withoutTrashed()
- * @mixin Eloquent
- * @property-read Collection|StateHistory[] $stateHistory
- * @property-read int|null $state_history_count
- * @property-read Collection|\OwenIt\Auditing\Models\Audit[] $audits
- * @property-read int|null $audits_count
- * @method static Builder|PushNotification isPast()
  * @property string|null $destination_model_type
  * @property int|null $destination_model_id
  * @property int|null $total_count
@@ -83,14 +67,29 @@ use Rockapps\RkLaravel\Transformers\PushNotificationTransformer;
  * @property int|null $total_success
  * @property int|null $total_waiting
  * @property float|null $total_perc
+ * @method static Builder|PushNotification whereBody($value)
+ * @method static Builder|PushNotification whereChannel($value)
+ * @method static Builder|PushNotification whereCreatedAt($value)
+ * @method static Builder|PushNotification whereDeletedAt($value)
+ * @method static Builder|PushNotification whereDestination($value)
  * @method static Builder|PushNotification whereDestinationModelId($value)
  * @method static Builder|PushNotification whereDestinationModelType($value)
+ * @method static Builder|PushNotification whereFinishedAt($value)
+ * @method static Builder|PushNotification whereId($value)
+ * @method static Builder|PushNotification whereName($value)
+ * @method static Builder|PushNotification whereObjectId($value)
+ * @method static Builder|PushNotification whereObjectType($value)
+ * @method static Builder|PushNotification whereScheduledAt($value)
+ * @method static Builder|PushNotification whereStartedAt($value)
+ * @method static Builder|PushNotification whereStatus($value)
+ * @method static Builder|PushNotification whereTitle($value)
  * @method static Builder|PushNotification whereTotalCount($value)
  * @method static Builder|PushNotification whereTotalError($value)
  * @method static Builder|PushNotification whereTotalPerc($value)
  * @method static Builder|PushNotification whereTotalSuccess($value)
  * @method static Builder|PushNotification whereTotalWaiting($value)
- * @property-read Model|\Eloquent $destinationModel
+ * @method static Builder|PushNotification whereType($value)
+ * @method static Builder|PushNotification whereUpdatedAt($value)
  */
 class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -161,25 +160,25 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'body' => 'nullable',
-		'channel' => 'required',
-		'destination' => 'required',
+		'body' => 'nullable|max:191',
+		'channel' => 'required|max:191',
+		'destination' => 'required|max:191',
 		'destination_model_id' => 'nullable|numeric',
-		'destination_model_type' => 'nullable',
+		'destination_model_type' => 'nullable|max:191',
 		'finished_at' => 'nullable|date',
-		'name' => 'required',
+		'name' => 'required|max:191',
 		'object_id' => 'nullable|numeric',
-		'object_type' => 'nullable',
+		'object_type' => 'nullable|max:191',
 		'scheduled_at' => 'required|date',
 		'started_at' => 'nullable|date',
-		'status' => 'required',
-		'title' => 'required',
+		'status' => 'required|max:191',
+		'title' => 'required|max:191',
 		'total_count' => 'nullable|numeric',
 		'total_error' => 'nullable|numeric',
 		'total_perc' => 'nullable|numeric',
 		'total_success' => 'nullable|numeric',
 		'total_waiting' => 'nullable|numeric',
-		'type' => 'required',
+		'type' => 'required|max:191',
 		###### REPLACE-RULES-END ######
         'name' => 'required|string',
         'channel' => 'required|string',
@@ -223,8 +222,17 @@ class PushNotification extends ModelBase implements \OwenIt\Auditing\Contracts\A
 
     public function pushMessagesTotalCount(): int
     {
-        if ($this->status === self::STATUS_FINISHED && !$this->total_count) return (int)$this->total_count;
-        return $this->hasMany(PushMessage::class, 'push_notification_id', 'id')->count();
+        if ($this->status === self::STATUS_FINISHED && !$this->total_count) {
+            return (int)$this->total_count;
+        }
+
+        // O catch abaixo foi criado somente para ajustar o ide-models que verifica a relação antes da criaçã oda tabela
+        try {
+            return $this->hasMany(PushMessage::class, 'push_notification_id', 'id')->count();
+        }catch (\Exception $e) {
+
+        }
+        return 0;
     }
 
     public function pushMessagesTotalSuccess(): int

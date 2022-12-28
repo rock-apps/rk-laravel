@@ -114,13 +114,13 @@ class CampaignHit extends ModelBase implements \OwenIt\Auditing\Contracts\Audita
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'agent' => 'required',
+		'agent' => 'required|max:191',
 		'campaign_element_id' => 'required|numeric',
 		'campaign_id' => 'required|numeric',
 		'element_id' => 'required|numeric',
-		'element_type' => 'required',
-		'ip' => 'required',
-		'method' => 'required',
+		'element_type' => 'required|max:191',
+		'ip' => 'required|max:191',
+		'method' => 'required|max:191',
 		'user_id' => 'nullable|numeric',
 		###### REPLACE-RULES-END ######
         'user_id' => 'nullable|exists:users,id',

@@ -92,7 +92,7 @@ class Configuration extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
         ###### REPLACE-RULES-START ######
 		'configs' => 'nullable',
 		'configurable_id' => 'required|numeric',
-		'configurable_type' => 'required',
+		'configurable_type' => 'required|max:191',
 		###### REPLACE-RULES-END ######
     ];
 

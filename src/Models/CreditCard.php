@@ -94,14 +94,14 @@ class CreditCard extends ModelBase implements \OwenIt\Auditing\Contracts\Auditab
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'brand' => 'required',
+		'brand' => 'required|max:191',
 		'default' => 'required|bool',
-		'expiration_date' => 'required',
-		'holder_name' => 'required',
-		'last_digits' => 'required',
+		'expiration_date' => 'required|max:191',
+		'holder_name' => 'required|max:191',
+		'last_digits' => 'required|max:191',
 		'owner_id' => 'required|numeric',
-		'owner_type' => 'required',
-		'pgm_card_id' => 'required',
+		'owner_type' => 'required|max:191',
+		'pgm_card_id' => 'required|max:191',
 		'valid' => 'required|bool',
 		###### REPLACE-RULES-END ######
         'pgm_card_id' => 'nullable',

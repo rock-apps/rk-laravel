@@ -98,14 +98,14 @@ class PostBlock extends ModelBase implements HasMedia
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'bold' => 'required|bool',
-		'color' => 'nullable',
+		'color' => 'nullable|max:191',
 		'content' => 'nullable',
 		'italic' => 'required|bool',
 		'post_id' => 'required|numeric',
 		'sequence' => 'required|numeric',
-		'style' => 'nullable',
+		'style' => 'nullable|max:191',
 		'text_size' => 'nullable|numeric',
-		'type' => 'nullable',
+		'type' => 'nullable|max:191',
 		###### REPLACE-RULES-END ######
         'type' => 'required|string|in:TEXT,IMAGE,LINK,YOUTUBE,UL,OL',
         'post_id' => 'required|numeric|exists:posts,id',

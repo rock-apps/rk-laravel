@@ -59,12 +59,12 @@ class DistanceMatrix extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-		'destination_lat' => 'float',
-		'destination_long' => 'float',
-		'distance' => 'float',
+		'destination_lat' => 'decimal:7',
+		'destination_long' => 'decimal:7',
+		'distance' => 'decimal:2',
 		'id' => 'int',
-		'origin_lat' => 'float',
-		'origin_long' => 'float',
+		'origin_lat' => 'decimal:7',
+		'origin_long' => 'decimal:7',
 		###### REPLACE-CASTS-END ######
     ];
 
@@ -92,7 +92,7 @@ class DistanceMatrix extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
 		'destination_lat' => 'required|numeric',
 		'destination_long' => 'required|numeric',
 		'distance' => 'required|numeric',
-		'mode' => 'required',
+		'mode' => 'required|max:191',
 		'origin_lat' => 'required|numeric',
 		'origin_long' => 'required|numeric',
 		###### REPLACE-RULES-END ######

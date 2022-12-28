@@ -125,18 +125,18 @@ class Variant extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable,
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'color' => 'nullable',
-		'description' => 'nullable',
-		'icon' => 'nullable',
-		'icon_family' => 'nullable',
-		'image' => 'nullable',
-		'name' => 'required',
+		'color' => 'nullable|max:191',
+		'description' => 'nullable|max:191',
+		'icon' => 'nullable|max:191',
+		'icon_family' => 'nullable|max:191',
+		'image' => 'nullable|max:191',
+		'name' => 'required|max:191',
 		'sequence' => 'nullable|numeric',
-		'style' => 'nullable',
-		'type' => 'required',
+		'style' => 'nullable|max:191',
+		'type' => 'required|max:191',
 		'url' => 'nullable',
-		'value' => 'required',
-		'value_cast' => 'required',
+		'value' => 'required|max:191',
+		'value_cast' => 'required|max:191',
 		###### REPLACE-RULES-END ######
     ];
 

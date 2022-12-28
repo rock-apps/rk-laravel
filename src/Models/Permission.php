@@ -74,9 +74,9 @@ class Permission extends EntrustPermission
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'company_id' => 'nullable|numeric',
-		'description' => 'nullable',
-		'display_name' => 'nullable',
-		'name' => 'required',
+		'description' => 'nullable|max:191',
+		'display_name' => 'nullable|max:191',
+		'name' => 'required|max:191',
 		'system' => 'required|bool',
 		###### REPLACE-RULES-END ######
     ];

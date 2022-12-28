@@ -94,11 +94,11 @@ class CustomAttribute extends ModelBase implements \OwenIt\Auditing\Contracts\Au
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'cast' => 'required',
-		'field' => 'required',
+		'cast' => 'required|max:191',
+		'field' => 'required|max:191',
 		'object_id' => 'nullable|numeric',
-		'object_type' => 'nullable',
-		'value' => 'required',
+		'object_type' => 'nullable|max:191',
+		'value' => 'required|max:191',
 		###### REPLACE-RULES-END ######
     ];
 

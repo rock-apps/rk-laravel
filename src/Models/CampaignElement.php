@@ -88,7 +88,7 @@ class CampaignElement extends ModelBase implements \OwenIt\Auditing\Contracts\Au
 		'active' => 'required|bool',
 		'campaign_id' => 'required|numeric',
 		'element_id' => 'required|numeric',
-		'element_type' => 'required',
+		'element_type' => 'required|max:191',
 		'priority' => 'required|numeric',
 		###### REPLACE-RULES-END ######
         'campaign_id' => 'required|exists:campaigns,id',

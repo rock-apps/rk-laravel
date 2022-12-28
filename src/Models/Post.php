@@ -178,22 +178,22 @@ class Post extends ModelBase implements CommentableInterface, HasMedia, Favorita
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-        'approved_at' => 'required|date',
-        'category_id' => 'nullable|numeric',
-        'content' => 'nullable',
-        'end_at' => 'nullable|date',
-        'heading' => 'nullable',
-        'owner_id' => 'required|numeric',
-        'owner_type' => 'required',
-        'posted_at' => 'required|date',
-        'priority_id' => 'nullable|numeric',
-        'slug' => 'required',
-        'start_at' => 'nullable|date',
-        'status' => 'required',
-        'title' => 'required',
-        'type' => 'nullable',
-        'visibility' => 'required',
-        ###### REPLACE-RULES-END ######
+		'approved_at' => 'required|date',
+		'category_id' => 'nullable|numeric',
+		'content' => 'nullable',
+		'end_at' => 'nullable|date',
+		'heading' => 'nullable|max:191',
+		'owner_id' => 'required|numeric',
+		'owner_type' => 'required|max:191',
+		'posted_at' => 'required|date',
+		'priority_id' => 'nullable|numeric',
+		'slug' => 'required|max:191',
+		'start_at' => 'nullable|date',
+		'status' => 'required|max:191',
+		'title' => 'required|max:191',
+		'type' => 'nullable|max:191',
+		'visibility' => 'required|max:191',
+		###### REPLACE-RULES-END ######
         'status' => 'required|string|in:DRAFT,PENDING,APPROVED',
     ];
 

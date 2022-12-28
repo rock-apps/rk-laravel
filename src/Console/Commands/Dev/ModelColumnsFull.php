@@ -14,7 +14,7 @@ class ModelColumnsFull extends Command
      *
      * @var string
      */
-    protected $signature = 'dev:model-columns-full {file?} {pacote?}';
+    protected $signature = 'dev:model-columns-full {--P|pacote}';
 
     /**
      * The console command description.
@@ -25,35 +25,11 @@ class ModelColumnsFull extends Command
 
     public function handle(): int
     {
-        if (!config('database.connections.sqlitefile')) {
-            $this->error('Conexão ao DB sqlitefile não configurada');
-            return 1;
-        }
-
         $file = './models.json';
         if (!file_exists($file)) {
-            $file = $this->argument('file');
-            if (!$file) {
-                $file = $this->ask(
-                    'Nome do arquivo json contendo os dados dos modelos. Ex.: ./models.json',
-                    './models.json'
-                );
-            }
-
-            if (!file_exists($file)) {
-                $this->error("O arquivo $file não foi encontrado.");
-                return 1;
-            }
+            $this->error("O arquivo $file não foi encontrado.");
+            return 1;
         }
-
-        $pacote = $this->argument('pacote') ? 'pacote' : 'projeto';
-
-        $this->log_echo = true;
-        $this->log_file = storage_path('/logs/model_columns/full_' . now()->format('Y-m-d-His') . '.log');
-        file_put_contents($this->log_file, 'Início'); // Limpa o arquivo
-        $this->initLog();
-
-        $this->log->info("LOG File: $this->log_file");
 
         $data = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
 
@@ -62,11 +38,41 @@ class ModelColumnsFull extends Command
             return 1;
         }
 
-        $this->log->info("Executando CLI migrate:fresh");
-        $this->call('migrate:fresh', [
-            '--database' => 'sqlitefile'
-        ]);
-//        exec('php artisan migrate:fresh --database=sqlitefile 2>&1', $output);
+        $pacote = $this->option('pacote') ? 'pacote' : 'projeto';
+
+        if (!config('database.connections.sqlitefile')) {
+            $this->error('Conexão ao DB sqlitefile não configurada');
+            return 1;
+        }
+
+        $this->log_echo = true;
+        $this->log_file = storage_path('/logs/model_columns/full_' . now()->format('Y-m-d-His') . '.log');
+        file_put_contents($this->log_file, 'Início'); // Limpa o arquivo
+        $this->initLog();
+
+        $this->log->info("LOG File: $this->log_file");
+
+
+        $database = $this->choice('Escolha a base de dados', ['sqlitefile', 'mysql'], 'sqlitefile');
+
+        $exec_migrate = $this->choice('Executar o migrate:fresh (VAI ZERAR A BASE)? Se não zerar, somente novos métodos e propriedades serão ajustado, não considerando modificações nas migrations', ['s', 'n'], 's');
+
+        $exec_migrate_seed = 'n';
+        if($database === 'mysql') {
+            $exec_migrate_seed = $this->choice(
+                'Executar o db:seed --class=DatabaseSeeder?',
+                ['s', 'n'],
+                $exec_migrate ? 's':'n'
+            );
+        }
+
+        if ($exec_migrate === 's') {
+            $this->log->info("Executando CLI migrate:fresh");
+            $this->call('migrate:fresh', [
+                '--path'=>'/database/migrations',
+                '--database' => $database
+            ]);
+        }
 
         foreach ($data as $datum) {
             $this->log->warn(
@@ -79,11 +85,20 @@ class ModelColumnsFull extends Command
                 'update_ide' => 'n',
                 'show_log' => 'n',
                 'migrate' => 'n',
+                'database' => $database,
             ]);
         }
 
         $this->log->info("Executando CLI dev:update-ide-models");
         $this->call('dev:update-ide-models');
+
+        if ($exec_migrate_seed === 's') {
+            $this->log->info("Executando CLI db:seed --class=DatabaseSeeder");
+            $this->call('db:seed', [
+                '--class'=> 'DatabaseSeeder',
+                '--database' => $database
+            ]);
+        }
 
         $this->log->info("Finalizado");
         return 0;

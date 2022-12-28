@@ -66,25 +66,25 @@ class JobRunIndexRequest extends RequestBase
     {
         return [
             ###### REPLACE-INDEX-REQUEST-RULES-START ######
-            'description' => 'nullable',
-            'duration' => 'nullable|numeric',
-            'error' => 'nullable',
-            'finished_at' => 'nullable|date',
-            'log' => 'nullable',
-            'log_echo' => 'nullable|bool',
-            'log_file' => 'nullable',
-            'log_name' => 'nullable',
-            'name' => 'nullable',
-            'owner_id' => 'nullable|numeric',
-            'owner_type' => 'nullable',
-            'progress' => 'nullable|numeric',
-            'progress_text' => 'nullable',
-            'related_id' => 'nullable|numeric',
-            'related_type' => 'nullable',
-            'started_at' => 'nullable|date',
-            'status' => 'nullable',
-            'medias_upload' => 'nullable|array',
-            ###### REPLACE-INDEX-REQUEST-RULES-END ######
+		'description' => 'nullable',
+		'duration' => 'nullable|numeric',
+		'error' => 'nullable',
+		'finished_at' => 'nullable|date',
+		'log' => 'nullable',
+		'log_echo' => 'nullable|bool',
+		'log_file' => 'nullable|max:1000',
+		'log_name' => 'nullable|max:191',
+		'name' => 'nullable|max:191',
+		'owner_id' => 'nullable|numeric',
+		'owner_type' => 'nullable|max:191',
+		'progress' => 'nullable|numeric',
+		'progress_text' => 'nullable',
+		'related_id' => 'nullable|numeric',
+		'related_type' => 'nullable|max:191',
+		'started_at' => 'nullable|date',
+		'status' => 'nullable|max:191',
+		'medias_upload' => 'nullable|array',
+		###### REPLACE-INDEX-REQUEST-RULES-END ######
         ];
     }
 }

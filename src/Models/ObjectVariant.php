@@ -118,7 +118,7 @@ class ObjectVariant extends ModelBase implements \OwenIt\Auditing\Contracts\Audi
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'object_id' => 'required|numeric',
-		'object_type' => 'required',
+		'object_type' => 'required|max:191',
 		'variant_id' => 'required|numeric',
 		###### REPLACE-RULES-END ######
     ];

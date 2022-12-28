@@ -109,20 +109,20 @@ class Address extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'city' => 'required',
-		'complement' => 'nullable',
-		'country' => 'required',
+		'city' => 'required|max:191',
+		'complement' => 'nullable|max:191',
+		'country' => 'required|max:191',
 		'default' => 'required|bool',
-		'district' => 'required',
-		'lat' => 'nullable',
-		'lng' => 'nullable',
-		'name' => 'nullable',
-		'number' => 'required',
+		'district' => 'required|max:191',
+		'lat' => 'nullable|max:191',
+		'lng' => 'nullable|max:191',
+		'name' => 'nullable|max:191',
+		'number' => 'required|max:191',
 		'related_id' => 'required|numeric',
-		'related_type' => 'required',
-		'state' => 'required',
-		'street' => 'required',
-		'zipcode' => 'required',
+		'related_type' => 'required|max:191',
+		'state' => 'required|max:191',
+		'street' => 'required|max:191',
+		'zipcode' => 'required|max:191',
 		###### REPLACE-RULES-END ######
         'zipcode' => 'required|string|max:8',
     ];

@@ -63,9 +63,9 @@ class OrderCondition extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
         ###### REPLACE-CASTS-START ######
 		'id' => 'int',
 		'order_id' => 'int',
-		'percentage' => 'float',
+		'percentage' => 'decimal:2',
 		'sequence' => 'int',
-		'value' => 'float',
+		'value' => 'decimal:2',
 		###### REPLACE-CASTS-END ######
     ];
 
@@ -92,13 +92,13 @@ class OrderCondition extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'comments' => 'nullable',
-		'name' => 'required',
+		'comments' => 'nullable|max:191',
+		'name' => 'required|max:191',
 		'order_id' => 'nullable|numeric',
 		'percentage' => 'nullable|numeric',
 		'sequence' => 'required|numeric',
-		'target' => 'required',
-		'type' => 'required',
+		'target' => 'required|max:191',
+		'type' => 'required|max:191',
 		'value' => 'nullable|numeric',
 		###### REPLACE-RULES-END ######
         'product_id' => 'required|numeric|exists:products,id',

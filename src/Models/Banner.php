@@ -101,12 +101,12 @@ class Banner extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable, 
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'active' => 'required|bool',
-		'image' => 'nullable',
-		'link_url' => 'nullable',
+		'image' => 'nullable|max:191',
+		'link_url' => 'nullable|max:191',
 		'object_id' => 'nullable|numeric',
-		'object_type' => 'nullable',
-		'position' => 'nullable',
-		'title' => 'nullable',
+		'object_type' => 'nullable|max:191',
+		'position' => 'nullable|max:191',
+		'title' => 'nullable|max:191',
 		###### REPLACE-RULES-END ######
     ];
 

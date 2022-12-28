@@ -6,6 +6,7 @@ namespace Rockapps\RkLaravel\Console\Commands\Dev;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Convertions;
 use Rockapps\RkLaravel\Traits\CustomLogTrait;
 
@@ -18,7 +19,7 @@ class ModelColumns extends Command
      *
      * @var string
      */
-    protected $signature = 'dev:model-columns {table?} {model_name_case?} {pacote_projeto?} {update_ide?} {show_log?} {migrate?}';
+    protected $signature = 'dev:model-columns {table?} {model_name_case?} {pacote_projeto?} {update_ide?} {show_log?} {migrate?} {database?}';
 
     /**
      * The console command description.
@@ -27,12 +28,12 @@ class ModelColumns extends Command
      */
     protected $description = 'Export Model Columns';
 
+    private ?string $database = 'sqlitefile';
     private ?string $table = '';
     private ?string $model_name_case = '';
     private ?string $model_name_low_case = '';
     private bool $is_package = false;
     private bool $update_ide = false;
-    private bool $show_log = true;
     private bool $migrate = true;
     private Collection $request_save_rules;
     private Collection $request_save_docs;
@@ -65,10 +66,49 @@ class ModelColumns extends Command
      */
     public function handle()
     {
-        if (!config('database.connections.sqlitefile')) {
-            $this->error('Conexão ao DB sqlitefile não configurada');
-            return 1;
+        $this->processArguments();
+
+        $this->log_echo = true;
+        $this->log_file = storage_path('/logs/model_columns/' . "$this->table.log");
+        file_put_contents($this->log_file, 'Início'); // Limpa o arquivo
+        $this->initLog();
+        $this->log->info("LOG File: $this->log_file");
+
+        $this->processColumns();
+
+        $this->buildModelCast();
+        $this->buildModelFillable();
+        $this->buildModelRules();
+        $this->buildModelDates();
+        $this->buildModelTransformer();
+        $this->buildModelFilter();
+        $this->buildModelFactory();
+        $this->buildRequestSaveBlock();
+        $this->buildRequestSaveRules();
+        $this->buildRequestSavePageComponents();
+        $this->buildRequestIndexBlock();
+        $this->buildRequestIndexRules();
+        $this->buildRequestIndexPageComponents();
+
+        if ($this->update_ide) {
+            $this->call('dev:update-ide-models');
         }
+
+        return 0;
+    }
+
+    private function processArguments():void
+    {
+        $database = $this->argument('database');
+        if (!$database) {
+            $database = $this->choice('Escolha a base de dados', ['sqlitefile', 'mysql'], 'sqlitefile');
+        }
+
+        if ($database === 'sqlitefile' && !config('database.connections.sqlitefile')) {
+            $this->error('Conexão ao DB sqlitefile não configurada');
+            throw new ResourceException('Falha');
+        }
+        $this->database = $database;
 
         $migrate = $this->argument('migrate');
         if (!$migrate) {
@@ -80,7 +120,6 @@ class ModelColumns extends Command
         }
 
         $this->table = $this->argument('table');
-
         if (!$this->table) {
             $tables = [];
             foreach (
@@ -97,7 +136,6 @@ class ModelColumns extends Command
         if (!$this->model_name_case) {
             $this->model_name_case = $this->ask('Nome do modelo no singular com case. Ex.: Project, UserRole');
         }
-
         $this->model_name_low_case = Str::snake($this->model_name_case);
 
         $pacote_projeto = $this->argument('pacote_projeto');
@@ -112,22 +150,12 @@ class ModelColumns extends Command
         }
         $this->update_ide = $update_ide === 's';
 
-        $show_log = $this->argument('show_log');
-        if (!$show_log) {
-            $show_log = $this->choice('Exibir log?', ['s', 'n'], 's');
-        }
-        $this->show_log = $show_log === 's';
+    }
 
+    private function processColumns():void
+    {
 
-        // Inicia o logger
-        $this->log_echo = $this->show_log;
-        $this->log_file = storage_path('/logs/model_columns/' . "$this->table.log");
-        file_put_contents($this->log_file, 'Início'); // Limpa o arquivo
-        $this->initLog();
-
-        $this->log->info("LOG File: $this->log_file");
-
-        $columns = \Schema::connection('sqlitefile')->getConnection()->getDoctrineSchemaManager()->listTableColumns(
+        $columns = \Schema::connection($this->database)->getConnection()->getDoctrineSchemaManager()->listTableColumns(
             $this->table
         );
         $columns = collect($columns)->sortBy(function ($column) {
@@ -147,15 +175,25 @@ class ModelColumns extends Command
         $this->model_transfomer = collect([]);
         $this->factory = collect([]);
         foreach ($columns as $column) {
+            /** @var \Doctrine\DBAL\Schema\Column $column */
             $cast = null;
             $faker = null;
             $rule = null;
             switch (get_class($column->getType())) {
-                case \Doctrine\DBAL\Types\DateTimeType::class:
                 case \Doctrine\DBAL\Types\DateType::class:
                     $type = 'date';
                     $rule = 'date';
                     $faker = '$faker->dateTimeBetween(\'2000-01-01\',\'2022-01-01\')->format(\'Y-m-d\')';
+                    $this->request_index_page_table_column[$column->getName(
+                    )] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/YY')";
+                    $this->request_save_page_component[$column->getName(
+                    )] = "Date::createDate('{$column->getName()}','{$column->getName()}'),";
+                    $this->model_dates[] = $column->getName();
+                    break;
+                case \Doctrine\DBAL\Types\DateTimeType::class:
+                    $type = 'date';
+                    $rule = 'date';
+                    $faker = '$faker->dateTimeBetween(\'2000-01-01 00:00:00\',\'2022-01-01 23:59:00\')->format(\'Y-m-d H:i:s\')';
                     $this->request_index_page_table_column[$column->getName(
                     )] = "->addColumnDate('{$column->getName()}', '{$column->getName()}', 'DD/MM/YY HH:mm')";
                     $this->request_save_page_component[$column->getName(
@@ -163,6 +201,7 @@ class ModelColumns extends Command
                     $this->model_dates[] = $column->getName();
                     break;
                 case \Doctrine\DBAL\Types\FloatType::class:
+
                     $cast = 'float';
                     $type = 'numeric';
                     $rule = 'numeric';
@@ -175,6 +214,7 @@ class ModelColumns extends Command
                 case \Doctrine\DBAL\Types\IntegerType::class:
                 case \Doctrine\DBAL\Types\SmallIntType::class:
                 case \Doctrine\DBAL\Types\BigIntType::class:
+
                     $type = 'numeric';
                     $cast = 'int';
                     $rule = 'numeric';
@@ -189,8 +229,9 @@ class ModelColumns extends Command
                     )] = "Number::createNumber('{$column->getName()}',0,'{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\DecimalType::class:
+
                     $type = 'numeric';
-                    $cast = 'float';
+                    $cast = 'decimal:'.($column->getScale() ?$column->getScale(): 2);
                     $rule = 'numeric';
                     $faker = '$faker->randomFloat(2,0,10000)';
                     $this->request_index_page_table_column[$column->getName(
@@ -203,7 +244,7 @@ class ModelColumns extends Command
                     // O Laravel cria esse campo como longText. Ver se no laravel 9 isso tb acontece ou cria como json mesmo
                     $type = 'array';
                     $cast = 'array';
-                    $rule = 'array';
+//                    $rule = 'array';
                     $faker = '[]';
                     break;
                 case \Doctrine\DBAL\Types\BooleanType::class:
@@ -217,6 +258,9 @@ class ModelColumns extends Command
                     )] = "Switche::create('{$column->getName()}','{$column->getName()}'),";
                     break;
                 case \Doctrine\DBAL\Types\StringType::class:
+                    $default = \Illuminate\Database\Schema\MySqlBuilder::$defaultStringLength;
+                    $rule = 'max:'.($column->getLength() ? $column->getLength():$default);
+
                 default:
                     $type = 'string';
                     // Não há $rule pois trava o save para string. E envios de números são rejeitados
@@ -242,38 +286,6 @@ class ModelColumns extends Command
             $this->model_filter[$column->getName()] = $type;
             $this->factory[$column->getName()] = $faker;
         }
-
-        $this->buildModelCast();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildModelFillable();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildModelRules();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildModelDates();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildModelTransformer();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildModelFilter();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildModelFactory();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildRequestSaveBlock();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildRequestSaveRules();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildRequestSavePageComponents();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildRequestIndexBlock();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildRequestIndexRules();
-        $this->log->warn('-----------------------------------------------');
-        $this->buildRequestIndexPageComponents();
-
-        if ($this->update_ide) {
-            $this->call('dev:update-ide-models');
-        }
-
-        return 0;
     }
 
     private function buildModelCast(): void

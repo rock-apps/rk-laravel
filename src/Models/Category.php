@@ -117,16 +117,16 @@ class Category extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'active' => 'required|bool',
-		'color_back' => 'required',
-		'color_front' => 'required',
+		'color_back' => 'required|max:191',
+		'color_front' => 'required|max:191',
 		'description' => 'nullable',
-		'headline' => 'nullable',
-		'icon' => 'nullable',
-		'model_type' => 'required',
-		'name' => 'required',
+		'headline' => 'nullable|max:191',
+		'icon' => 'nullable|max:191',
+		'model_type' => 'required|max:191',
+		'name' => 'required|max:191',
 		'parent_category_id' => 'nullable|numeric',
 		'sequence' => 'nullable|numeric',
-		'slug' => 'nullable',
+		'slug' => 'nullable|max:191',
 		###### REPLACE-RULES-END ######
     ];
 

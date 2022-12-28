@@ -100,7 +100,7 @@ class PushMessage extends ModelBase
 		'push_notification_id' => 'required|numeric',
 		'response' => 'nullable',
 		'sent_at' => 'nullable|date',
-		'status' => 'required',
+		'status' => 'required|max:191',
 		'user_device_id' => 'required|numeric',
 		'user_id' => 'required|numeric',
 		###### REPLACE-RULES-END ######

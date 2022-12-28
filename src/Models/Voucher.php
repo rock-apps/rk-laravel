@@ -92,14 +92,14 @@ class Voucher extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'campaign' => 'nullable',
-		'code' => 'required',
+		'campaign' => 'nullable|max:191',
+		'code' => 'required|max:32',
 		'company_id' => 'nullable|numeric',
 		'data' => 'nullable',
 		'expires_at' => 'nullable|date',
 		'max_redeem_qty' => 'nullable|numeric',
 		'model_id' => 'required|numeric',
-		'model_type' => 'required',
+		'model_type' => 'required|max:191',
 		###### REPLACE-RULES-END ######
         'max_redeem_qty' => 'required|numeric|min:1',
         'company_id' => 'nullable|exists:companies,id',

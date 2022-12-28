@@ -102,78 +102,79 @@ class ConfigOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-        'active' => 'bool',
-        'company_id' => 'int',
-        'id' => 'int',
-        'image' => 'int',
-        'parent_id' => 'int',
-        'readonly' => 'bool',
-        'sequence' => 'int',
-        'system' => 'bool',
-        'tenant_id' => 'int',
-        'user_id' => 'int',
-        ###### REPLACE-CASTS-END ######
+		'active' => 'bool',
+		'company_id' => 'int',
+		'id' => 'int',
+		'image' => 'int',
+		'meta' => 'array',
+		'parent_id' => 'int',
+		'readonly' => 'bool',
+		'sequence' => 'int',
+		'system' => 'bool',
+		'tenant_id' => 'int',
+		'user_id' => 'int',
+		###### REPLACE-CASTS-END ######
         'meta' => 'array',
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-        'created_at',
-        'deleted_at',
-        'updated_at',
-        ###### REPLACE-DATES-END ######
+		'created_at',
+		'deleted_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $guarded = [];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-        'active',
-        'back_color',
-        'color',
-        'company_id',
-        'description',
-        'icon',
-        'icon_family',
-        'image',
-        'meta',
-        'name',
-        'object_type',
-        'parent_id',
-        'readonly',
-        'sequence',
-        'short_name',
-        'slug',
-        'system',
-        'tenant_id',
-        'type',
-        'user_id',
-        ###### REPLACE-FILLABLE-END ######
+		'active',
+		'back_color',
+		'color',
+		'company_id',
+		'description',
+		'icon',
+		'icon_family',
+		'image',
+		'meta',
+		'name',
+		'object_type',
+		'parent_id',
+		'readonly',
+		'sequence',
+		'short_name',
+		'slug',
+		'system',
+		'tenant_id',
+		'type',
+		'user_id',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-        'active' => 'required|bool',
-        'back_color' => 'nullable',
-        'color' => 'nullable',
-        'company_id' => 'nullable|numeric',
-        'description' => 'nullable',
-        'icon' => 'nullable',
-        'icon_family' => 'nullable',
-        'image' => 'nullable|numeric',
-        'meta' => 'nullable',
-        'name' => 'required',
-        'object_type' => 'nullable',
-        'parent_id' => 'nullable|numeric',
-        'readonly' => 'required|bool',
-        'sequence' => 'nullable|numeric',
-        'short_name' => 'nullable',
-        'slug' => 'required',
-        'system' => 'required|bool',
-        'tenant_id' => 'nullable|numeric',
-        'type' => 'required',
-        'user_id' => 'nullable|numeric',
-        ###### REPLACE-RULES-END ######
+		'active' => 'required|bool',
+		'back_color' => 'nullable|max:191',
+		'color' => 'nullable|max:191',
+		'company_id' => 'nullable|numeric',
+		'description' => 'nullable',
+		'icon' => 'nullable|max:191',
+		'icon_family' => 'nullable|max:191',
+		'image' => 'nullable|numeric',
+		'meta' => 'nullable',
+		'name' => 'required|max:191',
+		'object_type' => 'nullable|max:191',
+		'parent_id' => 'nullable|numeric',
+		'readonly' => 'required|bool',
+		'sequence' => 'nullable|numeric',
+		'short_name' => 'nullable|max:191',
+		'slug' => 'required|max:191',
+		'system' => 'required|bool',
+		'tenant_id' => 'nullable|numeric',
+		'type' => 'required|max:191',
+		'user_id' => 'nullable|numeric',
+		###### REPLACE-RULES-END ######
     ];
 
     protected $attributes = [

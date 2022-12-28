@@ -63,9 +63,9 @@ class Favorite extends ModelBase
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'favoritable_id' => 'required|numeric',
-		'favoritable_type' => 'required',
+		'favoritable_type' => 'required|max:191',
 		'favoriter_id' => 'required|numeric',
-		'favoriter_type' => 'required',
+		'favoriter_type' => 'required|max:191',
 		###### REPLACE-RULES-END ######
     ];
 

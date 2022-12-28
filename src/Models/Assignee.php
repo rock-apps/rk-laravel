@@ -96,11 +96,11 @@ class Assignee extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'assignee_id' => 'required|numeric',
-		'assignee_type' => 'required',
+		'assignee_type' => 'required|max:191',
 		'can_read' => 'required|bool',
 		'can_write' => 'required|bool',
 		'object_id' => 'required|numeric',
-		'object_type' => 'required',
+		'object_type' => 'required|max:191',
 		###### REPLACE-RULES-END ######
     ];
 

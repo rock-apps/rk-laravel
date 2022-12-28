@@ -140,16 +140,16 @@ class ShippingMethod extends ModelBase implements \OwenIt\Auditing\Contracts\Aud
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'active' => 'required|bool',
-		'address_id' => 'nullable',
-		'carrier' => 'required',
+		'address_id' => 'nullable|max:191',
+		'carrier' => 'required|max:191',
 		'carrier_key' => 'nullable',
 		'carrier_sandbox' => 'required|bool',
 		'carrier_secret' => 'nullable',
 		'company_id' => 'required|numeric',
-		'description' => 'nullable',
+		'description' => 'nullable|max:191',
 		'fixed_value' => 'nullable|numeric',
-		'image' => 'nullable',
-		'title' => 'nullable',
+		'image' => 'nullable|max:191',
+		'title' => 'nullable|max:191',
 		###### REPLACE-RULES-END ######
         'company_id' => 'required|exists:companies,id',
         'address_id' => 'nullable|exists:addresses,id',

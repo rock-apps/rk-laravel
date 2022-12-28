@@ -144,12 +144,12 @@
         "model_name_case": "Product"
     },
     {
-        "table": "push_notifications",
-        "model_name_case": "PushNotification"
-    },
-    {
         "table": "push_messages",
         "model_name_case": "PushMessage"
+    },
+    {
+        "table": "push_notifications",
+        "model_name_case": "PushNotification"
     },
     {
         "table": "ratings",

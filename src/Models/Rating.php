@@ -44,7 +44,7 @@ class Rating extends Model
 		'id' => 'int',
 		'model_id' => 'int',
 		'rateable_id' => 'int',
-		'value' => 'float',
+		'value' => 'decimal:1',
 		###### REPLACE-CASTS-END ######
     ];
 
@@ -70,9 +70,9 @@ class Rating extends Model
         ###### REPLACE-RULES-START ######
 		'description' => 'nullable',
 		'model_id' => 'required|numeric',
-		'model_type' => 'required',
+		'model_type' => 'required|max:191',
 		'rateable_id' => 'required|numeric',
-		'rateable_type' => 'required',
+		'rateable_type' => 'required|max:191',
 		'value' => 'required|numeric',
 		###### REPLACE-RULES-END ######
     ];

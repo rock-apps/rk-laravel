@@ -87,7 +87,7 @@ class Employee extends ModelBase
         ###### REPLACE-RULES-START ######
 		'active' => 'required|bool',
 		'company_id' => 'nullable|numeric',
-		'position' => 'nullable',
+		'position' => 'nullable|max:191',
 		'user_id' => 'nullable|numeric',
 		###### REPLACE-RULES-END ######
         'company_id' => 'required|numeric|exists:companies,id',

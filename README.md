@@ -42,7 +42,16 @@ include_once __DIR__ . $prefix . '/database/migrations/create_campaign_table.php
 
 Adicionar no arquivo `RkLaravelServiceProvider.php` no método `publishMigration()`, o nome da migration `create_campaign_table`.
 
+## Atualização de Models
 
+É necessário publicar as migrations primeiro
+```
+php artisan vendor:publish
+```
+
+``` bash
+php artisan dev:model-columns-full -P
+```
 
 ### Testing
 

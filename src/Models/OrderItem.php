@@ -57,8 +57,8 @@ class OrderItem extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
 		'order_id' => 'int',
 		'product_id' => 'int',
 		'quantity' => 'int',
-		'total_value' => 'float',
-		'unit_value' => 'float',
+		'total_value' => 'decimal:2',
+		'unit_value' => 'decimal:2',
 		###### REPLACE-CASTS-END ######
     ];
 
@@ -83,7 +83,7 @@ class OrderItem extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'comments' => 'nullable',
+		'comments' => 'nullable|max:191',
 		'order_id' => 'nullable|numeric',
 		'product_id' => 'nullable|numeric',
 		'quantity' => 'nullable|numeric',

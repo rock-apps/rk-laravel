@@ -93,67 +93,67 @@ class JobRun extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-        'duration' => 'int',
-        'id' => 'int',
-        'log_echo' => 'bool',
-        'owner_id' => 'int',
-        'progress' => 'float',
-        'related_id' => 'int',
-        ###### REPLACE-CASTS-END ######
+		'duration' => 'int',
+		'id' => 'int',
+		'log_echo' => 'bool',
+		'owner_id' => 'int',
+		'progress' => 'decimal:2',
+		'related_id' => 'int',
+		###### REPLACE-CASTS-END ######
         'progress_text' => 'array',
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-        'created_at',
-        'finished_at',
-        'started_at',
-        'updated_at',
-        ###### REPLACE-DATES-END ######
+		'created_at',
+		'finished_at',
+		'started_at',
+		'updated_at',
+		###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-        'description',
-        'duration',
-        'error',
-        'finished_at',
-        'log',
-        'log_echo',
-        'log_file',
-        'log_name',
-        'name',
-        'owner_id',
-        'owner_type',
-        'progress',
-        'progress_text',
-        'related_id',
-        'related_type',
-        'started_at',
-        'status',
-        ###### REPLACE-FILLABLE-END ######
+		'description',
+		'duration',
+		'error',
+		'finished_at',
+		'log',
+		'log_echo',
+		'log_file',
+		'log_name',
+		'name',
+		'owner_id',
+		'owner_type',
+		'progress',
+		'progress_text',
+		'related_id',
+		'related_type',
+		'started_at',
+		'status',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-        'description' => 'nullable',
-        'duration' => 'nullable|numeric',
-        'error' => 'nullable',
-        'finished_at' => 'nullable|date',
-        'log' => 'nullable',
-        'log_echo' => 'required|bool',
-        'log_file' => 'nullable',
-        'log_name' => 'required',
-        'name' => 'required',
-        'owner_id' => 'nullable|numeric',
-        'owner_type' => 'nullable',
-        'progress' => 'nullable|numeric',
-        'progress_text' => 'nullable',
-        'related_id' => 'nullable|numeric',
-        'related_type' => 'nullable',
-        'started_at' => 'nullable|date',
-        'status' => 'required',
-        ###### REPLACE-RULES-END ######
+		'description' => 'nullable',
+		'duration' => 'nullable|numeric',
+		'error' => 'nullable',
+		'finished_at' => 'nullable|date',
+		'log' => 'nullable',
+		'log_echo' => 'required|bool',
+		'log_file' => 'nullable|max:1000',
+		'log_name' => 'required|max:191',
+		'name' => 'required|max:191',
+		'owner_id' => 'nullable|numeric',
+		'owner_type' => 'nullable|max:191',
+		'progress' => 'nullable|numeric',
+		'progress_text' => 'nullable',
+		'related_id' => 'nullable|numeric',
+		'related_type' => 'nullable|max:191',
+		'started_at' => 'nullable|date',
+		'status' => 'required|max:191',
+		###### REPLACE-RULES-END ######
         'progress_text' => 'nullable|array',
     ];
 

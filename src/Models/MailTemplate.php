@@ -93,12 +93,12 @@ class MailTemplate extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'html_template' => 'required',
-		'mailable' => 'required',
+		'mailable' => 'required|max:191',
 		'name' => 'nullable',
 		'subject' => 'nullable',
-		'substitutions' => 'nullable',
+		'substitutions' => 'nullable|max:191',
 		'text_template' => 'nullable',
-		'type' => 'nullable',
+		'type' => 'nullable|max:191',
 		###### REPLACE-RULES-END ######
     ];
 

@@ -146,13 +146,13 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     protected $casts = [
         ###### REPLACE-CASTS-START ######
 		'bank_account_id' => 'int',
-		'fee' => 'float',
+		'fee' => 'decimal:2',
 		'id' => 'int',
 		'payment_id' => 'int',
 		'transfered_id' => 'int',
-		'value' => 'float',
+		'value' => 'decimal:2',
 		'virtual_units' => 'int',
-		'virtual_units_tax' => 'float',
+		'virtual_units_tax' => 'decimal:2',
 		###### REPLACE-CASTS-END ######
     ];
 
@@ -191,19 +191,19 @@ class BankTransfer extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'bank_account_id' => 'nullable|numeric',
-		'comments_operator' => 'nullable',
-		'currency' => 'nullable',
+		'comments_operator' => 'nullable|max:191',
+		'currency' => 'nullable|max:191',
 		'fee' => 'required|numeric',
 		'funding_at' => 'nullable|date',
 		'funding_estimated_at' => 'nullable|date',
-		'gateway' => 'required',
+		'gateway' => 'required|max:191',
 		'payment_id' => 'nullable|numeric',
-		'pgm_transaction_id' => 'nullable',
-		'pgm_transfer_id' => 'nullable',
-		'status' => 'required',
+		'pgm_transaction_id' => 'nullable|max:191',
+		'pgm_transfer_id' => 'nullable|max:191',
+		'status' => 'required|max:191',
 		'transfered_id' => 'required|numeric',
-		'transfered_type' => 'required',
-		'type' => 'required',
+		'transfered_type' => 'required|max:191',
+		'type' => 'required|max:191',
 		'value' => 'required|numeric',
 		'virtual_units' => 'nullable|numeric',
 		'virtual_units_tax' => 'nullable|numeric',

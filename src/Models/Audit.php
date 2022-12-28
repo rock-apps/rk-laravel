@@ -96,16 +96,16 @@ class Audit extends \OwenIt\Auditing\Models\Audit
     protected array $rules = [
         ###### REPLACE-RULES-START ######
 		'auditable_id' => 'required|numeric',
-		'auditable_type' => 'required',
-		'event' => 'required',
-		'ip_address' => 'nullable',
+		'auditable_type' => 'required|max:191',
+		'event' => 'required|max:191',
+		'ip_address' => 'nullable|max:45',
 		'new_values' => 'nullable',
 		'old_values' => 'nullable',
-		'tags' => 'nullable',
+		'tags' => 'nullable|max:191',
 		'url' => 'nullable',
-		'user_agent' => 'nullable',
+		'user_agent' => 'nullable|max:1023',
 		'user_id' => 'nullable|numeric',
-		'user_type' => 'nullable',
+		'user_type' => 'nullable|max:191',
 		###### REPLACE-RULES-END ######
     ];
 

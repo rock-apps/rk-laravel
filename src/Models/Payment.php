@@ -133,6 +133,14 @@ use function in_array;
  * @property int|null $payment_method_id
  * @property-read \Rockapps\RkLaravel\Models\PaymentMethod|null $paymentMethod
  * @method static Builder|Payment wherePaymentMethodId($value)
+ * @property string|null $link_expiration_date
+ * @property string|null $link_url
+ * @property string|null $pgm_link_id
+ * @property string|null $meta
+ * @method static Builder|Payment whereLinkExpirationDate($value)
+ * @method static Builder|Payment whereLinkUrl($value)
+ * @method static Builder|Payment whereMeta($value)
+ * @method static Builder|Payment wherePgmLinkId($value)
  */
 class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 {
@@ -233,12 +241,13 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 		'company_id' => 'int',
 		'credit_card_id' => 'int',
 		'id' => 'int',
+		'meta' => 'array',
 		'payer_id' => 'int',
 		'payment_method_id' => 'int',
 		'product_id' => 'int',
 		'purchaseable_id' => 'int',
 		'subscription_id' => 'int',
-		'value' => 'float',
+		'value' => 'decimal:2',
 		###### REPLACE-CASTS-END ######
     ];
 
@@ -247,6 +256,7 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 		'boleto_expiration_date',
 		'created_at',
 		'deleted_at',
+		'link_expiration_date',
 		'paid_at',
 		'pix_expiration_date',
 		'updated_at',
@@ -271,10 +281,14 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 		'google_order_id',
 		'iap_product_id',
 		'iap_receipt_id',
+		'link_expiration_date',
+		'link_url',
+		'meta',
 		'paid_at',
 		'payer_id',
 		'payer_type',
 		'payment_method_id',
+		'pgm_link_id',
 		'pgm_transaction_id',
 		'pix_expiration_date',
 		'pix_qr_code',
@@ -297,25 +311,29 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
 		'boleto_instructions' => 'nullable',
 		'boleto_url' => 'nullable',
 		'change_purchaseable_state' => 'required|bool',
-		'comments_operator' => 'nullable',
+		'comments_operator' => 'nullable|max:191',
 		'company_id' => 'nullable|numeric',
 		'credit_card_id' => 'nullable|numeric',
-		'direction' => 'required',
-		'gateway' => 'required',
+		'direction' => 'required|max:191',
+		'gateway' => 'required|max:191',
 		'google_order_id' => 'nullable',
 		'iap_product_id' => 'nullable',
 		'iap_receipt_id' => 'nullable',
+		'link_expiration_date' => 'nullable|date',
+		'link_url' => 'nullable|max:1000',
+		'meta' => 'nullable',
 		'paid_at' => 'nullable|date',
 		'payer_id' => 'required|numeric',
-		'payer_type' => 'required',
+		'payer_type' => 'required|max:191',
 		'payment_method_id' => 'nullable|numeric',
-		'pgm_transaction_id' => 'nullable',
+		'pgm_link_id' => 'nullable|max:1000',
+		'pgm_transaction_id' => 'nullable|max:191',
 		'pix_expiration_date' => 'nullable|date',
 		'pix_qr_code' => 'nullable',
 		'product_id' => 'nullable|numeric',
 		'purchaseable_id' => 'nullable|numeric',
-		'purchaseable_type' => 'nullable',
-		'status' => 'required',
+		'purchaseable_type' => 'nullable|max:191',
+		'status' => 'required|max:191',
 		'subscription_id' => 'nullable|numeric',
 		'value' => 'required|numeric',
 		###### REPLACE-RULES-END ######
