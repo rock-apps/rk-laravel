@@ -35,7 +35,7 @@ trait ComponentHasChildrenComponentsTrait
             }
         }
 
-        return $this->setKeyValue(self::childComponents, collect($components_aux));
+        return $this->setKeyValue(self::childComponents, collect($components));
     }
 
 }

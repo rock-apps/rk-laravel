@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Api\JobRun;
 use Rockapps\RkLaravel\Api\RequestBase;
 use Rockapps\RkLaravel\Constants\RkReactRedux;
 use Rockapps\RkLaravel\Constants\RkReactRoutes;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Date;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
@@ -43,9 +44,10 @@ class JobRunIndexRequest extends RequestBase
             ->setForm("/job-runs", [], RkReactRedux::JOB_RUN)
             ->addComponents([
                 Number::createInputId("id"),
+                Date::createDateTimeRange('started_at','Iniciado Em'),
             ])->addTable(
                 (new Table())
-                    ->addColumnLink("Cód.", "id", RkReactRoutes::JOB_RUN, "id")
+                    ->addColumnLink("Cód.", "id", RkReactRoutes::JOB_RUN.'/panel', "id")
                     ->addColumnString('Name', 'name')
                     ->addColumnString('Status', 'status')
                     ->addColumnNumber('Duração', 'duration', 0, null, 's')

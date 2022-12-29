@@ -3,9 +3,13 @@
 namespace Rockapps\RkLaravel\Api\JobRun;
 
 use Exception;
+use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
+use Rockapps\RkLaravel\Metrics\MetricsTable;
 use Rockapps\RkLaravel\Models\JobRun;
 use Rockapps\RkLaravel\Transformers\JobRunTransformer;
+
 
 /**
  * @resource JobRun
@@ -20,10 +24,10 @@ class JobRunController extends ControllerBase
      *
      * @transformerCollection \Rockapps\RkLaravel\Transformers\JobRunTransformer
      * @param JobRunIndexRequest $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      * @authenticated
      */
-    public function index(JobRunIndexRequest $request)
+    public function index(JobRunIndexRequest $request): JsonResponse
     {
         $JobRuns = JobRun::filter($request->all())->get();
 
@@ -37,9 +41,9 @@ class JobRunController extends ControllerBase
      * @transformer \Rockapps\RkLaravel\Transformers\JobRunTransformer
      * @queryParam id required The id of the payment.
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public function show($id)
+    public function show($id): JsonResponse
     {
         $payment = JobRun::filter()->findOrFail($id);
 
@@ -52,11 +56,11 @@ class JobRunController extends ControllerBase
      * @authenticated
      * @queryParam id required The id of the JobRun.
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      * @throws Exception
      * @response { "message" : "ok" }
      */
-    public function destroy($id)
+    public function destroy($id): JsonResponse
     {
         /** @var JobRun $JobRun */
         $JobRun = JobRun::filter()->findOrFail($id);

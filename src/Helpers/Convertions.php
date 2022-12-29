@@ -33,4 +33,16 @@ class Convertions
 
         return substr_replace($str, $replacement, $start, $end - $start);
     }
+
+
+    public static function getStringBetween($string, $start, $end){
+        $string = ' ' . $string;
+        $ini = strpos($string, $start);
+        /** @noinspection TypeUnsafeComparisonInspection */
+        # Não modificar a comparação com ===
+        if ($ini == 0) return '';
+        $ini += strlen($start);
+        $len = strpos($string, $end, $ini) - $ini;
+        return substr($string, $ini, $len);
+    }
 }
