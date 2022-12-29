@@ -48,6 +48,10 @@ class DevelopIndexRequest extends RequestBase
                             ->setColsMedium(6),
                         Button::createButtonAction('/transactions-post', 'POST', 'Yeah', ['per_page' => '10', null])
                             ->customize('Button POST'),
+//                    Button::createButtonAction('/transactions-get','GET','Yeah',['per_page'=>'10',null])
+//                    ->customize('Button GET'),
+//                    Button::createButtonAction('/transactions-put','PUT','Yeah',['per_page'=>'10',null])
+//                    ->customize('Button PUT'),
                     ], 'created_at', 'at')
                     ->setOnClickLink(RkReactRoutes::PUSH_NOTIFICATION, "id")
                     ->addColumnLink("Cód.", "id", RkReactRoutes::PUSH_NOTIFICATION, "id")

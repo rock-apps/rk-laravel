@@ -22,7 +22,7 @@ $factory->define(User::class, function (Faker $faker) {
     } else {
         $name = $faker->name('male');
     }
-
+    $email = $faker->unique()->safeEmail;
     return [
         ###### REPLACE-FACTORY-START ######
 		'admin_comments' => $faker->words(3,true),
@@ -68,14 +68,14 @@ $factory->define(User::class, function (Faker $faker) {
         'invited_by' => null,
         'pgm_customer_id' => null,
         'name' => trim(str_replace(['Sr.', 'Sra.', 'Dr.', 'Dra', 'Srta.'], '', $name)),
-        'email' => $faker->unique()->safeEmail,
+        'email' => $email,
         'password' => Hash::make('rockapps'),
         'document' => $faker->cpf(false),
         'birth_date' => $faker->dateTimeBetween('1970-01-01', '2000-12-31')->format('Y-m-d'),
         'mobile' => $faker->numerify('###########'),
         'telephone' => $faker->numerify('###########'),
         'gender' => $gender,
-        'photo' => FakerService::imageUrlAvatarByJoeschmoe($gender),
+        'photo' => FakerService::imageUrlAvatarByGravatar($email,80,'monsterid'),
     ];
 });
 
