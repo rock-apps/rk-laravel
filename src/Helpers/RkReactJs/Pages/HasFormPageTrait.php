@@ -2,7 +2,6 @@
 
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Pages;
 
-use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 
 trait HasFormPageTrait
@@ -14,13 +13,15 @@ trait HasFormPageTrait
     public $renderLabel = null;
     public array $rules;
     public array $autofill = [];
-    public bool $formCardShow = true;
     public ?string $formMethod = null;
-    public string $formCardTitle = '';
-    public string $formCardSubtitle = '';
     public string $formActionUrl = '';
     public array $morphValues = [];
     public array $fixParams = [];
+    public array $formCardProps = [
+        'show' => true,
+        'title' => '',
+        'subtitle' => '',
+    ];
 
     /**
      * Esse função sobrescreve todas as label
@@ -34,19 +35,20 @@ trait HasFormPageTrait
         return $this;
     }
 
-
-    public function getRulesValues()
+    public function getRulesValues(): array
     {
         return $this->rules;
     }
 
-    public function setForm($action_url, array $autofill, string $redux_model,string $method = null): self
+    public function setForm($action_url, array $autofill, string $redux_model, string $method = null): self
     {
         $this->setReduxProps($redux_model);
         $this->formActionUrl = $action_url;
         $this->autofill = $autofill;
         $this->formMethod = $method;
-        if(!$redux_model) throw new ResourceException('É necessário definir o ReduxModel');
+        if (!$redux_model) {
+            throw new ResourceException('É necessário definir o ReduxModel');
+        }
         return $this;
     }
 
@@ -79,34 +81,41 @@ trait HasFormPageTrait
         return $this;
     }
 
-    public function setFormCard($cardShow = true, $cardTitle = '', $cardSubtitle = ''): self
+    public function setFormCard($show = true,array $props = []): self
     {
-        $this->formCardShow = $cardShow;
-        $this->formCardTitle = $cardTitle;
-        $this->formCardSubtitle = $cardSubtitle;
+        $this->setFormCardProps(['show' => $show]);
+        $this->setFormCardProps($props);
+
+        return $this;
+    }
+
+    public function setFormCardProps(array $props = []): self
+    {
+        $this->formCardProps = array_merge($this->formCardProps, $props);
+
         return $this;
     }
 
     public function getRulesFieldValue($field): ?array
     {
-        if (!array_key_exists($field, $this->rules)) return [];
+        if (!array_key_exists($field, $this->rules)) {
+            return [];
+        }
 
-        if (is_string($this->rules[$field])) return explode('|', $this->rules[$field]);
+        if (is_string($this->rules[$field])) {
+            return explode('|', $this->rules[$field]);
+        }
         return $this->rules[$field];
     }
 
-    public function getFormValues()
+    public function getFormValues(): array
     {
         return [
             'actionUrl' => $this->formActionUrl,
             'autofill' => $this->autofill,
             'fixParams' => $this->fixParams,
             'method' => $this->formMethod,
-            'card' => [
-                'show' => $this->formCardShow,
-                'title' => $this->formCardTitle,
-                'subtitle' => $this->formCardSubtitle,
-            ]
+            'card' => $this->formCardProps,
         ];
     }
 

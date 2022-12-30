@@ -16,6 +16,12 @@ class Table extends WebComponentBase
         'sorter' => true,
         'showSorterTooltip' => false
     ];
+    public const DEFAULT_PROPS_SMALL = [
+        'style' => ['border' => '1px solid #e8e8e8', 'borderRadius' => '6px'],
+        'sorter' => true,
+        'showSorterTooltip' => false,
+        'size' => 'small'
+    ];
     public const LIST_FORM_PROPS = [
         'style' => [
             'border' => '0px solid #e8e8e8',
@@ -28,7 +34,7 @@ class Table extends WebComponentBase
     public Collection $actions;
     public array $tableProps = [];
 
-    public function __construct(array $props = self::DEFAULT_PROPS, $field = '')
+    public function __construct(array $props = self::DEFAULT_PROPS_SMALL, $field = '')
     {
         parent::__construct($field);
         $this->columns = collect([]);
@@ -46,7 +52,7 @@ class Table extends WebComponentBase
         return $table;
     }
 
-    public static function create(array $props = self::DEFAULT_PROPS, $field = ''): Table
+    public static function create(array $props = self::DEFAULT_PROPS_SMALL, $field = ''): Table
     {
         return (new self($props, $field));
     }

@@ -15,6 +15,7 @@ class IndexPage extends PageBase implements PageInterface
     {
         $this->main_component = self::MAIN_COMP_INDEX;
         $this->rules = $rules;
+        $this->setFormCard(true,['size'=>'small']);
     }
 
     public function validation(): void
