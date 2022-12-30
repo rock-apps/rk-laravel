@@ -26,6 +26,7 @@ use Rockapps\RkLaravel\Api\CustomAttributes\CustomAttributesController;
 use Rockapps\RkLaravel\Api\Develop\ArtisanController;
 use Rockapps\RkLaravel\Api\Develop\DevelopController;
 use Rockapps\RkLaravel\Api\Faker\FakerController;
+use Rockapps\RkLaravel\Api\Helpers\HelperController;
 use Rockapps\RkLaravel\Api\JobRun\JobRunController;
 use Rockapps\RkLaravel\Api\LogRequest\LogRequestController;
 use Rockapps\RkLaravel\Api\MailTemplate\MailTemplateController;
@@ -114,6 +115,11 @@ class Api
     public static function search(Router $api, $class = SearchController::class): void
     {
         $api->get('search', $class . '@search');
+    }
+
+    public static function helpers(Router $api, $class = HelperController::class): void
+    {
+        $api->put('helpers/change-sequence', $class . '@objectChangeSequence');
     }
 
     public static function systemAdmin(Router $api, $class = SystemController::class): void

@@ -71,12 +71,12 @@ class Table extends WebComponentBase
 //                throw new ResourceException('Não é permitido utilizar outro componente')
 //            }
 
-            if(!$action->props->get('selectedRowsProp')) {
-                $action->setPropsToComponent(['selectedRowsProp'=> $rows_prop]);
+            if (!$action->props->get('selectedRowsProp')) {
+                $action->setPropsToComponent(['selectedRowsProp' => $rows_prop]);
             }
 
-            if(!$action->props->get('selectedRowsKey')) {
-                $action->setPropsToComponent(['selectedRowsKey'=> $request_key]);
+            if (!$action->props->get('selectedRowsKey')) {
+                $action->setPropsToComponent(['selectedRowsKey' => $request_key]);
             }
             $this->actions->add($action);
         }
@@ -107,6 +107,18 @@ class Table extends WebComponentBase
     public function setReduxModel($redux_model): self
     {
         return $this->setKeyValue(self::rkReactJsTableReduxModel, $redux_model);
+    }
+
+    public function setDraggable($object, $url = 'helpers/change-sequence', $field = 'sequence'): self
+    {
+        return $this->setPropsToComponent([
+            'sorter' => false,
+            'draggable' => [
+                'rowKey' => $field,
+                'object' => $object,
+                'url' => $url
+            ]
+        ]);
     }
 
     public function addColumnHtml($label, $field, $width = null, $tooltip = null): self
