@@ -15,6 +15,7 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Table;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\IndexPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
+use Rockapps\RkLaravel\Models\User;
 
 class DevelopIndexRequest extends RequestBase
 {
@@ -33,7 +34,7 @@ class DevelopIndexRequest extends RequestBase
                 ])
             )
             ->setFormCard(true)
-            ->setForm("/transactions", [], RkReactRedux::PUSH_NOTIFICATION)
+            ->setForm("/users", [], RkReactRedux::PUSH_NOTIFICATION)
             ->addComponents([
                 Number::createInputId("id"),
                 Input::createString('sequence_hash', 'Hash')
@@ -53,6 +54,9 @@ class DevelopIndexRequest extends RequestBase
 //                    Button::createButtonAction('/transactions-put','PUT','Yeah',['per_page'=>'10',null])
 //                    ->customize('Button PUT'),
                     ], 'created_at', 'at')
+
+                    ->setDraggable(User::class)
+                    ->addColumnString('seq', 'sequence')
                     ->setOnClickLink(RkReactRoutes::PUSH_NOTIFICATION, "id")
                     ->addColumnLink("Cód.", "id", RkReactRoutes::PUSH_NOTIFICATION, "id")
                     ->addColumnCurrency("Valor", "value", 2, "R$")
