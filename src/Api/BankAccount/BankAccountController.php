@@ -6,10 +6,13 @@ use Auth;
 use DB;
 use Dingo\Api\Http\Request;
 use Exception;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankAccount;
 use Rockapps\RkLaravel\Models\BankAccount;
+use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Transformers\BankAccountTransformer;
 
@@ -26,15 +29,20 @@ class BankAccountController extends ControllerBase
      *
      * @transformerCollection \Rockapps\RkLaravel\Transformers\BankAccountTransformer
      * @param BankAccountIndexRequest $request
-     * @return \Illuminate\Http\JsonResponse
-     * @throws \Illuminate\Validation\ValidationException
+     * @return JsonResponse
+     * @throws ValidationException
      * @authenticated
      */
-    public function index(BankAccountIndexRequest $request)
+    public function index(BankAccountIndexRequest $request): JsonResponse
     {
-        $BankAccounts = BankAccount::filter($request->all())->get();
+        $class = config('rk-laravel.company.model', BankAccount::class);
+        $BankAccounts = $class::filter($request->all())->get();
 
-        return $this->showAll($BankAccounts, 200, BankAccountTransformer::class);
+        return $this->showAll(
+            $BankAccounts,
+            200,
+            config('rk-laravel.bank_account.transformer', BankAccountTransformer::class)
+        );
     }
 
     /**
@@ -45,10 +53,10 @@ class BankAccountController extends ControllerBase
      * @transformer \Rockapps\RkLaravel\Transformers\BankAccountTransformer
      * @authenticated
      * @param BankAccountSaveRequest $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      * @throws Exception
      */
-    public function store(BankAccountSaveRequest $request)
+    public function store(BankAccountSaveRequest $request): JsonResponse
     {
         DB::beginTransaction();
 
@@ -69,8 +77,21 @@ class BankAccountController extends ControllerBase
 //        $permission::run($user, $object, CheckObjectPermissionService::ACTION_WRITE);
 
         if ($gateway === BankAccount::GATEWAY_PGM) {
-            $data = $request->all(['bank_code', 'agencia', 'agencia_dv', 'conta', 'conta_dv', 'document_number', 'legal_name', 'type', 'gateway']);
-            $account = PagarMeBankAccount::create($user,
+            $data = $request->all(
+                [
+                    'bank_code',
+                    'agencia',
+                    'agencia_dv',
+                    'conta',
+                    'conta_dv',
+                    'document_number',
+                    'legal_name',
+                    'type',
+                    'gateway'
+                ]
+            );
+            $account = PagarMeBankAccount::create(
+                $user,
                 $data['bank_code'],
                 $data['agencia'],
                 $data['agencia_dv'],
@@ -82,20 +103,56 @@ class BankAccountController extends ControllerBase
             );
             $recipient = $account->syncWithBankRecipient();
             $account = $recipient->bankAccount;
-        } else if ($gateway === BankAccount::GATEWAY_MANUAL) {
-            $data = $request->all(['bank_code', 'agencia', 'agencia_dv', 'conta', 'conta_dv', 'document_number', 'legal_name', 'type', 'gateway', 'pix_key']);
-            $account = new BankAccount();
-            $account->fill($data);
-            $account->owner_type = $user_class;
-            $account->owner_id = $user->id;
-            $account->save();
         } else {
-            throw new ResourceException('Gateway inválido');
+            if ($gateway === BankAccount::GATEWAY_MANUAL) {
+                $data = $request->all(
+                    [
+                        'bank_code',
+                        'agencia',
+                        'agencia_dv',
+                        'conta',
+                        'conta_dv',
+                        'document_number',
+                        'legal_name',
+                        'type',
+                        'gateway',
+                        'pix_key'
+                    ]
+                );
+
+                $class = config('rk-laravel.bank_account.model', Company::class);
+                $account = new $class();
+                $account->fill($data);
+                $account->owner_type = $user_class;
+                $account->owner_id = $user->id;
+                $account->save();
+            } else {
+                throw new ResourceException('Gateway inválido');
+            }
         }
 
         DB::commit();
 
-        return $this->showOne($account, 201, BankAccountTransformer::class);
+        return $this->showOne(
+            $account,
+            201,
+            config('rk-laravel.bank_account.transformer', BankAccountTransformer::class)
+        );
+    }
+
+
+    /**
+     * Display the specified resource.
+     *
+     * @param int $id
+     * @return JsonResponse
+     */
+    public function show($id): JsonResponse
+    {
+        /** @var BankAccount $bank */
+        $class = config('rk-laravel.bank_account.model', BankAccount::class);
+        $bank = $class::filter()->whereId($id)->firstOrFail();
+        return $this->showOne($bank, 200, config('rk-laravel.bank_account.transformer', BankAccountTransformer::class));
     }
 
     /**
@@ -104,11 +161,11 @@ class BankAccountController extends ControllerBase
      * @authenticated
      * @queryParam id required The id of the BankAccount.
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      * @throws Exception
      * @response { "message" : "ok" }
      */
-    public function destroy($id)
+    public function destroy($id): JsonResponse
     {
         /** @var BankAccount $BankAccount */
         $BankAccount = BankAccount::filter()->where('id', $id)->firstOrFail();
@@ -122,13 +179,13 @@ class BankAccountController extends ControllerBase
      * Get All Bank List
      *
      * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      * @queryParam label string
      * @authenticated
-     * @throws \Illuminate\Validation\ValidationException
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
+     * @throws ValidationException
      */
-    public function indexBankList(Request $request)
+    public function indexBankList(Request $request): JsonResponse
     {
         $list = BankAccount::bankList();
 

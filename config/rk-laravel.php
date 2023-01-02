@@ -424,6 +424,12 @@ return [
         'filter' => \Rockapps\RkLaravel\ModelFilters\BannerFilter::class,
         'transformer' => \Rockapps\RkLaravel\Transformers\BannerTransformer::class,
     ],
+    'bank_account' => [
+        'model' => \Rockapps\RkLaravel\Models\BankAccount::class,
+        'filter' => \Rockapps\RkLaravel\ModelFilters\BankAccountFilter::class,
+        'transformer' => \Rockapps\RkLaravel\Transformers\BankAccountTransformer::class,
+        'transformer_single' => \Rockapps\RkLaravel\Transformers\BankAccountSingleTransformer::class,
+    ],
     'employee' => [
         'model' => \Rockapps\RkLaravel\Models\Employee::class,
         'filter' => \Rockapps\RkLaravel\ModelFilters\EmployeeFilter::class,

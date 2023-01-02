@@ -1,4 +1,5 @@
 <?php
+
 namespace Rockapps\RkLaravel\Constants;
 
 use ReflectionClass;
@@ -47,6 +48,25 @@ class Constants
     public const PGM_CHARGE_PROCESSING_FEE_MARKETPLACE = 'PGM_CHARGE_PROCESSING_FEE_MARKETPLACE';
     public const PGM_LIABLE_MARKETPLACE = 'PGM_LIABLE_MARKETPLACE';
     public const PGM_LIABLE_MAIN = 'PGM_LIABLE_MAIN';
+
+
+    public const DB_COLUMN_TYPE_DATE = 'date';
+    public const DB_COLUMN_TYPE_DATETIME = 'datetime';
+    public const DB_COLUMN_TYPE_NUMERIC = 'numeric';
+    public const DB_COLUMN_TYPE_INT = 'int';
+    public const DB_COLUMN_TYPE_ARRAY = 'array';
+    public const DB_COLUMN_TYPE_BOOL = 'bool';
+    public const DB_COLUMN_TYPE_STRING = 'string';
+
+    public const DB_COLUMN_TYPES = [
+        self::DB_COLUMN_TYPE_DATE,
+        self::DB_COLUMN_TYPE_DATETIME,
+        self::DB_COLUMN_TYPE_NUMERIC,
+        self::DB_COLUMN_TYPE_INT,
+        self::DB_COLUMN_TYPE_ARRAY,
+        self::DB_COLUMN_TYPE_BOOL,
+        self::DB_COLUMN_TYPE_STRING,
+    ];
 
     /**
      * @return array

@@ -4,10 +4,19 @@ namespace Rockapps\RkLaravel\Api\Company;
 
 
 use DB;
+use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Transformers\CompanyTransformer;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig;
+use Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data;
 
 /**
  * @group Company
@@ -19,10 +28,10 @@ class CompanyController extends ControllerBase
      * Display a listing of the resource.
      *
      * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
-     * @throws \Illuminate\Validation\ValidationException
+     * @return JsonResponse
+     * @throws ValidationException
      */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
         $class = config('rk-laravel.company.model', Company::class);
         $companys = $class::filter($request->all())->get();
@@ -34,12 +43,12 @@ class CompanyController extends ControllerBase
      * Store a newly created resource in storage.
      *
      * @param CompanySaveRequest $request
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     * @return JsonResponse|Response
+     * @throws FileCannotBeAdded
+     * @throws DiskDoesNotExist
+     * @throws FileDoesNotExist
+     * @throws FileIsTooBig
+     * @throws InvalidBase64Data
      */
     public function store(CompanySaveRequest $request)
     {
@@ -63,7 +72,7 @@ class CompanyController extends ControllerBase
      * Display the specified resource.
      *
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
+     * @return JsonResponse|Response
      */
     public function show($id)
     {
@@ -78,12 +87,12 @@ class CompanyController extends ControllerBase
      *
      * @param Request $request
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\DiskDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileDoesNotExist
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\FileIsTooBig
-     * @throws \Spatie\MediaLibrary\Exceptions\FileCannotBeAdded\InvalidBase64Data
+     * @return JsonResponse|Response
+     * @throws FileCannotBeAdded
+     * @throws DiskDoesNotExist
+     * @throws FileDoesNotExist
+     * @throws FileIsTooBig
+     * @throws InvalidBase64Data
      */
     public function update(Request $request, $id)
     {
@@ -106,8 +115,8 @@ class CompanyController extends ControllerBase
      * Remove the specified resource from storage.
      *
      * @param int $id
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\Response
-     * @throws \Exception
+     * @return JsonResponse|Response
+     * @throws Exception
      */
     public function destroy($id)
     {

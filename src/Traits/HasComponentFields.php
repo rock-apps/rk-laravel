@@ -2,12 +2,28 @@
 
 namespace Rockapps\RkLaravel\Traits;
 
+use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Types\ArrayType;
+use Doctrine\DBAL\Types\BigIntType;
+use Doctrine\DBAL\Types\BooleanType;
+use Doctrine\DBAL\Types\DateTimeType;
+use Doctrine\DBAL\Types\DateType;
+use Doctrine\DBAL\Types\DecimalType;
+use Doctrine\DBAL\Types\FloatType;
+use Doctrine\DBAL\Types\IntegerType;
+use Doctrine\DBAL\Types\JsonType;
+use Doctrine\DBAL\Types\SmallIntType;
+use Doctrine\DBAL\Types\StringType;
 use Illuminate\Support\Collection;
+use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Date;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\FormInputBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Switche;
+use Rockapps\RkLaravel\Models\ModelBase;
+use Schema;
 
 trait HasComponentFields
 {
@@ -108,7 +124,8 @@ trait HasComponentFields
 //                'label' => 'Responsável',
 //                'input_field' => function ($field, $label) {
 //                    return Selects::usersEmployees($field, $label);
-//                }
+//                }3
+//        ]
 //            ],
         ]);
     }
@@ -129,5 +146,45 @@ trait HasComponentFields
         }
 
         return $items;
+    }
+
+    public static function getFieldDatabaseType($field): string
+    {
+        /** @var ModelBase $model */
+        $model = new self;
+        $columns = Schema::connection(config('database.default'))->getConnection()
+            ->getDoctrineSchemaManager()
+            ->listTableColumns($model->table);
+
+        /** @var Column $column */
+        $column = collect($columns)->filter(function ($column)use($field) {
+            return $column->getName() === $field;
+        })->first();
+
+        if(!$column) {
+            throw new ResourceException("O campo $field não está criado no banco de dados");
+        }
+
+        switch (get_class($column->getType())){
+            case DateType::class:
+                return Constants::DB_COLUMN_TYPE_DATE;
+            case DateTimeType::class:
+                return Constants::DB_COLUMN_TYPE_DATETIME;
+            case DecimalType::class:
+            case FloatType::class:
+                return Constants::DB_COLUMN_TYPE_NUMERIC;
+            case IntegerType::class:
+            case SmallIntType::class:
+            case BigIntType::class:
+                return Constants::DB_COLUMN_TYPE_INT;
+            case ArrayType::class:
+            case JsonType::class:
+                return Constants::DB_COLUMN_TYPE_ARRAY;
+            case BooleanType::class:
+                return Constants::DB_COLUMN_TYPE_BOOL;
+            case StringType::class:
+            default:
+                return Constants::DB_COLUMN_TYPE_STRING;
+        }
     }
 }
