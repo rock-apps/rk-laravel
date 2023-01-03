@@ -73,17 +73,15 @@ class Select extends FormInputBase
     public function setOptions(iterable $options): self
     {
         foreach ($options as $option) {
-            if (!isset($option['id']) || !$option['id']) {
+            if (!isset($option['id'])) {
                 throw new ResourceException('Opções inválidas. A opção precisa ter uma propriedade id.');
             }
-            if (!isset($option['name']) || !$option['name']) {
+            if (!isset($option['name'])) {
                 throw new ResourceException('Opções inválidas. A opção precisa ter uma propriedade name.');
             }
         }
 
-        /** @noinspection PhpIncompatibleReturnTypeInspection */
-        return $this
-            ->setKeyValue(self::options, $options);
+        return $this->setKeyValue(self::options, $options);
     }
 
     public static function createSelectCountries($field, $label = null): self
@@ -356,9 +354,10 @@ class Select extends FormInputBase
     public static function createSelectSimpleArray($field, $options, $label = null): self
     {
         $optionsAux = [];
-        foreach (array_filter($options) as $o) {
-            $optionsAux[] = $o;
-        }
+        $optionsAux = $options;
+//        foreach (array_filter($options) as $o) {
+//            $optionsAux[] = $o;
+//        }
         /** @noinspection PhpIncompatibleReturnTypeInspection */
         return (new self($field))
             ->setOptions(

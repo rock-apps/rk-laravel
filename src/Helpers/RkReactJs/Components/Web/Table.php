@@ -40,6 +40,12 @@ class Table extends WebComponentBase
         $this->columns = collect([]);
         $this->actions = collect([]);
         $this->setType('table');
+
+        if (!isset($props['sorter'])) {
+            $props['sorter'] = true;
+        }
+
+        $this->tableProps = $props;
         $this->setPropsToComponent($props);
     }
 
@@ -85,21 +91,25 @@ class Table extends WebComponentBase
         return $this;
     }
 
-    public function addColumnString($label, $field, $width = null, $tooltip = null): self
+    public function addColumnString($label, $field, $width = null, $tooltip = null, $props = []): self
     {
-        $this->addColumn([
-            'label' => $label,
-            'field' => $field,
-            'type' => 'string',
-            'width' => $width,
-            'tooltip' => $tooltip,
-        ]);
+        $this->addColumn(
+            array_merge([
+                'label' => $label,
+                'field' => $field,
+                'type' => 'string',
+                'width' => $width,
+                'tooltip' => $tooltip,
+            ], $props)
+        );
         return $this;
     }
 
     private function addColumn($data): self
     {
-        $data['sorter'] = true;
+        if (!isset($data['sorter'])) {
+            $data['sorter'] = $this->tableProps['sorter'];
+        }
         $this->columns->add($data);
         return $this;
     }
@@ -236,7 +246,7 @@ class Table extends WebComponentBase
         return $this;
     }
 
-    public function addActionButtons(bool $delete, bool $edit)
+    public function addActionButtons(bool $delete, bool $edit): self
     {
         return $this->setKeyValue(self::rkReactJsTableActionButtons, [
             'actionDelete' => $delete,

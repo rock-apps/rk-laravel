@@ -12,7 +12,6 @@ use Rockapps\RkLaravel\Api\ControllerBase;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\PagarMe\PagarMeBankAccount;
 use Rockapps\RkLaravel\Models\BankAccount;
-use Rockapps\RkLaravel\Models\Company;
 use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Transformers\BankAccountTransformer;
 
@@ -35,7 +34,7 @@ class BankAccountController extends ControllerBase
      */
     public function index(BankAccountIndexRequest $request): JsonResponse
     {
-        $class = config('rk-laravel.company.model', BankAccount::class);
+        $class = config('rk-laravel.bank_account.model', BankAccount::class);
         $BankAccounts = $class::filter($request->all())->get();
 
         return $this->showAll(
@@ -120,7 +119,7 @@ class BankAccountController extends ControllerBase
                     ]
                 );
 
-                $class = config('rk-laravel.bank_account.model', Company::class);
+                $class = config('rk-laravel.bank_account.model', BankAccount::class);
                 $account = new $class();
                 $account->fill($data);
                 $account->owner_type = $user_class;
