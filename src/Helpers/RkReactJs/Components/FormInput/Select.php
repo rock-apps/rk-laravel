@@ -3,7 +3,10 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput;
 
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasChildrenComponentsTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFixParams;
+
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasModals;
 
 use function config;
 
@@ -13,6 +16,8 @@ class Select extends FormInputBase
     use InputAllowClearTrait;
     use InputSetMorphTrait;
     use ComponentHasFixParams;
+    use ComponentHasChildrenComponentsTrait;
+    use ComponentHasModals;
 
     public static function buildOption($id, $name, $disabled = false, $className = null): array
     {

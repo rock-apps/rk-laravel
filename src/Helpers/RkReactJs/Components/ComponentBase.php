@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components;
 use Illuminate\Support\Collection;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\Convertions;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Modal;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
 class ComponentBase
@@ -139,6 +140,9 @@ class ComponentBase
                 'columnsList' => $props->get(self::rkReactJsColumnsList),
                 'columnsListSummary' => $props->get(self::rkReactJsColumnsListSummary),
                 'tableActionButtons' => $props->get(self::rkReactJsTableActionButtons),
+                'modals' => isset($this->modals) ? $this->modals->map(function (Modal $modal) {
+                    return $modal->exportToReact();
+                }) : [],
                 'model' => $props->get(self::rkReactJsTableReduxModel),
                 'request' => $props->get(self::rkReactJsRequest),
                 'formula' => $props->get(self::rkReactJsFormula),
