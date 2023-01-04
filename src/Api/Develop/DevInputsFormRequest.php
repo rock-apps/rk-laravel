@@ -3,8 +3,10 @@
 namespace Rockapps\RkLaravel\Api\Develop;
 
 
+use Rockapps\RkLaravel\Api\ConfigOption\ConfigOptionSaveRequest;
 use Rockapps\RkLaravel\Api\RequestBase;
 use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Constants\Icons;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Checkbox;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Date;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Html;
@@ -14,7 +16,10 @@ use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Radio;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Select;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Switche;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\TreeSelect;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Button;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Divider;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Modal;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Typography;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\FormPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
 
@@ -78,6 +83,28 @@ class DevInputsFormRequest extends RequestBase
             ->addComponent(Number::createCurrency('currency', 'Moeda'))
 //          ->$this->addComponent(FormComponent::createddInputPerc('percent',1, 'Percentual'))
             ->addComponent(Divider::create('Selects'))
+
+            ->addComponent(
+                Select::createSelectAction('co_id', '/config-options', 'name', [], 'Selec Com Modal e Customização')
+                    ->setChildComponents([
+                        Button::createButtonLink('Link', '/dashboard')
+                            ->customize('Dashboard', 'link', Icons::USER)
+                            ->setColsMedium(),
+                        Button::createButtonOpenModal('modal_create_calendar_event', 'Modal')
+                            ->customize('Modal Request', 'link', Icons::USER)
+                            ->setColsMedium(),
+                        Button::createButtonOpenModal('modal_basico', 'Modal')
+                            ->customize('Modal Básico', 'link', Icons::USER)
+                            ->setColsMedium(),
+                    ])->addModals([
+                        Modal::createRequest(ConfigOptionSaveRequest::class, [
+                            'title' => 'Nova Opção',
+                            'footer'=>false,
+                        ], 'modal_create_calendar_event'),
+                        Modal::create([
+                            Typography::createText('Modal simples')
+                        ],[],'modal_basico')
+                    ])->setColsFullWidth())
             ->addComponent(Select::createSelectBool('select_bool', 'Select Bool'))
             ->addComponent(
                 Select::createSelectAction(
