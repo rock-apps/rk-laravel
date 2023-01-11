@@ -10,6 +10,7 @@ class ListFormPage extends PageBase implements PageInterface
     use HasFormPageTrait;
     use HasTablePageTrait;
     use HasModalsPageTrait;
+    use HasFilterPageTrait;
 
     public function __construct(array $rules)
     {

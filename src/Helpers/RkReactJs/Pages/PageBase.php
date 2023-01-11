@@ -62,8 +62,8 @@ class PageBase
             'mainComponent' => $this->main_component,
             'page' => isset($this->pageProps) ? $this->pageProps->toArray() : [],
             'broadcast' => isset($this->broadcastProps) ? $this->broadcastProps->toArray() : [],
-//            'components' => method_exists($this, 'adjustValidationToReact') ? $this->adjustValidationToReact() : null,
             'components' => $this->exportComponentsToReact($this->components ?? null),
+            'filters' => $this->exportComponentsToReact($this->filter_components ?? null),
             'componentsExpandable' => $this->exportComponentsToReact($this->componentsExpandable ?? null),
             'modals' => isset($this->modals) ? $this->modals->map(function (Modal $modal) {
                 return $modal->exportToReact();
