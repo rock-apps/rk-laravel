@@ -24,16 +24,6 @@ class UpdateOngoingSubscription extends Command
     protected $description = 'Update subscription status';
 
     /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
-
-    /**
      * Execute the console command.
      *
      * @return mixed
@@ -47,7 +37,7 @@ class UpdateOngoingSubscription extends Command
         return 0;
     }
 
-    private function syncExternalGateway()
+    private function syncExternalGateway(): void
     {
         /** @var Subscription[] $subscriptions */
         $subscriptions = Subscription::query()
@@ -63,26 +53,38 @@ class UpdateOngoingSubscription extends Command
             ])
             ->get();
 
-        DB::beginTransaction();
 
         foreach ($subscriptions as $subscription) {
+            DB::beginTransaction();
+
             try {
                 $subscription->syncWithGateway();
                 $subscription->save();
                 $subscription->checkRenewed();
-
             } catch (\Exception $e) {
-                Sentry::capture('syncExternalGateway: ' . $e->getMessage(), [
-                    'subscription' => $subscription->getAttributes(),
-                    'errors' => $subscription->getErrors()->getMessages()
-                ]);
-            }
+                /** @noinspection JsonEncodingApiUsageInspection */
+                if ($subscription->gateway === Subscription::GATEWAY_GOOGLE) {
+                    $json = str_replace('Erro ao confirmar dados no Google. ', '', $e->getMessage());
+                    $json_response = json_decode($json, true);
 
+                    if (isset($json_response['error']['message'])) {
+                        if ($json_response['error']['message'] === 'The subscription purchase is no longer available for query because it has been expired for too long.') {
+                            $subscription->apply(Subscription::STATUS_ENDED);
+                            $subscription->save();
+                        }
+                    }
+                } else {
+                    Sentry::capture('syncExternalGateway: ' . $e->getMessage(), [
+                        'subscription' => $subscription->getAttributes(),
+                        'errors' => $subscription->getErrors()->getMessages()
+                    ]);
+                }
+            }
+            DB::commit();
         }
-        DB::commit();
     }
 
-    private function syncManualBalanceGateway()
+    private function syncManualBalanceGateway(): void
     {
         /** @var Subscription[] $subscriptions */
         $subscriptions = Subscription::query()
@@ -107,14 +109,12 @@ class UpdateOngoingSubscription extends Command
                     $subscription->apply(Subscription::STATUS_ENDED);
                     $subscription->save();
                 }
-
             } catch (\Exception $e) {
                 Sentry::capture('syncManualBalanceGateway: ' . $e->getMessage(), [
                     'subscription' => $subscription->getAttributes(),
                     'errors' => $subscription->getErrors()->getMessages()
                 ]);
             }
-
         }
         DB::commit();
     }
