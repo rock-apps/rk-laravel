@@ -32,7 +32,7 @@ class PushNotificationSaveRequest extends RequestBase
     {
         return [
             'name' => 'required|string',
-            'status' => 'required|string',
+//            'status' => 'required|string',
 //            'type' => 'required|string',
             'destination' => 'required|string',
             'scheduled_at' => 'required|date',
