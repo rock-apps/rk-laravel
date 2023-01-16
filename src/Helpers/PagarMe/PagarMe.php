@@ -128,7 +128,7 @@ class PagarMe
         }
 
         $errors['error'] = [
-            'type' => $e->getType(),
+            'type' => $e->getType() ?? 'Tipo Não Identificado',
             'parameter_name' => $e->getParameterName(),
             'message' => $e->getMessage(),
             'data' => $data
