@@ -20,6 +20,7 @@ use Rockapps\RkLaravel\Traits\Commentable;
 use Rockapps\RkLaravel\Traits\Favoritable;
 use Rockapps\RkLaravel\Traits\HasAssignees;
 use Rockapps\RkLaravel\Traits\HasCategories;
+use Rockapps\RkLaravel\Traits\HasObjectConfigOptions;
 use Rockapps\RkLaravel\Traits\Like\Likeable;
 use Rockapps\RkLaravel\Traits\Rate\Rateable;
 use Rockapps\RkLaravel\Traits\Vote\Votable;
@@ -118,6 +119,7 @@ class Post extends ModelBase implements CommentableInterface, HasMedia, Favorita
     use HasMediaTrait;
     use HasCategories;
     use HasAssignees;
+    use HasObjectConfigOptions;
 
     public const STATUS_DRAFT = 'DRAFT';
     public const STATUS_PENNDING = 'PENDING';

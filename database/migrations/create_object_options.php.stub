@@ -17,6 +17,7 @@ class CreateObjectOptions extends Migration
 
             $table->morphs('object');
             $table->bigInteger('config_option_id');
+            $table->string('option_name')->index();
 
             $table->timestamps();
         });

@@ -92,6 +92,10 @@
         "model_name_case": "ObjectVariant"
     },
     {
+        "table": "object_options",
+        "model_name_case": "ObjectOption"
+    },
+    {
         "table": "orders",
         "model_name_case": "Order"
     },
