@@ -52,18 +52,22 @@ class ObjectOptionUnitTest extends UnitTestCase
 
         $this->assertFalse($post->hasAnyObjectConfigOptions([$c1]));
         $this->assertTrue($post->hasAnyObjectConfigOptions([$c1, $c2]));
+        $this->assertFalse($post->hasAnyObjectConfigOptions([$c1, $c2], 'option'));
         $this->assertFalse($post->hasAllObjectConfigOptions([$c1, $c2]));
         $this->assertTrue($post->hasAllObjectConfigOptions([$c2, $c3]));
+        $this->assertFalse($post->hasAllObjectConfigOptions([$c2, $c3], 'option'));
 
         $this->assertCount(0, Post::withAllObjectConfigOptions([$c1])->get());
         $this->assertCount(0, Post::withAnyObjectConfigOptions([$c1])->get());
 
         $this->assertCount(1, Post::withAnyObjectConfigOptions([$c2])->get());
         $this->assertCount(1, Post::withAnyObjectConfigOptions([$c1, $c2, $c3])->get());
+        $this->assertCount(0, Post::withAnyObjectConfigOptions([$c1, $c2, $c3], 'option')->get());
 
         $this->assertCount(0, Post::withAllObjectConfigOptions([$c1])->get());
         $this->assertCount(1, Post::withAllObjectConfigOptions([$c2])->get());
         $this->assertCount(1, Post::withAllObjectConfigOptions([$c2, $c3])->get());
+        $this->assertCount(0, Post::withAllObjectConfigOptions([$c2, $c3], 'option')->get());
     }
 
 }

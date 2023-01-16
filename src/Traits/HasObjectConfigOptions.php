@@ -116,23 +116,33 @@ trait HasObjectConfigOptions
     }
 
 
-    public function hasAnyObjectConfigOptions(array $objectConfigOptions = []): bool
+    public function hasAnyObjectConfigOptions(array $objectConfigOptions = [], string $option_name = null): bool
     {
-        return $this->hasObjectConfigOptions($objectConfigOptions);
+        return $this->hasObjectConfigOptions($objectConfigOptions, $option_name);
     }
 
-    public function hasObjectConfigOptions(array $objectConfigOptions = []): bool
+    public function hasObjectConfigOptions(array $objectConfigOptions = [], string $option_name = null): bool
     {
         $objectConfigOptions = $this->prepareCategoryIds($objectConfigOptions);
 
-        return !$this->objectOptions->pluck('id')->intersect($objectConfigOptions)->isEmpty();
+        return !$this->objectOptions()
+            ->when($option_name, function (Builder $q) use ($option_name) {
+                return $q->where('option_name', $option_name);
+            })
+            ->pluck('id')->intersect($objectConfigOptions)->isEmpty();
     }
 
-    public function hasAllObjectConfigOptions(array $objectConfigOptions = []): bool
+    public function hasAllObjectConfigOptions(array $objectConfigOptions = [], string $option_name = null): bool
     {
         $objectConfigOptions = $this->prepareCategoryIds($objectConfigOptions);
 
-        return collect($objectConfigOptions)->diff($this->objectOptions->pluck('id'))->isEmpty();
+        return collect($objectConfigOptions)->diff(
+            $this->objectOptions()
+                ->when($option_name, function (Builder $q) use ($option_name) {
+                    return $q->where('option_name', $option_name);
+                })
+                ->pluck('id')
+        )->isEmpty();
     }
 
 }
