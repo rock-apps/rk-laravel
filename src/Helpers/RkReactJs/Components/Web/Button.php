@@ -6,6 +6,7 @@ use Rockapps\RkLaravel\Constants\Colors;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasMorph;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasOnSubmit;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasPopConfirm;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasTooltip;
 
 class Button extends WebComponentBase
@@ -13,6 +14,7 @@ class Button extends WebComponentBase
     use ComponentHasMorph;
     use ComponentHasTooltip;
     use ComponentHasOnSubmit;
+    use ComponentHasPopConfirm;
 
     public function __construct($field = null)
     {

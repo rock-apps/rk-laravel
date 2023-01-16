@@ -22,6 +22,13 @@ class Table extends WebComponentBase
         'showSorterTooltip' => false,
         'size' => 'small'
     ];
+    public const DEFAULT_PROPS_IN_CARD = [
+        'pagination' => false,
+        'showHeader' => true,
+        'bordered' => false,
+        'sorter' => false,
+        'size' => 'small'
+    ];
     public const LIST_FORM_PROPS = [
         'style' => [
             'border' => '0px solid #e8e8e8',
@@ -471,6 +478,24 @@ class Table extends WebComponentBase
         return $this;
     }
 
+    public function addColumnLinkExternal(
+        $label,
+        $display_field,
+        $link_prop,
+        $width = null,
+        $tooltip = null
+    ): self {
+        $this->addColumn([
+            'label' => $label,
+            'field' => $display_field,
+            'type' => 'link',
+            'link' => '',
+            'link_prop' => $link_prop,
+            'width' => $width,
+            'tooltip' => $tooltip,
+        ]);
+        return $this;
+    }
 
     public function addStyleConditionCol($field, $operator, $type, $value = null, array $style = []): self
     {

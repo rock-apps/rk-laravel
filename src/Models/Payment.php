@@ -452,6 +452,19 @@ class Payment extends ModelBase implements \OwenIt\Auditing\Contracts\Auditable
         return parent::validate($rules);
     }
 
+    public function getExternalGatewayTransactionUrl():string
+    {
+        if(in_array($this->gateway, [
+            self::GATEWAY_PAGARME_CC,
+            self::GATEWAY_PAGARME_CC_DIRECT,
+            self::GATEWAY_PAGARME_BOLETO,
+            self::GATEWAY_PAGARME_PIX,
+        ])){
+            return 'https://pagar.me/'.$this->pgm_transaction_id;
+        }
+        return '';
+    }
+
     public function isExternalGateway(): bool
     {
         return in_array($this->gateway, [

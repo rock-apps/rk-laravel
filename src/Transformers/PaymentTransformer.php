@@ -54,6 +54,7 @@ class PaymentTransformer extends TransformerBase
             'created_at' => (string)$payment->created_at,
             'updated_at' => (string)$payment->updated_at,
             'deleted_at' => isset($payment->deleted_at) ? (string)$payment->deleted_at : null,
+            'external_gateway_transaction_url'=>$payment->getExternalGatewayTransactionUrl(),
         ];
 
         $user = Auth::getUser();
