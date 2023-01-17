@@ -22,6 +22,7 @@ class ObjectOptionTransformer extends TransformerBase
 		'id' => $object_option->id,
 		'object_id' => $object_option->object_id,
 		'object_type' => $object_option->object_type,
+		'option_name' => $object_option->option_name,
 		'updated_at' => (string) $object_option->updated_at,
 		'medias' => $this->transformMedias($object_option),
 		###### REPLACE-TRANSFORMER-END ######

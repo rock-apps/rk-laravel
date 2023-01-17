@@ -188,7 +188,7 @@
         "model_name_case": "User"
     },
     {
-        "table": "user_devicess",
+        "table": "user_devices",
         "model_name_case": "UserDevice"
     },
     {

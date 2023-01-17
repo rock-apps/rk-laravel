@@ -7,6 +7,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 use NotificationChannels\Fcm\FcmMessage;
 use NotificationChannels\Fcm\Resources\AndroidConfig;
 use NotificationChannels\Fcm\Resources\AndroidFcmOptions;
@@ -49,7 +50,10 @@ class PushMessageSent extends Notification implements ShouldQueue
             return [FcmChannel::class];
         }
 
-        if ($this->pushMessage->device->provider === 'expo') {
+        if ($this->pushMessage->device->provider === 'expo' || Str::contains(
+                $this->pushMessage->device->registration_id,
+                'ExponentPushToken'
+            )) {
             return [ExpoChannel::class];
         }
 
@@ -99,9 +103,10 @@ class PushMessageSent extends Notification implements ShouldQueue
 
         $fcm = FcmMessage::create()
             ->setData($data)
-            ->setNotification(\NotificationChannels\Fcm\Resources\Notification::create()
-                ->setTitle($pushNotification->title)
-                ->setBody($pushNotification->body)
+            ->setNotification(
+                \NotificationChannels\Fcm\Resources\Notification::create()
+                    ->setTitle($pushNotification->title)
+                    ->setBody($pushNotification->body)
 //                ->setImage('http://example.com/url-to-image-here.png')
             )
             ->setAndroid(
@@ -110,7 +115,8 @@ class PushMessageSent extends Notification implements ShouldQueue
                     ->setNotification(AndroidNotification::create()->setColor('#0A0A0A'))
             )->setApns(
                 ApnsConfig::create()
-                    ->setFcmOptions(ApnsFcmOptions::create()->setAnalyticsLabel('analytics_ios')));
+                    ->setFcmOptions(ApnsFcmOptions::create()->setAnalyticsLabel('analytics_ios'))
+            );
 
 
         $pushMessage->response = json_encode($fcm->toArray(), JSON_THROW_ON_ERROR);
@@ -156,6 +162,5 @@ class PushMessageSent extends Notification implements ShouldQueue
             }
         }
         $pushMessage->save();
-
     }
 }

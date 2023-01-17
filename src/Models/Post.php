@@ -109,6 +109,10 @@ use Spatie\MediaLibrary\Models\Media;
  * @method static Builder|Post whereStartAt($value)
  * @property-read Collection|\Rockapps\RkLaravel\Models\Favorite[] $favorites
  * @property-read int|null $favorites_count
+ * @property-read Collection|\Rockapps\RkLaravel\Models\ObjectOption[] $objectOptions
+ * @property-read int|null $object_options_count
+ * @method static Builder|Post withAllObjectConfigOptions($objectConfigOptions = [], $option_name = null)
+ * @method static Builder|Post withAnyObjectConfigOptions($objectConfigOptions = [], $option_name = null)
  */
 class Post extends ModelBase implements CommentableInterface, HasMedia, FavoritableInterface
 {

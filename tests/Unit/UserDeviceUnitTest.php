@@ -13,13 +13,13 @@ class UserDeviceUnitTest extends UnitTestCase
 
 
     /** @test */
-    function user_device_create()
+    public function user_device_create(): void
     {
         $model = factory(UserDevice::class)->create();
         $this->assertGreaterThan(0, $model->id);
     }
     /** @test */
-    function add_device_to_user()
+    public function add_device_to_user(): void
     {
         $user = factory(User::class)->create();
         factory(UserDevice::class)->create(['user_id' => $user->id]);

@@ -81,16 +81,16 @@ class ObjectOption extends ModelBase implements \OwenIt\Auditing\Contracts\Audit
 		'config_option_id',
 		'object_id',
 		'object_type',
-        'option_name',
-        ###### REPLACE-FILLABLE-END ######
+		'option_name',
+		###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
 		'config_option_id' => 'required|numeric',
 		'object_id' => 'required|numeric',
-		'object_type' => 'required',
-		'option_name' => 'required|string',
+		'object_type' => 'required|max:191',
+		'option_name' => 'required|max:191',
 		###### REPLACE-RULES-END ######
     ];
 
