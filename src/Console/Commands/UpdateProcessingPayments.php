@@ -13,7 +13,7 @@ class UpdateProcessingPayments extends Command
      *
      * @var string
      */
-    protected $signature = 'payment:update-status';
+    protected $signature = 'rk:payment:update-status';
 
     /**
      * The console command description.

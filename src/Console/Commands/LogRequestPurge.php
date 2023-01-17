@@ -15,7 +15,7 @@ class LogRequestPurge extends Command
      *
      * @var string
      */
-    protected $signature = 'log-request:purge {days?}';
+    protected $signature = 'rk:log-request:purge {days?}';
 
     /**
      * The console command description.
@@ -23,16 +23,6 @@ class LogRequestPurge extends Command
      * @var string
      */
     protected $description = 'Purge Log Request Data';
-
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
 
     /**
      * Execute the console command.

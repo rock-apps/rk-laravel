@@ -9,7 +9,7 @@ use Rockapps\RkLaravel\Models\PushNotification;
 
 class SendScheduledPushNotification extends Command
 {
-    protected $signature = 'push-notification:send-scheduled';
+    protected $signature = 'rk:push-notification:send-scheduled';
 
     protected $description = 'Send scheduled Push Notification';
 
@@ -35,9 +35,10 @@ class SendScheduledPushNotification extends Command
         }
 
 
-        $pns = PushNotification::isPast()->where('status', PushNotification::STATUS_SCHEDULED)->whereNull(
-                'deleted_at'
-            )->get();
+        $pns = PushNotification::isPast()
+            ->where('status', PushNotification::STATUS_SCHEDULED)
+            ->whereNull('deleted_at')
+            ->get();
 
         foreach ($pns as $push_notification) {
             try {
@@ -53,7 +54,6 @@ class SendScheduledPushNotification extends Command
                 \Sentry::captureException($e);
             }
         }
-
 
         return 0;
     }

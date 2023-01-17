@@ -12,7 +12,7 @@ class ResetPassword extends Command
      *
      * @var string
      */
-    protected $signature = 'users:reset-password';
+    protected $signature = 'rk:users:reset-password';
 
     /**
      * The console command description.
@@ -20,16 +20,6 @@ class ResetPassword extends Command
      * @var string
      */
     protected $description = 'Reset User Password';
-
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
 
     /**
      * Execute the console command.

@@ -12,7 +12,7 @@ class GetUserToken extends Command
      *
      * @var string
      */
-    protected $signature = 'users:get-token';
+    protected $signature = 'rk:users:get-token';
 
     /**
      * The console command description.
@@ -20,16 +20,6 @@ class GetUserToken extends Command
      * @var string
      */
     protected $description = 'Get User Token';
-
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
 
     /**
      * Execute the console command.

@@ -14,7 +14,7 @@ class UpdateOngoingSubscription extends Command
      *
      * @var string
      */
-    protected $signature = 'subscription:update-status';
+    protected $signature = 'rk:subscription:update-status';
 
     /**
      * The console command description.

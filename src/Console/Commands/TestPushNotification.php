@@ -15,7 +15,7 @@ class TestPushNotification extends Command
      *
      * @var string
      */
-    protected $signature = 'push-notification:test';
+    protected $signature = 'rk:push-notification:test';
 
     /**
      * The console command description.
@@ -23,16 +23,6 @@ class TestPushNotification extends Command
      * @var string
      */
     protected $description = 'Test push notification';
-
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
 
     /**
      * Execute the console command.
@@ -55,9 +45,9 @@ class TestPushNotification extends Command
         $this->comment('Teste de envio de Push');
         $this->comment('Dados de autenticação: ' . env('FIREBASE_CREDENTIALS'));
         if (!file_exists(env('FIREBASE_CREDENTIALS'))) {
-            $this->danger('Credenciais não encontradas');
+            $this->error('FIREBASE_CREDENTIALS Credenciais não encontradas');
         } else {
-            $this->info('Credenciais encontradas!');
+            $this->info('FIREBASE_CREDENTIALS Credenciais encontradas!');
         }
 
         DB::beginTransaction();

@@ -13,7 +13,7 @@ class UserAnonimize extends Command
      *
      * @var string
      */
-    protected $signature = 'users:anonimize';
+    protected $signature = 'rk:users:anonimize';
 
     /**
      * The console command description.
@@ -21,16 +21,6 @@ class UserAnonimize extends Command
      * @var string
      */
     protected $description = 'Anonimize user permanently';
-
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
 
     /**
      * Execute the console command.

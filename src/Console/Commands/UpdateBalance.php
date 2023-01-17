@@ -13,7 +13,7 @@ class UpdateBalance extends Command
      *
      * @var string
      */
-    protected $signature = 'users:update-balance';
+    protected $signature = 'rk:users:update-balance';
 
     /**
      * The console command description.

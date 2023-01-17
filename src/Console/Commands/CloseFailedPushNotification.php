@@ -16,7 +16,7 @@ class CloseFailedPushNotification extends Command
      *
      * @var string
      */
-    protected $signature = 'push-notification:close-failed';
+    protected $signature = 'rk:push-notification:close-failed';
 
     /**
      * The console command description.
@@ -24,16 +24,6 @@ class CloseFailedPushNotification extends Command
      * @var string
      */
     protected $description = 'Close stuck push notification';
-
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
 
     /**
      * Execute the console command.
