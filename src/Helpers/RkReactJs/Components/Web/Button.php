@@ -52,7 +52,7 @@ class Button extends WebComponentBase
             ->customize($field, $type, $icon, $block);
     }
 
-    public function customize($label, $type = 'primary', $icon = null, $block = true)
+    public function customize($label, $type = 'primary', $icon = null, $block = true):self
     {
         return $this->setPropsToComponent([
             'label' => $label,
@@ -62,7 +62,7 @@ class Button extends WebComponentBase
         ]);
     }
 
-    public function setBlock($block = true)
+    public function setBlock($block = true):self
     {
         return $this->setPropsToComponent([
             'block' => $block
