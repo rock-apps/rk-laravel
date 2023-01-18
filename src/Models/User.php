@@ -10,7 +10,11 @@ use Illuminate\Support\Str;
 use Kreait\Firebase\Contract\Messaging;
 use Laravel\Passport\HasApiTokens;
 use QCod\Gamify\Gamify;
+use Rockapps\RkLaravel\Events\ModelBase\ModelCreated;
+use Rockapps\RkLaravel\Events\ModelBase\ModelDeleted;
+use Rockapps\RkLaravel\Events\ModelBase\ModelUpdated;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
+use Rockapps\RkLaravel\Exceptions\StoreResourceException;
 use Rockapps\RkLaravel\Helpers\Sentry;
 use Rockapps\RkLaravel\Interfaces\BankRecipientInterface;
 use Rockapps\RkLaravel\Interfaces\CommenterInterface;
@@ -223,7 +227,10 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
     use CheckAssigneeAccess;
     use HasTeams;
 
-    public string $human_name = 'ModelBase';
+    public string $human_name = 'Usuário';
+
+    public static bool $SEND_UPDATED_EVENT = false;
+    public static bool $SEND_CREATED_EVENT = false;
 
     public static function getHumanName(): string
     {
@@ -276,6 +283,7 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
         'can_pay_with_cc',
         'suspended',
     ];
+
     public string $transformer = UserTransformer::class;
 
     protected $casts = [
@@ -365,6 +373,7 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
 		'virtual_unit_balance',
 		###### REPLACE-FILLABLE-END ######
     ];
+
     protected $guarded = [];
 
     protected $rules = [
@@ -414,21 +423,13 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
         'document' => 'nullable|cpf_cnpj',
         'invited_by' => 'nullable|exists:users,id',
     ];
+
     protected $validationMessages = [
         'error.save' => 'Erro ao salvar usuário.',
         'error.not_found' => 'Registro não encontrado.',
         'email.unique' => 'Este e-mail já foi registrado anteriormente.',
     ];
 
-    public static function boot()
-    {
-        parent::boot();
-
-        static::created(function ($user) {
-            /** @var $user User */
-            $user->saveConfiguration(config('rk-laravel.configuration.default', []));
-        });
-    }
 
     /**
      * @return int
@@ -484,7 +485,6 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
 
         return \count($results) === 1 ? $results[0] : $results;
     }
-
 
     /**
      * Checks if the user has a role by its name.
@@ -621,7 +621,6 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
         return [];
     }
 
-
     public function save(array $options = [])
     {
         $validated = $this->validate();
@@ -637,17 +636,13 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
             if (config('rk-laravel.sentry.log_validation_messages')) {
                 Sentry::capture($this->validationMessages['error.save'], $this->getErrors(), Severity::DEBUG());
             }
-            if (\App::environment('testing')) {
+            if (\App::environment('testing') || \App::runningInConsole()) {
                 dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
             }
-            if (\App::runningInConsole()) {
-                dump($this->validationMessages['error.save'], $this->getErrors(), $options, $this->toArray());
-            }
-            throw new ResourceException($this->validationMessages['error.save'], $this->getErrors());
+            throw new StoreResourceException($this->validationMessages['error.save'], $this->getErrors());
         }
         return true;
     }
-
 
     /**
      * @param $attributes
@@ -713,7 +708,7 @@ class User extends \Illuminate\Foundation\Auth\User implements \OwenIt\Auditing\
         }
 
         foreach ($rules as $field => $rls) {
-            if ($rls == '') {
+            if ($rls === '') {
                 unset($rules[$field]);
             }
         }

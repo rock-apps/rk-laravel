@@ -24,7 +24,9 @@ use Rockapps\RkLaravel\Console\Commands\UpdateProcessingPayments;
 use Rockapps\RkLaravel\Console\Commands\UserAnonimize;
 use Rockapps\RkLaravel\Helpers\Meta\MetaBag;
 use Rockapps\RkLaravel\Models\LogRequest;
+use Rockapps\RkLaravel\Models\User;
 use Rockapps\RkLaravel\Observers\DatabaseNotificationObserver;
+use Rockapps\RkLaravel\Observers\UserObserver;
 
 class RkLaravelServiceProvider extends ServiceProvider
 {
@@ -47,6 +49,7 @@ class RkLaravelServiceProvider extends ServiceProvider
 
 
         DatabaseNotification::observe(DatabaseNotificationObserver::class);
+        User::observe(UserObserver::class);
 
         if ($this->app->runningInConsole()) {
             $this->publishes([

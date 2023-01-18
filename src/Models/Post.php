@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Rockapps\RkLaravel\Constants\Constants;
+use Rockapps\RkLaravel\Events\ModelBase\ModelUpdated;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Interfaces\CommentableInterface;
 use Rockapps\RkLaravel\Interfaces\FavoritableInterface;
@@ -209,6 +210,19 @@ class Post extends ModelBase implements CommentableInterface, HasMedia, Favorita
         'status' => self::STATUS_DRAFT,
         'visibility' => 'ALL'
     ];
+
+//    public static function bootSaved(self $user) {
+//        event(new ModelUpdated($user));
+//    }
+
+//    public static function boot()
+//    {
+//        static::saved(function ($user) {
+//            dd(1);
+//            event(new ModelUpdated($user));
+//        });
+//        parent::boot();
+//    }
 
     public function validate(array $rules = array()): bool
     {

@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
+use Rockapps\RkLaravel\Events\ModelBase\ModelCreated;
+use Rockapps\RkLaravel\Events\ModelBase\ModelDeleted;
+use Rockapps\RkLaravel\Events\ModelBase\ModelUpdated;
 use Rockapps\RkLaravel\Exceptions\AccessModelDeniedException;
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Exceptions\StoreResourceException;
@@ -41,6 +44,10 @@ class ModelBase extends Model
     use Filterable;
     use ModelBaseSave;
 
+    public static bool $SEND_UPDATED_EVENT = false;
+    public static bool $SEND_DELETED_EVENT = false;
+    public static bool $SEND_CREATED_EVENT = false;
+
     public const PERMISSION_READ = 'READ';
     public const PERMISSION_WRITE = 'WRITE';
     public string $human_name = 'ModelBase';
@@ -56,29 +63,69 @@ class ModelBase extends Model
     public static function boot()
     {
         parent::boot();
-        self::updating(function ($model) {
+
+        self::updating(function (self $model) {
             if (method_exists($model, 'bootUpdating')) {
                 $model::bootUpdating($model);
             }
+            if(property_exists($model,'updated_by')) {
+                $model->updated_by = \Auth::id();
+            }
+
         });
-        self::saved(function ($model) {
-            if (method_exists($model, 'bootSaved')) {
-                $model::bootSaved($model);
+        self::updated(function (self $model) {
+            if (method_exists($model, 'bootUpdated')) {
+                $model::bootUpdated($model);
+            }
+            if($model::$SEND_UPDATED_EVENT) {
+                event(new ModelUpdated($model,"App.User.$model->id",'UserUpdated',UserTransformer::class));
             }
         });
-        self::saving(function ($model) {
+
+        self::saving(function (self $model) {
             if (method_exists($model, 'bootSaving')) {
                 $model::bootSaving($model);
             }
         });
-        self::creating(function ($model) {
+        self::saved(function (self $model) {
+            if (method_exists($model, 'bootSaved')) {
+                $model::bootSaved($model);
+            }
+        });
+
+        self::creating(function (self $model) {
             if (method_exists($model, 'bootCreating')) {
                 $model::bootCreating($model);
             }
+            if(property_exists($model,'created_by')) {
+                $model->created_by = \Auth::id();
+            }
         });
-        self::created(function ($model) {
+        self::created(function (self $model) {
             if (method_exists($model, 'bootCreated')) {
                 $model::bootCreated($model);
+            }
+
+            if($model::$SEND_CREATED_EVENT) {
+                event(new ModelCreated($model));
+            }
+        });
+
+        self::deleting(function (self $model) {
+            if (method_exists($model, 'bootDeleting')) {
+                $model::bootDeleting($model);
+            }
+        });
+        self::deleted(function (self $model) {
+            if (method_exists($model, 'bootDeleted')) {
+                $model::bootDeleted($model);
+            }
+
+            if($model::$SEND_DELETED_EVENT) {
+                event(new ModelDeleted($model));
+            }
+            if(property_exists($model,'deleted_by')) {
+                $model->deleted_by = \Auth::id();
             }
         });
     }
@@ -279,10 +326,7 @@ class ModelBase extends Model
             if (config('rk-laravel.sentry.log_validation_messages')) {
                 Sentry::capture($msg, $this->getErrors(), Severity::DEBUG());
             }
-            if (App::environment('testing')) {
-                dump($msg, $this->getErrors(), $options, $this->toArray());
-            }
-            if (App::runningInConsole()) {
+            if (App::environment('testing') || App::runningInConsole()) {
                 dump($msg, $this->getErrors(), $options, $this->toArray());
             }
             throw new StoreResourceException($msg, $this->getErrors());
