@@ -5,6 +5,7 @@ namespace Rockapps\RkLaravel\Api\Parameter;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Rockapps\RkLaravel\Api\ControllerBase;
+use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Models\Parameter;
 use Rockapps\RkLaravel\Transformers\ParameterTransformer;
 
@@ -26,15 +27,60 @@ class ParameterController extends ControllerBase
      */
     public function index(ParameterIndexRequest $request)
     {
+        /** @var $parameters Parameter[] */
         if (count($request->all())) {
             $parameters = Parameter::filter($request->all())->get();
         } else {
-            $parameters = cache()->remember('parameters.all', config('rk-laravel.cache.parameters.ttl', 60), function () use ($request) {
-                return Parameter::filter($request->all())->get();
-            });
+            $parameters = cache()->remember(
+                'parameters.all',
+                config('rk-laravel.cache.parameters.ttl', 60),
+                function () use ($request) {
+                    return Parameter::filter($request->all())->get();
+                }
+            );
         }
 
-        return $this->showAll($parameters,200, ParameterTransformer::class);
+        if ($request->get('as_key_value')) {
+//            dd(1);
+            $return = ['id' => 1];
+            foreach ($parameters as $parameter) {
+                $return[$parameter->key] = $parameter->getCastedValue();
+            }
+            return $this->showData(collect($return));
+        }
+
+        return $this->showAll($parameters, 200, ParameterTransformer::class);
+    }
+
+    /**
+     * Get All Parameters
+     *
+     * @transformerCollection \Rockapps\RkLaravel\Transformers\ParameterTransformer
+     * @param ParameterIndexRequest $request
+     * @return JsonResponse
+     * @authenticated
+     * @throws Exception
+     */
+    public function indexKv(ParameterIndexRequest $request)
+    {
+        /** @var $parameters Parameter[] */
+        if (count($request->all())) {
+            $parameters = Parameter::filter($request->all())->get();
+        } else {
+            $parameters = cache()->remember(
+                'parameters.all',
+                config('rk-laravel.cache.parameters.ttl', 60),
+                function () use ($request) {
+                    return Parameter::filter($request->all())->get();
+                }
+            );
+        }
+
+        $return = ['id' => 1];
+        foreach ($parameters as $parameter) {
+            $return[$parameter->key] = $parameter->getCastedValue();
+        }
+        return $this->showData(collect($return));
     }
 
     /**
@@ -56,6 +102,23 @@ class ParameterController extends ControllerBase
         $parameter->save();
 
         return $this->showOne($parameter, 200, ParameterTransformer::class);
+    }
+
+    public function updateKv(ParameterSaveRequest $request)
+    {
+        foreach ($request->all() as $k => $value) {
+            /** @var Parameter $parameter */
+            $parameter = Parameter::where('key', $k)->firstOrFail();
+//            if(!$parameter) throw new ResourceException("Parâmetro $k não encontrado");
+            $parameter->fillCasted($value);
+            $parameter->save();
+        }
+
+        $return = ['id' => 1];
+        foreach (Parameter::all() as $parameter) {
+            $return[$parameter->key] = $parameter->getCastedValue();
+        }
+        return $this->showData(collect($return));
     }
 
     /**

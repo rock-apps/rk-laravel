@@ -84,60 +84,60 @@ class Parameter extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
 
     protected $casts = [
         ###### REPLACE-CASTS-START ######
-		'archived' => 'bool',
-		'hidden' => 'bool',
-		'id' => 'int',
-		'readonly' => 'bool',
-		'value_bool' => 'bool',
-		'value_currency' => 'float',
-		'value_float' => 'float',
-		'value_int' => 'int',
-		###### REPLACE-CASTS-END ######
+        'archived' => 'bool',
+        'hidden' => 'bool',
+        'id' => 'int',
+        'readonly' => 'bool',
+        'value_bool' => 'bool',
+        'value_currency' => 'float',
+        'value_float' => 'float',
+        'value_int' => 'int',
+        ###### REPLACE-CASTS-END ######
         'value_currency' => 'decimal:2',
     ];
 
     protected $dates = [
         ###### REPLACE-DATES-START ######
-		'created_at',
-		'deleted_at',
-		'updated_at',
-		###### REPLACE-DATES-END ######
+        'created_at',
+        'deleted_at',
+        'updated_at',
+        ###### REPLACE-DATES-END ######
     ];
 
     protected $fillable = [
         ###### REPLACE-FILLABLE-START ######
-		'archived',
-		'description',
-		'group',
-		'hidden',
-		'key',
-		'name',
-		'readonly',
-		'type',
-		'value',
-		'value_bool',
-		'value_currency',
-		'value_float',
-		'value_int',
-		###### REPLACE-FILLABLE-END ######
+        'archived',
+        'description',
+        'group',
+        'hidden',
+        'key',
+        'name',
+        'readonly',
+        'type',
+        'value',
+        'value_bool',
+        'value_currency',
+        'value_float',
+        'value_int',
+        ###### REPLACE-FILLABLE-END ######
     ];
 
     protected $rules = [
         ###### REPLACE-RULES-START ######
-		'archived' => 'required|bool',
-		'description' => 'nullable|max:191',
-		'group' => 'nullable|max:191',
-		'hidden' => 'required|bool',
-		'key' => 'required|max:191',
-		'name' => 'nullable|max:191',
-		'readonly' => 'required|bool',
-		'type' => 'required|max:191',
-		'value' => 'nullable|max:191',
-		'value_bool' => 'nullable|bool',
-		'value_currency' => 'nullable|numeric',
-		'value_float' => 'nullable|numeric',
-		'value_int' => 'nullable|numeric',
-		###### REPLACE-RULES-END ######
+        'archived' => 'required|bool',
+        'description' => 'nullable|max:191',
+        'group' => 'nullable|max:191',
+        'hidden' => 'required|bool',
+        'key' => 'required|max:191',
+        'name' => 'nullable|max:191',
+        'readonly' => 'required|bool',
+        'type' => 'required|max:191',
+        'value' => 'nullable|max:191',
+        'value_bool' => 'nullable|bool',
+        'value_currency' => 'nullable|numeric',
+        'value_float' => 'nullable|numeric',
+        'value_int' => 'nullable|numeric',
+        ###### REPLACE-RULES-END ######
     ];
 
     protected $guarded = [];
@@ -169,16 +169,57 @@ class Parameter extends ModelBase implements \OwenIt\Auditing\Contracts\Auditabl
      */
     public static function getByKey($key)
     {
-        $parameter = cache()->remember('parameters.key.' . $key, config('rk-laravel.cache.parameters.ttl', 60), function () use ($key) {
-            return Parameter::query()
-                ->where('key', $key)
-                ->first();
-        });
+        $parameter = cache()->remember(
+            'parameters.key.' . $key,
+            config('rk-laravel.cache.parameters.ttl', 60),
+            function () use ($key) {
+                return Parameter::query()
+                    ->where('key', $key)
+                    ->first();
+            }
+        );
 
         if (!$parameter) {
             throw new ResourceException('Parâmetro não encontrado: ' . $key);
         }
         return $parameter;
+    }
+
+    public function fillCasted($value)
+    {
+        switch ($this->type) {
+            case self::TYPE_FLOAT:
+                $this->value_float = $value;
+                break;
+            case self::TYPE_BOOL:
+                $this->value_bool = $value;
+                break;
+            case self::TYPE_STRING:
+                $this->value = $value;
+                break;
+            case self::TYPE_INT:
+                $this->value_int = $value;
+                break;
+            case self::TYPE_CURRENCY:
+                $this->value_currency = $value;
+        }
+        return $this->value;
+    }
+    public function getCastedValue()
+    {
+        switch ($this->type) {
+            case self::TYPE_FLOAT:
+                return (float)$this->value_float;
+            case self::TYPE_BOOL:
+                return (bool)$this->value_bool;
+            case self::TYPE_STRING:
+                return (string)$this->value;
+            case self::TYPE_INT:
+                return (int)$this->value_int;
+            case self::TYPE_CURRENCY:
+                return (float)round($this->value_currency, 2);
+        }
+        return $this->value;
     }
 
     public function modelFilter(): ?string

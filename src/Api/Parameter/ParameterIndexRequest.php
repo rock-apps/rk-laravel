@@ -7,6 +7,7 @@ use Rockapps\RkLaravel\Constants\RkReactRedux;
 use Rockapps\RkLaravel\Constants\RkReactRoutes;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Input;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\FormInput\Number;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\Button;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web\PageHeader;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\IndexPage;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Pages\PageInterface;
@@ -25,7 +26,9 @@ class ParameterIndexRequest extends RequestBase
     public function getPage(): PageInterface
     {
         return (new IndexPage($this->rules()))
-            ->setPageHeader(PageHeader::create('Lista de Parâmetros'))
+            ->setPageHeader(PageHeader::create('Lista de Parâmetros','',[],[
+                Button::createButtonLink("Editar Lista", RkReactRoutes::PARAMETER . "/0", "primary")
+            ]))
             ->setFormCard(true)
             ->setForm('/parameters', [], RkReactRedux::PARAMETER)
             ->addComponents([

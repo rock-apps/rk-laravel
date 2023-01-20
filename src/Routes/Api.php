@@ -188,6 +188,8 @@ class Api
     {
         $api->get('parameters/{id}', $class . '@show');
         $api->put('parameters/{id}', $class . '@update');
+        $api->get('parameters-kv/0', $class . '@indexKv');
+        $api->put('parameters-kv/0', $class . '@updateKv');
     }
 
     public static function bankAccounts(Router $api, $class = BankAccountController::class): void
