@@ -18,7 +18,6 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
     use ComponentFieldAutoTrait;
 
     public const TYPES = [
-        'fast_action',
         'alert',
         'avatar',
         'button_action',
@@ -27,6 +26,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'card',
         'calendar',
         'calendar_week',
+        'console_log',
         'col',
         'divider',
         'div_html',
@@ -45,6 +45,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'modal_page',
         'page_header',
         'pivot_table',
+        'redirect',
         'result',
         'ribbon',
         'statistics',
