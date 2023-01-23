@@ -17,6 +17,8 @@ class FormPage extends PageBase implements PageInterface
     public const ON_SUBMIT_GO_TO = 'ON_SUBMIT_GO_TO'; // Salvar e navegar para outra página
     public const ON_SUBMIT_CLOSE_MODAL = 'ON_SUBMIT_CLOSE_MODAL';
     public const ON_SUBMIT_REFRESH_ROUTE = 'ON_SUBMIT_REFRESH_ROUTE';
+    public const ON_SUBMIT_UPDATE_CUSTOM_PAGE_DATA = 'ON_SUBMIT_UPDATE_CUSTOM_PAGE_DATA';
+    public const ON_SUBMIT_UPDATE_STORE_PAGE_DATA = 'ON_SUBMIT_UPDATE_STORE_PAGE_DATA';
 
     public function __construct(array $rules, $onSubmit = self::ON_SUBMIT_GO_BACK)
     {
@@ -27,16 +29,34 @@ class FormPage extends PageBase implements PageInterface
             'onSubmitGoTo' => null,
             'onSubmitKeyParam' => null,
         ]);
+        $this->setFetchDataFromUrl(true);
     }
 
-    public function setOnSubmitDoNothing()
+    public function setFetchDataFromUrl(bool $bool): self
     {
         return $this->setPageProps([
-            'onSubmit' => self::ON_SUBMIT_DO_NOTHING,
+            'fetchDataFromUrl' => $bool
         ]);
     }
 
-    public function setOnSubmitGoTo($url)
+    public function setOnSubmitUpdateCustomPageData($modal_field): self
+    {
+        return $this->setPageProps([
+            'onSubmit' => self::ON_SUBMIT_UPDATE_CUSTOM_PAGE_DATA,
+            'modalField' => $modal_field,
+        ]);
+    }
+
+    public function setOnSubmitUpdateStorePageData($modal_field, $store_page_redux): self
+    {
+        return $this->setPageProps([
+            'onSubmit' => self::ON_SUBMIT_UPDATE_STORE_PAGE_DATA,
+            'modalField' => $modal_field,
+            'storePageRedux' => $store_page_redux,
+        ]);
+    }
+
+    public function setOnSubmitGoTo($url): self
     {
         return $this->setPageProps([
             'onSubmit' => self::ON_SUBMIT_GO_TO,
@@ -44,7 +64,7 @@ class FormPage extends PageBase implements PageInterface
         ]);
     }
 
-    public function setOnSubmitCloseModal(string $modal_field)
+    public function setOnSubmitCloseModal(string $modal_field): self
     {
         return $this->setPageProps([
             'onSubmit' => self::ON_SUBMIT_CLOSE_MODAL,
@@ -52,7 +72,7 @@ class FormPage extends PageBase implements PageInterface
         ]);
     }
 
-    public function setOnSubmitRefreshRoute()
+    public function setOnSubmitRefreshRoute(): self
     {
         return $this->setPageProps([
             'onSubmit' => self::ON_SUBMIT_REFRESH_ROUTE,
