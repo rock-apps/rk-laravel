@@ -39,6 +39,13 @@ class FormPage extends PageBase implements PageInterface
         ]);
     }
 
+    public function setOnSubmitDoNothing()
+    {
+        return $this->setPageProps([
+            'onSubmit' => self::ON_SUBMIT_DO_NOTHING,
+        ]);
+    }
+
     public function setOnSubmitUpdateCustomPageData($modal_field): self
     {
         return $this->setPageProps([
