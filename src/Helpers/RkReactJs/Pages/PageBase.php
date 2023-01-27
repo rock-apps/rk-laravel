@@ -65,6 +65,7 @@ class PageBase
             'components' => $this->exportComponentsToReact($this->components ?? null),
             'filters' => $this->exportComponentsToReact($this->filter_components ?? null),
             'componentsExpandable' => $this->exportComponentsToReact($this->componentsExpandable ?? null),
+            'componentsSummary' => $this->exportComponentsToReact($this->componentsSummary ?? null),
             'modals' => isset($this->modals) ? $this->modals->map(function (Modal $modal) {
                 return $modal->exportToReact();
             }) : [],

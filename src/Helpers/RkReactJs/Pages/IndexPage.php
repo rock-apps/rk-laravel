@@ -10,6 +10,7 @@ class IndexPage extends PageBase implements PageInterface
     use HasFormPageTrait;
     use HasTablePageTrait;
     use HasComponentsExpandablePageTrait;
+    use HasComponentsSummaryPageTrait;
 
     public function __construct(array $rules)
     {

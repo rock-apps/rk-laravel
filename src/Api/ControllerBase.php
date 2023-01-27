@@ -37,6 +37,8 @@ class ControllerBase extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
+    public array $summary = [];
+
     protected function errorResponse($message, $code): JsonResponse
     {
         return response()->json([
@@ -191,6 +193,7 @@ class ControllerBase extends BaseController
     protected function successResponse($data, $code = 200): JsonResponse
     {
         $data = $this->processMeta($data);
+        $data['summary'] = $this->summary;
         return response()->json($data, $code);
     }
 
