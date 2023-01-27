@@ -45,6 +45,7 @@ class WebComponentBase extends ComponentBase implements ComponentInterface
         'modal_page',
         'page_header',
         'pivot_table',
+        'progress',
         'redirect',
         'result',
         'ribbon',

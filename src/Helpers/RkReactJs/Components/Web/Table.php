@@ -3,6 +3,7 @@
 namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Illuminate\Support\Collection;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentBase;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasOnClick;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasStyleCondition;
 
@@ -121,6 +122,31 @@ class Table extends WebComponentBase
         return $this;
     }
 
+    public function setShowHeader(bool $bool = true): self
+    {
+        return $this->setPropsToComponent(['showHeader' => $bool]);
+    }
+
+    public function setSorter(bool $bool = true): self
+    {
+        return $this->setPropsToComponent(['sorter' => $bool]);
+    }
+
+    public function setBordered(bool $bool = true): self
+    {
+        return $this->setPropsToComponent(['bordered' => $bool]);
+    }
+
+    public function setSize($size = 'small'): self
+    {
+        return $this->setPropsToComponent(['size' => $size]);
+    }
+
+    public function setPagination(bool $bool = true): self
+    {
+        return $this->setPropsToComponent(['pagination' => $bool]);
+    }
+
     public function setReduxModel($redux_model): self
     {
         return $this->setKeyValue(self::rkReactJsTableReduxModel, $redux_model);
@@ -150,7 +176,7 @@ class Table extends WebComponentBase
         return $this;
     }
 
-    public function addColumnTag($label, $field, $width = null, $tooltip = null): self
+    public function addColumnTag($label, $field, $width = null, $tooltip = null, $align = 'center'): self
     {
         $this->addColumn([
             'label' => $label,
@@ -158,6 +184,7 @@ class Table extends WebComponentBase
             'type' => 'tag',
             'width' => $width,
             'tooltip' => $tooltip,
+            'align' => $align ?? 'center',
         ]);
         return $this;
     }
@@ -180,6 +207,39 @@ class Table extends WebComponentBase
             'label' => $label,
             'field' => $field,
             'type' => 'tag_state',
+            'width' => $width,
+            'tooltip' => $tooltip,
+        ]);
+        return $this;
+    }
+
+    public function addColumnCustom($label, array $components, $width = null, $tooltip = null): self
+    {
+        $components_aux = [];
+        foreach ($components as $element) {
+            if (is_array($element)) {
+                foreach ($element as $item) {
+                    /** @var ComponentBase $item */
+
+                    if (is_array($item)) {
+                        foreach ($item as $item_child) {
+                            /** @var ComponentBase $item_child */
+                            $components_aux[$item_child->field] = $item_child->exportToReact();
+                        }
+                    } else {
+                        $components_aux[$item->field] = $item->exportToReact();
+                    }
+                }
+            } else {
+                $components_aux[$element->field] = $element->exportToReact();
+            }
+        }
+
+        $this->addColumn([
+            'field'=>'random',
+            'label' => $label,
+            'children' => $components_aux,
+            'type' => 'custom',
             'width' => $width,
             'tooltip' => $tooltip,
         ]);
@@ -261,7 +321,7 @@ class Table extends WebComponentBase
         ]);
     }
 
-    public function addColumnDate($label, $field, $format = 'DD/MM/YY HH:mm', $width = null, $tooltip = null): self
+    public function addColumnDate($label, $field, $format = 'DD/MM/YY HH:mm', $width = null, $tooltip = null,$align = 'center'): self
     {
         $this->addColumn([
             'label' => $label,
@@ -270,6 +330,7 @@ class Table extends WebComponentBase
             'format' => $format ?? 'DD/MM/YY HH:mm',
             'tooltip' => $tooltip,
             'width' => $width,
+            'align' => $align,
         ]);
         return $this;
     }
@@ -286,13 +347,15 @@ class Table extends WebComponentBase
         return $this;
     }
 
+
     public function addColumnAvatar(
         $label,
         $field,
         $size = 50,
         $width = null,
         $tooltip = null,
-        $field_tooltip = null
+        $field_tooltip = null,
+        $align = 'center'
     ): self {
         $this->addColumn([
             'label' => $label,
@@ -302,6 +365,7 @@ class Table extends WebComponentBase
             'width' => $width,
             'size' => $size,
             'field_tooltip' => $field_tooltip, // Este campo cria a tooltip do avatar com uma propriedade específica
+            'align' => $align ?? 'center'
         ]);
         return $this;
     }

@@ -4,19 +4,20 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFormatTypeTrait;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasTooltip;
-use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentInterface;
 
-class Typography extends WebComponentBase implements ComponentInterface
+class Typography extends WebComponentBase
 {
     use ComponentHasFormatTypeTrait;
     use ComponentHasTooltip;
 
-    public static function createText($content, $field = null,array $props = []): self
+    public static function createText($content, $field = null, array $props = []): self
     {
         return (new self($field))->setType('typography_text')
-            ->setPropsToComponent(array_merge($props,[
-                'content' => $content,
-            ]))
+            ->setPropsToComponent(
+                array_merge($props, [
+                    'content' => $content,
+                ])
+            )
             ->setKeyValue(self::cols, [])
             ->setKeyValue('order', 1);
     }
@@ -28,8 +29,7 @@ class Typography extends WebComponentBase implements ComponentInterface
             ->setColsFullWidth()
             ->setPropsToComponent([
                 'content' => $content,
-            ])
-            ;
+            ]);
     }
 
     public static function createTitle($content, $level = 2, $field = null): self
@@ -40,8 +40,14 @@ class Typography extends WebComponentBase implements ComponentInterface
             ->setPropsToComponent([
                 'content' => $content,
                 'level' => $level,
-            ])
-            ;
+            ]);
+    }
+
+    public function setTypeProp($type): self
+    {
+        return $this->setPropsToComponent([
+            'type' => $type
+        ]);
     }
 
 }
