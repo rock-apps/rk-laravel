@@ -4,11 +4,13 @@ namespace Rockapps\RkLaravel\Helpers\RkReactJs\Components\Web;
 
 use Rockapps\RkLaravel\Exceptions\ResourceException;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentBase;
+use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasFilter;
 use Rockapps\RkLaravel\Helpers\RkReactJs\Components\ComponentHasTooltip;
 
 class ListCustomObject extends WebComponentBase
 {
     use ComponentHasTooltip;
+    use ComponentHasFilter;
 
     public array $objects = [];
 
@@ -19,7 +21,7 @@ class ListCustomObject extends WebComponentBase
             ->setKeyValue(self::rkReactJsUrl, $url);
     }
 
-    public function addObject($model_type, $model_name, array $components, $icon = null, $badge = null): self
+    public function addObject($model_type, $model_name, array $components, $icon = null, $badge = null,Filter $filter = null): self
     {
         $list = [];
         foreach ($components as $component) {
@@ -33,7 +35,8 @@ class ListCustomObject extends WebComponentBase
             'modelName' => $model_name,
             'icon' => $icon,
             'badge' => $badge,
-            'childComponent' => $list
+            'childComponent' => $list,
+            'filter' => $filter ? $filter->exportToReact() : null
         ];
 
         return $this->setPropsToComponent(['objects' => $this->objects]);
