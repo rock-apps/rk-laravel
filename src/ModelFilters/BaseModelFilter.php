@@ -131,7 +131,7 @@ class BaseModelFilter extends ModelFilter
 
     public function includeTrashed($value)
     {
-        if (filter_var($value, FILTER_VALIDATE_BOOLEAN) && method_exists($this, 'withTrashed')) {
+        if (filter_var($value, FILTER_VALIDATE_BOOLEAN) && method_exists($this->getModel(), 'trashed')) {
             return $this->withTrashed();
         }
         return $this;
@@ -139,8 +139,8 @@ class BaseModelFilter extends ModelFilter
 
     public function onlyTrashed($value)
     {
-        if (filter_var($value, FILTER_VALIDATE_BOOLEAN) && method_exists($this, 'withTrashed')) {
-            return $this->whereNotNull('deleted_at');
+        if (filter_var($value, FILTER_VALIDATE_BOOLEAN) && method_exists($this->getModel(), 'trashed')) {
+            return parent::onlyTrashed();
         }
         return $this;
     }
